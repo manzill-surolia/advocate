@@ -1,0 +1,62 @@
+---
+import ThreeColumn from '../../layouts/ThreeColumn.astro';
+import SectionText from '../../components/SectionText.astro';
+import { acts, counterparts, neighbours, otherAct, type ActId } from '../../lib/data';
+
+export function getStaticPaths() {
+  return Object.values(acts).flatMap((act) =>
+    [...act.sections.keys()].map((section) => ({ params: { act: act.id, section } })),
+  );
+}
+
+const act = Astro.params.act as ActId;
+const number = Astro.params.section!;
+const current = acts[act];
+const other = acts[otherAct(act)];
+const section = current.sections.get(number)!;
+const matches = counterparts(act, number);
+const { prev, next } = neighbours(act, number);
+const isNew = act === 'bnss';
+---
+
+<ThreeColumn
+  title={`धारा ${number} ${current.short_hi} — ${section.title_hi}`}
+  description={`${current.name_hi} की धारा ${number} का हिंदी पाठ, ${other.name_hi} की समकक्ष धारा के साथ।`}
+  act={act}
+  current={number}
+>
+  <p class="col-label">{isNew ? 'नई धारा' : 'पुरानी धारा'} — {current.name_hi}</p>
+  <SectionText section={section} actName={current.name_hi} />
+
+  <nav class="pager" aria-label="पिछली / अगली धारा">
+    {prev ? <a href={`/${act}/${prev}/`}>← धारा {prev}</a> : <span>← पिछली</span>}
+    {next ? <a href={`/${act}/${next}/`}>धारा {next} →</a> : <span>अगली →</span>}
+  </nav>
+
+  <Fragment slot="old">
+    <p class="col-label">{isNew ? 'पुरानी धारा' : 'नई धारा'} — {other.name_hi}</p>
+    {
+      matches.length === 0 && (
+        <p class="empty">{isNew ? 'पुराने कानून में समकक्ष धारा नहीं।' : 'नए कानून में समकक्ष धारा नहीं।'}</p>
+      )
+    }
+    {
+      matches.map((match) => {
+        const matched = other.sections.get(match);
+        return matched ? (
+          <div class="section">
+            <SectionText section={matched} actName={other.name_hi} heading="h2" />
+            <a class="open-link" href={`/${other.id}/${match}/`}>
+              धारा {match} को मुख्य कॉलम में खोलें →
+            </a>
+          </div>
+        ) : (
+          <div class="section">
+            <h2>धारा {match}</h2>
+            <p class="empty">इस धारा का पाठ अभी अपलोड नहीं हुआ।</p>
+          </div>
+        );
+      })
+    }
+  </Fragment>
+</ThreeColumn>

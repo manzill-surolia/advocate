@@ -1,0 +1,45 @@
+---
+import ThreeColumn from '../../layouts/ThreeColumn.astro';
+import { acts, type ActId } from '../../lib/data';
+
+export function getStaticPaths() {
+  return Object.values(acts).map((act) => ({ params: { act: act.id } }));
+}
+
+const act = acts[Astro.params.act as ActId];
+---
+
+<ThreeColumn
+  title={`${act.name_hi} — हिंदी में सभी धाराएँ`}
+  description={`${act.name_hi} की अध्यायवार धारा-सूची, हिंदी में।`}
+  act={act.id}
+>
+  <div class="contents">
+    <h1>{act.name_hi}</h1>
+    {
+      act.chapters.map((chapter) => (
+        <section>
+          <h2>
+            अध्याय {chapter.number} — {chapter.title_hi}
+          </h2>
+          <ol>
+            {chapter.sections.map((number) => {
+              const section = act.sections.get(number);
+              return (
+                <li>
+                  {section ? (
+                    <a href={`/${act.id}/${number}/`}>
+                      धारा {number} — {section.title_hi}
+                    </a>
+                  ) : (
+                    <span class="empty">धारा {number} — पाठ अभी अपलोड नहीं हुआ</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</ThreeColumn>

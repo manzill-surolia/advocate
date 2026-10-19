@@ -1,0 +1,28 @@
+---
+import ThreeColumn from '../layouts/ThreeColumn.astro';
+import { acts } from '../lib/data';
+---
+
+<ThreeColumn
+  title="नई–पुरानी धारा — बीएनएसएस और सीआरपीसी हिंदी में, आमने-सामने"
+  description="भारतीय नागरिक सुरक्षा संहिता, 2023 की हर धारा का हिंदी पाठ, दंड प्रक्रिया संहिता, 1973 की समकक्ष धारा के साथ।"
+  act="bnss"
+>
+  <div class="home">
+    <h1>नई–पुरानी धारा</h1>
+    <p>
+      {acts.bnss.name_hi} की हर धारा का आधिकारिक हिंदी पाठ, और उसके साथ {acts.crpc.name_hi} की समकक्ष धारा —
+      आमने-सामने, ताकि आप स्वयं अंतर देख सकें।
+    </p>
+    <div class="cards">
+      <a class="card" href="/bnss/">
+        <strong>नई धारा से खोजें</strong>
+        {acts.bnss.name_hi}
+      </a>
+      <a class="card" href="/crpc/">
+        <strong>पुरानी धारा से खोजें</strong>
+        {acts.crpc.name_hi}
+      </a>
+    </div>
+  </div>
+</ThreeColumn>
