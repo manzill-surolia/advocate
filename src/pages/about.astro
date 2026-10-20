@@ -1,0 +1,93 @@
+---
+// How the text was made, and what the "सत्यापित" / "अभी सत्यापित नहीं" badge on every section means.
+// Each section's badge links to #verification.
+import Shell from '../layouts/Shell.astro';
+import { actList } from '../lib/data';
+import { OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
+import { href } from '../lib/url';
+
+const status = actList
+  .map((act) => {
+    const verified = [...act.sections.values()].filter((s) => s.verified).length;
+    return `${act.name_hi} की ${act.sections.size} में से ${verified} धाराएं सत्यापित`;
+  })
+  .join('; ');
+---
+
+<Shell
+  title={`यह पाठ कैसे बना — ${SITE_NAME}`}
+  description="नई–पुरानी धारा पर भारतीय नागरिक सुरक्षा संहिता, 2023 और दंड प्रक्रिया संहिता, 1973 का हिंदी पाठ कहां से लिया गया, कैसे जांचा गया, और 'सत्यापित' का अर्थ।"
+>
+  <article class="doc about">
+    <h1 class="doc-title">यह पाठ कैसे बना</h1>
+    <p class="lede">
+      इस साइट पर दोनों संहिताओं का पूरा हिंदी पाठ उनके आधिकारिक PDF से लिया गया है। हर धारा के साथ उसके PDF पृष्ठ का
+      लिंक है, ताकि कोई भी उसे मूल पाठ से मिलाकर देख सके।
+    </p>
+
+    <h2 class="doc-h">स्रोत</h2>
+    <div class="prose">
+      <ul>
+        <li>
+          <strong>भारतीय नागरिक सुरक्षा संहिता, 2023</strong>: भारत के राजपत्र (असाधारण) में प्रकाशित हिंदी पाठ,{' '}
+          <a href={OFFICIAL_SOURCES.bnss} target="_blank" rel="noopener noreferrer">पुलिस अनुसंधान एवं विकास ब्यूरो (BPRD)</a> से।
+        </li>
+        <li>
+          <strong>दंड प्रक्रिया संहिता, 1973</strong>: हिंदी पाठ,{' '}
+          <a href={OFFICIAL_SOURCES.crpc} target="_blank" rel="noopener noreferrer">केंद्रीय रिज़र्व पुलिस बल (गृह मंत्रालय)</a>{' '}
+          की वेबसाइट से।
+        </li>
+        <li>
+          <strong>नई और पुरानी धाराओं का मिलान</strong>: BPRD की "Comparison summary BNSS to CrPC" तालिका से। उससे केवल धारा
+          संख्याएं ली गई हैं, कोई अनुवाद नहीं।
+        </li>
+      </ul>
+    </div>
+
+    <h2 class="doc-h">पाठ कैसे तैयार हुआ</h2>
+    <div class="prose">
+      <p>
+        इन PDF के हिंदी अक्षर चुनकर कॉपी नहीं किए जा सकते, इसलिए हर पृष्ठ को OCR (छवि से अक्षर पढ़ने की तकनीक) से पढ़ा गया,
+        दो अलग हिंदी मॉडलों से। जहां दोनों के पाठ में अंतर था, वह हर शब्द PDF के मूल पृष्ठ से मिलाकर सुधारा गया। धारा
+        संख्याएं, खंड चिह्न ((1), (क), (i)), तालिकाएं और संशोधन टिप्पणियां अलग से जांची गईं।
+      </p>
+    </div>
+
+    <h2 class="doc-h" id="verification">"सत्यापित" और "अभी सत्यापित नहीं"</h2>
+    <div class="prose">
+      <ul>
+        <li>
+          <span class="chip chip--ok">सत्यापित</span>: किसी व्यक्ति ने धारा को पंक्ति-दर-पंक्ति आधिकारिक PDF से मिलाकर पढ़ा है।
+        </li>
+        <li>
+          <span class="chip chip--warn">अभी सत्यापित नहीं</span>: पाठ ऊपर बताए तरीके से जांचा गया है, पर अभी किसी व्यक्ति ने
+          पूरा मिलान नहीं किया है। OCR की कुछ ऐसी भूलें रह सकती हैं जो दोनों मॉडलों ने एक जैसी कीं।
+        </li>
+        <li>बैज के साथ दिया "आधिकारिक PDF" लिंक PDF को उसी धारा के पृष्ठ पर खोलता है। किसी शब्द पर संदेह हो तो वहीं मिलाएं।</li>
+      </ul>
+      <p>अब तक {status}।</p>
+    </div>
+
+    <h2 class="doc-h">दंड प्रक्रिया संहिता का संस्करण</h2>
+    <div class="prose">
+      <p>
+        यह हिंदी प्रति लगभग 2016 की है। दंड विधि (संशोधन) अधिनियम, 2018 और 2019 के परिवर्तन इसमें नहीं हैं; जिन धाराओं पर
+        उनका असर हो सकता है, उनके ऊपर सूचना दी गई है। स्रोत PDF की छपाई की कुछ भूलें (जैसे "अधिववक्ता") मानक वर्तनी में
+        दिखाई गई हैं; बाकी पाठ जैसा छपा है, वैसा है।
+      </p>
+    </div>
+
+    <h2 class="doc-h">अस्वीकरण</h2>
+    <div class="prose">
+      <p>
+        यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित
+        आधिकारिक पाठ ही मान्य होगा।
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn primary" href={href('/')}>भारतीय नागरिक सुरक्षा संहिता, 2023</a>
+      <a class="btn" href={href('/crpc/')}>दंड प्रक्रिया संहिता, 1973</a>
+    </div>
+  </article>
+</Shell>

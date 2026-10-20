@@ -106,6 +106,7 @@ const website = {
       </div>
       <p class="ai-note">
         {mapped} धाराओं का मिलान {other.name_hi} से किया गया है। हर पाठ आधिकारिक PDF से लिया गया है; "सत्यापित" धाराएं उससे मिलाकर जांची जा चुकी हैं।
+        <a href={href('/about/')}>यह पाठ कैसे बना</a>
       </p>
       {first && <a class="ai-btn primary block" href={href(sectionPath(actId, first))}>धारा {labelOf(actId, first)} से पढ़ें</a>}
     </section>
