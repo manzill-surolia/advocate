@@ -10,11 +10,18 @@ A Hindi website that shows every section of the BNSS 2023 next to the matching s
 
 Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle and BNSS 173 on the right), because many lawyers search by the old section number.
 
-> "नई–पुरानी धारा" is a working title. Change it in `src/layouts/ThreeColumn.astro` and `src/pages/index.astro`.
+> "नई–पुरानी धारा" is a working title. Change `SITE_NAME` in `src/lib/site.mjs`.
 
 ## Status
 
-- The site skeleton works: 3-column layout, index, search, previous/next, mobile drawer, print view.
+- The site is live at https://advocate.manzill.com/ (GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push).
+- **Design:** the same design system as [Compliance](https://compliance.manzill.com) and the CCAF library.
+  - `src/styles/ccaf.css` is CCAF's stylesheet, copied unchanged. `src/styles/advocate.css` holds only the additions.
+  - The page shell, act switcher, chapter rail and overview pages are ports of Compliance's Astro components (`Shell`, `RegulationSwitcher`, `ControlNav`, `RegulationHome`).
+  - **Top bar:** act switcher, section filter (`/` to focus), light/dark toggle.
+  - **Left rail:** chapters and sections.
+  - **Centre:** the new law, with ←/→ for previous/next.
+  - **Right:** the matching old law. It moves below the new law on tablets and phones.
 - **All text in `content/` is placeholder sample text** (`"sample": true`). Real text goes in after the official PDFs are uploaded to `source/`.
 - See [docs/ASSESSMENT.md](docs/ASSESSMENT.md) for the competition review, effort estimate and risks.
 - The official Hindi PDFs have no usable text layer, so the text is rebuilt with OCR. [docs/OCR-TEST.md](docs/OCR-TEST.md) has the results of a 5-page test.
@@ -39,7 +46,7 @@ content/     Clean structured text the site is built from
   bnss/chapters.json, bnss/sections/<number>.json
   crpc/chapters.json, crpc/sections/<number>.json
   mapping/bnss-crpc.csv
-src/         Website code (Astro)
+src/         Website code (Astro): layouts/Shell.astro, components/, pages/, styles/ccaf.css + advocate.css
 docs/        Planning notes
 ```
 

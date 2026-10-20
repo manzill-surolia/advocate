@@ -1,0 +1,16 @@
+---
+// The line under a section's title: where the text comes from and whether it has been proofread.
+import type { Section } from '../lib/data';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+---
+
+<p class="source">
+  {section.verified ? <span class="chip chip--ok">सत्यापित</span> : <span class="chip chip--warn">अभी सत्यापित नहीं</span>}
+  {section.source && (section.source.url ? <a href={section.source.url}>{section.source.label}</a> : <span>{section.source.label}</span>)}
+</p>
+{section.sample && <p class="banner warn">नमूना पाठ — आधिकारिक हिंदी पाठ अपलोड होने पर बदला जाएगा।</p>}

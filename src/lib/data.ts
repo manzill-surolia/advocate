@@ -83,8 +83,45 @@ export function readingOrder(id: ActId): string[] {
   return act.chapters.flatMap((chapter) => chapter.sections).filter((n) => act.sections.has(n));
 }
 
-export function neighbours(id: ActId, number: string): { prev?: string; next?: string } {
-  const order = readingOrder(id);
-  const i = order.indexOf(number);
-  return { prev: order[i - 1], next: order[i + 1] };
+/** Both acts, the new law first. */
+export const actList: Act[] = [acts.bnss, acts.crpc];
+
+export const sectionPath = (act: ActId, number: string) => `/${act}/${number}/`;
+
+/** An act's overview: "/" for BNSS, whose /bnss/ page duplicates the landing page. */
+export const overviewPath = (act: ActId) => (act === 'bnss' ? '/' : `/${act}/`);
+
+/** Sections listed in chapters.json, uploaded or not. */
+export const listedCount = (act: Act) => act.chapters.reduce((n, c) => n + c.sections.length, 0);
+
+export function chapterOf(act: ActId, number: string): Chapter | undefined {
+  return acts[act].chapters.find((c) => c.sections.includes(number));
 }
+
+export interface SectionPage {
+  act: Act;
+  chapter: Chapter;
+  section: Section;
+  /** 1-based position among the act's listed sections. */
+  index: number;
+  prev?: Section;
+  next?: Section;
+}
+
+export function sectionPages(): SectionPage[] {
+  return actList.flatMap((act) => {
+    const listed = act.chapters.flatMap((c) => c.sections);
+    const order = readingOrder(act.id);
+    return order.map((number, i) => ({
+      act,
+      chapter: chapterOf(act.id, number)!,
+      section: act.sections.get(number)!,
+      index: listed.indexOf(number) + 1,
+      prev: act.sections.get(order[i - 1]!),
+      next: act.sections.get(order[i + 1]!),
+    }));
+  });
+}
+
+/** True while any section still holds placeholder text; such builds stay out of search engines. */
+export const hasSample = actList.some((act) => [...act.sections.values()].some((s) => s.sample));

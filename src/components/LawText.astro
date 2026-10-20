@@ -1,0 +1,22 @@
+---
+import type { Section } from '../lib/data';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+
+// Indent clauses "(क)", sub-clauses "(i)", and provisos/explanations so the
+// structure of the Act stays readable.
+function paragraphClass(text: string): string | undefined {
+  if (/^\([ivx]+\)/.test(text)) return 'subclause';
+  if (/^\([ऀ-ॿ]+\)/.test(text)) return 'clause';
+  if (/^(परंतुक|परन्तु|परंतु|स्पष्टीकरण)/.test(text)) return 'proviso';
+  return undefined;
+}
+---
+
+<div class="law">
+  {section.text_hi.map((text) => <p class={paragraphClass(text)}>{text}</p>)}
+</div>

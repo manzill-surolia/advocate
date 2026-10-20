@@ -1,0 +1,285 @@
+/* Advocate additions on top of ccaf.css: only what the CCAF library has no equivalent for.
+   The generic parts (focus ring, menus, collapsible nav groups, chips, banners) are the same as
+   manzill-surolia/Compliance's compliance.css. Everything uses CCAF's tokens so both themes follow. */
+
+:root {
+  --ok: #15803d;
+  --ok-soft: #e7f6ec;
+  --warn: #b45309;
+  --warn-soft: #fdf3e2;
+  /* Devanagari: the same webfont on every device; Latin text keeps CCAF's system stack. */
+  --hindi: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", Mangal, sans-serif;
+  --hindi-law: "Noto Serif Devanagari", "Noto Sans Devanagari", "Nirmala UI", Mangal, serif;
+}
+
+[data-theme="dark"] {
+  --ok: #4ade80;
+  --ok-soft: #13291c;
+  --warn: #fbbf24;
+  --warn-soft: #33270f;
+}
+
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, var(--hindi); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link { position: absolute; left: 8px; top: -48px; z-index: 100; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.skip-link:focus { top: 8px; }
+
+.hint { font-size: 12.4px; color: var(--text-faint); }
+.prose a, .hint a, .banner a, .lede a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Uppercase and letter-spacing are for Latin labels; Devanagari reads better without them. */
+.eyebrow, .nav-group-title, .group-title, .pager-dir, .toc summary { text-transform: none; letter-spacing: .01em; }
+
+/* ---------------------------------------------------------------- topbar extras */
+
+.brand-sub:hover { color: var(--text-soft); text-decoration: underline; text-underline-offset: 2px; }
+.brand-mark { white-space: nowrap; }
+@media (max-width: 980px) {
+  .brand-lead { display: none; }
+}
+
+.act-menu { position: relative; min-width: 0; }
+.act-menu > summary {
+  display: flex; align-items: center; gap: 6px;
+  min-width: 0;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.act-menu > summary::-webkit-details-marker { display: none; }
+.act-menu .caret { flex: none; color: var(--text-faint); transition: transform .15s; }
+.act-menu[open] .caret { transform: rotate(180deg); }
+
+.act-menu--topbar { margin-left: 4px; padding-left: 12px; border-left: 1px solid var(--border); }
+.act-menu--topbar > summary { height: 34px; padding: 0 8px; font-size: 14px; font-weight: 650; }
+.act-menu--topbar > summary:hover { background: var(--bg-sunken); }
+.act-menu--topbar .act-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.act-menu--hero > summary { display: inline-flex; padding: 2px 6px; margin-left: -6px; }
+.act-menu--hero > summary:hover { background: var(--bg-sunken); }
+.act-menu--hero h1 { margin: 0; }
+.act-menu--hero .caret { width: 22px; height: 22px; }
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  min-width: 290px;
+  max-width: min(440px, 92vw);
+  max-height: 72vh;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+.menu-label { padding: 6px 10px 4px; font-size: 11px; font-weight: 650; letter-spacing: .03em; color: var(--text-faint); }
+.menu a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 13.4px;
+  color: var(--text-soft);
+  border-radius: 7px;
+}
+.menu a:hover { background: var(--bg-sunken); color: var(--text); }
+.menu a[aria-current="true"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.menu-meta { flex: none; font-size: 11.6px; color: var(--text-faint); font-family: var(--mono); }
+
+/* ---------------------------------------------------------------- left rail (chapters) */
+
+.rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 14px; padding: 0 8px; font-size: 11.6px; color: var(--text-faint); }
+
+details.nav-group + details.nav-group { margin-top: 6px; }
+details.nav-group > summary {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin: 0;
+  padding: 7px 8px;
+  border-radius: 7px;
+  list-style: none;
+  cursor: pointer;
+  line-height: 1.4;
+}
+details.nav-group > summary::-webkit-details-marker { display: none; }
+details.nav-group > summary:hover { background: var(--bg-sunken); color: var(--text-soft); }
+details.nav-group[open] > summary { color: var(--text-soft); margin-bottom: 4px; }
+.nav-group-count { flex: none; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.nav-serial { display: flex; align-items: center; gap: 6px; font-family: var(--mono); }
+/* A section listed in the chapter whose text isn't uploaded yet. */
+.nav-link.is-missing { cursor: default; opacity: .55; }
+.nav-link.is-missing:hover { background: none; }
+.rail-search { display: none; }
+.rail-search input {
+  width: 100%; height: 36px; padding: 0 12px;
+  font: inherit; font-size: 16px;
+  color: var(--text); background: var(--bg-sunken);
+  border: 1px solid var(--border); border-radius: 8px; outline: none;
+}
+.rail-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.nav-empty { margin: 0; padding: 6px 10px; font-size: 12.6px; color: var(--text-faint); }
+.nav-empty a { color: var(--accent-text); }
+li[hidden], details.nav-group[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- the law text */
+
+/* CCAF's 13.2px prose is too small for Devanagari legal text. */
+.law { font-family: var(--hindi-law); font-size: 16.5px; line-height: 1.9; }
+.law > p { margin: 0 0 12px; color: var(--text); }
+.law .clause { padding-left: 1.6em; }
+.law .subclause { padding-left: 3.2em; }
+.law .proviso { padding-left: 1.6em; font-style: italic; }
+
+.doc-title { font-family: var(--hindi); }
+.source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.chip { display: inline-block; padding: 1px 8px; font-size: 11px; font-weight: 650; color: var(--accent-text); background: var(--accent-soft); border-radius: 999px; }
+.chip--ok { color: var(--ok); background: var(--ok-soft); }
+.chip--warn { color: var(--warn); background: var(--warn-soft); }
+
+.banner { margin: 0 0 18px; padding: 10px 13px; font-size: 13px; line-height: 1.55; color: var(--text-soft); background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 8px; }
+.banner.warn { background: color-mix(in srgb, #f59e0b 12%, transparent); border-color: color-mix(in srgb, #f59e0b 34%, transparent); }
+
+.placeholder { display: grid; gap: 6px; padding: 16px 18px; font-size: 13.6px; color: var(--text-soft); border: 1.5px dashed var(--border-strong); border-radius: var(--radius); }
+.placeholder strong { color: var(--text); }
+
+.disclaimer { margin: 28px 0 0; }
+
+@media (min-width: 981px) {
+  .pager-link.next { grid-column: 2; }
+}
+
+/* ---------------------------------------------------------------- the old-law column */
+
+/* CCAF's right rail is 316px, sized for its AI panel. Here it holds the old law, read side by side
+   with the new law, so the two columns share the width equally. */
+.layout--compare { grid-template-columns: var(--rail-left) minmax(0, 1fr) minmax(0, 1fr); }
+.layout--compare .rail-right { background: var(--bg-rail); }
+.layout--compare .rail-right .rail-inner { padding: 36px 32px 72px; }
+.layout--compare .content { padding: 36px 36px 96px; }
+
+.old-head { margin: 0 0 18px; }
+.old-law + .old-law { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--border); }
+.old-title { margin: 0 0 8px; font-family: var(--hindi); font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; }
+.old-title .serial-chip { margin-right: 10px; font-size: 13px; }
+.old-law .law { font-size: 15.5px; }
+.old-open { margin-top: 6px; }
+
+/* Below 1280px ccaf.css turns the right rail into a drawer. The old law stays a column for as long
+   as the left rail does, then joins the page flow under the new law (Compliance's pattern for its
+   assessment rail). */
+@media (min-width: 981px) and (max-width: 1280px) {
+  .layout--compare .content { padding: 30px 24px 88px; }
+  .layout--compare .rail-right {
+    position: sticky;
+    inset: calc(var(--topbar-h) + 2px) auto auto;
+    grid-column: 3;
+    width: auto;
+    height: calc(100vh - var(--topbar-h) - 2px);
+    height: calc(100dvh - var(--topbar-h) - 2px);
+    z-index: auto;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+  .layout--compare .rail-right .rail-inner { padding: 30px 24px 72px; }
+}
+@media (max-width: 980px) {
+  .layout--compare { grid-template-columns: 0 minmax(0, 1fr); }
+  .layout--compare .rail-left { grid-column: 1; grid-row: 1 / span 2; }
+  .layout--compare .content { padding-bottom: 28px; }
+  .layout--compare .rail-right {
+    position: static;
+    grid-column: 2;
+    width: auto;
+    height: auto;
+    transform: none;
+    visibility: visible;
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    box-shadow: none;
+  }
+  .layout--compare .rail-right .rail-inner { max-width: 904px; margin: 0 auto; padding: 28px 22px 64px; }
+}
+@media (max-width: 600px) {
+  .layout--compare .content { padding: 20px 16px 24px; }
+  .layout--compare .rail-right .rail-inner { padding: 22px 16px 56px; }
+  .law { font-size: 16px; }
+}
+
+/* ---------------------------------------------------------------- home / overview */
+
+.layout--overview .rail-right .rail-inner { padding: 20px 16px 48px; }
+.card-serial { display: flex; align-items: center; gap: 7px; font-family: var(--mono); letter-spacing: .02em; text-transform: none; font-size: 11.8px; }
+.card-title { font-family: var(--hindi); }
+.card-meta { display: flex; align-items: center; gap: 7px; font-family: inherit; }
+.card.is-missing { opacity: .55; pointer-events: none; }
+.hero-actions .btn { gap: 6px; }
+.group-title { letter-spacing: 0; font-size: 15px; color: var(--text); }
+.group-count { font-weight: 600; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+.ai-card + .ai-card { margin-top: 14px; }
+.ai-btn.block, .btn.block { width: 100%; justify-content: flex-start; text-align: left; display: flex; }
+.stack { display: grid; gap: 10px; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.stat { padding: 8px 10px; background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 8px; }
+.stat .label { display: block; font-size: 11.4px; font-weight: 650; color: var(--text-faint); }
+.stat .value { display: block; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat.ok .value { color: var(--ok); }
+
+/* The overview's summary card sits above the cards once the right rail stops being a column. */
+@media (max-width: 1280px) {
+  .layout--overview .rail-right {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    height: auto;
+    transform: none;
+    visibility: visible;
+    overflow: visible;
+    background: none;
+    border-left: 0;
+    box-shadow: none;
+  }
+  .layout--overview .content { grid-row: 2; padding-top: 8px; }
+  .layout--overview .rail-right .rail-inner { max-width: 1044px; margin: 0 auto; padding: 22px 22px 0; }
+}
+@media (max-width: 980px) {
+  .layout--overview .rail-left { grid-column: 1; grid-row: 1 / span 2; }
+}
+@media (max-width: 600px) {
+  .layout--overview .rail-right .rail-inner { padding: 18px 16px 0; }
+}
+
+/* ---------------------------------------------------------------- responsive extras */
+
+@media (max-width: 760px) {
+  .act-menu--topbar { padding-left: 8px; }
+  .act-menu--topbar > summary { max-width: 36vw; }
+}
+@media (max-width: 600px) {
+  /* The filter moves from the topbar into the chapters drawer; the act title takes its place. */
+  .brand, .topbar .search-wrap { display: none; }
+  .rail-search { display: block; margin: 0 0 12px; padding: 0 8px; }
+  .act-menu--topbar { flex: 1; margin-left: 0; padding-left: 0; border-left: 0; }
+  .act-menu--topbar > summary { max-width: none; padding: 0 4px; }
+}
+
+@media print {
+  .layout--compare { display: block; }
+  .layout--compare .rail-right { display: block !important; position: static; height: auto; border: 0; }
+  .disclaimer { display: block; }
+}

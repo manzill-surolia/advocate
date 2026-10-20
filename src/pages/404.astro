@@ -1,0 +1,16 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { SITE_NAME } from '../lib/site.mjs';
+import { href } from '../lib/url';
+---
+
+<Shell title={`पृष्ठ नहीं मिला — ${SITE_NAME}`} noindex>
+  <article class="doc">
+    <h1 class="doc-title">पृष्ठ नहीं मिला</h1>
+    <p class="lede">यह पृष्ठ मौजूद नहीं है। धारा संख्या जांचें, या सभी धाराएं देखें।</p>
+    <div class="hero-actions">
+      <a class="btn primary" href={href('/')}>भारतीय नागरिक सुरक्षा संहिता, 2023</a>
+      <a class="btn" href={href('/crpc/')}>दंड प्रक्रिया संहिता, 1973</a>
+    </div>
+  </article>
+</Shell>

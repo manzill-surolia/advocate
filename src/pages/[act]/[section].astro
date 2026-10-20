@@ -1,63 +1,83 @@
 ---
-import ThreeColumn from '../../layouts/ThreeColumn.astro';
-import SectionText from '../../components/SectionText.astro';
-import { acts, counterparts, neighbours, otherAct, type ActId } from '../../lib/data';
+import ChapterNav from '../../components/ChapterNav.astro';
+import LawText from '../../components/LawText.astro';
+import OldLawRail from '../../components/OldLawRail.astro';
+import SectionMeta from '../../components/SectionMeta.astro';
+import Shell from '../../layouts/Shell.astro';
+import { listedCount, overviewPath, sectionPages, sectionPath, type SectionPage } from '../../lib/data';
+import { SITE_NAME } from '../../lib/site.mjs';
 import { href } from '../../lib/url';
 
 export function getStaticPaths() {
-  return Object.values(acts).flatMap((act) =>
-    [...act.sections.keys()].map((section) => ({ params: { act: act.id, section } })),
-  );
+  return sectionPages().map((page) => ({
+    params: { act: page.act.id, section: page.section.number },
+    props: page,
+  }));
 }
 
-const act = Astro.params.act as ActId;
-const number = Astro.params.section!;
-const current = acts[act];
-const other = acts[otherAct(act)];
-const section = current.sections.get(number)!;
-const matches = counterparts(act, number);
-const { prev, next } = neighbours(act, number);
-const isNew = act === 'bnss';
+const { act, chapter, section, index, prev, next } = Astro.props as SectionPage;
+const overview = overviewPath(act.id);
+const chapterHref = `${href(overview)}#chapter-${chapter.number}`;
+const url = (path: string) => new URL(path, Astro.site).href;
+// The same trail as the eyebrow: act / chapter / section.
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: act.name_hi, item: url(href(overview)) },
+    { name: `अध्याय ${chapter.number} — ${chapter.title_hi}`, item: url(chapterHref) },
+    { name: `धारा ${section.number} — ${section.title_hi}`, item: url(href(sectionPath(act.id, section.number))) },
+  ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+};
+const firstLine = section.text_hi.join(' ').slice(0, 150);
 ---
 
-<ThreeColumn
-  title={`धारा ${number} ${current.short_hi} — ${section.title_hi}`}
-  description={`${current.name_hi} की धारा ${number} का हिंदी पाठ, ${other.name_hi} की समकक्ष धारा के साथ।`}
-  act={act}
-  current={number}
+<Shell
+  title={`धारा ${section.number} ${act.short_hi} — ${section.title_hi} | ${SITE_NAME}`}
+  description={`${act.name_hi} की धारा ${section.number}: ${firstLine}…`}
+  jsonLd={[breadcrumbs]}
+  act={act.id}
+  compare
 >
-  <p class="col-label">{isNew ? 'नई धारा' : 'पुरानी धारा'} — {current.name_hi}</p>
-  <SectionText section={section} actName={current.name_hi} />
+  <ChapterNav slot="left" act={act.id} currentChapter={chapter.number} currentSection={section.number} />
 
-  <nav class="pager" aria-label="पिछली / अगली धारा">
-    {prev ? <a href={href(`/${act}/${prev}/`)}>← धारा {prev}</a> : <span>← पिछली</span>}
-    {next ? <a href={href(`/${act}/${next}/`)}>धारा {next} →</a> : <span>अगली →</span>}
-  </nav>
+  <article class="doc">
+    <p class="eyebrow">
+      <a href={href(overview)}>{act.name_hi}</a>
+      <span class="sep">/</span>
+      <a href={chapterHref}>अध्याय {chapter.number}</a>
+      <span class="sep">/</span>
+      {index} / {listedCount(act)}
+    </p>
+    <h1 class="doc-title"><span class="serial-chip">{section.number}</span>{section.title_hi}</h1>
+    <SectionMeta section={section} />
+    <LawText section={section} />
 
-  <Fragment slot="old">
-    <p class="col-label">{isNew ? 'पुरानी धारा' : 'नई धारा'} — {other.name_hi}</p>
-    {
-      matches.length === 0 && (
-        <p class="empty">{isNew ? 'पुराने कानून में समकक्ष धारा नहीं।' : 'नए कानून में समकक्ष धारा नहीं।'}</p>
-      )
-    }
-    {
-      matches.map((match) => {
-        const matched = other.sections.get(match);
-        return matched ? (
-          <div class="section">
-            <SectionText section={matched} actName={other.name_hi} heading="h2" />
-            <a class="open-link" href={href(`/${other.id}/${match}/`)}>
-              धारा {match} को मुख्य कॉलम में खोलें →
-            </a>
-          </div>
-        ) : (
-          <div class="section">
-            <h2>धारा {match}</h2>
-            <p class="empty">इस धारा का पाठ अभी अपलोड नहीं हुआ।</p>
-          </div>
-        );
-      })
-    }
-  </Fragment>
-</ThreeColumn>
+    <nav class="pager" aria-label="पिछली और अगली धारा">
+      {
+        prev && (
+          <a class="pager-link prev" href={href(sectionPath(act.id, prev.number))} rel="prev">
+            <span class="pager-dir">← पिछली धारा</span>
+            <span class="pager-name">
+              {prev.number} · {prev.title_hi}
+            </span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="pager-link next" href={href(sectionPath(act.id, next.number))} rel="next">
+            <span class="pager-dir">अगली धारा →</span>
+            <span class="pager-name">
+              {next.number} · {next.title_hi}
+            </span>
+          </a>
+        )
+      }
+    </nav>
+    <p class="hint disclaimer">
+      यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
+    </p>
+  </article>
+
+  <OldLawRail slot="right" act={act.id} number={section.number} />
+</Shell>

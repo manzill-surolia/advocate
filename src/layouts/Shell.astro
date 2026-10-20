@@ -1,0 +1,130 @@
+---
+// The page shell from manzill-surolia/Compliance (layouts/Shell.astro), itself CCAF's build_site.py
+// SHELL: sticky topbar, progress bar, and a three-column layout of left rail, content and right rail.
+import '../styles/ccaf.css';
+import '../styles/advocate.css';
+import ActSwitcher from '../components/ActSwitcher.astro';
+import { acts, hasSample, listedCount, type ActId } from '../lib/data';
+import { SITE_NAME } from '../lib/site.mjs';
+import { THEME_SCRIPT } from '../lib/theme-script.mjs';
+import { href } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  /** Path of the page this one duplicates; defaults to this page's own path. */
+  canonical?: string;
+  /** Structured data (schema.org), emitted as JSON-LD. */
+  jsonLd?: Record<string, unknown>[];
+  /** Shows the act switcher and the section filter in the topbar. */
+  act?: ActId;
+  /** Section pages: the old law sits beside the new law in the right column. */
+  compare?: boolean;
+  /** Overview pages put the summary rail above the cards on narrower screens. */
+  overview?: boolean;
+}
+
+const { title, description, jsonLd = [], act, compare, overview } = Astro.props;
+// Placeholder text stays out of search engines until the real text replaces it.
+const noindex = Astro.props.noindex || hasSample;
+const hasLeft = Astro.slots.has('left');
+const hasRight = Astro.slots.has('right');
+const canonical = new URL(Astro.props.canonical ? href(Astro.props.canonical) : Astro.url.pathname, Astro.site);
+// Narrow topbars show only the site name's last word (advocate.css).
+const brandCut = SITE_NAME.lastIndexOf(' ') + 1;
+// "<" is escaped so the data can never close the script element.
+const ld = (data: Record<string, unknown>) =>
+  JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="hi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="hi_IN" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    {/* No share image: links unfurl as a text card. */}
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Devanagari:wght@400;600&display=swap"
+    />
+    <script is:inline set:html={THEME_SCRIPT} />
+    {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={ld(data)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#content">मुख्य पाठ पर जाएं</a>
+    <header class="topbar">
+      {
+        hasLeft && (
+          <button class="icon-btn nav-toggle" id="navToggle" aria-label="अध्याय और धाराएं दिखाएं" aria-controls="railLeft" aria-expanded="false">
+            <span class="bars" />
+          </button>
+        )
+      }
+      <div class="brand">
+        <a class="brand-mark" href={href('/')} aria-label={SITE_NAME}>
+          <span class="brand-lead">{SITE_NAME.slice(0, brandCut)}</span>{SITE_NAME.slice(brandCut)}
+        </a>
+        <a class="brand-sub" href="https://manzill.com">manzill.com</a>
+      </div>
+      {act && <ActSwitcher current={act} variant="topbar" />}
+      <div class="spacer"></div>
+      {
+        act && (
+          <label class="search-wrap">
+            <span class="visually-hidden">धारा खोजें</span>
+            <input id="navFilter" data-nav-filter type="search" placeholder={`${listedCount(acts[act])} धाराओं में खोजें…`} autocomplete="off" />
+          </label>
+        )
+      }
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="थीम बदलें">
+        <span class="sun">☀</span><span class="moon">◑</span>
+      </button>
+    </header>
+    <div class="progress"><span id="progressBar"></span></div>
+    {
+      hasLeft || hasRight ? (
+        <div class:list={['layout', compare && 'layout--compare', overview && 'layout--overview']}>
+          {hasLeft && (
+            <nav class="rail rail-left" id="railLeft" aria-label="अध्याय और धाराएं">
+              <div class="rail-inner">
+                <slot name="left" />
+              </div>
+            </nav>
+          )}
+          <main class="content" id="content">
+            <slot />
+          </main>
+          {hasRight && (
+            <aside class="rail rail-right" id="railRight" aria-label={compare ? 'पुरानी धारा' : 'सारांश'}>
+              <div class="rail-inner">
+                <slot name="right" />
+              </div>
+            </aside>
+          )}
+        </div>
+      ) : (
+        <main class="content" id="content">
+          <slot />
+        </main>
+      )
+    }
+    <div class="scrim" id="scrim"></div>
+    <script>
+      import '../scripts/ui.ts';
+    </script>
+  </body>
+</html>

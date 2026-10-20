@@ -1,0 +1,69 @@
+---
+// Compliance's ControlNav (CCAF's index rail): one group per chapter. Only the current chapter's
+// sections are rendered into the page; the others load from /data/<act>.json when opened or searched.
+import { acts, listedCount, sectionPath, type ActId } from '../lib/data';
+import { href } from '../lib/url';
+
+interface Props {
+  act: ActId;
+  currentChapter?: string;
+  currentSection?: string;
+}
+
+const { act: actId, currentChapter, currentSection } = Astro.props;
+const act = acts[actId];
+const total = listedCount(act);
+---
+
+<label class="rail-search">
+  <span class="visually-hidden">धारा खोजें</span>
+  <input type="search" data-nav-filter placeholder={`${total} धाराओं में खोजें…`} autocomplete="off" />
+</label>
+<div class="rail-head" data-nav-root data-act={actId} data-base={href('')} data-src={href(`/data/${actId}.json`)}>
+  <span>{total} धाराएं · {act.chapters.length} अध्याय</span>
+</div>
+{
+  act.chapters.map((chapter) => {
+    const open = chapter.number === currentChapter || (!currentChapter && act.chapters.length === 1);
+    return (
+      <details class="nav-group" open={open} data-chapter={chapter.number}>
+        <summary class="nav-group-title">
+          <span>
+            अध्याय {chapter.number} — {chapter.title_hi}
+          </span>
+          <span class="nav-group-count">{chapter.sections.length}</span>
+        </summary>
+        <ul class="nav-list" data-chapter-list data-loaded={open ? '' : undefined}>
+          {open ? (
+            chapter.sections.map((number) => {
+              const section = act.sections.get(number);
+              const current = number === currentSection;
+              return (
+                <li data-section={number}>
+                  {section ? (
+                    <a class:list={['nav-link', current && 'is-current']} href={href(sectionPath(actId, number))} aria-current={current ? 'page' : undefined}>
+                      <span class="nav-serial">धारा {number}</span>
+                      <span class="nav-title">{section.title_hi}</span>
+                    </a>
+                  ) : (
+                    <span class="nav-link is-missing" title="पाठ अभी अपलोड नहीं हुआ">
+                      <span class="nav-serial">धारा {number}</span>
+                      <span class="nav-title">पाठ अभी अपलोड नहीं हुआ</span>
+                    </span>
+                  )}
+                </li>
+              );
+            })
+          ) : (
+            <li class="nav-empty">अध्याय {chapter.number} खोलें</li>
+          )}
+        </ul>
+      </details>
+    );
+  })
+}
+<p class="nav-empty" data-nav-no-results hidden>कोई धारा नहीं मिली।</p>
+
+<script>
+  import '../scripts/nav.ts';
+</script>

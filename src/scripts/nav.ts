@@ -1,0 +1,121 @@
+// Compliance's index rail filter (apps/web/src/scripts/nav.ts) without the assessment statuses.
+// Only the current chapter's sections are rendered into the page; the others load from
+// /data/<act>.json when opened or searched.
+import { revealNav } from './drawer.ts';
+
+interface NavSection {
+  n: string;
+  t: string;
+  /** Text uploaded: the section has its own page. */
+  a: boolean;
+}
+interface NavChapter {
+  number: string;
+  sections: NavSection[];
+}
+
+const head = document.querySelector<HTMLElement>('[data-nav-root]');
+const rail = document.getElementById('railLeft');
+if (head && rail) setup(head, rail);
+
+function setup(head: HTMLElement, rail: HTMLElement) {
+  const act = head.dataset.act!;
+  const base = head.dataset.base!;
+  // The topbar filter, and its copy in the drawer on phones; typing in either updates both.
+  const filters = [...document.querySelectorAll<HTMLInputElement>('[data-nav-filter]')];
+  let query = '';
+  const noResults = rail.querySelector<HTMLElement>('[data-nav-no-results]')!;
+  const chapters = [...rail.querySelectorAll<HTMLDetailsElement>('details.nav-group')];
+  let savedOpen: Map<HTMLDetailsElement, boolean> | null = null;
+  let data: Promise<NavChapter[]> | null = null;
+
+  const load = () => (data ??= fetch(head.dataset.src!).then((r) => r.json() as Promise<NavChapter[]>));
+
+  for (const d of chapters) {
+    d.addEventListener('toggle', () => {
+      if (d.open) void ensureLoaded(d);
+    });
+  }
+
+  async function ensureLoaded(d: HTMLDetailsElement) {
+    const list = d.querySelector<HTMLUListElement>('[data-chapter-list]')!;
+    if (list.hasAttribute('data-loaded')) return;
+    const chapter = (await load()).find((c) => c.number === d.dataset.chapter);
+    if (!chapter || list.hasAttribute('data-loaded')) return;
+    list.replaceChildren(...chapter.sections.map(navItem));
+    list.setAttribute('data-loaded', '');
+  }
+
+  function navItem(s: NavSection) {
+    const li = document.createElement('li');
+    li.dataset.section = s.n;
+    const a = document.createElement(s.a ? 'a' : 'span');
+    a.className = s.a ? 'nav-link' : 'nav-link is-missing';
+    if (a instanceof HTMLAnchorElement) a.href = `${base}/${act}/${s.n}/`;
+    const serial = document.createElement('span');
+    serial.className = 'nav-serial';
+    serial.textContent = `धारा ${s.n}`;
+    const title = document.createElement('span');
+    title.className = 'nav-title';
+    title.textContent = s.t;
+    a.append(serial, title);
+    li.append(a);
+    return li;
+  }
+
+  async function applyFilters() {
+    const q = query.trim().toLowerCase();
+    const filtering = q !== '';
+    if (filtering) {
+      savedOpen ??= new Map(chapters.map((d) => [d, d.open]));
+      await Promise.all(chapters.map(ensureLoaded));
+    }
+    let visible = 0;
+    for (const d of chapters) {
+      let chapterVisible = 0;
+      d.querySelectorAll<HTMLElement>('li[data-section]').forEach((li) => {
+        // A bare number matches the section number exactly ("17" finds धारा 17, not 117 or 170).
+        const show = !q || (/^\d+[a-z]?$/.test(q) ? li.dataset.section!.toLowerCase() === q : (li.textContent ?? '').toLowerCase().includes(q));
+        li.hidden = !show;
+        if (show) chapterVisible++;
+      });
+      d.hidden = filtering && chapterVisible === 0;
+      if (filtering && chapterVisible > 0) d.open = true;
+      visible += chapterVisible;
+    }
+    noResults.hidden = !filtering || visible > 0;
+    if (!filtering && savedOpen) {
+      for (const [d, open] of savedOpen) d.open = open;
+      savedOpen = null;
+    }
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  for (const filter of filters) {
+    filter.addEventListener('input', () => {
+      query = filter.value;
+      for (const other of filters) if (other !== filter) other.value = query;
+      revealNav();
+      clearTimeout(timer);
+      timer = setTimeout(() => void applyFilters(), 120);
+    });
+    filter.addEventListener('focus', revealNav);
+    filter.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        query = '';
+        for (const f of filters) f.value = '';
+        void applyFilters();
+        filter.blur();
+      } else if (e.key === 'Enter') {
+        rail.querySelector<HTMLAnchorElement>('li[data-section]:not([hidden]) a.nav-link')?.click();
+      }
+    });
+  }
+
+  // Keep the current section in view inside the rail without scrolling the page.
+  const current = rail.querySelector<HTMLElement>('.nav-link.is-current');
+  if (current) {
+    const offset = current.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+    rail.scrollTop += offset - rail.clientHeight / 2 + current.offsetHeight / 2;
+  }
+}

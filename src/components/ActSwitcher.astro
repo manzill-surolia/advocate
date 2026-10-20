@@ -1,0 +1,34 @@
+---
+// Compliance's RegulationSwitcher: the act title as a dropdown of both acts.
+import { actList, acts, listedCount, overviewPath, type ActId } from '../lib/data';
+import { href } from '../lib/url';
+
+interface Props {
+  current: ActId;
+  /** "topbar": compact title in the header. "hero": the page's h1. */
+  variant: 'topbar' | 'hero';
+}
+
+const { current, variant } = Astro.props;
+const act = acts[current];
+---
+
+<details class={`act-menu act-menu--${variant}`} data-dismissible>
+  <summary aria-label={`${act.name_hi}: कानून बदलें`}>
+    {variant === 'hero' ? <h1>{act.name_hi}</h1> : <span class="act-title">{act.name_hi}</span>}
+    <svg class="caret" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+    </svg>
+  </summary>
+  <div class="menu" role="menu">
+    <div class="menu-label">कानून</div>
+    {
+      actList.map((a) => (
+        <a href={href(overviewPath(a.id))} role="menuitem" aria-current={a.id === current ? 'true' : undefined}>
+          <span>{a.name_hi}</span>
+          <span class="menu-meta">{listedCount(a)}</span>
+        </a>
+      ))
+    }
+  </div>
+</details>
