@@ -5,19 +5,40 @@ import mappingCsv from '../../content/mapping/bnss-crpc.csv?raw';
 export type ActId = 'bnss' | 'crpc';
 
 export interface Section {
+  /** Id used in URLs and the mapping: "173", or "41A" for a lettered CrPC section. */
   number: string;
+  /** How the Act prints a lettered number ("41क"); absent when it equals `number`. */
+  label?: string;
   chapter: string;
   title_hi: string;
   text_hi: string[];
-  source?: { label: string; url?: string };
+  /** Tables printed in the section (BNSS 359, CrPC 320), each placed before paragraph `at`. */
+  tables?: LawTable[];
+  /** Amendment footnotes printed under the section (CrPC). */
+  footnotes?: string[];
+  /** A caution shown above the text, e.g. wording that predates a later amendment. */
+  note_hi?: string;
+  source?: { label: string; url?: string; pdf_pages?: number[]; gazette_pages?: number[] };
   sample?: boolean;
   verified: boolean;
+  /** Words where the two OCR readings differ, for proofreading (not shown on the site). */
+  flags?: string[];
+}
+
+export interface LawTable {
+  at: number;
+  caption: string;
+  /** Column heads; the Act numbers the columns 1, 2, 3 under them. */
+  head: string[];
+  rows: string[][];
 }
 
 export interface Chapter {
   number: string;
   title_hi: string;
   sections: string[];
+  /** Lettered sub-parts of a chapter ("क—समन"), each starting at a section. */
+  parts?: { title_hi: string; from: string }[];
 }
 
 export interface Act {
@@ -125,3 +146,13 @@ export function sectionPages(): SectionPage[] {
 
 /** True while any section still holds placeholder text; such builds stay out of search engines. */
 export const hasSample = actList.some((act) => [...act.sections.values()].some((s) => s.sample));
+
+const LETTERS = 'कखगघङचछजझञटठ';
+
+/** "41A" → "41क": the number as the Act prints it. */
+export function hindiNumber(id: string): string {
+  return id.replace(/[A-L]/g, (ch) => LETTERS[ch.charCodeAt(0) - 65]!);
+}
+
+/** A section's printed number, whether or not its text is uploaded. */
+export const labelOf = (act: ActId, id: string) => acts[act].sections.get(id)?.label ?? hindiNumber(id);

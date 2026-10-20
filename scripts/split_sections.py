@@ -1,0 +1,788 @@
+"""Split the OCR'd pages of an Act into one JSON file per section, for the website.
+
+Reads extracted/<act>/pages/page-NNN.json (from scripts/ocr_pages.py) and writes
+content/<act>/sections/<number>.json and content/<act>/chapters.json. Nothing is
+invented: a section that can't be found is reported, not filled in.
+
+BNSS (Gazette layout): a section starts with a line "N." (or ". " when OCR lost the number,
+which the expected sequence then fills in); its title is the margin heading printed at the
+same height. Chapters are "अध्याय N" followed by the centred chapter title.
+
+CrPC (one column): a section starts with "N. शीर्षक—(1) …", the title being the bold text
+before the em dash. Lettered sections ("41क") get a Latin id ("41A") to match the BNSS ↔
+CrPC mapping, with the Hindi label kept for display. Footnotes (the amending Acts, below
+the rule at the foot of the page) are attached to the section they appear with.
+
+Every section gets "flags": the words where the second OCR reading (Tesseract's other Hindi
+model) differs from the first, for proofreading. "verified" stays false until a person has
+checked the section against the PDF.
+
+Usage: python3 scripts/split_sections.py bnss|crpc
+"""
+
+import difflib
+import json
+import re
+import sys
+from pathlib import Path
+
+from ocr_pages import pdf_text_layer
+
+ACTS = {
+    "bnss": {
+        "pages": range(1, 222),
+        "pdf": "source/bnss/H2023-46.pdf",
+        "label": "भारतीय नागरिक सुरक्षा संहिता, 2023 (2023 का 46) — राजपत्र का हिंदी पाठ, BPRD",
+        "url": "https://bprd.mha.gov.in/page/new_criminal_laws",
+        "last": 531,
+        # Gazette page numbers run on from the Hindi Gazette issue: PDF page 1 is page 155.
+        "page_offset": 154,
+    },
+    "crpc": {
+        "pages": range(1, 137),
+        "pdf": "source/crpc/crpc_1973_in_hindi.pdf",
+        "label": "दंड प्रक्रिया संहिता, 1973 (1974 का 2) — हिंदी पाठ, CRPF (गृह मंत्रालय)",
+        "url": "https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf",
+        "last": 484,
+        "page_offset": 0,
+    },
+}
+
+LETTERS = "कखगघङचछजझञटठ"  # 41क = 41A, 105ठ = 105L
+# The number can be lost in OCR; an inserted chapter is bracketed and footnoted ("! [अध्याय 21क").
+CHAPTER = re.compile(r"^[\s\[!'’‘*|]{0,6}अध्याय\s*(\d+\s?[क-ह]?)?\s*[\]!'’*|]{0,3}$")
+MARKER = re.compile(r"^(\(\s*(\d+[क-ह]?|[क-ह]{1,2}|[ivxl]+)\s*\)|परंतु|परन्तु|स्पष्टीकरण|दृष्टांत|उदाहरण)")
+CITATION = re.compile(r"^\d{4}\s+का\s+\d+$")  # margin note "2023 का 45": an Act cited in the text
+# A chapter's lettered sub-part, a short centred line: "क-समन", "ख—गिरफ्तारी का वारंट".
+PART = re.compile(r"^([क-ह])\s*[-—–.]+\s*(\S.{0,60})$")
+
+
+def part_title(line: dict) -> str | None:
+    match = PART.match(line["text"].strip())
+    # The fifth part is ङ, which OCR reads as ड (a twelfth part would be needed for ड).
+    return f"{match[1].replace('ड', 'ङ')}—{match[2].strip()}" if match and line["x"] > 180 else None
+END_PUNCT = ("।", ":", ";", "—", ":—", ",—")
+
+# Clause markers: (1), (2) … sub-sections; (क), (ख) … clauses; (i), (ii) … sub-clauses.
+CLAUSE_LETTERS = "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह"
+ROMANS = "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx".split()
+# "(४ " with its ")" lost is a marker too.
+LINE_MARKER = re.compile(r"^\(\s*([^()\s]{0,5})\s*\)|^\(([०-९]{1,2})(?=\s)")
+# Numbers the OCR can misread unnoticed: a danda or Devanagari digit inside a number ("धारा 4।"
+# for 111, "487।" for 1871, "उपधारा (६)"), or a sub-section "(0)". The Gazette prints numbers in
+# Latin digits and a danda after a space.
+SUSPECT_NUMBER = re.compile(r"[0-9]+[।|][0-9]*|[०-९]+|\(0\)")
+
+
+def marker_kind(token: str) -> tuple[str, int] | None:
+    if re.fullmatch(r"[0-9]{1,2}", token):
+        return "1", int(token)
+    if token in ROMANS:
+        return "i", ROMANS.index(token) + 1
+    if len(token) == 1 and token in CLAUSE_LETTERS:
+        return "क", CLAUSE_LETTERS.index(token) + 1
+    return None
+
+
+def marker_text(kind: tuple[str, int]) -> str:
+    return str(kind[1]) if kind[0] == "1" else ROMANS[kind[1] - 1] if kind[0] == "i" else CLAUSE_LETTERS[kind[1] - 1]
+
+
+def fix_markers(lines: list[dict], number: str) -> list[str]:
+    """Check the clause markers that start lines ("(क) (i) …" starts with two) against their
+    sequence, and repair the ones the OCR misread: "(पं)" for (ii), "(ं)" for (i), "(को)" for (क),
+    "(ड)" for (ङ) after (घ). A marker that is no marker is read as the one just before the next
+    marker; failing that, as the next in the current list, unless the next marker continues
+    that list. Each repair is reported."""
+    notes = []
+    found = []  # (line, start, end, token) for each marker at the start of a line
+    for line in lines:
+        text = line["text"].strip()
+        pos = 0
+        while (m := LINE_MARKER.match(text[pos:])) and len(found) < 10_000:
+            found.append((line, pos, pos + m.end(), (m[1] or m[2]).replace("]", "")))
+            pos += m.end()
+            pos += len(text[pos:]) - len(text[pos:].lstrip())
+    last = {"1": 0, "क": 0, "i": 0}
+    current = None
+    for j, (line, a, b, token) in enumerate(found):
+        if re.fullmatch(r"[0-9]{1,2}[क-ह]|[क-ह]{2}", token):
+            continue  # an inserted sub-section or clause ("(1ख)", "(खक)"): outside the sequence
+        kind = marker_kind(token)
+        expected = [(t, last[t] + 1) for t in ("1", "क", "i")]
+        if kind == ("क", CLAUSE_LETTERS.index("ड") + 1) and ("क", CLAUSE_LETTERS.index("ङ") + 1) in expected:
+            kind = ("क", CLAUSE_LETTERS.index("ङ") + 1)
+        elif kind is None:
+            after = next((k for *_, t in found[j + 1:] if (k := marker_kind(t))), None)
+            guess = [e for e in expected if after == (e[0], e[1] + 1)]
+            if not guess and current and (after is None or after[0] != current or after[1] > last[current] + 1):
+                guess = [(current, last[current] + 1)]
+            if not guess:
+                notes.append(f"धारा {number}: clause marker \"({token})\" not understood: {line['text'][:50]}")
+                continue
+            kind = guess[0]
+        if marker_text(kind) != token:
+            notes.append(f"धारा {number}: clause marker \"({token})\" read as ({marker_text(kind)}) — fixed")
+        text = line["text"].strip()
+        if text[a:b].strip() != f"({marker_text(kind)})":
+            line["text"] = text[:a] + f"({marker_text(kind)})" + " " * (text[b - 1:b] != ")") + text[b:]
+            # Later markers on this line have moved: re-read their positions.
+            shift = len(line["text"]) - len(text)
+            found[j + 1:] = [(l, a2 + shift, b2 + shift, t) if l is line else (l, a2, b2, t) for l, a2, b2, t in found[j + 1:]]
+        last[kind[0]] = kind[1]
+        if kind[0] == "1":
+            last["क"] = last["i"] = 0
+        elif kind[0] == "क":
+            last["i"] = 0
+        current = kind[0]
+    return notes
+
+
+# Recurring OCR slips the two readings share, fixed everywhere.
+WORD_FIXES = {"प्रारभिक": "प्रारंभिक", "सं ०": "सं०", "दूद": "द्द", "रदद": "रद्द", "नि: शुल्क": "नि:शुल्क",
+              # The PDFs print षड्यंत्र with a visible halant; OCR reads its ड as ड़.
+              "षड़्यंत्र": "षड्यंत्र", "षड़यंत्र": "षड्यंत्र", "तात््विक": "तात्त्विक", "किन््तहीं": "किन्हीं", "किन्तहीं": "किन्हीं",
+              # "दृ" read as "इ" ("इृष्टांत" is no word: इ never takes a vowel sign).
+              "इृ": "दृ", "इष्टांत": "दृष्टांत", "इष्टात": "दृष्टांत",
+              "अभिन्रास": "अभित्रास", "पश्चातवर्ती": "पश्चात्वर्ती", "अभिवाकू": "अभिवाक्",
+              # The CrPC font's "र्माने": "जुर्माने का" is read "जुर्मानि" or "जुमनि".
+              "जुर्मानि": "जुर्माने", "जुमनि": "जुर्माने",
+              "रजिस्ट्री कृत": "रजिस्ट्रीकृत", "रजिस्ट्री करण": "रजिस्ट्रीकरण", "वस्तुं": "वस्तु", "समपह्त": "समपहृत", "सद्धाव": "सद्भाव", "तदूनुसार": "तद्नुसार",
+              # The CrPC PDF doubles the व of वक्ता ("अधिववक्ता", in its own text layer too).
+              "ववक्त": "वक्त", "विनिश्वय": "विनिश्चय", "अधिनिर्णीति": "अधिनिर्णीत", "स्वी कार": "स्वीकार",
+              "स्वी कृ": "स्वीकृ", "समपहत": "समपहृत", "यधा": "यथा",
+              "चिहिनत": "चिह्नित", "चिहन": "चिह्न", "अभिन्रस्त": "अभित्रस्त", "विर्द्ध": "विरुद्ध",
+              # Headings, which have no second reading: margin headings (BNSS), chapter titles.
+              "प्रारंक्िक": "प्रारंभिक", "तल्नाशी": "तलाशी", "तल्लाशी": "तलाशी", "सपत्ति": "संपत्ति",
+              "जाचों": "जांचों", "मामल्रों": "मामलों", "नयूसेंस": "न्यूसेंस", "अधनीस्थ": "अधीनस्थ",
+              "मजिस्ट्रैट": "मजिस्ट्रेट"}
+# The visarga (ः) is printed like a colon and read as ":", sometimes as both ("पूर्णतः:").
+VISARGA = re.compile("(?<=[ऀ-ॿ])ः?:ः?")
+
+# CrPC sections whose wording in this (about 2016) edition may predate the Criminal Law
+# (Amendment) Act, 2018: those it is known to have changed, plus any section citing the IPC
+# rape provisions (section 376 and its sub-sections), whose lists that Act extended.
+AMENDED_2018 = {"154", "173", "309", "374", "438", "439"}
+NOTE_2018 = ("यह पाठ लगभग 2016 के संस्करण से है। दंड विधि (संशोधन) अधिनियम, 2018 ने इस धारा में "
+             "परिवर्तन किया हो सकता है; 30 जून 2024 को प्रभावी पाठ के लिए अद्यतन आधिकारिक संस्करण देखें।")
+NOTE_2019 = ("यह पाठ 2019 से पहले का है, जब यह संहिता जम्मू-कश्मीर पर लागू नहीं थी; जम्मू-कश्मीर पुनर्गठन "
+             "अधिनियम, 2019 के बाद इसका विस्तार बदल गया।")
+
+
+def clean(text: str) -> str:
+    for wrong, right in WORD_FIXES.items():
+        text = text.replace(wrong, right)
+    # Sequences no Hindi word contains, left by OCR: a double halant, where a letter printed
+    # with a visible halant is also read twice ("किनन््हीं", "पन््द्रह"), a halant after a vowel
+    # sign ("अवरु्द्ध"), two vowel signs on one letter ("अभिगूृहीत").
+    text = re.sub("([\u0915-\u0939])\\1\u094d\u094d", "\\1\u094d", text)
+    text = re.sub("\u094d{2,}", "\u094d", text)
+    text = re.sub("([\u093e-\u094c])\u094d", r"\1", text)
+    text = text.replace("\u0942\u0943", "\u0943")
+    # A colon inside a word or after a bare letter is the visarga ("पुन:", "अंशत:", "दु:साहसिक");
+    # after a vowel sign or halant it is a colon ("है:", "अर्थात्:—").
+    text = VISARGA.sub(lambda m: "\u0903" if "\u0903" in m[0] or re.match("[\u0915-\u0939\u093c]", text[m.start() - 1])
+                       or re.match("[\u0900-\u097f]", text[m.end():m.end() + 1]) else m[0], text)
+    text = re.sub(r"\((\w{1,4})\]\)", r"(\1)", text)  # "(1])" → "(1)"
+    text = re.sub("इल[ल्र]+ैक्ट्रानिक", "इलैक्ट्रानिक", text)  # "इललैक्ट्रानिक", "इलरैक्ट्रानिक"
+    text = re.sub("प्रथमद्?ष्ट्या", "प्रथमदृष्ट्या", text)  # the "दृ" of प्रथमदृष्ट्या lost
+    text = re.sub("प्रथमदृष्ट[\u094dय\u093c]+ा", "प्रथमदृष्ट्या", text)  # CrPC: "प्रथमदृष्टय़ा", as षडय़ंत्र
+    # षड्यंत्र: the CrPC typeface prints it "षडय़ंत्र", read as "षडयंत्र", "षडयुंत्र", "षडयृंत्र".
+    text = re.sub("षडय\u093c?[\u0941\u0943]?ंत्र", "षड्यंत्र", text)
+    text = text.replace("अन्तर्ग्स्त", "अन्तर्ग्रस्त")
+    text = text.replace("दृव", "द्व")  # "दृवारा": no word has दृ before व
+    text = re.sub("(?<![\u0900-\u097f])हए(?![\u0900-\u097f])", "हुए", text)
+    text = re.sub("शर्ते(?![\u0900-\u097f])", "शर्तें", text)  # the CrPC's bindu, small in its type
+    # "धारा 41। की": a "1" OCR read as "।" next to digits put back from the PDF (CrPC).
+    text = re.sub("(?<=[0-9])।(?=\\s?(?:के|की|का|और|से|या|में|तक)(?![\u0900-\u097f]))", "", text)
+    # Words broken before their क्ष: "परी क्षा", "निरी क्षण", "पुनरी क्षण" (but "की क्षति" is two words).
+    text = re.sub("(परी|प्रती|समी|निरी|पुनरी) (क्ष)", r"\1\2", text)
+    # The CrPC font's "रद्द" read as "रह": "रद्द कर देगा", "रद्द करना" (but "रह गया", "रह चुका").
+    text = re.sub("(?<![\u0900-\u097f])रह(?= कर (?:देगा|सकता|सकेगा|दिया)| करना| किया)", "रद्द", text)
+    # A stray "$" is never part of the Hindi text (BNSS §1 prints a broken glyph "ps" there).
+    return re.sub(r"[0-9]*\$", "", text)
+
+
+def latin_id(number: str) -> str:
+    """'41क' → '41A', '105ठ' → '105L', '173' → '173'."""
+    base, letters = re.match(r"(\d+)(.*)", number.replace("ड", "ङ")).groups()
+    return base + "".join(chr(ord("A") + LETTERS.index(ch)) for ch in letters if ch in LETTERS)
+
+
+def load_pages(act: str) -> list[dict]:
+    pages = []
+    for page in ACTS[act]["pages"]:
+        path = Path(f"extracted/{act}/pages/page-{page:03d}.json")
+        if path.exists():
+            pages.append(json.loads(path.read_text(encoding="utf-8")))
+    return pages
+
+
+# --- tables ----------------------------------------------------------------------
+
+TABLE_MARK = "\u2063"  # starts the stand-in line for a table in a section's lines
+
+
+def load_tables(act: str) -> list[dict]:
+    """The tables scripts/ocr_tables.py rebuilt, column by column."""
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(f"extracted/{act}/tables").glob("*.json"))]
+
+
+def table_line(tables: list[dict], placed: set[int], page_no: int, line: dict) -> dict | bool | None:
+    """For a body line where a table is printed: the first such line becomes the table's stand-in,
+    the rest are dropped (False). None for a line outside every table."""
+    for k, table in enumerate(tables):
+        for page, top, _rows, bottom in table["parts"]:
+            if page == page_no and top <= line["y"] < bottom:
+                if k in placed:
+                    return False
+                placed.add(k)
+                return dict(line, text=f"{TABLE_MARK}{k}")
+    return None
+
+
+def place_tables(paras: list[str], tables: list[dict]) -> tuple[list[str], list[dict]]:
+    """Take the tables' stand-ins out of the paragraphs; each table is placed before paragraph `at`."""
+    text, placed = [], []
+    for para in paras:
+        if para.startswith(TABLE_MARK):
+            table = tables[int(para[1:])]
+            placed.append({"at": len(text), "caption": table["caption"], "head": table["head"], "rows": table["rows"]})
+        else:
+            text.append(para)
+    return text, placed
+
+
+def table_cell(text: str) -> str:
+    text = clean(text)
+    text = re.sub(r"\s*\.{2,}\s*|(?<=,)\.+", " ", text)   # specks in the ruled columns: "घाटवाल,... आदि"
+    text = text.replace("|", "।")
+    text = re.sub(r"(?<=[\u0900-\u097f])- (?=[\u0900-\u097f])", "-", text)  # "गृह- अतिचार" across a line end
+    return re.sub(r"\s+", " ", text).strip()
+
+
+# --- paragraphs ----------------------------------------------------------------
+
+def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str]:
+    """Join wrapped lines into paragraphs.
+
+    A paragraph starts at a sub-section, clause or proviso marker; at a line that is
+    indented after a line ending a sentence; or at a line that moves back out to the left
+    of the current paragraph's continuation lines ("और उसका सार ..." after a list of clauses).
+    The Gazette (BNSS) sets clauses with a hanging indent, so a line back at the margin after a
+    one-line clause is new text; the CrPC wraps clauses to the margin (hanging=False), so there
+    it is new text only after a line that ends a clause."""
+    out: list[list[str]] = []
+    cont_x = first_x = None
+    for line in lines:
+        text, x = line["text"].strip(), line["x"]
+        prev = out[-1][-1] if out else ""
+        new = (
+            not out
+            or text.startswith(TABLE_MARK) or prev.startswith(TABLE_MARK)
+            or MARKER.match(text)
+            or (cont_x is not None and x < cont_x - 8)
+            # A one-line clause, then text back at the left edge (more than one indent step).
+            or (cont_x is None and first_x is not None and x < first_x - 30 and (hanging or prev.endswith(END_PUNCT)))
+            or (x > left + 12 and prev.endswith(END_PUNCT) and (cont_x is None or cont_x < left + 8))
+        )
+        if new:
+            out.append([text])
+            cont_x, first_x = None, x
+        else:
+            out[-1].append(text)
+            cont_x = x if cont_x is None else min(cont_x, x)
+    joined = []
+    for para in out:
+        text = ""
+        for part in para:
+            text = text[:-1] + part if text.endswith("-") and not text.endswith(" -") else (text + " " + part if text else part)
+        joined.append(re.sub(r"\s+", " ", text).strip())
+    return [p for p in joined if p]
+
+
+# --- second-reading flags -------------------------------------------------------
+
+def has_letters(token: str) -> bool:
+    return bool(re.search(r"[ऀ-ॣ०-ॿ]", token)) and not re.fullmatch(r"[\d\W]+", token)
+
+
+def number_flags(page: dict) -> dict[int, list[str]]:
+    """Body lines with a number that may be misread (SUSPECT_NUMBER), for checking in the PDF."""
+    flags: dict[int, list[str]] = {}
+    for i, line in enumerate(page["body"]):
+        text = LINE_MARKER.sub("", line["text"].strip())  # clause markers are checked by sequence
+        for m in SUSPECT_NUMBER.finditer(text):
+            flags.setdefault(i, []).append(f"अंक जांचें ({m[0]}): {line['text']}")
+    return flags
+
+
+def page_flags(page: dict) -> dict[int, list[str]]:
+    """Words where the second reading differs from the first, keyed by body-line index."""
+    if not page.get("b"):
+        return {}
+    a = [(i, tok) for i, line in enumerate(page["body"]) for tok in clean(line["text"]).split()]
+    b = clean(page["b"]).split()
+    flags: dict[int, list[str]] = {}
+    matcher = difflib.SequenceMatcher(a=[t for _, t in a], b=b, autojunk=False)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal" or i1 == i2:
+            continue
+        words = [t for _, t in a[i1:i2]]
+        other = b[j1:j2]
+        if not any(has_letters(w) for w in words + other):
+            continue  # numbers and punctuation: handled by the number repair / text layer
+        if all(len(re.sub(r"\W", "", w)) <= 2 for w in words + other):
+            continue  # one-letter clause markers and fragments: too short to judge out of context
+        line = page["body"][a[i1][0]]
+        # "@page:y" locates the line, so a reviewer can see it in the PDF.
+        flags.setdefault(a[i1][0], []).append(f"{' '.join(words)} ⟷ {' '.join(other) or '∅'} @{page['page']}:{line['y']}")
+    return flags
+
+
+# --- BNSS -------------------------------------------------------------------------
+
+BNSS_START = re.compile(r"^(\d{0,3})\s*\.\s*(.*)$")
+
+def margin_blocks(page: dict) -> list[tuple[float, str]]:
+    """Margin headings on a Gazette page as (top y, text), citations left out."""
+    blocks: list[list[dict]] = []
+    for side in ("left", "right"):
+        prev = None
+        for line in sorted(page.get(side, []), key=lambda l: l["y"]):
+            if CITATION.match(line["text"]):
+                prev = None
+                continue
+            # A heading ends with "।"; the next one can follow with no more space than a line's.
+            if prev is None or line["y"] - (prev["y"] + prev["h"]) > 9 or re.search(r"[।|]\s*$", prev["text"]):
+                blocks.append([line])
+            else:
+                blocks[-1].append(line)
+            prev = line
+    return [(b[0]["y"], re.sub(r"\s+", " ", " ".join(l["text"] for l in b)).strip()) for b in blocks]
+
+
+def heading_title(text: str) -> str:
+    return re.sub(r"\s*[।|.]\s*$", "", text).strip()
+
+
+def margin_title(text: str) -> str:
+    """A margin heading: specks in the narrow margin column are read as dots ("परिवाद .... वाले")."""
+    return heading_title(re.sub(r"\s+", " ", re.sub(r"(?<![0-9])[._]+(?![0-9])", " ", text)))
+
+
+def split_bnss(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
+    cfg = ACTS["bnss"]
+    problems: list[str] = []
+    sections: list[dict] = []
+    chapters: list[dict] = []
+    expected = 1
+    current = None
+    pending_chapter = None  # chapter number seen, title lines still being collected
+    # Every line that looks like a section start ("173. …", indented), in order, so a start whose
+    # printed number was misread ("45." for 115, "247." for 241, "." for 111) can be placed by
+    # the start after it.
+    starts = [(pi, i, m[1]) for pi, page in enumerate(pages) for i, line in enumerate(page["body"])
+              if line["x"] > 140 and (m := BNSS_START.match(line["text"].strip()))]
+    after = {(pi, i): starts[k + 1][2] if k + 1 < len(starts) else "" for k, (pi, i, _) in enumerate(starts)}
+
+    tables = load_tables("bnss")
+    placed: set[int] = set()
+
+    for pi, page in enumerate(pages):
+        flags = page_flags(page)
+        for i, extra in number_flags(page).items():
+            flags.setdefault(i, []).extend(extra)
+        headings = margin_blocks(page)
+        lines = page["body"]
+        for i, line in enumerate(lines):
+            slot = table_line(tables, placed, page["page"], line)
+            if slot is not None:
+                if slot and current is not None:
+                    current["lines"].append(slot)
+                continue
+            text = line["text"].strip()
+            chap = CHAPTER.match(text)
+            if chap:
+                # The Act's chapters run 1 to 39 with no inserted ones; the printed number is
+                # sometimes misread ("7" for 11) or lost.
+                number = str(int(chapters[-1]["number"]) + 1) if chapters else "1"
+                if chap[1] and chap[1] != number:
+                    problems.append(f"अध्याय {number}: printed number read as \"{chap[1]}\" (page {page['page']}) — fixed")
+                pending_chapter = {"number": number, "title_hi": "", "sections": []}
+                chapters.append(pending_chapter)
+                current = None
+                continue
+            start = BNSS_START.match(text) if line["x"] > 140 else None
+            number = None
+            if start:
+                n = int(start[1]) if start[1] else None
+                if n != expected and after[(pi, i)] == str(expected + 1):
+                    number = expected  # the next start is expected + 1: this one's number was misread
+                    problems.append(f"धारा {expected}: printed number read as \"{start[1]}.\", placed by the next "
+                                    f"section (page {page['page']}) — fixed")
+                elif n is not None and expected <= n <= expected + 10:
+                    # Within a few of the expected number: one missed start must not make every
+                    # later section unreachable.
+                    number = n
+            part = part_title(line) if number is None else None
+            if part and chapters:
+                chapters[-1].setdefault("parts", []).append({"title_hi": part, "from": str(expected)})
+                continue
+            if number is None and pending_chapter is not None and not pending_chapter["sections"]:
+                # Every line between "अध्याय N" and its first section is the chapter's title.
+                if not MARKER.match(text):
+                    pending_chapter["title_hi"] = (pending_chapter["title_hi"] + " " + text).strip()
+                    continue
+            if number is not None:
+                for missing in range(expected, number):
+                    problems.append(f"धारा {missing} not found (before page {page['page']})")
+                title = min(headings, key=lambda h: abs(h[0] - line["y"]), default=(None, ""))
+                found_title = title[1] if title[0] is not None and abs(title[0] - line["y"]) < 12 else ""
+                if not found_title:
+                    problems.append(f"धारा {number}: no margin heading (page {page['page']})")
+                current = {
+                    "number": str(number),
+                    "chapter": chapters[-1]["number"] if chapters else "",
+                    "title_hi": margin_title(found_title),
+                    "lines": [dict(line, text=start[2])],
+                    "pages": [page["page"]],
+                    "flags": list(flags.get(i, [])),
+                }
+                sections.append(current)
+                if chapters:
+                    chapters[-1]["sections"].append(str(number))
+                expected = number + 1
+                continue
+            if current is not None:
+                current["lines"].append(line)
+                if page["page"] not in current["pages"]:
+                    current["pages"].append(page["page"])
+                current["flags"] += flags.get(i, [])
+
+    for n in range(expected, cfg["last"] + 1):
+        problems.append(f"धारा {n} not found (end of text)")
+    lefts = sorted(round(l["x"]) for s in sections for l in s["lines"])
+    left = lefts[len(lefts) // 4] if lefts else 128
+    for s in sections:
+        problems += fix_markers(s["lines"], s["number"])
+        # The Gazette text has no square brackets: one after a number is OCR noise ("धारा 311]").
+        text_hi, s["tables"] = place_tables(paragraphs(s.pop("lines"), left), tables)
+        s["text_hi"] = [re.sub(r"(?<=[0-9])\]", "", t) for t in text_hi]
+    for c in chapters:
+        c["title_hi"] = clean(heading_title(c["title_hi"]))
+    return sections, chapters, problems
+
+
+# --- CrPC -------------------------------------------------------------------------
+
+# "154. शीर्षक—(1) …", "[41क. …" for an inserted section (the dot is sometimes lost in OCR).
+# "ड" is how the OCR reads the letter ङ in "105ङ".
+CRPC_START = re.compile(r"^\W{0,3}\[?\s*(\d{1,3}[क-ठड]{0,2})\s*[.,]*\s+(\S.*)$")
+LAYER_MARKER = re.compile(r"\((?:[ivxl]+|[0-9]{1,2}[क-ह]?|[क-ह]{1,2})\)")
+# A bracketed token in an OCR line that may be a marker: "(1)", "(क)", "(ii)", and the misread
+# ones "()", "(!)", "(])", "(ए)".
+OCR_MARKER = re.compile(r"\([^()\s]{0,5}\)")
+
+
+def layer_markers(page_no: int) -> list[tuple[float, float, str]]:
+    """Clause and sub-section markers in the CrPC PDF's own text layer, which has them right where
+    OCR misreads the small type ("(ए)" for "(i)", "()" for "(1)"): (x, y, marker), in reading order."""
+    out = []
+    for w in pdf_text_layer(Path(ACTS["crpc"]["pdf"]), page_no):
+        for m in LAYER_MARKER.finditer(w.text):
+            out.append((w.x0, w.y0, m[0]))
+    return out
+
+
+def take_layer_markers(line: dict, markers: list[tuple[float, float, str]]) -> None:
+    """Replace the bracketed tokens of a line by the text layer's markers on the same line, when
+    there are as many of each: they are the same markers, in the same order."""
+    ocr = list(OCR_MARKER.finditer(line["text"]))
+    if not ocr:
+        return
+    layer = [mk for x, y, mk in sorted(markers) if abs(y - line["y"]) < 6]
+    if len(layer) != len(ocr):
+        return
+    text = line["text"]
+    for m, marker in reversed(list(zip(ocr, layer))):
+        text = text[:m.start()] + marker + text[m.end():]
+    line["text"] = text
+
+
+# The dash that ends a section's heading; OCR sometimes reads it as a hyphen ("सकेंगे-(1)").
+HEAD_DASH = re.compile(r"—|-(?=\s*[(‘'\"])")
+
+
+# Where a number is, in an OCR line whose digits did not line up with the PDF's: a run of digits,
+# with a lost "1" read as "।" or "]" inside it ("87।" for 1871), or a lone "।" / "]" standing
+# for a number ("धारा । या धारा 3" for "धारा 11 या धारा 13"), or nothing where a number was
+# ("1872 (1872 का 1)" read "872 (872 का )", "स्पष्टीकरण 1—" read "स्पष्टीकरण —").
+DIGIT_SLOT = re.compile(r"[0-9#][0-9।|\]#]*|(?<=\s)[।|\]](?=[\s,;])|(?<=का )(?=\))|(?<=स्पष्टीकरण )(?=—)")
+
+
+def restore_digits(text: str, digits: list[str]) -> str | None:
+    """Put the PDF text layer's numbers into the line, one per slot, when the slots match them:
+    as many slots as numbers, and the digits OCR did read in each slot found, in order, in its
+    number ("3" in 13, "87" in 1871)."""
+    slots = list(DIGIT_SLOT.finditer(text))
+    if len(slots) != len(digits):
+        return None
+    for slot, number in zip(slots, digits):
+        read = re.sub(r"[^0-9]", "", slot[0])
+        if not re.search(".*".join(map(re.escape, read)), number):
+            return None
+    for slot, number in reversed(list(zip(slots, digits))):
+        text = text[:slot.start()] + number + text[slot.end():]
+    return text
+
+
+def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
+    problems: list[str] = []
+    sections: list[dict] = []
+    chapters: list[dict] = []
+    current = None
+    pending_chapter = None
+    last_base = 0
+
+    def body_of(page: dict) -> list[dict]:
+        # Below the footnote rule: footnotes. Above 52pt: the running page number.
+        foot_y = page.get("footnote_y")
+        return [l for l in page["body"] if l["y"] >= 52 and (foot_y is None or l["y"] < foot_y - 2)]
+
+    def looks_like_start(body: list[dict], k: int) -> re.Match | None:
+        line = body[k]
+        start = CRPC_START.match(line["text"].strip())
+        if start and line["x"] > 80 and HEAD_DASH.search(" ".join(l["text"] for l in body[k:k + 3])):
+            return start
+        return None
+
+    tables = load_tables("crpc")
+    placed: set[int] = set()
+
+    # Every line that looks like a section start, in order, so one whose number lost a digit
+    # ("6." for 116) can be placed by the start after it.
+    starts = [(page["page"], id(line), m[1]) for page in pages for body in [body_of(page)]
+              for k, line in enumerate(body) if (m := looks_like_start(body, k))]
+    after = {(page_no, line_id): starts[k + 1][2] if k + 1 < len(starts) else ""
+             for k, (page_no, line_id, _) in enumerate(starts)}
+
+    for page in pages:
+        flags = page_flags(page)
+        foot_y = page.get("footnote_y")
+        body = body_of(page)
+        markers = layer_markers(page["page"])
+        for line in body:
+            take_layer_markers(line, markers)
+        owners: list[tuple[float, dict]] = []  # (y, section) of each body line on the page
+        notes = [l for l in page["body"] if foot_y is not None and l["y"] >= foot_y - 2]
+        for k, line in enumerate(body):
+            i = page["body"].index(line)
+            slot = table_line(tables, placed, page["page"], line)
+            if slot is not None:
+                if slot and current is not None:
+                    current["lines"].append(slot)
+                continue
+            text = line["text"].strip()
+            chap = CHAPTER.match(text)
+            if chap and chap[1]:
+                pending_chapter = {"number": chap[1].replace(" ", ""), "title_hi": "", "sections": []}
+                chapters.append(pending_chapter)
+                current = None
+                continue
+            start = looks_like_start(body, k)
+            number = None
+            if start:
+                base = int(re.match(r"\d+", start[1])[0])
+                letters = start[1][len(str(base)):].replace("ड", "ङ")
+                previous = sections[-1]["number"] if sections else ""
+                previous_letter = (sections[-1].get("label") or "")[len(str(base)):] if sections else ""
+                if not letters and base == last_base and len(previous_letter) == 1 and previous_letter in LETTERS[:-1]:
+                    # "105." after 105झ: the letter (ञ) was lost.
+                    number = f"{base}{LETTERS[LETTERS.index(previous_letter) + 1]}"
+                    problems.append(f"धारा {number}: printed number read as \"{start[1]}\", placed by the section "
+                                    f"before it (page {page['page']}) — fixed")
+                elif after.get((page["page"], id(line))) == str(last_base + 2) and start[1] != str(last_base + 1):
+                    number = str(last_base + 1)  # the next start is two on: this one's number was misread
+                    problems.append(f"धारा {number}: printed number read as \"{start[1]}\", placed by the next "
+                                    f"section (page {page['page']}) — fixed")
+                elif (last_base < base <= last_base + 15 and not letters) or (
+                        base == last_base and letters and latin_id(start[1]) > previous) or (
+                        last_base < base <= last_base + 15 and letters):
+                    number = str(base) + letters
+            part = part_title(line) if number is None else None
+            if part and chapters:
+                chapters[-1].setdefault("parts", []).append({"title_hi": part, "from": str(last_base + 1)})
+                continue
+            if number is None and pending_chapter is not None and not pending_chapter["sections"]:
+                if not MARKER.match(text):
+                    pending_chapter["title_hi"] = (pending_chapter["title_hi"] + " " + text).strip()
+                    continue
+            if number is not None:
+                base = int(re.match(r"\d+", number)[0])
+                for missing in range(last_base + 1, base):
+                    problems.append(f"धारा {missing} not found (before page {page['page']})")
+                last_base = base
+                current = {
+                    "number": latin_id(number),
+                    "label": number if latin_id(number) != number else None,
+                    "chapter": chapters[-1]["number"] if chapters else "",
+                    "title_hi": "",
+                    "lines": [dict(line, text=start[2])],
+                    "pages": [page["page"]],
+                    "footnotes": [],
+                    "flags": list(flags.get(i, [])),
+                }
+                sections.append(current)
+                owners.append((line["y"], current))
+                if chapters:
+                    chapters[-1]["sections"].append(current["number"])
+                continue
+            if current is not None:
+                owners.append((line["y"], current))
+                current["lines"].append(line)
+                if page["page"] not in current["pages"]:
+                    current["pages"].append(page["page"])
+                current["flags"] += flags.get(i, [])
+                if line.get("unsure"):
+                    restored = restore_digits(line["text"], line["pdf_digits"])
+                    if restored:
+                        problems.append(f"धारा {current['number']}: numbers put back from the PDF: {restored[:60]} — fixed")
+                        line["text"] = restored
+                    else:
+                        current["flags"].append(f"अंक जांचें (PDF में: {', '.join(line['pdf_digits'])}): {line['text']}")
+        # Footnotes: each goes to the section whose text has its marker. The text layer has both
+        # numbers: the superscript marker in the text (about 7pt) and the footnote's own number at
+        # the margin (about 5.5pt). A footnote without a marker found goes to the page's last section.
+        if notes and current is not None:
+            layer = [w for w in pdf_text_layer(Path(ACTS["crpc"]["pdf"]), page["page"]) if re.fullmatch(r"[0-9]{1,4}", w.text)]
+            marks: dict[str, list[float]] = {}  # a footnote can be cited more than once on a page
+            for w in layer:
+                if len(w.text) <= 2 and 6.5 <= w.y1 - w.y0 < 8 and foot_y is not None and w.y0 < foot_y - 2:
+                    marks.setdefault(w.text, []).append(w.y0)
+            numbers = [(w.text, w.y0) for w in layer
+                       if len(w.text) <= 2 and w.y1 - w.y0 < 6.5 and w.x0 < 80 and foot_y is not None and w.y0 >= foot_y - 3]
+            page_notes: list[list] = []  # [number, section, text]
+            for line in notes:
+                # The footnote's fixed words, as OCR varies them ("अधनियम", "सं0", "2005के").
+                text = re.sub(r"अधनियम|अधिनिय(?= )", "अधिनियम", line["text"])
+                text = re.sub(r"सं\s?[0०](?=\s)|सं(?= [0-9])", "सं०", text)
+                text = re.sub(r"(?<=[0-9])(?=के )", " ", re.sub(r"^\W*[०-९]+\.", "", text))
+                # "{year} के अधिनियम सं० {no.} की धारा {section} द्वारा …": the three numbers from
+                # the text layer's row (OCR loses their 1s), the words after them from OCR.
+                row = [w.text for w in sorted(layer, key=lambda w: w.x0)
+                       if abs(w.y0 - line["y"]) < 4 and w.y1 - w.y0 >= 8]  # not the 5.5pt footnote number
+                act = re.search(r"के\s+अधिनियम\s+सं\s?०.*?की\s+धारा\s+\S+\s+(?=और|द्वारा)", text)
+                if act and len(row) >= 3 and re.fullmatch(r"(19|20)[0-9]{2}", row[0]):
+                    text = f"{row[0]} के अधिनियम सं० {row[1]} की धारा {row[2]} " + text[act.end():]
+                elif line.get("unsure"):
+                    text = restore_digits(text, line["pdf_digits"]) or text
+                text = re.sub(r"^[^ऀ-ॿ\d(]*", "", text).strip()
+                number = next((n for n, y in numbers if abs(y - line["y"]) < 4), None)
+                if number:
+                    # "2 ]1980 के …", or the number run into the year: "11978 के …" for "1 1978".
+                    text = re.sub(rf"^{number}(?=(?:19|20)[0-9]{{2}}\b)|^[0-9]{{1,2}}(?:\s+|(?=[^0-9\s]))", "", text)
+                    text = re.sub(r"^[^ऀ-ॿ\d(]*", "", text)
+                text = re.sub(r"(?<=[0-9])।(?=\s)", "", clean(text))
+                if number or not page_notes:
+                    owners_of = []
+                    for y_mark in marks.get(number, []):
+                        above = [s for y, s in owners if y <= y_mark + 3]
+                        if above and above[-1] not in owners_of:
+                            owners_of.append(above[-1])
+                    page_notes.append([number, owners_of or [current], text])
+                else:
+                    page_notes[-1][2] += " " + text
+            for _number, owners_of, text in page_notes:
+                for owner in owners_of:
+                    owner["footnotes"].append(text)
+
+    for n in range(last_base + 1, ACTS["crpc"]["last"] + 1):
+        problems.append(f"धारा {n} not found (end of text)")
+    for s in sections:
+        lines = s.pop("lines")
+        problems += fix_markers(lines, s["number"])
+        # The heading runs from "N." to the em dash, sometimes over two lines.
+        first = " ".join(l["text"] for l in lines[:3])
+        parts = HEAD_DASH.split(first, 1)
+        head, sep = parts[0], first[len(parts[0]):][:1] if len(parts) > 1 else ""
+        if not sep:
+            problems.append(f"धारा {s['number']}: no heading found")
+        s["title_hi"] = head.strip()
+        consumed = len(head) + len(sep)
+        for line in lines:
+            take = min(consumed, len(line["text"]))
+            line["text"] = line["text"][take:].strip()
+            consumed = max(0, consumed - take - 1)
+        lines = [l for l in lines if l["text"]]
+        s["text_hi"], s["tables"] = place_tables(paragraphs(lines, 72, hanging=False), tables)
+        # Superscript footnote markers OCR'd as stray marks before "[": "' [परंतु", "*[(3)" → "[".
+        s["text_hi"] = [re.sub(r"(^|\s)[!'’‘|*]\s*\[", r"\1[", p) for p in s["text_hi"]]
+    for c in chapters:
+        c["title_hi"] = clean(heading_title(c["title_hi"]))
+    return sections, chapters, problems
+
+
+def main() -> None:
+    act = sys.argv[1]
+    cfg = ACTS[act]
+    pages = load_pages(act)
+    sections, chapters, problems = (split_bnss if act == "bnss" else split_crpc)(pages)
+
+    out = Path(f"content/{act}/sections")
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.json"):
+        old.unlink()
+    seen = set()
+    for s in sections:
+        if s["number"] in seen:
+            problems.append(f"धारा {s['number']} appears twice")
+            continue
+        seen.add(s["number"])
+        gazette = [p + cfg["page_offset"] for p in s["pages"]]
+        text_hi = [clean(t) for t in s["text_hi"]]
+        note = None
+        if act == "crpc":
+            if s["number"] == "1":
+                note = NOTE_2019
+            elif s["number"] in AMENDED_2018 or any(re.search(r"\b376", t) for t in text_hi):
+                note = NOTE_2018
+        record = {
+            "number": s["number"],
+            **({"label": s["label"]} if s.get("label") else {}),
+            "chapter": s["chapter"],
+            "title_hi": clean(s["title_hi"]),
+            **({"note_hi": note} if note else {}),
+            "text_hi": text_hi,
+            **({"tables": [dict(t, caption=clean(t["caption"]), head=[table_cell(c) for c in t["head"]],
+                                rows=[[table_cell(c) for c in row] for row in t["rows"]])
+                           for t in s["tables"]]} if s.get("tables") else {}),
+            **({"footnotes": s["footnotes"]} if s.get("footnotes") else {}),
+            "source": {"label": cfg["label"], "url": cfg["url"], "pdf_pages": s["pages"],
+                       **({"gazette_pages": gazette} if cfg["page_offset"] else {})},
+            "verified": False,
+            "flags": s["flags"],
+        }
+        (out / f"{s['number']}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for c in chapters:
+        for part in c.get("parts", []):
+            part["title_hi"] = clean(part["title_hi"])
+        if not c["title_hi"] and c.get("parts"):
+            # A chapter printed only as its parts (CrPC IV: "क—…", "ख—…").
+            c["title_hi"] = "; ".join(part["title_hi"] for part in c["parts"])
+    Path(f"content/{act}/chapters.json").write_text(
+        json.dumps(chapters, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with Path(f"extracted/{act}/flags.csv").open("w", encoding="utf-8", newline="") as f:
+        f.write("section,pdf_pages,flag\n")
+        for s in sections:
+            for flag in s["flags"]:
+                f.write(f"{s['number']},\"{' '.join(map(str, s['pages']))}\",\"{flag.replace(chr(34), chr(39))}\"\n")
+    report = Path(f"extracted/{act}/split-report.txt")
+    report.write_text("\n".join(problems) + "\n", encoding="utf-8")
+    flagged = sum(len(s["flags"]) for s in sections)
+    print(f"{act}: {len(sections)} sections in {len(chapters)} chapters from {len(pages)} pages; "
+          f"{flagged} flagged words; {len(problems)} problems → {report}")
+
+
+if __name__ == "__main__":
+    main()

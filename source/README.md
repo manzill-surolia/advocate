@@ -34,7 +34,11 @@ Put the **original, official** files here. Never edit them. The site's text in `
   - Conjuncts are split (`पर्िकर्या` for `प्रक्रिया`).
   - Some glyphs are lost entirely (`में` → `म`, `द्वारा` → `ारा`, `व्यक्ति` → `िक्त`).
 
-  So the text is rebuilt with OCR. The pages are a clean digital render, which OCRs well. The text layer still gives exact section numbers and the inline headings.
+  So the text is rebuilt with OCR. The pages are a clean digital render, which OCRs well. The text layer still gives exact numbers and clause markers, which OCR misreads in this small type, so those are taken from it.
+- **Its own slips:**
+  - It doubles the व of "वक्ता" throughout ("अधिववक्ता"); the site shows "अधिवक्ता".
+  - It sets षड्यंत्र and प्रथमदृष्ट्या with य़; the site shows the standard spelling.
+  - Other typing slips are kept as printed ("दुप्रेरक" in §306). See [docs/TEXT-PIPELINE.md](../docs/TEXT-PIPELINE.md).
 - **Edition:** current to about 2014–16.
   - It includes the 2008–09 and 2013 amendments (§41A, §357A, the §154 provisos for women).
   - It **does not** include the Criminal Law (Amendment) Act, 2018. That Act changed, among others, §154's list of offences, §173(1A), §309, §374, §438(4) and §439.

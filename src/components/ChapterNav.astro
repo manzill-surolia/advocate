@@ -1,7 +1,7 @@
 ---
 // Compliance's ControlNav (CCAF's index rail): one group per chapter. Only the current chapter's
 // sections are rendered into the page; the others load from /data/<act>.json when opened or searched.
-import { acts, listedCount, sectionPath, type ActId } from '../lib/data';
+import { acts, labelOf, listedCount, sectionPath, type ActId } from '../lib/data';
 import { href } from '../lib/url';
 
 interface Props {
@@ -39,15 +39,15 @@ const total = listedCount(act);
               const section = act.sections.get(number);
               const current = number === currentSection;
               return (
-                <li data-section={number}>
+                <li data-section={number} data-label={labelOf(actId, number)}>
                   {section ? (
                     <a class:list={['nav-link', current && 'is-current']} href={href(sectionPath(actId, number))} aria-current={current ? 'page' : undefined}>
-                      <span class="nav-serial">धारा {number}</span>
+                      <span class="nav-serial">धारा {labelOf(actId, number)}</span>
                       <span class="nav-title">{section.title_hi}</span>
                     </a>
                   ) : (
                     <span class="nav-link is-missing" title="पाठ अभी अपलोड नहीं हुआ">
-                      <span class="nav-serial">धारा {number}</span>
+                      <span class="nav-serial">धारा {labelOf(actId, number)}</span>
                       <span class="nav-title">पाठ अभी अपलोड नहीं हुआ</span>
                     </span>
                   )}

@@ -140,6 +140,19 @@ li[hidden], details.nav-group[hidden] { display: none; }
 .law .clause { padding-left: 1.6em; }
 .law .subclause { padding-left: 3.2em; }
 .law .proviso { padding-left: 1.6em; font-style: italic; }
+/* A table printed in a section (BNSS 359, CrPC 320): columns as in the Act, numbered 1 2 3. */
+.law-table { margin: 4px 0 18px; }
+.law-table figcaption { margin: 0 0 8px; font-weight: 650; text-align: center; }
+.law-table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+.law-table table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; }
+.law-table th:nth-child(1) { width: 44%; }
+.law-table th:nth-child(2) { width: 16%; }
+.law-table th, .law-table td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+.law-table th { font-weight: 600; color: var(--text-soft); background: var(--bg-sunken); white-space: normal; overflow-wrap: anywhere; }
+.law-table .col-numbers td { padding: 3px 10px; font-size: 12.5px; color: var(--text-faint); text-align: center; background: var(--bg-sunken); }
+.old-law .law-table table { font-size: 13.5px; }
+.law-table tbody tr:last-child td { border-bottom: 0; }
+.law-table td + td, .law-table th + th { border-left: 1px solid var(--border); }
 
 .doc-title { font-family: var(--hindi); }
 .source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -283,3 +296,9 @@ li[hidden], details.nav-group[hidden] { display: none; }
   .layout--compare .rail-right { display: block !important; position: static; height: auto; border: 0; }
   .disclaimer { display: block; }
 }
+
+/* ---------------------------------------------------------------- amendment footnotes (CrPC) */
+
+.footnotes { margin: 22px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.8px; color: var(--text-soft); }
+.footnotes-title { margin: 0 0 6px; font-weight: 650; color: var(--text-faint); }
+.footnotes ol { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }

@@ -5,6 +5,8 @@ import { revealNav } from './drawer.ts';
 
 interface NavSection {
   n: string;
+  /** Printed number: "41क" for id "41A". */
+  l: string;
   t: string;
   /** Text uploaded: the section has its own page. */
   a: boolean;
@@ -49,12 +51,13 @@ function setup(head: HTMLElement, rail: HTMLElement) {
   function navItem(s: NavSection) {
     const li = document.createElement('li');
     li.dataset.section = s.n;
+    li.dataset.label = s.l;
     const a = document.createElement(s.a ? 'a' : 'span');
     a.className = s.a ? 'nav-link' : 'nav-link is-missing';
     if (a instanceof HTMLAnchorElement) a.href = `${base}/${act}/${s.n}/`;
     const serial = document.createElement('span');
     serial.className = 'nav-serial';
-    serial.textContent = `धारा ${s.n}`;
+    serial.textContent = `धारा ${s.l}`;
     const title = document.createElement('span');
     title.className = 'nav-title';
     title.textContent = s.t;
@@ -74,8 +77,10 @@ function setup(head: HTMLElement, rail: HTMLElement) {
     for (const d of chapters) {
       let chapterVisible = 0;
       d.querySelectorAll<HTMLElement>('li[data-section]').forEach((li) => {
-        // A bare number matches the section number exactly ("17" finds धारा 17, not 117 or 170).
-        const show = !q || (/^\d+[a-z]?$/.test(q) ? li.dataset.section!.toLowerCase() === q : (li.textContent ?? '').toLowerCase().includes(q));
+        // A bare number matches the section number exactly ("17" finds धारा 17, not 117 or 170;
+        // "41a" and "41क" both find धारा 41क).
+        const exact = /^\d+([a-z]|[\u0915-\u0920])?$/.test(q);
+        const show = !q || (exact ? li.dataset.section!.toLowerCase() === q || li.dataset.label === q : (li.textContent ?? '').toLowerCase().includes(q));
         li.hidden = !show;
         if (show) chapterVisible++;
       });

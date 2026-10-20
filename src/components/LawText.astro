@@ -12,11 +12,46 @@ const { section } = Astro.props;
 function paragraphClass(text: string): string | undefined {
   if (/^\([ivx]+\)/.test(text)) return 'subclause';
   if (/^\([ऀ-ॿ]+\)/.test(text)) return 'clause';
-  if (/^(परंतुक|परन्तु|परंतु|स्पष्टीकरण)/.test(text)) return 'proviso';
+  if (/^(परंतुक|परन्तु|परंतु|स्पष्टीकरण|दृष्टांत|उदाहरण)/.test(text)) return 'proviso';
   return undefined;
 }
+
+// Tables (the compounding tables of BNSS 359 and CrPC 320) stand between the paragraphs.
+const tablesAt = (i: number) => (section.tables ?? []).filter((table) => table.at === i);
 ---
 
 <div class="law">
-  {section.text_hi.map((text) => <p class={paragraphClass(text)}>{text}</p>)}
+  {
+    [...section.text_hi, null].map((text, i) => (
+      <Fragment>
+        {tablesAt(i).map((table) => (
+          <figure class="law-table">
+            <figcaption>{table.caption}</figcaption>
+            <div class="law-table-scroll">
+              <table>
+                <thead>
+                  <tr>{table.head.map((head) => <th scope="col">{head}</th>)}</tr>
+                  <tr class="col-numbers">{table.head.map((_, k) => <td>{k + 1}</td>)}</tr>
+                </thead>
+                <tbody>
+                  {table.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}
+                </tbody>
+              </table>
+            </div>
+          </figure>
+        ))}
+        {text !== null && <p class={paragraphClass(text)}>{text}</p>}
+      </Fragment>
+    ))
+  }
 </div>
+{
+  section.footnotes?.length && (
+    <div class="footnotes">
+      <p class="footnotes-title">संशोधन टिप्पणियां</p>
+      <ol>
+        {section.footnotes.map((note) => <li>{note}</li>)}
+      </ol>
+    </div>
+  )
+}

@@ -1,0 +1,67 @@
+धारा 1: printed number read as ".", placed by the next section (page 1) — fixed
+धारा 11: printed number read as ".", placed by the next section (page 7) — fixed
+धारा 111: printed number read as ".", placed by the next section (page 45) — fixed
+धारा 115: printed number read as "45.", placed by the next section (page 47) — fixed
+अध्याय 11: printed number read as "7" (page 62) — fixed
+धारा 157: printed number read as "457.", placed by the next section (page 66) — fixed
+धारा 215: printed number read as "25.", placed by the next section (page 95) — fixed
+धारा 241: printed number read as "247.", placed by the next section (page 110) — fixed
+धारा 310: printed number read as "340.", placed by the next section (page 133) — fixed
+धारा 319: printed number read as "39.", placed by the next section (page 136) — fixed
+धारा 411: printed number read as "47.", placed by the next section (page 179) — fixed
+अध्याय 31: printed number read as "37" (page 179) — fixed
+धारा 451: printed number read as "45.", placed by the next section (page 194) — fixed
+धारा 2: clause marker "(ड)" read as (ङ) — fixed
+धारा 21: clause marker "(एं)" read as (ii) — fixed
+धारा 33: clause marker "(ा)" read as (ii) — fixed
+धारा 33: clause marker "(५४)" read as (v) — fixed
+धारा 33: clause marker "(५)" read as (vi) — fixed
+धारा 33: clause marker "(भा)" read as (vii) — fixed
+धारा 33: clause marker "(शा)" read as (viii) — fixed
+धारा 33: clause marker "(८)" read as (xi) — fixed
+धारा 33: clause marker "(पा)" read as (xii) — fixed
+धारा 34: clause marker "(ड)" read as (ङ) — fixed
+धारा 34: clause marker "(पं)" read as (iii) — fixed
+धारा 35: clause marker "(ड)" read as (ङ) — fixed
+धारा 35: clause marker "(ड)" read as (ङ) — fixed
+धारा 35: clause marker "(अ)" read as (ञ) — fixed
+धारा 49: clause marker "(ं)" read as (ii) — fixed
+धारा 52: clause marker "(४)" read as (iv) — fixed
+धारा 97: clause marker "(ड)" read as (ङ) — fixed
+धारा 97: clause marker "(ड)" read as (ङ) — fixed
+धारा 111: clause marker "(ड)" read as (ङ) — fixed
+धारा 129: clause marker "(ड)" read as (ङ) — fixed
+धारा 129: clause marker "(ड)" read as (ङ) — fixed
+धारा 152: clause marker "(ड)" read as (ङ) — fixed
+धारा 152: clause marker "(शं)" read as (vi) — fixed
+धारा 184: clause marker "(५४)" read as (v) — fixed
+धारा 193: clause marker "(ड)" read as (ङ) — fixed
+धारा 194: clause marker "(पं)" read as (iii) — fixed
+धारा 215: clause marker "(ी)" read as (ii) — fixed
+धारा 230: clause marker "(४)" read as (v) — fixed
+धारा 236: clause marker "(ड)" read as (ङ) — fixed
+धारा 238: clause marker "(ड)" read as (ङ) — fixed
+धारा 243: clause marker "(ड)" read as (ङ) — fixed
+धारा 243: clause marker "(चो)" read as (च) — fixed
+धारा 246: clause marker "(ड)" read as (ङ) — fixed
+धारा 283: clause marker "(एफ)" read as (iii) — fixed
+धारा 283: clause marker "(४)" read as (iv) — fixed
+धारा 286: clause marker "(ड)" read as (ङ) — fixed
+धारा 329: clause marker "(ड)" read as (ङ) — fixed
+धारा 337: clause marker "(ड)" read as (ङ) — fixed
+धारा 356: clause marker "(५)" read as (ब) — fixed
+धारा 379: clause marker "(ड)" read as (ङ) — fixed
+धारा 427: clause marker "(पं)" read as (ii) — fixed
+धारा 427: clause marker "(एप)" read as (iii) — fixed
+धारा 427: clause marker "(पं)" read as (ii) — fixed
+धारा 427: clause marker "(ड)" read as (ङ) — fixed
+धारा 466: clause marker "(खो)" read as (ख) — fixed
+धारा 472: clause marker "(ऐ)" read as (ii) — fixed
+धारा 473: clause marker "(को)" read as (क) — fixed
+धारा 474: clause marker "(ड)" read as (ङ) — fixed
+धारा 480: clause marker "(ं)" read as (ii) — fixed
+धारा 482: clause marker "(एप)" read as (iii) — fixed
+धारा 482: clause marker "(५)" read as (iv) — fixed
+धारा 506: clause marker "(ड)" read as (ङ) — fixed
+धारा 507: clause marker "(ड)" read as (ङ) — fixed
+धारा 516: clause marker "(को)" read as (क) — fixed

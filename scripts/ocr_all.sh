@@ -1,0 +1,44 @@
+#!/bin/sh
+# OCR every page of the BNSS and CrPC PDFs into extracted/<act>/pages/page-NNN.json,
+# 4 pages at a time. Pages already done are skipped, so the run can be resumed.
+#
+#   sh scripts/ocr_all.sh            (from the repository root)
+#
+# Needs tesseract-ocr with Hindi (apt-get install tesseract-ocr tesseract-ocr-hin). The more
+# accurate tessdata_best models are downloaded to build/tessdata_best on first use.
+set -eu
+
+BEST=${TESSDATA_BEST:-build/tessdata_best}
+MODEL_B=${TESSDATA_B:-/usr/share/tesseract-ocr/5/tessdata}
+mkdir -p "$BEST"
+for lang in hin eng; do
+  [ -s "$BEST/$lang.traineddata" ] || curl -sSfL -o "$BEST/$lang.traineddata" \
+    "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/$lang.traineddata"
+done
+
+BNSS=source/bnss/H2023-46.pdf
+CRPC=source/crpc/crpc_1973_in_hindi.pdf
+
+# One job per 8 pages: "pdf out_dir first last extra-options"
+jobs() {
+  chunk() { # pdf out first last options
+    i=$3
+    while [ "$i" -le "$4" ]; do
+      j=$((i + 7)); [ "$j" -gt "$4" ] && j=$4
+      echo "$1|$2|$i-$j|$5"
+      i=$((j + 1))
+    done
+  }
+  chunk "$BNSS" extracted/bnss/pages 1 221 "--layout gazette"           # sections 1-531
+  chunk "$BNSS" extracted/bnss/pages 222 319 "--layout full"            # First and Second Schedules
+  chunk "$CRPC" extracted/crpc/pages 1 136 "--layout plain --digits-from-layer"
+  chunk "$CRPC" extracted/crpc/pages 137 207 "--layout full --top 50 --digits-from-layer"
+}
+
+export OMP_THREAD_LIMIT=1 BEST MODEL_B
+jobs | xargs -P 4 -I {} sh -c '
+  IFS="|" read -r pdf out pages opts <<EOF
+{}
+EOF
+  python3 scripts/ocr_pages.py "$pdf" "$out" "$pages" $opts --tessdata-dir "$BEST" --model-b "$MODEL_B"
+'

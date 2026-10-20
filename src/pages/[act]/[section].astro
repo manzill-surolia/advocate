@@ -16,6 +16,7 @@ export function getStaticPaths() {
 }
 
 const { act, chapter, section, index, prev, next } = Astro.props as SectionPage;
+const label = section.label ?? section.number;
 const overview = overviewPath(act.id);
 const chapterHref = `${href(overview)}#chapter-${chapter.number}`;
 const url = (path: string) => new URL(path, Astro.site).href;
@@ -25,15 +26,15 @@ const breadcrumbs = {
   itemListElement: [
     { name: act.name_hi, item: url(href(overview)) },
     { name: `अध्याय ${chapter.number} — ${chapter.title_hi}`, item: url(chapterHref) },
-    { name: `धारा ${section.number} — ${section.title_hi}`, item: url(href(sectionPath(act.id, section.number))) },
+    { name: `धारा ${label} — ${section.title_hi}`, item: url(href(sectionPath(act.id, section.number))) },
   ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 };
 const firstLine = section.text_hi.join(' ').slice(0, 150);
 ---
 
 <Shell
-  title={`धारा ${section.number} ${act.short_hi} — ${section.title_hi} | ${SITE_NAME}`}
-  description={`${act.name_hi} की धारा ${section.number}: ${firstLine}…`}
+  title={`धारा ${label} ${act.short_hi} — ${section.title_hi} | ${SITE_NAME}`}
+  description={`${act.name_hi} की धारा ${label}: ${firstLine}…`}
   jsonLd={[breadcrumbs]}
   act={act.id}
   compare
@@ -48,8 +49,8 @@ const firstLine = section.text_hi.join(' ').slice(0, 150);
       <span class="sep">/</span>
       {index} / {listedCount(act)}
     </p>
-    <h1 class="doc-title"><span class="serial-chip">{section.number}</span>{section.title_hi}</h1>
-    <SectionMeta section={section} />
+    <h1 class="doc-title"><span class="serial-chip">{label}</span>{section.title_hi}</h1>
+    <SectionMeta act={act.id} section={section} />
     <LawText section={section} />
 
     <nav class="pager" aria-label="पिछली और अगली धारा">
@@ -58,7 +59,7 @@ const firstLine = section.text_hi.join(' ').slice(0, 150);
           <a class="pager-link prev" href={href(sectionPath(act.id, prev.number))} rel="prev">
             <span class="pager-dir">← पिछली धारा</span>
             <span class="pager-name">
-              {prev.number} · {prev.title_hi}
+              {prev.label ?? prev.number} · {prev.title_hi}
             </span>
           </a>
         )
@@ -68,7 +69,7 @@ const firstLine = section.text_hi.join(' ').slice(0, 150);
           <a class="pager-link next" href={href(sectionPath(act.id, next.number))} rel="next">
             <span class="pager-dir">अगली धारा →</span>
             <span class="pager-name">
-              {next.number} · {next.title_hi}
+              {next.label ?? next.number} · {next.title_hi}
             </span>
           </a>
         )

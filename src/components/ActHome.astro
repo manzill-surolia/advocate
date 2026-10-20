@@ -2,7 +2,7 @@
 // Compliance's RegulationHome (CCAF's home layout) for one act: hero with the act dropdown, then each
 // chapter as a group of section cards. Used by the landing page (BNSS) and /<act>/.
 import Shell from '../layouts/Shell.astro';
-import { acts, counterparts, listedCount, otherAct, overviewPath, readingOrder, sectionPath, type ActId } from '../lib/data';
+import { acts, counterparts, labelOf, listedCount, otherAct, overviewPath, readingOrder, sectionPath, type ActId } from '../lib/data';
 import { OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 import ActSwitcher from './ActSwitcher.astro';
@@ -50,7 +50,7 @@ const website = {
       <ActSwitcher current={actId} variant="hero" />
       <p class="lede">{lede}</p>
       <div class="hero-actions">
-        {first && <a class="btn primary" href={href(sectionPath(actId, first))}>धारा {first} से पढ़ें</a>}
+        {first && <a class="btn primary" href={href(sectionPath(actId, first))}>धारा {labelOf(actId, first)} से पढ़ें</a>}
         <a class="btn" href={OFFICIAL_SOURCES[actId]} target="_blank" rel="noopener noreferrer">
           आधिकारिक पाठ <span aria-hidden="true">↗</span>
         </a>
@@ -68,16 +68,16 @@ const website = {
             {chapter.sections.map((number) => {
               const section = act.sections.get(number);
               const matches = counterparts(actId, number);
-              const meta = matches.length ? `${other.short_hi} ${matches.join(', ')}` : '';
+              const meta = matches.length ? `${other.short_hi} ${matches.map((m) => labelOf(other.id, m)).join(', ')}` : '';
               return section ? (
                 <a class="card" href={href(sectionPath(actId, number))}>
-                  <span class="card-serial">धारा {number}</span>
+                  <span class="card-serial">धारा {labelOf(actId, number)}</span>
                   <span class="card-title">{section.title_hi}</span>
                   <span class="card-meta">{meta || (actId === 'bnss' ? 'नई धारा' : '—')}</span>
                 </a>
               ) : (
                 <span class="card is-missing">
-                  <span class="card-serial">धारा {number}</span>
+                  <span class="card-serial">धारा {labelOf(actId, number)}</span>
                   <span class="card-title">पाठ अभी अपलोड नहीं हुआ</span>
                   <span class="card-meta">{meta}</span>
                 </span>
@@ -107,7 +107,7 @@ const website = {
       <p class="ai-note">
         {mapped} धाराओं का मिलान {other.name_hi} से किया गया है। हर पाठ आधिकारिक PDF से लिया गया है; "सत्यापित" धाराएं उससे मिलाकर जांची जा चुकी हैं।
       </p>
-      {first && <a class="ai-btn primary block" href={href(sectionPath(actId, first))}>धारा {first} से पढ़ें</a>}
+      {first && <a class="ai-btn primary block" href={href(sectionPath(actId, first))}>धारा {labelOf(actId, first)} से पढ़ें</a>}
     </section>
   </div>
 </Shell>

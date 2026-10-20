@@ -1,43 +1,50 @@
-"""OCR selected pages of a Hindi Gazette PDF with Tesseract, then repair
-the errors Tesseract makes on every page of these files.
+"""OCR pages of a Hindi PDF with Tesseract, then repair the errors Tesseract makes on
+every page of these files.
 
-The official BNSS/BNS/BSA PDFs were made with "Microsoft Print to PDF", so
-their text layer holds only some digits and punctuation. Each page is rendered
-to an image and read with Tesseract's Hindi model.
+The official PDFs have no usable Hindi text layer: the BNSS/BNS/BSA Gazette PDFs were made
+with "Microsoft Print to PDF" (only some digits survive), and the CRPF CrPC PDF's layer
+drops and reorders glyphs. Each page is rendered to an image and read with Tesseract's
+Hindi model ("tessdata_best").
 
-Gazette pages have three columns: a left margin (Act citations such as
-"2023 का 45"), the body, and a right margin (section headings). They are
-cropped and read separately so margin text does not get mixed into the body.
-Schedule tables span the whole page, so use --layout full for those pages.
+Layouts:
+  gazette  Gazette pages: left margin (Act citations such as "2023 का 45") | body | right
+           margin (section headings), cropped and read separately so margin text does not
+           get mixed into the body.
+  plain    One column (the CrPC): the whole page below the header band.
+  full     Schedule tables and forms: the whole page, read line by line.
 
-Repairs applied to the body text (written to page-NNN.fixed.txt):
-  * Numbers: Tesseract drops the digit "1" in this font ("172" → "72",
-    "(1)" → "(|)"). Every number is re-read from a tight 600 dpi crop with a
-    digits-only pass, twice with different padding. The new reading is used
-    only if both passes agree and it differs from the original by added 1s.
-  * Roman clause numbers "(i)", "(ii)" are taken from the PDF's own text
-    layer, where they are exact.
-  * Letters: half-द read as "दू" (दूवारा → द्वारा), stray zero-width joiners,
-    and a few vowel-sign mix-ups.
-Every changed token is listed in page-NNN.fixes.txt for review.
+Repairs applied to the body (and margins):
+  * Numbers: Tesseract drops the digit "1" in these fonts ("172" → "72", "(1)" → "(|)").
+    Every number is re-read from tight high-resolution crops with a digits-only pass. The
+    new reading is used only if the crops agree (3 of 4; all 4 for a 1 inside a number)
+    and it differs from the original only by added 1s.
+  * Roman clause numbers "(i)", "(ii)" are taken from the PDF's own text layer when it has
+    them, where they are exact.
+  * Letters: half-द read as "दू" (दूवारा → द्वारा), stray zero-width joiners, and a few
+    vowel-sign mix-ups.
 
-For every page it writes, into OUT_DIR:
-  page-NNN.ocr.txt     raw Tesseract body text
-  page-NNN.fixed.txt   body text after the repairs above
-  page-NNN.fixes.txt   each repair made, for review
-  page-NNN.margin.txt  left and right margin text (gazette layout only)
-  page-NNN.ocr.tsv     body words with Tesseract confidence scores
+A second, independent reading of the body with Tesseract's other Hindi model ("tessdata",
+--model-b) is stored too; scripts/split_sections.py flags the words where the two differ.
+
+For every page it writes OUT_DIR/page-NNN.json:
+  {"page", "layout", "body": [line...], "left": [line...], "right": [line...],
+   "b": "second reading", "fixes": ["old → new", ...]}
+  where each line is {"x", "y", "h", "text", "conf"} (PDF points from the top-left; conf is
+  the lowest word confidence on the line). Pages that already have a JSON file are skipped,
+  so an interrupted run can be resumed.
 
 Usage:
-  python3 scripts/ocr_pages.py source/bnss/H2023-46.pdf extracted/bnss/test 1 5 71 73 \
-      [--layout gazette|full] [--dpi 400] [--tessdata-dir DIR]
+  python3 scripts/ocr_pages.py PDF OUT_DIR PAGES [--layout gazette|plain|full] [--top PT]
+      [--tessdata-dir DIR] [--model-b DIR]
+  PAGES is a list like "1-221" or "5 71 73".
 
-Needs: pdftoppm and pdftotext (poppler-utils), tesseract with "hin" and "eng".
+Needs: pdftoppm, pdftotext and pdfinfo (poppler-utils), tesseract with "hin" and "eng".
 """
 
 import argparse
 import csv
 import io
+import json
 import re
 import subprocess
 from collections import Counter
@@ -46,20 +53,16 @@ from pathlib import Path
 
 BUILD_DIR = Path("build/ocr")
 
-# Column bounds in PDF points (page is 612 x 792), measured from the Gazette
-# layout: header band at the top, then left margin | body | right margin.
-HEADER_BOTTOM = 58
-COLUMNS = {
-    "left": (0, 119),
-    "body": (119, 483),
-    "right": (483, 612),
-    "full": (0, 612),
-}
-PAGE_HEIGHT = 792
+# Gazette column bounds in PDF points (page is 612 x 792): left margin | body | right margin.
+GAZETTE_COLUMNS = {"left": (0, 119), "body": (119, 483), "right": (483, 612)}
+# Where the running header ends, by layout (Gazette pages: "भारत का राजपत्र असाधारण"; CrPC:
+# the page number).
+DEFAULT_TOP = {"gazette": 58, "full": 58, "plain": 52}
 
-# Each number is re-read from these crops: (dpi, left padding, right padding
-# in points). The "1" Tesseract drops often sits 3-5 pt left of the word box,
-# so every crop pads at least 4 pt on the left.
+# Each number is re-read from these crops: (dpi, left padding, right padding in points).
+# The "1" Tesseract drops often sits 3-5 pt left of the word box, so every crop pads at
+# least 4 pt on the left. The first two are read for every number; the other two only
+# when those suggest a change.
 NUMBER_CROPS = [(600, 4, 1), (600, 6, 1), (450, 4, 1), (800, 4, 1)]
 NUMBER_VOTES = 3  # crops that must agree on a change (all of them for a 1 inside a number)
 # A lone danda is really the number 1 or 11 after these words ("अध्याय ।")
@@ -77,10 +80,18 @@ class Word:
     x1: float
     y1: float
     line: tuple[int, int, int]
+    conf: float = 100.0
+
+
+def page_size(pdf: Path, page: int) -> tuple[float, float]:
+    info = subprocess.run(["pdfinfo", "-f", str(page), "-l", str(page), str(pdf)],
+                          check=True, capture_output=True, text=True).stdout
+    match = re.search(r"Page\s+\d+ size:\s+([\d.]+) x ([\d.]+)", info)
+    return float(match[1]), float(match[2])
 
 
 def render(pdf: Path, page: int, dpi: int, name: str, x0: float, x1: float,
-           y0: float = HEADER_BOTTOM, y1: float = PAGE_HEIGHT) -> Path:
+           y0: float, y1: float) -> Path:
     """Render the rectangle x0..x1, y0..y1 (PDF points, top-left origin)."""
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     stem = BUILD_DIR / f"{pdf.stem}-page-{page:03d}-{name}"
@@ -105,11 +116,9 @@ def tesseract(image: Path, lang: str, psm: int, tessdata_dir: str | None,
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout
 
 
-def ocr_words(pdf: Path, page: int, column: str, psm: int, dpi: int,
-              tessdata_dir: str | None) -> tuple[list[Word], str]:
-    """OCR one column; return its words in PDF points, plus the raw TSV."""
-    x0, x1 = COLUMNS[column]
-    image = render(pdf, page, dpi, column, x0, x1)
+def ocr_words(image: Path, x0: float, y0: float, dpi: int, psm: int,
+              tessdata_dir: str | None) -> list[Word]:
+    """OCR an image rendered from (x0, y0); return its words in PDF points."""
     tsv = tesseract(image, "hin", psm, tessdata_dir, "tessedit_create_tsv=1")
     scale = 72 / dpi
     words = []
@@ -117,15 +126,16 @@ def ocr_words(pdf: Path, page: int, column: str, psm: int, dpi: int,
         text = (row["text"] or "").strip()
         if row["level"] != "5" or not text:
             continue
-        left, top = int(row["left"]) * scale + x0, int(row["top"]) * scale + HEADER_BOTTOM
+        left, top = int(row["left"]) * scale + x0, int(row["top"]) * scale + y0
         words.append(Word(text, left, top, left + int(row["width"]) * scale,
                           top + int(row["height"]) * scale,
-                          (int(row["block_num"]), int(row["par_num"]), int(row["line_num"]))))
-    return words, tsv
+                          (int(row["block_num"]), int(row["par_num"]), int(row["line_num"])),
+                          float(row["conf"])))
+    return words
 
 
 def pdf_text_layer(pdf: Path, page: int) -> list[Word]:
-    """Words in the PDF's own (partial) text layer, with exact positions."""
+    """Words in the PDF's own text layer, with exact positions."""
     xml = subprocess.run(
         ["pdftotext", "-f", str(page), "-l", str(page), "-bbox", str(pdf), "-"],
         check=True, capture_output=True, text=True,
@@ -135,11 +145,18 @@ def pdf_text_layer(pdf: Path, page: int) -> list[Word]:
             for x0, y0, x1, y1, text in pattern.findall(xml)]
 
 
-def lines(words: list[Word]) -> list[str]:
-    grouped: dict[tuple[int, int, int], list[str]] = {}
+def lines(words: list[Word]) -> list[dict]:
+    """Words grouped into lines, in reading order, with the line's position."""
+    grouped: dict[tuple[int, int, int], list[Word]] = {}
     for word in words:
-        grouped.setdefault(word.line, []).append(word.text)
-    return [" ".join(texts) for texts in grouped.values()]
+        grouped.setdefault(word.line, []).append(word)
+    return [{
+        "x": round(min(w.x0 for w in ws), 1),
+        "y": round(min(w.y0 for w in ws), 1),
+        "h": round(max(w.y1 for w in ws) - min(w.y0 for w in ws), 1),
+        "text": " ".join(w.text for w in ws),
+        "conf": round(min(w.conf for w in ws)),
+    } for ws in grouped.values()]
 
 
 # --- number repair ---------------------------------------------------------
@@ -226,9 +243,11 @@ def repair_numbers(pdf: Path, page: int, words: list[Word], layer: list[Word],
             if roman:
                 replacement = f"({roman}){suffix.lstrip(')')}"
             else:
-                votes = Counter(read_number(pdf, page, word, crop, tessdata_dir)
-                                for crop in NUMBER_CROPS)
-                digits, count = votes.most_common(1)[0]
+                old_digits = re.sub(r"\D", "", core)
+                readings = [read_number(pdf, page, word, crop, tessdata_dir) for crop in NUMBER_CROPS[:2]]
+                if not (readings[0] == readings[1] == old_digits and old_digits):
+                    readings += [read_number(pdf, page, word, crop, tessdata_dir) for crop in NUMBER_CROPS[2:]]
+                digits, count = Counter(readings).most_common(1)[0]
                 rebuilt = insert_ones(core, digits) if digits else None
                 if rebuilt and count >= (len(NUMBER_CROPS) if rebuilt[1] else NUMBER_VOTES):
                     replacement = f"{prefix}{rebuilt[0]}{suffix}"
@@ -255,68 +274,194 @@ LETTER_FIXES = [
 FIRST_PERSON = re.compile(r"हूं|हूँ")  # Schedule forms really say "मैं ... हूं"
 
 
-def repair_letters(text: str, log: list[str]) -> str:
-    fixed_lines = []
-    for line in text.splitlines():
-        words = []
-        for word in line.split(" "):
-            new = word if word == "दूध" else HALF_DA.sub("द्", word)
-            for old, replacement in LETTER_FIXES:
-                new = new.replace(old, replacement)
-            if re.fullmatch(r"मैं[,;:]?", new) and not FIRST_PERSON.search(line):
-                new = new.replace("मैं", "में")
-            if new == "|":
-                new = "।"
-            new = re.sub(r"(?<=[ऀ-ॿ])\|$", " ।", new)
-            # Hindi text has no full stops; dots after a word or ")" are print
-            # artefacts ("सादा.", "(क)."). Dots after digits ("172.") are kept,
-            # and so is a lone "." — it marks a section number OCR missed.
-            new = re.sub(r"(?<=[ऀ-ॣ।)])\.+$", "", new)
-            if re.fullmatch(r"\.{2,}|_+", new):
-                new = ""
-            if new != word:
-                log.append(f"{word} → {new or '∅'}")
-            if new:
-                words.append(new)
-        fixed_lines.append(" ".join(words))
-    return "\n".join(fixed_lines) + "\n"
+def repair_text(line: str, log: list[str]) -> str:
+    words = []
+    for word in line.split(" "):
+        new = word if word == "दूध" else HALF_DA.sub("द्", word)
+        for old, replacement in LETTER_FIXES:
+            new = new.replace(old, replacement)
+        if re.fullmatch(r"मैं[,;:]?", new) and not FIRST_PERSON.search(line):
+            new = new.replace("मैं", "में")
+        if new == "|":
+            new = "।"
+        new = re.sub(r"(?<=[ऀ-ॿ])\|$", " ।", new)
+        # Hindi text has no full stops; dots after a word or ")" are print
+        # artefacts ("सादा.", "(क)."). Dots after digits ("172.") are kept,
+        # and so is a lone "." — it marks a section number OCR missed — and
+        # a run of four or more, a blank to fill in on a Schedule form.
+        new = re.sub(r"(?<=[ऀ-ॣ।)])\.{1,3}$", "", new)
+        if re.fullmatch(r"\.{2,3}|_+", new):
+            new = ""
+        if new != word:
+            log.append(f"{word} → {new or '∅'}")
+        if new:
+            words.append(new)
+    return " ".join(words)
+
+
+# --- digits from the text layer (CrPC) -----------------------------------------
+
+# "()", "(|)", "(॥)" — a clause number whose digit Tesseract lost.
+LOST_DIGIT = re.compile(r"\((?:\||॥|।)?\)")
+# ASCII digits only: Python's \d also matches the Devanagari ० in "सं०".
+DIGITS = re.compile(r"[0-9]+|#")
+
+
+def mark_lost_digits(text: str) -> str:
+    """Put a placeholder "#" where Tesseract dropped a number entirely: "()" clause numbers,
+    a section line that starts with ". " ("1." lost), a bare "अध्याय" ("अध्याय 1")."""
+    text = LOST_DIGIT.sub("(#)", text)
+    text = re.sub(r"^\.\s", "#. ", text)
+    return "अध्याय #" if text.strip() == "अध्याय" else text
+
+
+def transplant_digits(page_lines: list[dict], layer: list[Word], log: list[str]) -> None:
+    """Replace each OCR line's numbers with the exact ones from the PDF text layer.
+
+    The CrPC PDF's text layer drops and reorders Hindi glyphs but keeps every digit. Its
+    words on the same line (by vertical centre) give the true numbers, in order; they are
+    copied over only when the counts match. Superscript footnote markers (digits under
+    8pt) are not part of the line's text and are skipped."""
+    words = [w for w in layer if not (re.fullmatch(r"\d+", w.text) and w.y1 - w.y0 < 8)]
+    for line in page_lines:
+        top, bottom = line["y"] - 3, line["y"] + line["h"] + 3
+        on_line = sorted((w for w in words if top <= (w.y0 + w.y1) / 2 <= bottom), key=lambda w: w.x0)
+        want = re.findall(r"[0-9]+", " ".join(w.text for w in on_line))
+        text = mark_lost_digits(line["text"])
+        have = list(DIGITS.finditer(text))
+        # A footnote line starts with its marker number, which the text layer sets as a
+        # superscript (skipped above): leave that first number as it is.
+        if len(have) == len(want) + 1 and have[0].start() <= 3:
+            have = have[1:]
+        if len(have) != len(want):
+            if have or want:
+                log.append(f"digits? y={line['y']}: OCR {[m.group() for m in have]} PDF {want}")
+                line["unsure"] = True
+                line["pdf_digits"] = want
+            continue
+        if all(m.group() == d for m, d in zip(have, want)):
+            continue
+        out, last = [], 0
+        for m, digits in zip(have, want):
+            out += [text[last:m.start()], digits]
+            last = m.end()
+        new = "".join(out) + text[last:]
+        log.append(f"{line['text']} → {new}")
+        line["text"] = new
+
+
+def footnote_top(layer: list[Word], height: float) -> float | None:
+    """Where the footnote block starts: the run of lines set smaller than the body text that
+    ends the page. (A small line with body text below it is not a footnote: some inserted
+    provisos are set small too.)"""
+    hindi = [w for w in layer if re.search(r"[ऀ-ॿ]", w.text)]
+    if not hindi:
+        return None
+    body = sorted(w.y1 - w.y0 for w in hindi)[len(hindi) // 2]
+    rows: dict[int, list[bool]] = {}
+    for w in hindi:
+        rows.setdefault(round(w.y0), []).append(w.y1 - w.y0 < 0.9 * body)
+    top = None
+    for y in sorted(rows, reverse=True):
+        small = rows[y]
+        # A footnote line has several small words; a lone small word is a stray glyph.
+        if sum(small) >= 3 and sum(small) >= 0.6 * len(small) and y > height * 0.5:
+            top = y
+        elif sum(small) < 0.6 * len(small):
+            break
+    return float(top) if top is not None else None
+
+
+def repaired_lines(words: list[Word], log: list[str]) -> list[dict]:
+    out = []
+    for line in lines(words):
+        line["text"] = repair_text(line["text"], log)
+        if line["text"]:
+            out.append(line)
+    return out
+
+
+def parse_pages(spec: list[str]) -> list[int]:
+    pages = []
+    for part in spec:
+        if "-" in part:
+            first, last = map(int, part.split("-"))
+            pages.extend(range(first, last + 1))
+        else:
+            pages.append(int(part))
+    return pages
+
+
+def ocr_page(args: argparse.Namespace, page: int) -> dict:
+    width, height = page_size(args.pdf, page)
+    top = args.top if args.top is not None else DEFAULT_TOP[args.layout]
+    layer = pdf_text_layer(args.pdf, page)
+    log: list[str] = []
+    result: dict = {"page": page, "layout": args.layout}
+
+    if args.layout == "gazette":
+        x0, x1 = GAZETTE_COLUMNS["body"]
+        psm = 4
+    else:
+        x0, x1 = 0, width
+        psm = 6 if args.layout == "full" else 4
+    image = render(args.pdf, page, args.dpi, "body", x0, x1, top, height)
+    words = ocr_words(image, x0, top, args.dpi, psm, args.tessdata_dir)
+    if args.digits_from_layer:
+        result["body"] = repaired_lines(words, log)
+        transplant_digits(result["body"], layer, log)
+        result["footnote_y"] = footnote_top(layer, height)
+    else:
+        repair_numbers(args.pdf, page, words, layer, args.tessdata_dir, log)
+        result["body"] = repaired_lines(words, log)
+
+    for side in ("left", "right"):
+        if args.layout != "gazette":
+            result[side] = []
+            continue
+        sx0, sx1 = GAZETTE_COLUMNS[side]
+        side_image = render(args.pdf, page, args.dpi, side, sx0, sx1, top, height)
+        side_words = ocr_words(side_image, sx0, top, args.dpi, 4, args.tessdata_dir)
+        repair_numbers(args.pdf, page, side_words, layer, args.tessdata_dir, log)
+        result[side] = repaired_lines(side_words, log)
+
+    if args.model_b:
+        b_words = ocr_words(image, x0, top, args.dpi, psm, args.model_b)
+        result["b"] = "\n".join(line["text"] for line in repaired_lines(b_words, []))
+    result["fixes"] = log
+    return result
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("pdf", type=Path)
     parser.add_argument("out_dir", type=Path)
-    parser.add_argument("pages", type=int, nargs="+")
-    parser.add_argument("--layout", choices=["gazette", "full"], default="gazette")
+    parser.add_argument("pages", nargs="+", help='e.g. "1-221" or "5 71 73"')
+    parser.add_argument("--layout", choices=["gazette", "plain", "full"], default="gazette")
+    parser.add_argument("--top", type=float, help="where the running header ends, in points")
     parser.add_argument("--dpi", type=int, default=400)
     parser.add_argument("--tessdata-dir", help="folder with hin/eng.traineddata (e.g. tessdata_best)")
+    parser.add_argument("--model-b", help="folder with the second Hindi model (e.g. /usr/share/tesseract-ocr/5/tessdata)")
+    parser.add_argument("--digits-from-layer", action="store_true",
+                        help="copy numbers from the PDF text layer instead of re-reading them (CrPC)")
+    parser.add_argument("--force", action="store_true", help="redo pages that already have output")
+    parser.add_argument("--footnotes-only", action="store_true",
+                        help="only find the footnote block again, in pages already read (CrPC)")
     args = parser.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    for page in args.pages:
-        out = args.out_dir / f"page-{page:03d}"
-        column, psm = ("full", 6) if args.layout == "full" else ("body", 4)
-        words, tsv = ocr_words(args.pdf, page, column, psm, args.dpi, args.tessdata_dir)
-        out.with_suffix(".ocr.tsv").write_text(tsv, encoding="utf-8")
-        out.with_suffix(".ocr.txt").write_text("\n".join(lines(words)) + "\n", encoding="utf-8")
-
-        log: list[str] = []
-        layer = pdf_text_layer(args.pdf, page)
-        repair_numbers(args.pdf, page, words, layer, args.tessdata_dir, log)
-        fixed = repair_letters("\n".join(lines(words)), log)
-        out.with_suffix(".fixed.txt").write_text(fixed, encoding="utf-8")
-
-        if args.layout == "gazette":
-            margins = []
-            for side in ("left", "right"):
-                side_words, _ = ocr_words(args.pdf, page, side, 4, args.dpi, args.tessdata_dir)
-                repair_numbers(args.pdf, page, side_words, layer, args.tessdata_dir, log)
-                text = repair_letters("\n".join(lines(side_words)), log)
-                if text.strip():
-                    margins.append(f"[{side}]\n{text}")
-            out.with_suffix(".margin.txt").write_text("\n".join(margins), encoding="utf-8")
-        out.with_suffix(".fixes.txt").write_text("\n".join(log) + "\n", encoding="utf-8")
-        print(f"page {page}: {len(log)} repairs → {out.with_suffix('.fixed.txt')}")
+    for page in parse_pages(args.pages):
+        out = args.out_dir / f"page-{page:03d}.json"
+        if args.footnotes_only:
+            result = json.loads(out.read_text(encoding="utf-8"))
+            result["footnote_y"] = footnote_top(pdf_text_layer(args.pdf, page), page_size(args.pdf, page)[1])
+            out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+            continue
+        if out.exists() and not args.force:
+            continue
+        result = ocr_page(args, page)
+        out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"page {page}: {len(result['body'])} lines, {len(result['fixes'])} repairs", flush=True)
 
 
 if __name__ == "__main__":

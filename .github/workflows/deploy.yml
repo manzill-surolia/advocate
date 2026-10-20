@@ -32,6 +32,13 @@ jobs:
 
       - run: npm ci
 
+      # Each section links to its page in the official PDF it was read from (public/pdf/ is
+      # not committed; the PDFs live once, in source/).
+      - run: |
+          mkdir -p public/pdf
+          cp source/bnss/H2023-46.pdf public/pdf/bnss.pdf
+          cp source/crpc/crpc_1973_in_hindi.pdf public/pdf/crpc.pdf
+
       - run: npx astro build --site "${{ steps.pages.outputs.origin }}" --base "${{ steps.pages.outputs.base_path }}/"
 
       - uses: actions/upload-pages-artifact@v4

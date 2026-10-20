@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { actList, acts, type ActId } from '../../lib/data';
+import { actList, acts, labelOf, type ActId } from '../../lib/data';
 
 // The left rail's chapter lists (see scripts/nav.ts): only the current chapter is in the page HTML.
 export function getStaticPaths() {
@@ -12,7 +12,7 @@ export const GET: APIRoute = ({ params }) => {
     number: chapter.number,
     sections: chapter.sections.map((n) => {
       const section = act.sections.get(n);
-      return { n, t: section?.title_hi ?? 'पाठ अभी अपलोड नहीं हुआ', a: Boolean(section) };
+      return { n, l: labelOf(act.id, n), t: section?.title_hi ?? 'पाठ अभी अपलोड नहीं हुआ', a: Boolean(section) };
     }),
   }));
   return new Response(JSON.stringify(chapters), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });

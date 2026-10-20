@@ -68,6 +68,7 @@ def table_rows():
 def crpc_sections(cell: str) -> list[str]:
     """'41(1)(b), 41A' → ['41', '41A']; '2(c )' → ['2']; '-' → []."""
     without_clauses = re.sub(r"\([^)]*\)?", " ", cell)
+    without_clauses = re.sub(r"(\d)-([A-Z])\b", r"\1\2", without_clauses)  # "265-I" is 265I
     return [num + suffix for num, suffix in re.findall(r"\b(\d{1,3})([A-Z]{0,2})\b", without_clauses)]
 
 

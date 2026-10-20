@@ -1,6 +1,6 @@
 ---
 // The right column of a section page: the matching section(s) of the other code, text as published.
-import { acts, counterparts, otherAct, sectionPath, type ActId } from '../lib/data';
+import { acts, counterparts, labelOf, otherAct, sectionPath, type ActId } from '../lib/data';
 import { href } from '../lib/url';
 import LawText from './LawText.astro';
 import SectionMeta from './SectionMeta.astro';
@@ -31,22 +31,22 @@ const isNew = act === 'bnss';
     return (
       <section class="old-law">
         <h2 class="old-title">
-          <span class="serial-chip">{match}</span>
-          {section ? section.title_hi : `धारा ${match}`}
+          <span class="serial-chip">{labelOf(other.id, match)}</span>
+          {section ? section.title_hi : `धारा ${labelOf(other.id, match)}`}
         </h2>
         {section ? (
           <>
-            <SectionMeta section={section} />
+            <SectionMeta act={other.id} section={section} />
             <LawText section={section} />
             <a class="btn old-open" href={href(sectionPath(other.id, match))}>
-              धारा {match} का पूरा पृष्ठ खोलें <span aria-hidden="true">→</span>
+              धारा {labelOf(other.id, match)} का पूरा पृष्ठ खोलें <span aria-hidden="true">→</span>
             </a>
           </>
         ) : (
           <div class="placeholder">
             <strong>पाठ अभी अपलोड नहीं हुआ</strong>
             <span>
-              {other.name_hi} की धारा {match} का आधिकारिक हिंदी पाठ जल्द जोड़ा जाएगा।
+              {other.name_hi} की धारा {labelOf(other.id, match)} का आधिकारिक हिंदी पाठ जल्द जोड़ा जाएगा।
             </span>
           </div>
         )}

@@ -22,9 +22,10 @@ Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle a
   - **Left rail:** chapters and sections.
   - **Centre:** the new law, with ←/→ for previous/next.
   - **Right:** the matching old law. It moves below the new law on tablets and phones.
-- **All text in `content/` is placeholder sample text** (`"sample": true`). Real text goes in after the official PDFs are uploaded to `source/`.
-- See [docs/ASSESSMENT.md](docs/ASSESSMENT.md) for the competition review, effort estimate and risks.
-- The official Hindi PDFs have no usable text layer, so the text is rebuilt with OCR. [docs/OCR-TEST.md](docs/OCR-TEST.md) has the results of a 5-page test.
+- **Text:** the full Hindi text of all 531 BNSS sections and all 534 CrPC sections (lettered ones like 41क included), with chapters, chapter parts, the compounding tables (BNSS 359, CrPC 320) and the CrPC's amendment footnotes.
+  - The official PDFs have no usable text layer, so the text is rebuilt with OCR, checked by two OCR models, and every doubtful word was checked against the PDF. See [docs/TEXT-PIPELINE.md](docs/TEXT-PIPELINE.md).
+  - Not yet proofread by a person: every section shows "अभी सत्यापित नहीं". The Schedules are not on the site yet.
+- See [docs/ASSESSMENT.md](docs/ASSESSMENT.md) for the competition review, effort estimate and risks. [docs/OCR-TEST.md](docs/OCR-TEST.md) has the first 5-page OCR test.
 
 ## फ़ाइलें कहाँ अपलोड करें / Where to upload files
 
@@ -40,8 +41,8 @@ source/      Original PDFs, never edited (you upload here)
   crpc/      CrPC 1973 Hindi text
   mapping/   BNSS ↔ CrPC correspondence table
   bns/, bsa/ BNS and BSA 2023 Hindi text (for later)
-extracted/   Text rebuilt from the PDFs by OCR, before it is split into sections
-scripts/     OCR and comparison scripts (see docs/OCR-TEST.md)
+extracted/   Text rebuilt from the PDFs by OCR (pages/, tables/), the review decisions and reports
+scripts/     OCR, splitting and review scripts (see docs/TEXT-PIPELINE.md)
 content/     Clean structured text the site is built from
   bnss/chapters.json, bnss/sections/<number>.json
   crpc/chapters.json, crpc/sections/<number>.json
@@ -54,20 +55,27 @@ docs/        Planning notes
 
 **`content/<act>/sections/<number>.json`**: one file per section.
 
+These files are written by `scripts/split_sections.py`. Fix a word through `extracted/<act>/decisions.csv` rather than in the JSON, or the next run will undo it.
+
 ```json
 {
   "number": "173",
   "chapter": "13",
-  "title_hi": "धारा का शीर्षक",
-  "text_hi": ["(1) पहली उप-धारा ...", "(2) दूसरी उप-धारा ...", "(क) खंड ...", "परंतुक — ..."],
-  "source": { "label": "भारत का राजपत्र, ...", "url": "https://..." },
-  "verified": false
+  "title_hi": "संज्ञेय मामलों में सूचना",
+  "text_hi": ["(1) ...", "(i) ...", "परंतु ..."],
+  "source": { "label": "...", "url": "https://...", "pdf_pages": [73, 74], "gazette_pages": [227, 228] },
+  "verified": false,
+  "flags": ["..."]
 }
 ```
 
-- `text_hi` holds one paragraph per entry. Clauses `(क)`, sub-clauses `(i)` and provisos/explanations (`परंतुक`, `स्पष्टीकरण`) are indented automatically.
+- `text_hi` holds one paragraph per entry. Clauses `(क)`, sub-clauses `(i)` and provisos/explanations (`परंतु`, `स्पष्टीकरण`) are indented automatically.
+- `label`: how a lettered CrPC section is printed ("41क"); its `number` is "41A".
+- `tables`: a table printed in the section, placed before paragraph `at`, with `caption`, `head` and `rows`.
+- `footnotes` (CrPC): the amendment footnotes printed under the section. `note_hi`: a caution shown above the text.
+- `source.pdf_pages`: the pages of the PDF in `source/` the section is on. The page links to the PDF at that page.
 - `verified`: set to `true` only after the section has been proofread against the official PDF. The page shows a "सत्यापित" or "अभी सत्यापित नहीं" badge.
-- `sample`: `true` only for placeholder text. Remove it when real text goes in.
+- `flags`: where the two OCR readings differ (for proofreading; not shown).
 
 **`content/<act>/chapters.json`**: the reading order. Each chapter lists its section numbers. Sections without a JSON file yet show greyed out in the index.
 
