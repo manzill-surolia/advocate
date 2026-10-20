@@ -25,7 +25,27 @@ Put the **original, official** files here. Never edit them. The site's text in `
 | `bnss/H2023-46.pdf` | भारतीय नागरिक सुरक्षा संहिता, 2023 (319 pages, Gazette pp. 155–473) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Needs OCR, see [docs/OCR-TEST.md](../docs/OCR-TEST.md) |
 | `bns/H2023-45.pdf` | भारतीय न्याय संहिता, 2023 (145 pages) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Needs OCR |
 | `bsa/H2023-47.pdf` | भारतीय साक्ष्य अधिनियम, 2023 (61 pages) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Needs OCR |
+| `crpc/crpc_1973_in_hindi.pdf` | दण्ड प्रक्रिया संहिता, 1973 (207 pages, made from Word, Jan 2017) | https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf | 2026-10-20 | Present but damaged (see below). Needs OCR |
+| `mapping/Comparison summary BNSS to CrPC.pdf` | BNSS ↔ CrPC correspondence table, English (38 pages, June 2024; A. K. Yadav, IPS, CAPT Bhopal) | https://bprd.nic.in/uploads/pdf/Comparison%20summary%20BNSS%20to%20CrPC.pdf | 2026-10-20 | Clean. Parsed by `scripts/parse_mapping.py` |
 
-**Still needed:** the Hindi CrPC 1973 PDF (`crpc/`) and the BNSS ↔ CrPC correspondence table (`mapping/`).
+**About the CrPC PDF:**
+- **Text layer:** it has one, but it is damaged.
+  - The ि vowel sign is stored before its consonant (`िविध` for `विधि`).
+  - Conjuncts are split (`पर्िकर्या` for `प्रक्रिया`).
+  - Some glyphs are lost entirely (`में` → `म`, `द्वारा` → `ारा`, `व्यक्ति` → `िक्त`).
+
+  So the text is rebuilt with OCR. The pages are a clean digital render, which OCRs well. The text layer still gives exact section numbers and the inline headings.
+- **Edition:** current to about 2014–16.
+  - It includes the 2008–09 and 2013 amendments (§41A, §357A, the §154 provisos for women).
+  - It **does not** include the Criminal Law (Amendment) Act, 2018. That Act changed, among others, §154's list of offences, §173(1A), §309, §374, §438(4) and §439.
+  - It does not include the 2019 change to §1(2) (Jammu and Kashmir).
+
+  Those provisions need a newer official Hindi copy before they can show the final wording in force on 30 June 2024.
+
+**About the mapping:** it is English, but only the section numbers are used, so nothing is translated.
+- `scripts/parse_mapping.py` reads the BNSS and CrPC columns by position and writes `content/mapping/bnss-crpc.csv`, with every row kept in `extracted/mapping/rows.tsv` for audit.
+- **Result:** all 531 BNSS sections are mapped, in 524 pairs.
+  - **9 new sections:** 86, 105, 107, 172, 336, 356, 398, 472, 530.
+  - **CrPC sections with no BNSS counterpart:** 8, 10, 16–19, 27, 153, 355, 404.
 
 **About these PDFs:** all three were made with "Microsoft Print to PDF", so their Hindi letters can't be copied or searched (only some digits survive). The searchable text is rebuilt with OCR. When you find an official copy whose Hindi text *can* be selected and copied in a PDF viewer, upload it too. It would save the OCR step.

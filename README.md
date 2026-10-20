@@ -71,7 +71,7 @@ docs/        Planning notes
 
 **`content/<act>/chapters.json`**: the reading order. Each chapter lists its section numbers. Sections without a JSON file yet show greyed out in the index.
 
-**`content/mapping/bnss-crpc.csv`**: one row per BNSS ↔ CrPC pair. It can be edited in Excel.
+**`content/mapping/bnss-crpc.csv`**: one row per BNSS ↔ CrPC pair, generated from the BPRD correspondence table by `python3 scripts/parse_mapping.py`. It can be edited in Excel, but re-running the script overwrites it.
 
 ```csv
 bnss,crpc
