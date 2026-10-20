@@ -75,7 +75,7 @@ def main() -> None:
     OUT_ROWS.parent.mkdir(parents=True, exist_ok=True)
     mapping: dict[int, list[str]] = defaultdict(list)
     with OUT_ROWS.open("w", encoding="utf-8", newline="") as audit:
-        writer = csv.writer(audit, delimiter="\t")
+        writer = csv.writer(audit, delimiter="\t", lineterminator="\n")
         writer.writerow(["page", "bnss_cell", "crpc_cell", "bnss", "crpc"])
         for page, bnss_cell, crpc_cell in table_rows():
             bnss = int(ROW_START.match(bnss_cell)[0])
@@ -89,7 +89,7 @@ def main() -> None:
     missing = [n for n in range(1, BNSS_SECTIONS + 1) if n not in mapping]
     extra = sorted(n for n in mapping if n > BNSS_SECTIONS)
     with OUT_CSV.open("w", encoding="utf-8", newline="") as out:
-        writer = csv.writer(out)
+        writer = csv.writer(out, lineterminator="\n")
         writer.writerow(["bnss", "crpc"])
         for bnss in sorted(mapping):
             for section in mapping[bnss] or [""]:
