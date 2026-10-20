@@ -19,7 +19,11 @@ Signals, all from the Act's own text:
 With --apply, the corrections are written into content/<act>/sections/*.json and logged in
 extracted/<act>/corrections.csv. What is left goes to extracted/<act>/review.csv.
 
-Usage: python3 scripts/review_words.py bnss|crpc [--apply]
+With --part forms, the same is done for the Second Schedule's forms (content/<act>/forms/), into
+extracted/<act>/forms-corrections.csv and forms-review.csv. Words are still counted in the whole
+Act, sections and forms together: the forms alone are too few to tell a rare word from a slip.
+
+Usage: python3 scripts/review_words.py bnss|crpc [--apply] [--part sections|forms]
 """
 
 import csv
@@ -75,13 +79,17 @@ def one_sign_inside(a: str, b: str) -> bool:
 def main() -> None:
     act = sys.argv[1]
     apply = "--apply" in sys.argv
-    paths = sorted(Path(f"content/{act}/sections").glob("*.json"))
+    part = sys.argv[sys.argv.index("--part") + 1] if "--part" in sys.argv else "sections"
+    tag = "" if part == "sections" else f"{part}-"
+    paths = sorted(Path(f"content/{act}/{part}").glob("*.json"))
     sections = {p: json.loads(p.read_text(encoding="utf-8")) for p in paths}
+    others = [] if part == "sections" else [
+        json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(f"content/{act}/sections").glob("*.json"))]
 
     def texts(s: dict) -> list[str]:
         return s["text_hi"] + [s["title_hi"]]
 
-    counts = Counter(w for s in sections.values() for t in texts(s) for w in TOKEN.findall(t))
+    counts = Counter(w for s in others + list(sections.values()) for t in texts(s) for w in TOKEN.findall(t))
 
     # 1. Corrections proved by both signals.
     fixes: dict[str, str] = {}
@@ -131,12 +139,12 @@ def main() -> None:
             if changed:
                 corrections.append((s["number"], changed))
                 path.write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        with Path(f"extracted/{act}/corrections.csv").open("w", encoding="utf-8", newline="") as f:
+        with Path(f"extracted/{act}/{tag}corrections.csv").open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
             writer.writerow(["ocr_word", "corrected_to", "ocr_count", "correct_count"])
             for wrong, right in sorted(fixes.items(), key=lambda kv: -counts[kv[0]]):
                 writer.writerow([wrong, right, counts[wrong], counts[right]])
-        counts = Counter(w for s in sections.values() for t in texts(s) for w in TOKEN.findall(t))
+        counts = Counter(w for s in others + list(sections.values()) for t in texts(s) for w in TOKEN.findall(t))
 
     # What a person should look at.
     by_bases: dict[tuple[str, ...], list[str]] = {}
@@ -148,7 +156,9 @@ def main() -> None:
     for s in sections.values():
         for flag in s.get("flags", []):
             if "⟷" not in flag:
-                rows.append([s["number"], "अंक", flag, "", "", "", ""])
+                # "@page:y" at the end, when given, places the line in the PDF.
+                text, where = re.fullmatch(r"(.*?)(?: @(\d+:[\d.]+))?", flag).groups()
+                rows.append([s["number"], "अंक", text, "", "", "", where or ""])
                 continue
             a, b = (TOKEN.findall(part) for part in flag.split("⟷", 1))
             if apply:
@@ -173,7 +183,7 @@ def main() -> None:
                     best = max(near, key=counts.__getitem__)
                     rows.append([s["number"], "मिलता-जुलता", w, best, str(counts[w]), str(counts[best]), ""])
     rows.sort(key=lambda r: (int(re.match(r"\d+", r[0])[0]), r[0], r[1]))
-    out = Path(f"extracted/{act}/review.csv")
+    out = Path(f"extracted/{act}/{tag}review.csv")
     with out.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["section", "kind", "word", "suggestion", "count", "suggestion_count", "where"])

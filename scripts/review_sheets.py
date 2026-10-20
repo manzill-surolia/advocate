@@ -12,8 +12,11 @@ the decisions.
          the word is replaced by the correct form throughout that section (its tables included),
          and the matching flags are dropped. Re-run after scripts/split_sections.py and scripts/review_words.py --apply.
 
-Usage: python3 scripts/review_sheets.py make|apply bnss|crpc
-       python3 scripts/review_sheets.py decide bnss|crpc ID=ok ID=WORD ID:WRONG=RIGHT ...
+With --part forms, the same is done for the Second Schedule's forms: extracted/<act>/forms-review.csv,
+forms-decisions.csv and content/<act>/forms/ (scripts/review_words.py --part forms).
+
+Usage: python3 scripts/review_sheets.py make|apply bnss|crpc [--part forms]
+       python3 scripts/review_sheets.py decide bnss|crpc [--part forms] ID=ok ID=WORD ID:WRONG=RIGHT ...
 """
 
 import base64
@@ -40,6 +43,16 @@ def base(number: str) -> int:
     return int(re.match(r"\d+", number)[0])
 
 
+def files(act: str, part: str) -> tuple[str, str]:
+    """(content folder, prefix of the review files): ("sections", "") or ("forms", "forms-")."""
+    return part, "" if part == "sections" else f"{part}-"
+
+
+def reach(part: str) -> int:
+    """How far a decision may move to find its word (see NEAR). Forms keep their numbers."""
+    return NEAR if part == "sections" else 0
+
+
 def find_line(act: str, section: dict, words: list[str]) -> tuple[int, dict] | None:
     for page in section["source"]["pdf_pages"]:
         data = json.loads(Path(f"extracted/{act}/pages/page-{page:03d}.json").read_text(encoding="utf-8"))
@@ -54,7 +67,7 @@ def crop(act: str, page: int, line: dict, name: str) -> str:
     stem = OUT / name
     dpi, scale = 170, 170 / 72
     x0, y0 = max(line["x"] - 6, 0), max(line["y"] - 5, 0)
-    x1, y1 = RIGHT[act], line["y"] + line["h"] + 6
+    x1, y1 = max(RIGHT[act], line.get("x1", 0) + 6), line["y"] + line["h"] + 6
     subprocess.run(["pdftoppm", "-f", str(page), "-l", str(page), "-r", str(dpi),
                     "-x", str(round(x0 * scale)), "-y", str(round(y0 * scale)),
                     "-W", str(round((x1 - x0) * scale)), "-H", str(round((y1 - y0) * scale)),
@@ -62,9 +75,10 @@ def crop(act: str, page: int, line: dict, name: str) -> str:
     return base64.b64encode(stem.with_suffix(".png").read_bytes()).decode()
 
 
-def make(act: str) -> None:
-    rows = list(csv.DictReader(open(f"extracted/{act}/review.csv", encoding="utf-8")))
-    decided = Path(f"extracted/{act}/decisions.csv")
+def make(act: str, part: str = "sections") -> None:
+    folder, tag = files(act, part)
+    rows = list(csv.DictReader(open(f"extracted/{act}/{tag}review.csv", encoding="utf-8")))
+    decided = Path(f"extracted/{act}/{tag}decisions.csv")
     done: dict[str, list[int]] = {}
     confirmed: set[str] = set()  # words seen printed so in the PDF
     for r in (csv.DictReader(open(decided, encoding="utf-8")) if decided.exists() else []):
@@ -72,11 +86,11 @@ def make(act: str) -> None:
         confirmed.add(r["correct"])
     items, cards = [], []
     for i, row in enumerate(rows, 1):
-        if any(abs(n - base(row["section"])) <= NEAR for n in done.get(row["word"], [])):
+        if any(abs(n - base(row["section"])) <= reach(part) for n in done.get(row["word"], [])):
             continue  # already checked: see decisions.csv
         if row["kind"] == "दो पाठ" and all(w in confirmed for w in row["word"].split()):
             continue  # the first reading is a word already confirmed against the PDF
-        path = Path(f"content/{act}/sections/{row['section']}.json")
+        path = Path(f"content/{act}/{folder}/{row['section']}.json")
         if not path.exists():
             continue
         section = json.loads(path.read_text(encoding="utf-8"))
@@ -96,21 +110,22 @@ def make(act: str) -> None:
         page, line = found
         items.append({"id": i, "section": row["section"], "kind": row["kind"], "word": row["word"],
                       "suggestion": row["suggestion"], "page": page, "y": line["y"]})
-        image = crop(act, page, line, f"{act}-crop-{i}")
+        image = crop(act, page, line, f"{act}-{tag}crop-{i}")
         label = row["word"] if row["kind"] == "अंक" else f"OCR: <b>{row['word']}</b> &nbsp;|&nbsp; दूसरा: <b>{row['suggestion'] or '∅'}</b>"
-        cards.append(f'<div class="c"><div class="h">#{i} · धारा {row["section"]} · p{page}</div>'
+        unit = "धारा" if part == "sections" else "प्ररूप"
+        cards.append(f'<div class="c"><div class="h">#{i} · {unit} {row["section"]} · p{page}</div>'
                      f'<img src="data:image/png;base64,{image}"><div class="l">{label}</div></div>')
     sheets = [cards[k:k + PER_SHEET] for k in range(0, len(cards), PER_SHEET)]
     html_paths = []
     for n, sheet in enumerate(sheets, 1):
-        html = OUT / f"{act}-{n:02d}.html"
+        html = OUT / f"{act}-{tag}{n:02d}.html"
         html.write_text(
             '<!doctype html><meta charset="utf-8"><style>body{margin:0;font:15px "Noto Sans Devanagari",sans-serif;'
             'background:#fff}.c{padding:6px 10px;border-bottom:2px solid #ccc}.h{font:600 13px monospace;color:#555}'
             'img{display:block;max-width:100%}.l{font-size:17px;color:#123}</style>' + "".join(sheet),
             encoding="utf-8")
         html_paths.append(str(html.resolve()))
-    (OUT / f"{act}-items.json").write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / f"{act}-{tag}items.json").write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
     shots = Path("build/review/shoot.mjs")
     shots.write_text("""
 import { createRequire } from 'module';
@@ -126,12 +141,13 @@ await browser.close();
 """)
     pw = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip() + "/playwright"
     subprocess.run(["node", str(shots), *html_paths], check=True, env={**__import__("os").environ, "PW": pw})
-    print(f"{act}: {len(items)} items on {len(sheets)} sheets → {OUT}/{act}-NN.png")
+    print(f"{act}: {len(items)} items on {len(sheets)} sheets → {OUT}/{act}-{tag}NN.png")
 
 
-def decide(act: str, choices: list[str]) -> None:
-    items = {str(i["id"]): i for i in json.loads((OUT / f"{act}-items.json").read_text(encoding="utf-8"))}
-    path = Path(f"extracted/{act}/decisions.csv")
+def decide(act: str, choices: list[str], part: str = "sections") -> None:
+    _, tag = files(act, part)
+    items = {str(i["id"]): i for i in json.loads((OUT / f"{act}-{tag}items.json").read_text(encoding="utf-8"))}
+    path = Path(f"extracted/{act}/{tag}decisions.csv")
     new = not path.exists()
     with path.open("a", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
@@ -148,13 +164,14 @@ def decide(act: str, choices: list[str]) -> None:
     print(f"{act}: {len(choices)} decisions added to {path}")
 
 
-def apply(act: str) -> None:
-    path = Path(f"extracted/{act}/decisions.csv")
+def apply(act: str, part: str = "sections") -> None:
+    folder, tag = files(act, part)
+    path = Path(f"extracted/{act}/{tag}decisions.csv")
     if not path.exists():
         print(f"{act}: no decisions yet")
         return
     changed = 0
-    files = {f.stem: f for f in Path(f"content/{act}/sections").glob("*.json")}
+    found = {f.stem: f for f in Path(f"content/{act}/{folder}").glob("*.json")}
     for row in csv.DictReader(open(path, encoding="utf-8")):
         if row["word"] == row["correct"]:
             continue
@@ -170,10 +187,10 @@ def apply(act: str) -> None:
             # decision drops the flag, so a decision lands once).
             return any(row["review_word"] in flag for flag in json.loads(f.read_text(encoding="utf-8")).get("flags", []))
 
-        file = files.get(row["section"])
+        file = found.get(row["section"])
         if not file or not has(file):
-            near = sorted((f for k, f in files.items()
-                           if abs(base(k) - base(row["section"])) <= NEAR and has(f) and flagged(f)),
+            near = sorted((f for k, f in found.items()
+                           if abs(base(k) - base(row["section"])) <= reach(part) and has(f) and flagged(f)),
                           key=lambda f: abs(base(f.stem) - base(row["section"])))
             if not near:
                 continue
@@ -202,7 +219,13 @@ def apply(act: str) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "decide":
-        decide(sys.argv[2], sys.argv[3:])
+    args = sys.argv[1:]
+    part = "sections"
+    if "--part" in args:
+        k = args.index("--part")
+        part = args[k + 1]
+        del args[k:k + 2]
+    if args[0] == "decide":
+        decide(args[1], args[2:], part)
     else:
-        {"make": make, "apply": apply}[sys.argv[1]](sys.argv[2])
+        {"make": make, "apply": apply}[args[0]](args[1], part)

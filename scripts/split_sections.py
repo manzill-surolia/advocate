@@ -537,6 +537,54 @@ def restore_digits(text: str, digits: list[str]) -> str | None:
     return text
 
 
+def crpc_footnotes(page_no: int, notes: list[dict], foot_y: float | None, owners: list[tuple[float, dict]],
+                   current: dict) -> list[tuple[list[dict], str]]:
+    """The CrPC footnotes on a page (its lines below the footnote rule), each with the sections
+    (or forms) it belongs to: those whose text has its marker. The text layer has both numbers:
+    the superscript marker in the text (about 7pt) and the footnote's own number at the margin
+    (about 5.5pt). A footnote without a marker found goes to `current`, the page's last one.
+    `owners` is the (y, owner) of each body line on the page."""
+    layer = [w for w in pdf_text_layer(Path(ACTS["crpc"]["pdf"]), page_no) if re.fullmatch(r"[0-9]{1,4}", w.text)]
+    marks: dict[str, list[float]] = {}  # a footnote can be cited more than once on a page
+    for w in layer:
+        if len(w.text) <= 2 and 6.5 <= w.y1 - w.y0 < 8 and foot_y is not None and w.y0 < foot_y - 2:
+            marks.setdefault(w.text, []).append(w.y0)
+    numbers = [(w.text, w.y0) for w in layer
+               if len(w.text) <= 2 and w.y1 - w.y0 < 6.5 and w.x0 < 80 and foot_y is not None and w.y0 >= foot_y - 3]
+    page_notes: list[list] = []  # [number, section, text]
+    for line in notes:
+        # The footnote's fixed words, as OCR varies them ("अधनियम", "सं0", "2005के").
+        text = re.sub(r"अधनियम|अधिनिय(?= )", "अधिनियम", line["text"])
+        text = re.sub(r"सं\s?[0०](?=\s)|सं(?= [0-9])", "सं०", text)
+        text = re.sub(r"(?<=[0-9])(?=के )", " ", re.sub(r"^\W*[०-९]+\.", "", text))
+        # "{year} के अधिनियम सं० {no.} की धारा {section} द्वारा …": the three numbers from
+        # the text layer's row (OCR loses their 1s), the words after them from OCR.
+        row = [w.text for w in sorted(layer, key=lambda w: w.x0)
+               if abs(w.y0 - line["y"]) < 4 and w.y1 - w.y0 >= 8]  # not the 5.5pt footnote number
+        act = re.search(r"के\s+अधिनियम\s+सं\s?०.*?की\s+धारा\s+\S+\s+(?=और|द्वारा)", text)
+        if act and len(row) >= 3 and re.fullmatch(r"(19|20)[0-9]{2}", row[0]):
+            text = f"{row[0]} के अधिनियम सं० {row[1]} की धारा {row[2]} " + text[act.end():]
+        elif line.get("unsure"):
+            text = restore_digits(text, line["pdf_digits"]) or text
+        text = re.sub(r"^[^ऀ-ॿ\d(]*", "", text).strip()
+        number = next((n for n, y in numbers if abs(y - line["y"]) < 4), None)
+        if number:
+            # "2 ]1980 के …", or the number run into the year: "11978 के …" for "1 1978".
+            text = re.sub(rf"^{number}(?=(?:19|20)[0-9]{{2}}\b)|^[0-9]{{1,2}}(?:\s+|(?=[^0-9\s]))", "", text)
+            text = re.sub(r"^[^ऀ-ॿ\d(]*", "", text)
+        text = re.sub(r"(?<=[0-9])।(?=\s)", "", clean(text))
+        if number or not page_notes:
+            owners_of = []
+            for y_mark in marks.get(number, []):
+                above = [s for y, s in owners if y <= y_mark + 3]
+                if above and above[-1] not in owners_of:
+                    owners_of.append(above[-1])
+            page_notes.append([number, owners_of or [current], text])
+        else:
+            page_notes[-1][2] += " " + text
+    return [(owners_of, text) for _number, owners_of, text in page_notes]
+
+
 def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
     problems: list[str] = []
     sections: list[dict] = []
@@ -651,49 +699,9 @@ def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
                         line["text"] = restored
                     else:
                         current["flags"].append(f"अंक जांचें (PDF में: {', '.join(line['pdf_digits'])}): {line['text']}")
-        # Footnotes: each goes to the section whose text has its marker. The text layer has both
-        # numbers: the superscript marker in the text (about 7pt) and the footnote's own number at
-        # the margin (about 5.5pt). A footnote without a marker found goes to the page's last section.
+        # Footnotes: each goes to the section whose text has its marker (crpc_footnotes).
         if notes and current is not None:
-            layer = [w for w in pdf_text_layer(Path(ACTS["crpc"]["pdf"]), page["page"]) if re.fullmatch(r"[0-9]{1,4}", w.text)]
-            marks: dict[str, list[float]] = {}  # a footnote can be cited more than once on a page
-            for w in layer:
-                if len(w.text) <= 2 and 6.5 <= w.y1 - w.y0 < 8 and foot_y is not None and w.y0 < foot_y - 2:
-                    marks.setdefault(w.text, []).append(w.y0)
-            numbers = [(w.text, w.y0) for w in layer
-                       if len(w.text) <= 2 and w.y1 - w.y0 < 6.5 and w.x0 < 80 and foot_y is not None and w.y0 >= foot_y - 3]
-            page_notes: list[list] = []  # [number, section, text]
-            for line in notes:
-                # The footnote's fixed words, as OCR varies them ("अधनियम", "सं0", "2005के").
-                text = re.sub(r"अधनियम|अधिनिय(?= )", "अधिनियम", line["text"])
-                text = re.sub(r"सं\s?[0०](?=\s)|सं(?= [0-9])", "सं०", text)
-                text = re.sub(r"(?<=[0-9])(?=के )", " ", re.sub(r"^\W*[०-९]+\.", "", text))
-                # "{year} के अधिनियम सं० {no.} की धारा {section} द्वारा …": the three numbers from
-                # the text layer's row (OCR loses their 1s), the words after them from OCR.
-                row = [w.text for w in sorted(layer, key=lambda w: w.x0)
-                       if abs(w.y0 - line["y"]) < 4 and w.y1 - w.y0 >= 8]  # not the 5.5pt footnote number
-                act = re.search(r"के\s+अधिनियम\s+सं\s?०.*?की\s+धारा\s+\S+\s+(?=और|द्वारा)", text)
-                if act and len(row) >= 3 and re.fullmatch(r"(19|20)[0-9]{2}", row[0]):
-                    text = f"{row[0]} के अधिनियम सं० {row[1]} की धारा {row[2]} " + text[act.end():]
-                elif line.get("unsure"):
-                    text = restore_digits(text, line["pdf_digits"]) or text
-                text = re.sub(r"^[^ऀ-ॿ\d(]*", "", text).strip()
-                number = next((n for n, y in numbers if abs(y - line["y"]) < 4), None)
-                if number:
-                    # "2 ]1980 के …", or the number run into the year: "11978 के …" for "1 1978".
-                    text = re.sub(rf"^{number}(?=(?:19|20)[0-9]{{2}}\b)|^[0-9]{{1,2}}(?:\s+|(?=[^0-9\s]))", "", text)
-                    text = re.sub(r"^[^ऀ-ॿ\d(]*", "", text)
-                text = re.sub(r"(?<=[0-9])।(?=\s)", "", clean(text))
-                if number or not page_notes:
-                    owners_of = []
-                    for y_mark in marks.get(number, []):
-                        above = [s for y, s in owners if y <= y_mark + 3]
-                        if above and above[-1] not in owners_of:
-                            owners_of.append(above[-1])
-                    page_notes.append([number, owners_of or [current], text])
-                else:
-                    page_notes[-1][2] += " " + text
-            for _number, owners_of, text in page_notes:
+            for owners_of, text in crpc_footnotes(page["page"], notes, foot_y, owners, current):
                 for owner in owners_of:
                     owner["footnotes"].append(text)
 

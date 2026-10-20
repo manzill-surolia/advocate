@@ -30,9 +30,11 @@ jobs() {
     done
   }
   chunk "$BNSS" extracted/bnss/pages 1 221 "--layout gazette"           # sections 1-531
-  chunk "$BNSS" extracted/bnss/pages 222 319 "--layout full"            # First and Second Schedules
+  chunk "$BNSS" extracted/bnss/pages 222 259 "--layout full"            # First Schedule
+  chunk "$BNSS" extracted/bnss/pages 260 319 "--layout form"            # Second Schedule (forms)
   chunk "$CRPC" extracted/crpc/pages 1 136 "--layout plain --digits-from-layer"
-  chunk "$CRPC" extracted/crpc/pages 137 207 "--layout full --top 50 --digits-from-layer"
+  chunk "$CRPC" extracted/crpc/pages 137 178 "--layout full --top 50 --digits-from-layer"
+  chunk "$CRPC" extracted/crpc/pages 179 207 "--layout form --top 50 --digits-from-layer"
 }
 
 export OMP_THREAD_LIMIT=1 BEST MODEL_B
