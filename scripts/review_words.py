@@ -19,11 +19,13 @@ Signals, all from the Act's own text:
 With --apply, the corrections are written into content/<act>/sections/*.json and logged in
 extracted/<act>/corrections.csv. What is left goes to extracted/<act>/review.csv.
 
-With --part forms, the same is done for the Second Schedule's forms (content/<act>/forms/), into
-extracted/<act>/forms-corrections.csv and forms-review.csv. Words are still counted in the whole
-Act, sections and forms together: the forms alone are too few to tell a rare word from a slip.
+With --part forms or --part schedule, the same is done for the Second Schedule's forms
+(content/<act>/forms/) or the First Schedule's pages (content/<act>/schedule/, their tables
+included), into extracted/<act>/<part>-corrections.csv and <part>-review.csv. Words are still
+counted in the whole Act, sections included: a Schedule alone is too small to tell a rare word
+from a slip.
 
-Usage: python3 scripts/review_words.py bnss|crpc [--apply] [--part sections|forms]
+Usage: python3 scripts/review_words.py bnss|crpc [--apply] [--part sections|forms|schedule]
 """
 
 import csv
@@ -87,7 +89,10 @@ def main() -> None:
         json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(f"content/{act}/sections").glob("*.json"))]
 
     def texts(s: dict) -> list[str]:
-        return s["text_hi"] + [s["title_hi"]]
+        # A Schedule's tables are its text; the sections' tables (BNSS 359, CrPC 320) are left as
+        # they have always been counted, without them.
+        cells = [c for t in s.get("tables", []) for row in t["rows"] for c in row] if part != "sections" else []
+        return s["text_hi"] + [s["title_hi"]] + cells
 
     counts = Counter(w for s in others + list(sections.values()) for t in texts(s) for w in TOKEN.findall(t))
 
@@ -133,6 +138,12 @@ def main() -> None:
                 s[key] = new
             title, n = pattern.subn(lambda m: fixes[m[1]], s["title_hi"])
             s["title_hi"] = title
+            if part != "sections":
+                for table in s.get("tables", []):
+                    for cells in table["rows"]:
+                        for k, cell in enumerate(cells):
+                            cells[k], n = pattern.subn(lambda m: fixes[m[1]], cell)
+                            changed += n
             changed += n
             settled = [f for f in s.get("flags", []) if "⟷" in f and TOKEN.findall(f.split("⟷")[0]) and all(w in fixes for w in TOKEN.findall(f.split("⟷")[0]))]
             s["flags"] = [f for f in s.get("flags", []) if f not in settled]
@@ -157,7 +168,7 @@ def main() -> None:
         for flag in s.get("flags", []):
             if "⟷" not in flag:
                 # "@page:y" at the end, when given, places the line in the PDF.
-                text, where = re.fullmatch(r"(.*?)(?: @(\d+:[\d.]+))?", flag).groups()
+                text, where = re.fullmatch(r"(.*?)(?: @(\d+:[\d.]+(?::\d+(?::[\d.]+)?)?))?", flag).groups()  # page:y[:column[:bottom]]
                 rows.append([s["number"], "अंक", text, "", "", "", where or ""])
                 continue
             a, b = (TOKEN.findall(part) for part in flag.split("⟷", 1))

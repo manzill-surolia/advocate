@@ -1,0 +1,8 @@
+part 1 column 4: संज्ञेय 19.0 pt, असंज्ञेय 25.4 pt wide; boundary 22.2
+part 1 column 5: जमानतीय 36.5 pt, अजमानतीय 42.7 pt wide; boundary 39.6
+part 2 column 2: संज्ञेय 19.0 pt, असंज्ञेय 25.4 pt wide; boundary 22.2
+part 2 column 3: जमानतीय 37.2 pt, अजमानतीय 43.9 pt wide; boundary 40.5
+page 137 y=288.8: column 6 'उस न्यायालय द्वारा जिसके द्वारा दुष्प्रेरित अपराध विचारणीय है ।' read for 'उस न्यायालय द्वारा जिसके द्वारा दुष्प्रेरित अपराध विचारणीय है।' — fixed
+page 143 y=97.6: column 6 'प्रथम वर्ग मजिस्ट्रेट ।' read for 'प्रथम वर्ग मजिस्ट्रेट' — fixed
+page 168 y=97.3: column 4 'संजय' → 'संज्ञेय' by its shape and width (19.0 pt)
+page 169 y=706.0: column 4 'अंसज्ञेय' → 'असंज्ञेय' by its shape and width (25.2 pt)
