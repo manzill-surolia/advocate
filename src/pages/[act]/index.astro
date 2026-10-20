@@ -1,6 +1,7 @@
 ---
 import ThreeColumn from '../../layouts/ThreeColumn.astro';
 import { acts, type ActId } from '../../lib/data';
+import { href } from '../../lib/url';
 
 export function getStaticPaths() {
   return Object.values(acts).map((act) => ({ params: { act: act.id } }));
@@ -28,7 +29,7 @@ const act = acts[Astro.params.act as ActId];
               return (
                 <li>
                   {section ? (
-                    <a href={`/${act.id}/${number}/`}>
+                    <a href={href(`/${act.id}/${number}/`)}>
                       धारा {number} — {section.title_hi}
                     </a>
                   ) : (

@@ -2,6 +2,7 @@
 import ThreeColumn from '../../layouts/ThreeColumn.astro';
 import SectionText from '../../components/SectionText.astro';
 import { acts, counterparts, neighbours, otherAct, type ActId } from '../../lib/data';
+import { href } from '../../lib/url';
 
 export function getStaticPaths() {
   return Object.values(acts).flatMap((act) =>
@@ -29,8 +30,8 @@ const isNew = act === 'bnss';
   <SectionText section={section} actName={current.name_hi} />
 
   <nav class="pager" aria-label="पिछली / अगली धारा">
-    {prev ? <a href={`/${act}/${prev}/`}>← धारा {prev}</a> : <span>← पिछली</span>}
-    {next ? <a href={`/${act}/${next}/`}>धारा {next} →</a> : <span>अगली →</span>}
+    {prev ? <a href={href(`/${act}/${prev}/`)}>← धारा {prev}</a> : <span>← पिछली</span>}
+    {next ? <a href={href(`/${act}/${next}/`)}>धारा {next} →</a> : <span>अगली →</span>}
   </nav>
 
   <Fragment slot="old">
@@ -46,7 +47,7 @@ const isNew = act === 'bnss';
         return matched ? (
           <div class="section">
             <SectionText section={matched} actName={other.name_hi} heading="h2" />
-            <a class="open-link" href={`/${other.id}/${match}/`}>
+            <a class="open-link" href={href(`/${other.id}/${match}/`)}>
               धारा {match} को मुख्य कॉलम में खोलें →
             </a>
           </div>

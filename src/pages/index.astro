@@ -1,6 +1,7 @@
 ---
 import ThreeColumn from '../layouts/ThreeColumn.astro';
 import { acts } from '../lib/data';
+import { href } from '../lib/url';
 ---
 
 <ThreeColumn
@@ -15,11 +16,11 @@ import { acts } from '../lib/data';
       आमने-सामने, ताकि आप स्वयं अंतर देख सकें।
     </p>
     <div class="cards">
-      <a class="card" href="/bnss/">
+      <a class="card" href={href('/bnss/')}>
         <strong>नई धारा से खोजें</strong>
         {acts.bnss.name_hi}
       </a>
-      <a class="card" href="/crpc/">
+      <a class="card" href={href('/crpc/')}>
         <strong>पुरानी धारा से खोजें</strong>
         {acts.crpc.name_hi}
       </a>
