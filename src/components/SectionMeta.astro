@@ -1,25 +1,41 @@
 ---
 // The line under a section's title: whether the text has been proofread, and the exact page of
-// the official PDF it was read from, so anyone can check it.
-import type { ActId, Section } from '../lib/data';
+// the official PDF it was read from, so anyone can check it. Used for forms too.
+import { formLabel, formPath, formsCiting, type ActId, type Source } from '../lib/data';
 import { href } from '../lib/url';
 
 interface Props {
   act: ActId;
-  section: Section;
+  section: { verified: boolean; source?: Source; sample?: boolean; note_hi?: string };
+  /** A section's number: links the forms of the Second Schedule made under it. */
+  number?: string;
 }
 
-const { act, section } = Astro.props;
+const { act, section, number } = Astro.props;
 const pdfPage = section.source?.pdf_pages?.[0];
 const gazette = section.source?.gazette_pages;
 const pages = gazette ?? section.source?.pdf_pages;
 const where = pages?.length ? `${gazette ? 'राजपत्र' : 'PDF'} पृष्ठ ${pages.length > 1 ? `${pages[0]}–${pages[pages.length - 1]}` : pages[0]}` : '';
+const forms = number ? formsCiting(act, number) : [];
 ---
 
 <p class="source">
   {section.verified ? <span class="chip chip--ok">सत्यापित</span> : <span class="chip chip--warn" title="OCR से पढ़ा गया पाठ; अभी आधिकारिक PDF से मिलाकर जांचा नहीं गया">अभी सत्यापित नहीं</span>}
   {pdfPage && <a href={`${href(`/pdf/${act}.pdf`)}#page=${pdfPage}`} target="_blank" rel="noopener">आधिकारिक PDF, {where}</a>}
   {section.source?.url && <a href={section.source.url} target="_blank" rel="noopener noreferrer">स्रोत <span aria-hidden="true">↗</span></a>}
+  {
+    forms.length > 0 && (
+      <span class="forms-cited">
+        प्ररूप{' '}
+        {forms.map((form, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={href(formPath(act, form.number))} title={form.title_hi}>{formLabel(form)}</a>
+          </>
+        ))}
+      </span>
+    )
+  }
 </p>
 {section.sample && <p class="banner warn">नमूना पाठ — आधिकारिक हिंदी पाठ अपलोड होने पर बदला जाएगा।</p>}
 {section.note_hi && <p class="banner warn">{section.note_hi}</p>}

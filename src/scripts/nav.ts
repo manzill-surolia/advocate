@@ -10,6 +10,9 @@ interface NavSection {
   t: string;
   /** Text uploaded: the section has its own page. */
   a: boolean;
+  /** A form: its path and its label ("प्ररूप 2"), instead of a section's. */
+  h?: string;
+  s?: string;
 }
 interface NavChapter {
   number: string;
@@ -54,10 +57,10 @@ function setup(head: HTMLElement, rail: HTMLElement) {
     li.dataset.label = s.l;
     const a = document.createElement(s.a ? 'a' : 'span');
     a.className = s.a ? 'nav-link' : 'nav-link is-missing';
-    if (a instanceof HTMLAnchorElement) a.href = `${base}/${act}/${s.n}/`;
+    if (a instanceof HTMLAnchorElement) a.href = `${base}${s.h ?? `/${act}/${s.n}/`}`;
     const serial = document.createElement('span');
     serial.className = 'nav-serial';
-    serial.textContent = `धारा ${s.l}`;
+    serial.textContent = s.s ?? `धारा ${s.l}`;
     const title = document.createElement('span');
     title.className = 'nav-title';
     title.textContent = s.t;

@@ -1,8 +1,20 @@
 import bnssChapters from '../../content/bnss/chapters.json';
+import bnssSchedule1 from '../../content/bnss/schedule-1.json';
+import bnssSchedule2 from '../../content/bnss/schedule-2.json';
 import crpcChapters from '../../content/crpc/chapters.json';
+import crpcSchedule1 from '../../content/crpc/schedule-1.json';
+import crpcSchedule2 from '../../content/crpc/schedule-2.json';
 import mappingCsv from '../../content/mapping/bnss-crpc.csv?raw';
+import formsCsv from '../../content/mapping/forms.csv?raw';
 
 export type ActId = 'bnss' | 'crpc';
+
+export interface Source {
+  label: string;
+  url?: string;
+  pdf_pages?: number[];
+  gazette_pages?: number[];
+}
 
 export interface Section {
   /** Id used in URLs and the mapping: "173", or "41A" for a lettered CrPC section. */
@@ -18,7 +30,7 @@ export interface Section {
   footnotes?: string[];
   /** A caution shown above the text, e.g. wording that predates a later amendment. */
   note_hi?: string;
-  source?: { label: string; url?: string; pdf_pages?: number[]; gazette_pages?: number[] };
+  source?: Source;
   sample?: boolean;
   verified: boolean;
   /** Words where the two OCR readings differ, for proofreading (not shown on the site). */
@@ -31,6 +43,43 @@ export interface LawTable {
   /** Column heads; the Act numbers the columns 1, 2, 3 under them. */
   head: string[];
   rows: string[][];
+}
+
+/** A form of the Second Schedule ("प्ररूप सं० 2"). */
+export interface Form {
+  /** Id used in URLs and the pairing: "2", or "44A" for the CrPC's form 44क. */
+  number: string;
+  label?: string;
+  title_hi: string;
+  /** The sections it is made under, from "(धारा 63 देखिए)". */
+  sections: string[];
+  /** One paragraph per entry. Tabs set a line out as printed: "\tX" at the right, "\tX\t" in the
+   * centre, "A\tB" at the left and the right (a seal and a signature). "……" is a blank to fill in. */
+  text_hi: string[];
+  footnotes?: string[];
+  source?: Source;
+  verified: boolean;
+  flags?: string[];
+}
+
+/** A page of the First Schedule: its rows, as a table per part, and on the first page the notes. */
+export interface SchedulePage {
+  number: string;
+  text_hi: string[];
+  /** Rows of [section, offence, punishment, cognizable, bailable, court] (Part I), or one cell: a
+   * chapter heading. */
+  tables: LawTable[];
+  footnotes?: string[];
+  source?: Source;
+  verified: boolean;
+  flags?: string[];
+}
+
+export interface Schedule {
+  title_hi: string;
+  subtitle_hi: string;
+  parts: string[];
+  pages: SchedulePage[];
 }
 
 export interface Chapter {
@@ -47,6 +96,15 @@ export interface Act {
   short_hi: string;
   chapters: Chapter[];
   sections: Map<string, Section>;
+  /** The First Schedule: the classification of offences. */
+  schedule: Schedule;
+  /** The Second Schedule's forms, in order. */
+  forms: Form[];
+}
+
+function byNumber<T extends { number: string }>(files: Record<string, unknown>, order: string[]): T[] {
+  const found = new Map(Object.values(files).map((data) => [(data as T).number, data as T]));
+  return order.filter((n) => found.has(n)).map((n) => found.get(n)!);
 }
 
 function loadSections(files: Record<string, unknown>): Map<string, Section> {
@@ -67,6 +125,11 @@ export const acts: Record<ActId, Act> = {
     sections: loadSections(
       import.meta.glob('../../content/bnss/sections/*.json', { eager: true, import: 'default' }),
     ),
+    schedule: {
+      ...bnssSchedule1,
+      pages: byNumber(import.meta.glob('../../content/bnss/schedule/*.json', { eager: true, import: 'default' }), bnssSchedule1.pages),
+    },
+    forms: byNumber(import.meta.glob('../../content/bnss/forms/*.json', { eager: true, import: 'default' }), bnssSchedule2.forms),
   },
   crpc: {
     id: 'crpc',
@@ -76,6 +139,11 @@ export const acts: Record<ActId, Act> = {
     sections: loadSections(
       import.meta.glob('../../content/crpc/sections/*.json', { eager: true, import: 'default' }),
     ),
+    schedule: {
+      ...crpcSchedule1,
+      pages: byNumber(import.meta.glob('../../content/crpc/schedule/*.json', { eager: true, import: 'default' }), crpcSchedule1.pages),
+    },
+    forms: byNumber(import.meta.glob('../../content/crpc/forms/*.json', { eager: true, import: 'default' }), crpcSchedule2.forms),
   },
 };
 
@@ -98,6 +166,26 @@ export function counterparts(id: ActId, number: string): string[] {
   return pairs.filter((pair) => pair[id] === number && pair[other]).map((pair) => pair[other]);
 }
 
+// The forms, paired the same way (scripts/pair_forms.py): one row per pair, blank for none.
+const formPairs = formsCsv
+  .trim()
+  .split(/\r?\n/)
+  .slice(1)
+  .map((line) => line.split(',').map((cell) => cell.trim()))
+  .map(([bnss = '', crpc = '']) => ({ bnss, crpc }));
+
+export function formCounterparts(id: ActId, number: string): string[] {
+  const other = otherAct(id);
+  return formPairs.filter((pair) => pair[id] === number && pair[other]).map((pair) => pair[other]);
+}
+
+/** The forms made under a section ("(धारा 63 देखिए)"). */
+export function formsCiting(id: ActId, section: string): Form[] {
+  return acts[id].forms.filter((form) => form.sections.includes(section));
+}
+
+export const formOf = (id: ActId, number: string) => acts[id].forms.find((form) => form.number === number);
+
 // Reading order follows chapters.json, skipping sections not yet uploaded.
 export function readingOrder(id: ActId): string[] {
   const act = acts[id];
@@ -108,6 +196,8 @@ export function readingOrder(id: ActId): string[] {
 export const actList: Act[] = [acts.bnss, acts.crpc];
 
 export const sectionPath = (act: ActId, number: string) => `/${act}/${number}/`;
+export const formPath = (act: ActId, number: string) => `/${act}/forms/${number}/`;
+export const schedulePath = (act: ActId) => `/${act}/schedule-1/`;
 
 /** An act's overview: "/" for BNSS, whose /bnss/ page duplicates the landing page. */
 export const overviewPath = (act: ActId) => (act === 'bnss' ? '/' : `/${act}/`);
@@ -143,6 +233,24 @@ export function sectionPages(): SectionPage[] {
     }));
   });
 }
+
+export interface FormPage {
+  act: Act;
+  form: Form;
+  /** 1-based position among the act's forms. */
+  index: number;
+  prev?: Form;
+  next?: Form;
+}
+
+export function formPages(): FormPage[] {
+  return actList.flatMap((act) =>
+    act.forms.map((form, i) => ({ act, form, index: i + 1, prev: act.forms[i - 1], next: act.forms[i + 1] })),
+  );
+}
+
+/** A form's printed number ("44क"). */
+export const formLabel = (form: Form) => form.label ?? form.number;
 
 /** True while any section still holds placeholder text; such builds stay out of search engines. */
 export const hasSample = actList.some((act) => [...act.sections.values()].some((s) => s.sample));
