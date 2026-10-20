@@ -1,0 +1,6 @@
+# Page 1 (Gazette page 155): words where the two readings disagreed. Final text uses the value after "→".
+संसद द्वारा → संसद् द्वारा          (OCR missed the halant; image shows संसद्)
+अध्याय [missing] → अध्याय 1        (OCR missed the chapter number)
+प्रारभिक → प्रारंभिक                 (OCR missed the anusvara)
+. (1) → 1. (1)                     (OCR missed section number 1)
+उपान्तरों ps सहित → उपान्तरों सहित   (SOURCE DEFECT: the PDF itself prints a stray "ps" here. Please confirm against the official text.)

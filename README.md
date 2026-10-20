@@ -17,12 +17,13 @@ Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle a
 - The site skeleton works: 3-column layout, index, search, previous/next, mobile drawer, print view.
 - **All text in `content/` is placeholder sample text** (`"sample": true`). Real text goes in after the official PDFs are uploaded to `source/`.
 - See [docs/ASSESSMENT.md](docs/ASSESSMENT.md) for the competition review, effort estimate and risks.
+- The official Hindi PDFs have no usable text layer, so the text is rebuilt with OCR. [docs/OCR-TEST.md](docs/OCR-TEST.md) has the results of a 5-page test.
 
 ## फ़ाइलें कहाँ अपलोड करें / Where to upload files
 
 Upload the **original official PDFs** into `source/`. See [source/README.md](source/README.md) for which file goes in which folder.
 
-On GitHub: open the folder (for example `source/bnss/`) → **Add file** → **Upload files** → **Commit changes**.
+On GitHub: open the folder (for example `source/bnss/`) → **Add file** → **Upload files** → **Commit changes**. The website accepts files up to 25 MB. Bigger files must be pushed with git (VS Code or GitHub Desktop), up to 100 MB each.
 
 ## Folder layout
 
@@ -31,6 +32,9 @@ source/      Original PDFs, never edited (you upload here)
   bnss/      BNSS 2023 Hindi text
   crpc/      CrPC 1973 Hindi text
   mapping/   BNSS ↔ CrPC correspondence table
+  bns/, bsa/ BNS and BSA 2023 Hindi text (for later)
+extracted/   Text rebuilt from the PDFs by OCR, before it is split into sections
+scripts/     OCR and comparison scripts (see docs/OCR-TEST.md)
 content/     Clean structured text the site is built from
   bnss/chapters.json, bnss/sections/<number>.json
   crpc/chapters.json, crpc/sections/<number>.json

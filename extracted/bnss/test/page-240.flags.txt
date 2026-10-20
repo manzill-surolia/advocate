@@ -1,0 +1,5 @@
+# Page 240 (Gazette page 394), First Schedule table: words where the two readings disagreed.
+20(ख) → 210(ख)                     (OCR dropped a "1" inside the row number)
+2(ख) → 211(ख)                      (OCR dropped a "1" inside the row number)
+मास (row 211(क), column 3) → 1 मास  (OCR dropped the "1")
+Column order: OCR reads table lines straight across all six columns; the final text was rebuilt row by row ("|" between columns).
