@@ -1,6 +1,10 @@
 # Status: what is done, what is pending
 
-One block per row of the "New IPC vs Old" sheet, then the site itself. ✅ done · 🔄 in progress · ⬜ pending · ⚠️ needs a decision.
+This is the project checklist. **Keep it current:**
+- every session and every PR updates it (✅ done · 🔄 in progress · ⬜ pending · ⚠️ needs a decision);
+- every plan carries a copy of it, showing the state the change will leave.
+
+Where work stands right now (branch, PR, next step) is in [HANDOVER.md](HANDOVER.md).
 
 The official PDFs are in `Indian Laws/`. The five that are also in `source/` are byte-for-byte the same files, so git stores them once.
 
@@ -15,73 +19,65 @@ The official PDFs are in `Indian Laws/`. The five that are also in `source/` are
 ## CrPC 1973 → BNSS 2023: on the site
 
 - ✅ Both official Hindi PDFs (`source/crpc/`, `source/bnss/`).
-- ✅ Text rebuilt with OCR. Two models read every page, and every word where they differed was checked against the PDF ([TEXT-PIPELINE.md](TEXT-PIPELINE.md)).
-- ✅ All sections split, 534 CrPC and 531 BNSS, with chapters and chapter parts.
-- ✅ First Schedule (classification of offences), and the Second Schedule's forms (57 CrPC, 58 BNSS) with form pairing.
-- ✅ Section pairing: 524 pairs, from BPRD's correspondence table.
-- ✅ Site live: search, dark mode, links to the PDF page, verified badges, `/about/`.
-- ✅ The right rail:
-  - the counterpart card;
-  - "what changed" lines for all 531 BNSS sections and the 10 dropped CrPC sections (`content/mapping/changes.csv`);
-  - the AI assistant placeholder.
-- ✅ Both rails at 1.5× CCAF's width.
-- ⬜ Proofreading by a person: 0 of 534 CrPC and 0 of 531 BNSS sections are in `extracted/<act>/verified.csv`.
-- ⬜ Checking the 541 "what changed" lines. They were written by comparing the two Hindi texts, with BPRD's table as a checklist. While writing them:
-  - BNSS 242 turned out to be a change that BPRD's table misses: up to five offences of the same kind in a year can be charged together, up from three.
-  - These OCR slips in section titles turned up. Fix them through `extracted/bnss/decisions.csv`:
-
-    | Section | On the site now | Should read |
-    |---|---|---|
-    | BNSS 530 | "पद्धति में विचारण…" | "इलैक्ट्रानिक पद्धति में विचारण…" |
-    | BNSS 146 | "में भत्ते परिवर्तन" | "भत्ते में परिवर्तन" |
-    | BNSS 155 | "धारा ५54 … मैं असफलता" | "धारा 154 … में असफलता" |
-    | CrPC 41D | text ends with a sub-section (2) about sections 109/110 | that sub-section looks like the old §41(2); check against the PDF |
-- ⬜ A newer official CrPC Hindi copy. This one is from about 2016, so it lacks:
-  - the Criminal Law (Amendment) Act, 2018 (§154, 173(1A), 309, 374, 438(4), 439);
-  - the 2019 change to §1(2).
+- ✅ Text rebuilt with OCR, two models, doubtful words checked against the PDF ([TEXT-PIPELINE.md](TEXT-PIPELINE.md)).
+- ✅ All sections split (534 CrPC / 531 BNSS) and chapters.
+- ✅ First Schedule; Second Schedule forms (57 / 58) with form pairing.
+- ✅ Section pairing: 524 pairs (BPRD).
+- ✅ Site live: search, dark mode, PDF page links, verified badges.
+- ✅ Right rail (PR #2):
+  - counterpart card;
+  - 541 change lines (`content/mapping/changes.csv`);
+  - AI assistant placeholder;
+  - rails 1.5× CCAF's width.
+- ✅ The four OCR slips found while writing the change lines, each checked against the PDF page:
+  - BNSS 530, 146 and 155 titles, fixed through `extracted/bnss/decisions.csv`;
+  - CrPC 41D's stray old §41(2): the PDF itself prints it there, so it stays as printed, with a caution note (`NOTE_41D` in `scripts/split_sections.py`).
+- ⬜ Proofreading: 0 of 534 / 0 of 531 checked by a person.
+- ⬜ Checking the 541 change lines. BPRD's table misses BNSS 242 (three → five offences charged together).
+- ⬜ A newer official CrPC Hindi copy with the 2018 amendment (§154, 173(1A), 309, 374, 438(4), 439) and the 2019 §1(2) change.
 
 ## IPC 1860 → BNS 2023
 
 - ✅ Both PDFs uploaded. IPC is only in `Indian Laws/` so far; BNS is also in `source/bns/`.
-- ⬜ IPC text. The PDF's text layer uses the legacy **Kruti Dev** font (`fo"k;` is विषय). A Kruti Dev → Unicode converter can recover it exactly, which is faster and more accurate than OCR. Then check it like the others.
-- ⬜ BNS text. Made with "Microsoft Print to PDF", so there is no text layer: OCR, as for BNSS.
+- ⬜ IPC text: legacy Kruti Dev font (`fo"k;` = विषय). Convert to Unicode with a font converter rather than OCR, then check.
+- ⬜ BNS text: no text layer, so OCR (as for BNSS).
 - ⬜ Sections, chapters, site pages, proofreading.
-- ⬜ Section pairing. Either BPRD's "BNS to IPC" comparison table (same CAPT Bhopal series as the BNSS one; not uploaded yet), or built by comparing the two texts.
-- ⬜ `src/lib/data.ts` handles exactly two Acts (`ActId = 'bnss' | 'crpc'`). It has to handle more Acts and pairs before BNS/IPC can go on the site.
+- ⬜ Section pairing: BPRD's "BNS to IPC" comparison table (not uploaded yet), or build it from the two texts.
 
 ## Indian Evidence Act 1872 → BSA 2023
 
 - ✅ Both PDFs uploaded. The 1872 Act is only in `Indian Laws/`.
-- ⬜ 1872 text. Same damaged text layer as the CrPC PDF (ि before its consonant, lost glyphs: "म" for "में"), so OCR.
-- ⬜ BSA text. No text layer, so OCR.
+- ⬜ 1872 text: damaged text layer like the CrPC PDF, so OCR.
+- ⬜ BSA text: no text layer, so OCR.
 - ⬜ Sections, site pages, proofreading.
-- ⬜ Section pairing: BPRD's "BSA to IEA" table, or built from the two texts.
+- ⬜ Pairing: BPRD's "BSA to IEA" table, or build it from the two texts.
 
 ## CPC 1908: unchanged
 
 - ✅ PDF uploaded (`Indian Laws/`).
-- ⬜ Text. Damaged text layer, so OCR.
-- ⬜ Sections, and the First Schedule (Orders and Rules), which is most of the Code.
-- ⬜ Site pages. With no counterpart, the right rail's card would say "यह कानून बदला नहीं है".
+- ⬜ Text: damaged layer, so OCR.
+- ⬜ Sections, plus the First Schedule (Orders and Rules), which is most of the Code.
+- ⬜ Site pages. The card says "यह कानून बदला नहीं है".
 
 ## Special and local laws
 
-- **Motor Vehicles Act, 1988**
+- **MV Act 1988:**
   - ✅ PDF uploaded (`Indian Laws/`).
-  - ⬜ Text: damaged text layer, so OCR.
-  - ⬜ Check that this edition includes the Motor Vehicles (Amendment) Act, 2019.
+  - ⬜ Text: damaged layer, so OCR.
+  - ⬜ Check the edition includes the 2019 amendments.
   - ⬜ Site pages.
-- **Income Tax**
-  - ⬜ No PDF yet.
-  - ⚠️ The sheet's "No change" is out of date. The **Income-tax Act, 2025 replaced the Income-tax Act, 1961 from 1 April 2026**, so it is an old ↔ new pair like the criminal laws.
+- **Income Tax:**
+  - ⬜ No PDF.
+  - ⚠️ The sheet's "No Change" is out of date: the Income-tax Act, 2025 replaced the 1961 Act from 1 April 2026.
 
 ## Site-wide
 
-- ⬜ **AI assistant backend.** The panel and its plumbing are in place. Still needed:
-  - Claude API behind a Cloudflare Worker, with the key kept on the server;
-  - answers that cite and link the sections that apply (the panel already renders links);
+- ✅ Session handover: [CLAUDE.md](../CLAUDE.md), loaded at the start of every session, and [HANDOVER.md](HANDOVER.md), the live state.
+- ⬜ AI assistant backend:
+  - Claude API behind a Cloudflare Worker, key kept server-side;
+  - answers that link to sections (the panel already renders links);
   - rate limits;
-  - a "not legal advice" notice;
-  - privacy, since visitors will describe their cases (DPDP Act, 2023);
-  - client-side navigation (Astro's `ClientRouter`), so an answer still being written survives a click.
-- ⬜ More Acts in the act switcher and the data layer (see BNS/IPC above).
+  - "not legal advice" notice;
+  - privacy (DPDP Act, 2023);
+  - then in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click.
+- ⬜ `src/lib/data.ts` assumes exactly two Acts (`ActId = 'bnss' | 'crpc'`). It has to handle N Acts before BNS/IPC can go on the site.

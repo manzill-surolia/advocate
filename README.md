@@ -10,7 +10,7 @@ A Hindi website with every section of the BNSS 2023, linked to the matching sect
 
 Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle and, on the right, that BNSS 173 replaced it), because many lawyers search by the old section number.
 
-What is done and what is pending, for these and the other Acts: [docs/STATUS.md](docs/STATUS.md).
+What is done and what is pending, for these and the other Acts: [docs/STATUS.md](docs/STATUS.md). Where the work stands right now: [docs/HANDOVER.md](docs/HANDOVER.md).
 
 > "नई–पुरानी धारा" is a working title. Change `SITE_NAME` in `src/lib/site.mjs`.
 
@@ -58,7 +58,9 @@ content/     Clean structured text the site is built from
   crpc/...     the same for the CrPC
   mapping/bnss-crpc.csv, mapping/forms.csv, mapping/changes.csv
 src/         Website code (Astro): layouts/Shell.astro, components/, pages/, styles/ccaf.css + advocate.css
-docs/        Planning notes
+docs/        STATUS.md (the project checklist), HANDOVER.md (where work stands: branch, PR, next step),
+             TEXT-PIPELINE.md (how the text is made), planning notes
+CLAUDE.md    What every Claude Code session reads first: takeover and handover rules
 ```
 
 ## Content format
