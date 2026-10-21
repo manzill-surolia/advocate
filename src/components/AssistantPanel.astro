@@ -1,0 +1,31 @@
+---
+// The right rail's assistant: CCAF's AI panel (AI_PANEL in its build_site.py), for helping a visitor
+// understand their case, with links to the sections that apply. A placeholder until the agent is
+// connected: the box is disabled. The conversation is kept for the tab (scripts/assistant.ts), so a
+// link opened from an answer shows the same chat on the next page.
+---
+
+<section class="ai-card assistant" aria-labelledby="assistantTitle">
+  <div class="ai-head">
+    <span class="ai-dot"></span>
+    <h3 id="assistantTitle">AI सहायक — अपना मामला समझें</h3>
+    <span class="chip">जल्द आ रहा है</span>
+  </div>
+  <p class="ai-note">
+    अपने मामले के बारे में लिखें: सहायक बताएगा कि कौन-सी धाराएं लागू हो सकती हैं, और उनके पृष्ठों के लिंक देगा। लिंक खोलने पर बातचीत यहीं बनी रहेगी।
+  </p>
+  <div class="ai-log" id="aiLog" aria-live="polite"></div>
+  <form class="ai-ask" id="aiAsk">
+    <label class="visually-hidden" for="aiInput">अपना मामला लिखें</label>
+    <textarea id="aiInput" rows="4" placeholder="उदाहरण: पुलिस मेरी शिकायत पर FIR दर्ज नहीं कर रही…" disabled></textarea>
+    <button type="submit" class="ai-btn primary" disabled>पूछें</button>
+  </form>
+  <div class="assistant-foot">
+    <p class="hint">सहायक के उत्तर कानूनी सलाह नहीं होंगे। अपने मामले के लिए किसी अधिवक्ता से परामर्श लें।</p>
+    <button type="button" class="ai-link" id="aiClear" hidden>बातचीत मिटाएं</button>
+  </div>
+</section>
+
+<script>
+  import '../scripts/assistant.ts';
+</script>

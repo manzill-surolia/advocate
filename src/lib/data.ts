@@ -4,6 +4,7 @@ import bnssSchedule2 from '../../content/bnss/schedule-2.json';
 import crpcChapters from '../../content/crpc/chapters.json';
 import crpcSchedule1 from '../../content/crpc/schedule-1.json';
 import crpcSchedule2 from '../../content/crpc/schedule-2.json';
+import changesCsv from '../../content/mapping/changes.csv?raw';
 import mappingCsv from '../../content/mapping/bnss-crpc.csv?raw';
 import formsCsv from '../../content/mapping/forms.csv?raw';
 import bnssVerifiedCsv from '../../extracted/bnss/verified.csv?raw';
@@ -204,6 +205,52 @@ export function formCounterparts(id: ActId, number: string): string[] {
   const other = otherAct(id);
   return formPairs.filter((pair) => pair[id] === number && pair[other]).map((pair) => pair[other]);
 }
+
+/** A CSV file's rows, with "quoted, cells" (and "" for a quote inside one) as Excel writes them. */
+function csvRows(csv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < csv.length; i++) {
+    const ch = csv[i]!;
+    if (quoted) {
+      if (ch === '"' && csv[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') {
+      row.push(cell.trim());
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && csv[i + 1] === '\n') i++;
+      row.push(cell.trim());
+      if (row.some(Boolean)) rows.push(row);
+      row = [];
+      cell = '';
+    } else cell += ch;
+  }
+  row.push(cell.trim());
+  if (row.some(Boolean)) rows.push(row);
+  return rows;
+}
+
+// content/mapping/changes.csv: what changed, in a line or two, for each BNSS section (from its CrPC
+// counterparts), and for each CrPC section the BNSS dropped, why. Written by comparing the two
+// texts; nobody has checked them yet (see /about/#changes).
+const changes = new Map(
+  csvRows(changesCsv)
+    .slice(1)
+    .map(([act = '', section = '', text = '']) => [`${act}/${section}`, text]),
+);
+
+/**
+ * What changed: a BNSS section's line, or a dropped CrPC section's. A CrPC section that has a BNSS
+ * counterpart has no line of its own: use the counterpart's.
+ */
+export const changeOf = (id: ActId, number: string): string | undefined => changes.get(`${id}/${number}`) || undefined;
 
 /** The forms made under a section ("(धारा 63 देखिए)"). */
 export function formsCiting(id: ActId, section: string): Form[] {

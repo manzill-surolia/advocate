@@ -1,559 +1,559 @@
-page	bnss_cell	crpc_cell	bnss	crpc
-1	1	1	1	1
-1	2	2	2	2
-1	2(1)(a)	-	2	
-1	2(1)(b)	-	2	
-1	2(1)(c)	2(a)]	2	2
-1	2(1)(d)	-	2	
-1	2(1)(e)	-	2	
-1	2(1)(f)	2(b)]	2	2
-1	2(1)(g)	2(c )	2	2
-1	2(1)(h)	2(d)	2	2
-1	2(1)(i)	-	2	
-1	2(1)(j)	2(e )	2	2
-1	2(1)(k)	2(g)	2	2
-1	2(1)(l)	2(h)	2	2
-1	2(1)(m)	2(i)	2	2
-1	2(1)(n)	2(j)	2	2
-1	2(1)(o)	2(l)	2	2
-1	2(1)(p)	2(m)	2	2
-1	2(1)(q)	2(n)	2	2
-1	2(1)(r)	2(o)	2	2
-2	2(1)(s)	2(p)	2	2
-2	2(1)(t)	2(r )	2	2
-2	2(1)(u)	2(s)	2	2
-2	2(1)(v)	2(u)	2	2
-2	2(1)(w)	2(v)	2	2
-2	2(1)(x)	2(w)	2	2
-2	2(1)(y)	2 (wa)	2	2
-2	2(1)(z)	2(x)	2	2
-2	2(2)	2(y)	2	2
-2	3	3	3	3
-2	4	4	4	4
-2	5	5	5	5
-2	6	6	6	6
-2	7	7	7	7
-2	8	9	8	9
-2	9	11	9	11
-2	10	12	10	12
-2	11	13	11	13
-2	12	14	12	14
-3	13	15	13	15
-3	14	20	14	20
-3	15	21	15	21
-3	16	22	16	22
-3	17	23	17	23
-3	18	24	18	24
-3	19	25	19	25
-3	20	25A	20	25A
-3	21	26	21	26
-3	22	28	22	28
-3	23	29	23	29
-3	24	30	24	30
-3	25	31	25	31
-3	26	32	26	32
-3	27	33	27	33
-3	28	34	28	34
-3	29	35	29	35
-3	30	36	30	36
-4	31	37	31	37
-4	32	38	32	38
-4	33	39	33	39
-4	34	40	34	40
-4	35	41 &amp; 41A	35	41 41A
-4	36	41B	36	41B
-4	37	41C	37	41C
-4	38	41D	38	41D
-4	39	42	39	42
-4	40	43	40	43
-4	41	44	41	44
-4	42	45	42	45
-4	43	46	43	46
-4	44	47	44	47
-4	45	48	45	48
-5	46	49	46	49
-5	47	50	47	50
-5	48	50A	48	50A
-5	49	51	49	51
-5	50	52	50	52
-5	51	53	51	53
-5	52	53A	52	53A
-5	53	54	53	54
-5	54	54A	54	54A
-5	55	55	55	55
-5	56	55A	56	55A
-5	57	56	57	56
-5	58	57	58	57
-6	59	58	59	58
-6	60	59	60	59
-6	61	60	61	60
-6	62	60A	62	60A
-6	63	61	63	61
-6	64	62	64	62
-6	65	63	65	63
-6	66	64	66	64
-6	67	65	67	65
-6	68	66	68	66
-6	69	67	69	67
-6	70	68	70	68
-6	71	69	71	69
-6	72	70	72	70
-6	73	71	73	71
-6	74	72	74	72
-6	75	73	75	73
-7	76	74	76	74
-7	77	75	77	75
-7	78	76	78	76
-7	79	77	79	77
-7	80	78	80	78
-7	81	79	81	79
-7	82	80	82	80
-7	83	81	83	81
-7	84	82	84	82
-7	85	83	85	83
-7	86	-	86	
-7	87	84	87	84
-7	88	85	88	85
-7	89	86	89	86
-7	90	87	90	87
-7	91	88	91	88
-8	92	89	92	89
-8	93	90	93	90
-8	94	91	94	91
-8	95	92	95	92
-8	96	93	96	93
-8	97	94	97	94
-8	98	95	98	95
-8	99	96	99	96
-8	100	97	100	97
-8	101	98	101	98
-8	102	99	102	99
-8	103	100	103	100
-8	104	101	104	101
-9	105	-	105	
-9	106	102	106	102
-9	107	-	107	
-9	108	103	108	103
-9	109	104	109	104
-9	110	105	110	105
-9	111	105A	111	105A
-9	112	166A	112	166A
-9	113	166B	113	166B
-9	114	105B	114	105B
-9	115	105C	115	105C
-9	116	105D	116	105D
-9	117	105E	117	105E
-9	118	105F	118	105F
-10	119	105G	119	105G
-10	120	105H	120	105H
-10	121	105I	121	105I
-10	122	105J	122	105J
-10	123	105K	123	105K
-10	124	105L	124	105L
-10	125	106	125	106
-10	126	107	126	107
-10	127	108	127	108
-10	128	109	128	109
-10	129	110	129	110
-10	130	111	130	111
-10	131	112	131	112
-10	132	113	132	113
-10	133	114	133	114
-10	134	115	134	115
-10	135	116	135	116
-10	136	117	136	117
-10	137	118	137	118
-11	138	119	138	119
-11	139	120	139	120
-11	140	121	140	121
-11	141	122	141	122
-11	142	123	142	123
-11	143	124	143	124
-11	144	125	144	125
-11	145	126	145	126
-11	146	127	146	127
-11	147	128	147	128
-11	148	129	148	129
-11	149	130	149	130
-11	150	131	150	131
-11	151	132	151	132
-11	152	133	152	133
-11	153	134	153	134
-11	154	135	154	135
-12	155	136	155	136
-12	156	137	156	137
-12	157	138	157	138
-12	158	139	158	139
-12	159	140	159	140
-12	160	141	160	141
-12	161	142	161	142
-12	162	143	162	143
-12	163	144	163	144
-12	164	145	164	145
-12	165	146	165	146
-12	166	147	166	147
-12	167	148	167	148
-12	168	149	168	149
-12	169	150	169	150
-13	170	151	170	151
-13	171	152	171	152
-13	172	-	172	
-13	173	154	173	154
-13	174	155	174	155
-13	175	156	175	156
-13	176	157	176	157
-13	177	158	177	158
-14	178	159	178	159
-14	179	160	179	160
-14	180	161	180	161
-14	181	162	181	162
-14	182	163	182	163
-14	183	164	183	164
-14	184	164A	184	164A
-14	185	165	185	165
-14	186	166	186	166
-14	187	167	187	167
-15	188	168	188	168
-15	189	169	189	169
-15	190	170	190	170
-15	191	171	191	171
-15	192	172	192	172
-15	193	173	193	173
-16	194	174	194	174
-16	195	175	195	175
-16	196	176	196	176
-16	197	177	197	177
-16	198	178	198	178
-16	199	179	199	179
-16	200	180	200	180
-16	201	181	201	181
-16	202	182	202	182
-17	203	183	203	183
-17	204	184	204	184
-17	205	185	205	185
-17	206	186	206	186
-17	207	187	207	187
-17	208	188	208	188
-17	209	189	209	189
-17	210	190	210	190
-17	211	191	211	191
-17	212	192	212	192
-17	213	193	213	193
-17	214	194	214	194
-17	215	195	215	195
-17	216	195A	216	195A
-18	217	196	217	196
-18	218	197	218	197
-18	219	198	219	198
-18	220	198A	220	198A
-18	221	198B	221	198B
-18	222	199	222	199
-18	223	200	223	200
-18	224	201	224	201
-19	225	202	225	202
-19	226	203	226	203
-19	227	204	227	204
-19	228	205	228	205
-19	229	206	229	206
-19	230	207	230	207
-19	231	208	231	208
-19	232	209	232	209
-20	233	210	233	210
-20	234	211	234	211
-20	235	212	235	212
-20	236	213	236	213
-20	237	214	237	214
-20	238	215	238	215
-20	239	216	239	216
-20	240	217	240	217
-20	241	218	241	218
-20	242	219	242	219
-20	243	220	243	220
-20	244	221	244	221
-20	245	222	245	222
-20	246	223	246	223
-20	247	224	247	224
-20	248	225	248	225
-20	249	226	249	226
-20	250	227	250	227
-21	251	228	251	228
-21	252	229	252	229
-21	253	230	253	230
-21	254	231	254	231
-21	255	232	255	232
-21	256	233	256	233
-21	257	234	257	234
-21	258	235	258	235
-21	259	236	259	236
-21	260	237	260	237
-21	261	238	261	238
-21	262	239	262	239
-21	263	240	263	240
-21	264	241	264	241
-21	265	242	265	242
-22	266	243	266	243
-22	267	244	267	244
-22	268	245	268	245
-22	269	246	269	246
-22	270	247	270	247
-22	271	248	271	248
-22	272	249	272	249
-22	273	250	273	250
-22	274	251	274	251
-22	275	252	275	252
-22	276	253	276	253
-22	277	254	277	254
-22	278	255	278	255
-22	279	256	279	256
-22	280	257	280	257
-22	281	258	281	258
-23	282	259	282	259
-23	283	260	283	260
-23	284	261	284	261
-23	285	262	285	262
-23	286	263	286	263
-23	287	264	287	264
-23	288	265	288	265
-23	289	265A	289	265A
-23	290	265B	290	265B
-23	291	265C	291	265C
-23	292	265D	292	265D
-23	293	265E	293	265E
-23	294	265F	294	265F
-23	295	265G	295	265G
-23	296	265H	296	265H
-24	297	265-I	297	265I
-24	298	265J	298	265J
-24	299	265K	299	265K
-24	300	265L	300	265L
-24	301	266	301	266
-24	302	267	302	267
-24	303	268	303	268
-24	304	269	304	269
-24	305	270	305	270
-24	306	271	306	271
-24	307	272	307	272
-24	308	273	308	273
-24	309	274	309	274
-24	310	275	310	275
-24	311	276	311	276
-24	312	277	312	277
-24	313	278	313	278
-24	314	279	314	279
-24	315	280	315	280
-25	316	281	316	281
-25	317	282	317	282
-25	318	283	318	283
-25	319	284	319	284
-25	320	285	320	285
-25	321	286	321	286
-25	322	287	322	287
-25	323	288	323	288
-25	324	289	324	289
-25	325	290	325	290
-25	326	291	326	291
-25	327	291A	327	291A
-25	328	292	328	292
-25	329	293	329	293
-25	330	294	330	294
-26	331	295	331	295
-26	332	296	332	296
-26	333	297	333	297
-26	334	298	334	298
-26	335	299	335	299
-26	336	-	336	
-26	337	300	337	300
-26	338	301	338	301
-26	339	302	339	302
-26	340	303	340	303
-26	341	304	341	304
-26	342	305	342	305
-26	343	306	343	306
-26	344	307	344	307
-26	345	308	345	308
-26	346	309	346	309
-27	347	310	347	310
-27	348	311	348	311
-27	349	311A	349	311A
-27	350	312	350	312
-27	351	313	351	313
-27	352	314	352	314
-27	353	315	353	315
-27	354	316	354	316
-27	355	317	355	317
-27	356	-	356	
-27	357	318	357	318
-27	358	319	358	319
-27	359	320	359	320
-28	360	321	360	321
-28	361	322	361	322
-28	362	323	362	323
-28	363	324	363	324
-28	364	325	364	325
-28	365	326	365	326
-28	366	327	366	327
-28	367	328	367	328
-28	368	329	368	329
-28	369	330	369	330
-28	370	331	370	331
-28	371	332	371	332
-28	372	333	372	333
-29	373	334	373	334
-29	374	335	374	335
-29	375	336	375	336
-29	376	337	376	337
-29	377	338	377	338
-29	378	339	378	339
-29	379	340	379	340
-29	380	341	380	341
-29	381	342	381	342
-29	382	343	382	343
-29	383	344	383	344
-29	384	345	384	345
-29	385	346	385	346
-29	386	347	386	347
-29	387	348	387	348
-29	388	349	388	349
-30	389	350	389	350
-30	390	351	390	351
-30	391	352	391	352
-30	392	353	392	353
-30	393	354	393	354
-30	394	356	394	356
-30	395	357	395	357
-30	396	357A &amp; 357B	396	357A 357B
-30	397	357C	397	357C
-30	398	-	398	
-30	399	358	399	358
-30	400	359	400	359
-31	401	360	401	360
-31	402	361	402	361
-31	403	362	403	362
-31	404	363	404	363
-31	405	364	405	364
-31	406	365	406	365
-31	407	366	407	366
-31	408	367	408	367
-31	409	368	409	368
-31	410	369	410	369
-31	411	370	411	370
-31	412	371	412	371
-31	413	372	413	372
-31	414	373	414	373
-32	415	374	415	374
-32	416	375	416	375
-32	417	376	417	376
-32	418	377	418	377
-32	419	378	419	378
-32	420	379	420	379
-32	421	380	421	380
-32	422	381	422	381
-32	423	382	423	382
-32	424	383	424	383
-32	425	384	425	384
-32	426	385	426	385
-32	427	386	427	386
-32	428	387	428	387
-32	429	388	429	388
-32	430	389	430	389
-32	431	390	431	390
-32	432	391	432	391
-32	433	392	433	392
-33	434	393	434	393
-33	435	394	435	394
-33	436	395	436	395
-33	437	396	437	396
-33	438	397	438	397
-33	439	398	439	398
-33	440	399	440	399
-33	441	400	441	400
-33	442	401	442	401
-33	443	402	443	402
-33	444	403	444	403
-33	445	405	445	405
-33	446	406	446	406
-33	447	407	447	407
-33	448	408	448	408
-33	449	409	449	409
-33	450	410	450	410
-33	451	411	451	411
-33	452	412	452	412
-33	453	413	453	413
-33	454	414	454	414
-34	455	415	455	415
-34	456	416	456	416
-34	457	417	457	417
-34	458	418	458	418
-34	459	419	459	419
-34	460	420	460	420
-34	461	421	461	421
-34	462	422	462	422
-34	463	423	463	423
-34	464	424	464	424
-34	465	425	465	425
-34	466	426	466	426
-34	467	427	467	427
-34	468	428	468	428
-34	469	429	469	429
-34	470	430	470	430
-34	471	431	471	431
-34	472	-	472	
-35	473	432	473	432
-35	474	433	474	433
-35	475	433A	475	433A
-35	476	434	476	434
-35	477	435	477	435
-35	478	436	478	436
-35	479	436A	479	436A
-35	480	437	480	437
-35	481	437A	481	437A
-35	482	438	482	438
-35	483	439	483	439
-35	484	440	484	440
-35	485	441	485	441
-36	486	441A	486	441A
-36	487	442	487	442
-36	488	443	488	443
-36	489	444	489	444
-36	490	445	490	445
-36	491	446	491	446
-36	492	446A	492	446A
-36	493	447	493	447
-36	494	448	494	448
-36	495	449	495	449
-36	496	450	496	450
-36	497	451	497	451
-36	498	452	498	452
-36	499	453	499	453
-36	500	454	500	454
-36	501	455	501	455
-36	502	456	502	456
-37	503	457	503	457
-37	504	458	504	458
-37	505	459	505	459
-37	506	460	506	460
-37	507	461	507	461
-37	508	462	508	462
-37	509	463	509	463
-37	510	464	510	464
-37	511	465	511	465
-37	512	466	512	466
-37	513	467	513	467
-37	514	468	514	468
-37	515	469	515	469
-37	516	470	516	470
-37	517	471	517	471
-37	518	472	518	472
-37	519	473	519	473
-37	520	474	520	474
-38	521	475	521	475
-38	522	476	522	476
-38	523	477	523	477
-38	524	478	524	478
-38	525	479	525	479
-38	526	480	526	480
-38	527	481	527	481
-38	528	482	528	482
-38	529	483	529	483
-38	530	-	530	
-38	531	484	531	484
+page	bnss_cell	crpc_cell	bnss	crpc	summary
+1	1	1	1	1	It contains the Act name, Bharatiya Nagarik Suraksha Sanhita, 2023, and provisions regarding the commencement date.
+1	2	2	2	2	Several new subsections, such as 2(1)(a), 2(1)(b), 2(1)(d), and 2(1)(e), are added, while others, namely 2(f), 2(k), 2(q), and 2(t) of CrPC, are excluded. Furthermore, certain subsections are modified.
+1	2(1)(a)	-	2		Newly added.
+1	2(1)(b)	-	2		Newly added.
+1	2(1)(c)	2(a)]	2	2	No change.
+1	2(1)(d)	-	2		Newly added.
+1	2(1)(e)	-	2		Newly added.
+1	2(1)(f)	2(b)]	2	2	No change.
+1	2(1)(g)	2(c )	2	2	No change.
+1	2(1)(h)	2(d)	2	2	"No change except ""Code"" is replaced with ""Sanhita"". Wherever the word “Code” is used in CrPC, the word “Sanhita” is used in BNSS, therefore, this fact will not be specifically mentioned in this table hereinafter."
+1	2(1)(i)	-	2		Newly added.
+1	2(1)(j)	2(e )	2	2	No change.
+1	2(1)(k)	2(g)	2	2	No change.
+1	2(1)(l)	2(h)	2	2	"The term ""Code"" has been substituted with ""Sanhita"". Explanation that in case of inconsistency provisions of Special Act shall prevail."
+1	2(1)(m)	2(i)	2	2	No change.
+1	2(1)(n)	2(j)	2	2	No change.
+1	2(1)(o)	2(l)	2	2	No change.
+1	2(1)(p)	2(m)	2	2	No change.
+1	2(1)(q)	2(n)	2	2	No change.
+1	2(1)(r)	2(o)	2	2	No change.
+2	2(1)(s)	2(p)	2	2	No change.
+2	2(1)(t)	2(r )	2	2	No change.
+2	2(1)(u)	2(s)	2	2	No change.
+2	2(1)(v)	2(u)	2	2	No change.
+2	2(1)(w)	2(v)	2	2	No change.
+2	2(1)(x)	2(w)	2	2	No change.
+2	2(1)(y)	2 (wa)	2	2	"The words ""for which accused person has been charged and the expression victim” are replaced by ""of the accused person"" etc."
+2	2(1)(z)	2(x)	2	2	No change.
+2	2(2)	2(y)	2	2	Words and expressions used in Sanhita but not defined here but defined in Bharatiya Nyaya Sanhita, 2023, and in the Information Technology Act, 2000, shall have the meanings respectively assigned to them in that Act and Sanhita.
+2	3	3	3	3	CrPC sub-sections 3(1) and 3(2) are excluded; clauses (a) and (b) of sub-section 3(3) are merged and rearranged, having the same meaning except “or of the third class,” and clauses (c) and (d) of sub-section 3(3) CrPC are also excluded in BNSS.
+2	4	4	4	4	No change.
+2	5	5	5	5	No change.
+2	6	6	6	6	"Words ""in any Metropolitan area, Metropolitan Magistrates"" are excluded."
+2	7	7	7	7	Proviso related to Metropolitan area, excluded.
+2	8	9	8	9	"""Assistant Sessions Judges"" excluded. New subsections (7) and (8) are added. Under the BNSS, the positions of Judicial Magistrate of the third class, Metropolitan Magistrate, and Assistant Session Judges have been abolished, etc. Consequential amendments have been effected in various sections, viz. 8, 11, 12, 14, 17, 22, 29, 113, 196, 214, 320, 321, 415, 422, and 436 of the BNSS."
+2	9	11	9	11	"The words ""not being a Metropolitan area"" are excluded."
+2	10	12	10	12	"The words ""not being a Metropolitan area"" are excluded."
+2	11	13	11	13	"The words ""not being a Metropolitan area"" are excluded."
+2	12	14	12	14	"The words ""Metropolitan area"" and Chief Metropolitan Magistrate are excluded."
+3	13	15	13	15	No change.
+3	14	20	14	20	"The words ""in any Metropolitan area, Metropolitan Magistrates"" are excluded."
+3	15	21	15	21	With the new addition, State Government may appoint police officers of the rank Superintendent of Police or equivalent, as Special Executive Magistrates.
+3	16	22	16	22	No change.
+3	17	23	17	23	"The words ""other than the additional District Magistrate"" are excluded."
+3	18	24	18	24	New proviso is added to subsection (1).
+3	19	25	19	25	The time line of fourteen days for notice to the state government for the appointment of Assistant Public Prosecutor is mentioned. Proviso is reframed but the meaning is same.
+3	20	25A	20	25A	The new addition subsection (1) (b) regarding establishment of District Directorate of Prosecution. Subsections (8), (9), (10) and (11) are also newly added etc.
+3	21	26	21	26	No change.
+3	22	28	22	28	Sub Section 28(3) of CrPC is excluded.
+3	23	29	23	29	"Change in amount of fine: ten thousand is replaced by fifty thousand, and five thousand is replaced by ten thousand. The explanation of Section 23 defines ""community service."" Sub-section 29(4) CrPC is excluded."
+3	24	30	24	30	No change.
+3	25	31	25	31	Sub section (1) is reframed but the essence is same. In subsection (2) (a) fourteen years is replaced by twenty years.
+3	26	32	26	32	No change.
+3	27	33	27	33	No change.
+3	28	34	28	34	No change.
+3	29	35	29	35	"The words ""Additional or Assistant session Judge"" are excluded."
+3	30	36	30	36	No change.
+4	31	37	31	37	"The words ""railway, canal, telegraph or"" are excluded thereby scope of the provision is broadened."
+4	32	38	32	38	No change.
+4	33	39	33	39	No change.
+4	34	40	34	40	In subsection (2) (ii), instead of writing BNS sections corresponding to IPC sections, the offence punishable for imprisonment of ten years or more, etc., is mentioned. .
+4	35	41 &amp; 41A	35	41 41A	A new subsection 7 is added: “No arrest shall be made without prior permission of an officer not below the rank of Deputy Superintendent of Police in case of an offence which is punishable for imprisonment of less than three years and such person is infirm or is above sixty years of age.”
+4	36	41B	36	41B	"The words ""any other person"" is added are clause (c)."
+4	37	41C	37	41C	Sub-sections (2) and (3) of the CrPC are merged in (1) (b), and provision is given for designating a police officer not below the rank of Assistant Sub-Inspector for the said purpose.
+4	38	41D	38	41D	No change.
+4	39	42	39	42	"The words ""his executing a bond with or without sureties"" are replaced by ""bond or bail bond,"" ."
+4	40	43	40	43	"In subsection (1), without unnecessary delay is further specified by ""but within six hours from such arrest."" In subsection (2), “re-arrest” is replaced by ""take him in custody""."
+4	41	44	41	44	No change.
+4	42	45	42	45	No change.
+4	43	46	43	46	A new subsection (3) is added regarding the handcuff of a habitual or repeat offender or accused who has committed certain offences mentioned in the sub-section, etc.
+4	44	47	44	47	No change.
+4	45	48	45	48	No change.
+5	46	49	46	49	No change.
+5	47	50	47	50	No change.
+5	48	50A	48	50A	"The words ""and also to the designated police officer in the district"" are added in subsection (1). In subsection (3), the words ""may be prescribed in this behalf by"" are replaced by ""may, by rules, provide""."
+5	49	51	49	51	"No Change except the word ""whenever"" is excluded from clause (ii) of subsection (1)."
+5	50	52	50	52	"The words ""immediately after the arrest is made"" are added."
+5	51	53	51	53	"From sub-section (1), ""not below the rank of sub-inspector"" is excluded, and subsection (3) is newly added regarding the forwarding of examination reports without delay by a medical practitioner to the investigator. In explanation (b), the ""defined in clause (h) of Section 2 of the Indian Medical Council Act, 1956 (102 of 1956)"" is replaced by ""recognised under the National Medical Commission Act, 2019 (30 of 2019),"" and ""the National Medical Register"" is also added as an optional to the State Medical Register."
+5	52	53A	52	53A	"The words ""police officer not below the rank of Sub- Inspector"" are replaced by ""any police officer""."
+5	53	54	53	54	A new proviso added to subsection (1) regarding one more examination can be done if it is necessary, in the opinion of the medical practitioner.
+5	54	54A	54	54A	"The second proviso is excluded as it is already covered under the first proviso by adding the words ""the identification process shall be recorded by any audio-video electronic means.""."
+5	55	55	55	55	No change.
+5	56	55A	56	55A	No change.
+5	57	56	57	56	No change.
+5	58	57	58	57	"No change except the words ""whether having jurisdiction or not"" are added."
+6	59	58	59	58	No change.
+6	60	59	60	59	"""Bail"" is replaced with ""bail bond""."
+6	61	60	61	60	No change.
+6	62	60A	62	60A	No change.
+6	63	61	63	61	A new clause (ii) “in an encrypted or any other form of electronic communication and shall bear the image of the seal of the Court or digital signature” is added.
+6	64	62	64	62	"Two new provisos regarding electronic communication, under subsections (1) and (2), are added. The word ""personally"" is added in sub-section (3)."
+6	65	63	65	63	In subsection (1), Director and Manager is added. New subsection (2) regarding service of summons on any partner of a firm or other association of individuals.
+6	66	64	66	64	“male” is excluded to make the provision gender The word neutral.
+6	67	65	67	65	No change.
+6	68	66	68	66	No change.
+6	69	67	69	67	No change.
+6	70	68	70	68	A new subsection (3) is added, mentioning that service of summons through electronic communication shall be considered duly served, and a copy of such summons shall be attested and kept as proof of service of summons.
+6	71	69	71	69	"The words ""by electronic communication or"" are added in subsection (1). In subsection (2) words ""or on the proof of delivery of summons under sub-section (3) of section 70 by electronic communication to the satisfaction of the Court,"" are added."
+6	72	70	72	70	No change.
+6	73	71	73	71	No change.
+6	74	72	74	72	No change.
+6	75	73	75	73	No change.
+7	76	74	76	74	No change.
+7	77	75	77	75	No change.
+7	78	76	78	76	No change.
+7	79	77	79	77	No change.
+7	80	78	80	78	No change.
+7	81	79	81	79	No change.
+7	82	80	82	80	New subsection (2) is added regarding information to designated police officer of the respective district where arrested person resides.
+7	83	81	83	81	"The word ""bail"" is replaced by ""bail bond""."
+7	84	82	84	82	In subsection (4), IPC sections are replaced by punishments related to corresponding BNS sections. the offence punishable for imprisonment of ten years or more, etc., is mentioned.
+7	85	83	85	83	"The words ""of property "" is added in clause (b) of subsection (1)."
+7	86	-	86		Newly added.
+7	87	84	87	84	No change.
+7	88	85	88	85	No change.
+7	89	86	89	86	No change.
+7	90	87	90	87	No change.
+7	91	88	91	88	"“or bail bond” are added in heading and The words words ""bond with or without sureties"" are replaced by ""bond or bail bond""."
+8	92	89	92	89	"The words ""or bail bond"" are added."
+8	93	90	93	90	No change.
+8	94	91	94	91	"Regarding the production of documents, the words ""electronic communication, including communication devices which is likely to contain digital evidence "" are added, and the words ""either in physical form or in electronic form, require"" are related to summoning a person possessing a document. In subsection (3) (a) corresponding sections of Indian Evidence Act, 1872 are replaced by the sections of the Bharatiya Sakshya Adhiniyam, 2023 , word ""telegram is excluded."
+8	95	92	95	92	"""telegram” and “or telegraph” words are excluded."
+8	96	93	96	93	“or telegraph” are excluded. The words
+8	97	94	97	94	"In clause (a) of subsection (2), ""the Metal Token Act, 1889 (1 of 1889)"" is replaced by ""the Coinage Act, 2011 (11 of 2011)."" BNS sections replace the corresponding ""IPC"" sections."
+8	98	95	98	95	BNS sections replace corresponding IPC Sections.
+8	99	96	99	96	No change.
+8	100	97	100	97	No change.
+8	101	98	101	98	"""under the age of eighteen years"" and “husband” The words are excluded."
+8	102	99	102	99	No change.
+8	103	100	103	100	In subsection (8) BNS sections replaces corresponding IPC sections.
+8	104	101	104	101	No change.
+9	105	-	105		“The process of conducting search of a place or taking possession of any property ,article or thing under this Chapter or under section 185, including preparation of the list of all things seized in the course of such search and seizure and signing of such list by witnesses, shall be recorded through any audio-video electronic means preferably mobile phone and the police officer shall without delay forward such recording to the District Magistrate, Sub-divisional Magistrate or Judicial Magistrate of the first class.”
+9	106	102	106	102	No change.
+9	107	-	107		Newly added.
+9	108	103	108	103	No change.
+9	109	104	109	104	No change.
+9	110	105	110	105	No change.
+9	111	105A	111	105A	No change.
+9	112	166A	112	166A	"No change except the words ""Notwithstanding anything contained in this code"" are excluded."
+9	113	166B	113	166B	"No change except the words ""or such Metropolitan Magistrate"" are excluded."
+9	114	105B	114	105B	"No change except the words ""Notwithstanding anything contained in this code"" are excluded."
+9	115	105C	115	105C	No change.
+9	116	105D	116	105D	No change.
+9	117	105E	117	105E	No change.
+9	118	105F	118	105F	No change.
+10	119	105G	119	105G	No change.
+10	120	105H	120	105H	"In subsection (4),""the Companies Act, 2013 (18 of 2013) replaces ""the Companies Act, 1956 (1 of 1956)""."
+10	121	105I	121	105I	No change.
+10	122	105J	122	105J	No change.
+10	123	105K	123	105K	No change.
+10	124	105L	124	105L	No change.
+10	125	106	125	106	No change.
+10	126	107	126	107	No change.
+10	127	108	127	108	BNS sections replace corresponding IPC sections.
+10	128	109	128	109	No change.
+10	129	110	129	110	BNS sections replace the corresponding IPC sections. Clauses (e) the Protection of Civil Rights Act, 1955; (22 of 1955) and (g) The Food Safety and Standards Act, 2006 (34 of 2006) is added newly under subsection (f) (i). “Bond with sureties” replaced by “bail bond”. are
+10	130	111	130	111	"The words ""after considering the sufficiency and fitness of sureties"" are added."
+10	131	112	131	112	No change.
+10	132	113	132	113	No change.
+10	133	114	133	114	No change.
+10	134	115	134	115	"""pleader"" is replaced by ""advocate""."
+10	135	116	135	116	"The words ""with or without sureties"" are excluded ""or bail bond"" is added."
+10	136	117	136	117	"The words ""with or without sureties"" are excluded ""or bail bond"" is added."
+10	137	118	137	118	No change.
+11	138	119	138	119	No change.
+11	139	120	139	120	"""or bail bond"" is added."
+11	140	121	140	121	“bond” is replaced by “bail bond”.
+11	141	122	141	122	"The words ""with or without sureties"" and ""Assistant Sessions Judge"" are excluded. ""or bail bond"" is added."
+11	142	123	142	123	No change.
+11	143	124	143	124	"""or bail bond"" is added."
+11	144	125	144	125	"""minor"" is replaced by ""child""."
+11	145	126	145	126	"In subsection (1), clause (d) is added. In subsection (2), pleader is replaced by ""advocate""."
+11	146	127	146	127	No change.
+11	147	128	147	128	No change.
+11	148	129	148	129	No change.
+11	149	130	149	130	"In subsection (1), the words ""any such assembly"" are replaced by ""any assembly referred to in sub-section (1) of section 148,"" and ""Executive Magistrate of the highest rank"" is replaced by ""District Magistrate or any other Executive Magistrate authorised by him"". In Subsection 2, ""Magistrate"" is replaced by ""Executive Magistrate""."
+11	150	131	150	131	No change.
+11	151	132	151	132	"The word ""military"" is replaced by ""army""."
+11	152	133	152	133	No change.
+11	153	134	153	134	No change.
+11	154	135	154	135	"In clause (b) the words ""and such appearance or hearing may be permitted through audio-video conferencing."" are added."
+12	155	136	155	136	"“such person"" is replaced by ""person against whom an order is made under section 154 "" and BNS section replaces corresponding IPC section."
+12	156	137	156	137	No change.
+12	157	138	157	138	New proviso regarding completion of proceedings is added thereby a timeline is stipulated for the purpose.
+12	158	139	158	139	No change.
+12	159	140	159	140	No change.
+12	160	141	160	141	No change.
+12	161	142	161	142	No change.
+12	162	143	162	143	"The words ""or Deputy Commissioner of Police"" are added."
+12	163	144	163	144	No change.
+12	164	145	164	145	No change.
+12	165	146	165	146	No change.
+12	166	147	166	147	"In Explanation the words ""For the purposes of this sub- “pleader” is replaced by section"" are added. The word “advocate”."
+12	167	148	167	148	“pleader” is replaced by “advocate”. The word
+12	168	149	168	149	No change.
+12	169	150	169	150	No change.
+13	170	151	170	151	No change.
+13	171	152	171	152	No change.
+13	172	-	172		“(1) All persons shall be bound to conform to the lawful directions of a police officer given in fulfilment of any of his duty under this Chapter. (2) A police officer may detain or remove any person resisting, refusing, ignoring or disregarding to conform to any direction given by him under sub-section (1) and may either take such person before a Magistrate or, in petty cases, release him as soon as possible within a period of hours.” twenty-four
+13	173	154	173	154	"By adding the words ""irrespective of the area where the offence is committed”, the scope is expanded to lodge an FIR. This corresponds to the concept of ‘zero FIR’By adding the word ""by electronic communication,"" thereby it is made contemporary. Clause (ii) is added in subsection (1); this is known as eFIR.Subsection (3) is newly added regarding preliminary inquiry to ascertain whether there exists a prima facie case and proceed for investigation on the prima facie case for the cognizable offences which are made punishable for three years or more but less than seven years"".In subsection (4), the words ""failing which such aggrieved person may make an application to the Magistrate."" are added."
+13	174	155	174	155	Clause (ii) in subsection (1) is added regarding forwarding the daily diary report of non-cognizable cases fortnightly to the Magistrate.
+13	175	156	175	156	A new proviso to subsection (1) is added. Sub-section (4) is newly added to protect public servants in the course of discharge of public duty against undue harassment, and subsection (3) is also amended according to sub-section(4) of section 173.
+13	176	157	176	157	"In clause (b) of subsection (1), audio-video electronic means are added. In subsection (2), the words, ""forward the daily diary report fortnightly to the Magistrate"" are added. Sub-section (3) is newly added, which stipulates forensic experts visit the crime scene as mandatory for offences punishable for seven years or more."
+13	177	158	177	158	No change.
+14	178	159	178	159	No change.
+14	179	160	179	160	"In the first proviso, ""sixty-five years"" is replaced by ""sixty years"" and the words ""or a person with acute illness"" are added. One new proviso is added. Thus, the scope of the provision is expanded."
+14	180	161	180	161	No change.
+14	181	162	181	162	Heading of the section is changed. BSA sections replace corresponding Indian Evidence Act sections.
+14	182	163	182	163	No change.
+14	183	164	183	164	The newly added first proviso to Section 183(6)(a) provides that statements are to be recorded by a woman Magistrate as far as practicable.A newly added second proviso to Section 183(6)(a) provides for mandatory recording of a statement of witness by Magistrate relating to the offences punishable with imprisonment for ten years or more, imprisonment for life, or with death.The fourth proviso to Section 183(6)(a) provides for the recording of the statement of a temporarily or permanently mentally or physically disabled person through audio-video electronic means.
+14	184	164A	184	164A	"""without delay"" is replaced by ""Within a period of seven days"" for medical practitioner to forward the report to Investigating officer."
+14	185	165	185	165	A newly added Proviso to Section 185(2) mandates the recoding of search conducted through audio video, or electronic means. Subsection (5) of 185 of BNSS provides that the copies of record made under SubsSection (1) or (3) shall forthwith, but not later than 48 hours, be sent to Magistrate.
+14	186	166	186	166	No change.
+14	187	167	187	167	A new insertion into Subsection (2) of Section 187 of BNSS provides that the Magistrate to whom an accused person is forwarded under this section may, irrespective of whether he has or has no jurisdiction to try the case, after taking into consideration the status of the accused person as to whether he is not released on bail or his bail has not been cancelled, authorise, from time to time, the detention of the accused in such custody as such Magistrate thinks fit, for a term not exceeding fifteen days in the whole, or in parts, at any time during the initial forty days or sixty days out of the detention period of sixty days or ninety days, as the case may be, as provided in sub-section (3).
+15	188	168	188	168	No change.
+15	189	169	189	169	"The words ""with or without sureties"" are excluded and ""or bail bond"" are added."
+15	190	170	190	170	New proviso is added to subsection (1) regarding taking security from accused not in custody before the magistrate and mandate the Magistrate to accept the same.
+15	191	171	191	171	No change.
+15	192	172	192	172	No change.
+15	193	173	193	173	Section 193(2) extends this requirement to complete the investigation within two months, offences under the Provisions of Protection of Children from Sexual Offences Act also [Sections 4, 6, 8, 10, and 12 of POCSO Act, 2012] in addition to offences of rape and gang rape. Section 193(3)(i) of the BNSS provides that reports to Magistrate can also be forwarded through electronic communication. The newly inserted clause (i) of sub-section 193(3) (i) of BNSS provides that the report shall also contain 'the sequence of custody in the case of electronic devices'. Clause 193(3)(ii) of BNSS provides that the police officer shall, within 90 days, inform the progress of investigation by any means including electronic communication to informant or the victim. Subsection (8) is newly inserted, which mandates the police officer investigating the case to submit such number of copies of police report for supply to the accused. Proviso to the same authorises electronic communication for this purpose. The new proviso to subsection (6) provides for further investigation during the trial with the permission of the Court.
+16	194	174	194	174	"In subsection (2) ""forthwith"" is replaced by ""within twenty- four hours"" for sending the report to DM and SDM. The “man” is replaced by “person”. word"
+16	195	175	195	175	Proviso to Subsection (1) of 195 provides immunity to male persons under the age of fifteen years or above the age of sixty years, or a woman or a mentally or physically disabled persons or a person with acute illness shall not be required to attend at place other than the place where such person resides. However, they can attend at police station willingly.
+16	196	176	196	176	"The words ""Judicial Magistrate"" are replaced by ""Magistrate"", and Metropolitan Magistrate is excluded."
+16	197	177	197	177	No change.
+16	198	178	198	178	No change.
+16	199	179	199	179	No change.
+16	200	180	200	180	No change.
+16	201	181	201	181	"The words ""of being a thug, or murder committed by a thug"" are excluded as definition of Thug and punishment being one are also excluded from the BNS."
+16	202	182	202	182	"The words ""electronic communications"" added. BNS sections replace corresponding IPC sections."
+17	203	183	203	183	No change.
+17	204	184	204	184	No change.
+17	205	185	205	185	No change.
+17	206	186	206	186	No change.
+17	207	187	207	187	"The words ""with or without sureties"" are replaced by ""or bail bond""."
+17	208	188	208	188	"The words ""or where the offence is registered in India"" are added."
+17	209	189	209	189	"The words ""either in physical form or in electronic form"" are added."
+17	210	190	210	190	"The words ""including any complaint filed by a person authorised under any special law"" and ""submitted in any mode including electronic mode "" are added in clause (a ) and (b ) of subsection (1)."
+17	211	191	211	191	No change.
+17	212	192	212	192	No change.
+17	213	193	213	193	No change.
+17	214	194	214	194	"No change except words ""or Assistant sessions Judge"" are excluded."
+17	215	195	215	195	"BNS sections replace corresponding IPC sections. The words ""or of some other public servant who is authorised by the concerned public servant so to do"" are added."
+17	216	195A	216	195A	No change.
+18	217	196	217	196	No change.
+18	218	197	218	197	The BNS sections replace the corresponding IPC sections. A second proviso to 218(1)(b) is added, which provides that such Government shall take a decision within a period of one hundred and twenty days from the date of receipt of the request for sanction, and in case it fails to do so, the sanction shall be deemed to have been accorded by such Government. This will curb the tendency to help an accused public servant by such delay tactics.
+18	219	198	219	198	"The Word ""child"" replaces ""minor"" and ""child"" also replaces ""person under the age of 18 years"", ""is an idiot, or a lunatic"" is replaced by ""is of unsound mind or is having intellectual disability requiring higher support needs""."
+18	220	198A	220	198A	No change.
+18	221	198B	221	198B	No change.
+18	222	199	222	199	"BNS Chapters and sections replace corresponding IPC Chapters and sections. ""child"" replaces ""under the age of eighteen years "" or is of unsound mind replaces ""or is having intellectual disability or is an idiot or a lunatic""."
+18	223	200	223	200	The newly added first proviso to Section 223(1) provides that no cognizance of an offence shall be taken by the Magistrate without giving the accused an opportunity of being heard. A new sub-section (2) of Section 223 provides that a Magistrate shall not take cognizance on a complaint against a public servant for any offence alleged to have been committed in the course of the discharge of his official functions or duties unless—(a) such public servant is given an opportunity to make assertions as to the situation that led to the incident so alleged; and (b) a report containing facts and circumstances of the incident from the officer superior to such a public servant is received.
+18	224	201	224	201	No change.
+19	225	202	225	202	No change.
+19	226	203	226	203	No change.
+19	227	204	227	204	The new proviso to sub-section (1) of Section 227 provides that summons or warrant may also be issued through electronic means.
+19	228	205	228	205	"""pleader"" is replaced by ""advocate""."
+19	229	206	229	206	"""pleader"" is replaced by ""advocate."" The threshold amount of fine for the purpose of the definition of ""petty offence"" is increased by this section from one thousand rupees to five thousand rupees. The monetary limit of the fine specified in summons is increased from one thousand rupees to five thousand rupees. “the Motor Vehicles Act, 1939 (59 of 1939)” is replaced by “the Motor Vehicles Act, 1988 (59 of 1988).”."
+19	230	207	230	207	This section states that the documents are to be supplied free of cost to the accused without any delay, and in no case beyond 14 days from the date of production or appearance of the accused, and should also be provided to the victim if represented by an advocate. The last proviso states that the supply of documents in electronic form shall be considered as duly furnished.
+19	231	208	231	208	"Last proviso states that supply of documents to accused in electronic form shall be considered as duly furnished. ""pleader"" is replaced by ""advocate""."
+19	232	209	232	209	Two new provisos are added herein. By first proviso proceedings have been made time-bound. The proceedings under this section shall be completed within a period of ninety days from the date of taking cognizance, and such period may be extended, by the Magistrate for a period not exceeding one hundred eighty days for the reasons to be recorded in writing. Second proviso states that any application filed before the Magistrate by the accused or the victim or any person authorised by such person in a case triable by Court of Session, shall be forwarded to the Court of Session with the committal of the case.
+20	233	210	233	210	No change.
+20	234	211	234	211	No change.
+20	235	212	235	212	No change.
+20	236	213	236	213	No change.
+20	237	214	237	214	No change.
+20	238	215	238	215	No change.
+20	239	216	239	216	No change.
+20	240	217	240	217	No change.
+20	241	218	241	218	No change.
+20	242	219	242	219	No change.
+20	243	220	243	220	"Subsection 243(1) reorganises illustrations (b) and (c) given in CrPC, citing ""adultery"" and ""enticing away,"" which are replaced by ""rape"" in the rephrased illustration (b) herein."
+20	244	221	244	221	No change.
+20	245	222	245	222	No change.
+20	246	223	246	223	No change.
+20	247	224	247	224	No change.
+20	248	225	248	225	No change.
+20	249	226	249	226	"The words ""or under any other law for the time being in force"" are added."
+20	250	227	250	227	New subsection (1) provides that the accused may prefer an application for discharge within a period of sixty days from the date of commencement of the case under Section 232.
+21	251	228	251	228	The time limit for framing the charge is added as being within a period of sixty days from the date of first hearing. This section also allows charges to be read and explained, to “present the accused either physically or through audio- video electronic means.”
+21	252	229	252	229	No change.
+21	253	230	253	230	No change.
+21	254	231	254	231	Newly added proviso to section 254 of BNSS provides that evidence of a witness may be recorded by audio-video electronic means. Newly added subsection (2) provides that the deposition of evidence of any police officer or public servant may be taken through audio-video electronic means.
+21	255	232	255	232	No change.
+21	256	233	256	233	No change.
+21	257	234	257	234	"""pleader"" is replaced by ""advocate""."
+21	258	235	258	235	New addition to subsection (1) for time bound disposal- After hearing arguments and points of law (if any), the “as Judge shall give a judgement in the case, soon as possible, within a period of thirty days from the date of completion of arguments, which may be extended, to a period of fortyfive days for reasons to be recorded in writing”.
+21	259	236	259	236	No change.
+21	260	237	260	237	Upper limit of compensation amount increased from one thousand rupees to five thousand rupees in sub-section (4).
+21	261	238	261	238	No change.
+21	262	239	262	239	"New subsection 262(1) provides the time limit of application for discharge by accused as ""within a period of sixty days from the date of supply of copies of document under section 230"". Examination of accused through audio- video electronic means can be done as added in sub-section (2)."
+21	263	240	263	240	Time limit for framing of charge against the accused is added within a period of sixty days from the date of first hearing on charge.
+21	264	241	264	241	No change.
+21	265	242	265	242	The new proviso to subsection 265(3) of the BNSS states that evidence of a witness may be recorded by audio-video electronic means at the designated place to be notified by the State Government.
+22	266	243	266	243	New second proviso to Section 266(2) provides that the examination of witnesses may be done by audio-video electronic means at the designated place to be notified by the State Government.
+22	267	244	267	244	No change.
+22	268	245	268	245	No change.
+22	269	246	269	246	The newly added subsection (7) provides that if the attendance of the prosecution witnesses under sub-sections (5) and (6) cannot be secured for cross-examination, it shall be deemed that such witness has not been examined for not being available and Magistrate proceed further.
+22	270	247	270	247	No change.
+22	271	248	271	248	No change.
+22	272	249	272	249	It is added that the Magistrate may “after giving thirty days’ time to the complainant to be present before proceeding further.
+22	273	250	273	250	"BNS Sections replace corresponding IPC sections. Compensation amount under sub-section (6) increased from rupees"" to “two thousand rupees”. ""one hundred"
+22	274	251	274	251	The new proviso to Section 274 provides that if the Magistrate considers the accusation groundless, he shall, after recording reasons in writing, release the accused, and such release shall have the effect of discharge.
+22	275	252	275	252	No change.
+22	276	253	276	253	"""pleader"" is replaced by ""advocate""."
+22	277	254	277	254	No change.
+22	278	255	278	255	No change.
+22	279	256	279	256	"The words ""after giving thirty days' time to the complainant to be present"" are added. ""pleader"" is replaced by ""advocate""."
+22	280	257	280	257	No change.
+22	281	258	281	258	No change.
+23	282	259	282	259	No change.
+23	283	260	283	260	BNS sections replace Corresponding IPC sections. Sub section (2) is newly added with a proviso to it for trial of offences punishable with three or less than three years in a summary way. Provided that no appeal shall lie against the decision of a Magistrate to try a case in a summary way under this sub-section.
+23	284	261	284	261	No change.
+23	285	262	285	262	No change.
+23	286	263	286	263	No change.
+23	287	264	287	264	No change.
+23	288	265	288	265	No change.
+23	289	265A	289	265A	"""Below the age of fourteen years"" excluded from 289(1)(b), thereby expanding the scope."
+23	290	265B	290	265B	"Time limit for plea bargaining ""within a period of thirty days from the date of framing of charge"" is added in subsection (1). 290 (4) (a) ""not exceeding sixty days"" is added, regarding accused to work out a mutually satisfactory disposition of “as the case may be” excluded. the case"". The words"
+23	291	265C	291	265C	"""pleader"" is replaced by ""advocate""."
+23	292	265D	292	265D	No change.
+23	293	265E	293	265E	Section 293 clauses (c ) and (d) make changes to require the court to show leniency towards first -time offenders who opt for plea bargaining. They may be sentenced to one fourth of minimum punishment instead of half and one- nineth instead of one-fourth respectively.
+23	294	265F	294	265F	No change.
+23	295	265G	295	265G	No change.
+23	296	265H	296	265H	No change.
+24	297	265-I	297	265I	No change.
+24	298	265J	298	265J	No change.
+24	299	265K	299	265K	No change.
+24	300	265L	300	265L	No change.
+24	301	266	301	266	No change.
+24	302	267	302	267	“as the case may be” are excluded. The words
+24	303	268	303	268	"""or Central Government"" is added in the heading and other places. ""the Central Government in the cases instituted by its central agency, as the case may be"" are added in subsection (2)."
+24	304	269	304	269	No change.
+24	305	270	305	270	No change.
+24	306	271	306	271	No change.
+24	307	272	307	272	No change.
+24	308	273	308	273	"The words ""through audio-video electronic means at the designated place to be notified by the State Government"" are added."
+24	309	274	309	274	No change.
+24	310	275	310	275	No change.
+24	311	276	311	276	No change.
+24	312	277	312	277	No change.
+24	313	278	313	278	"The word ""pleader"" is replaced by ""advocate"" in heading and other places."
+24	314	279	314	279	"The word ""pleader"" is replaced by ""advocate"" in heading and other places."
+24	315	280	315	280	No change.
+25	316	281	316	281	"""a Metropolitan Magistrate"" is replaced by ""any Magistrate, or by a Court of Session,"" and sub-sections related to a metropolitan Magistrate are excluded. A new proviso is added to 316 (4) ""where the accused is in custody and is examined through electronic communication, his signature shall be taken within seventy-two hours of such examination.”"
+25	317	282	317	282	No change.
+25	318	283	318	283	No change.
+25	319	284	319	284	"""pleader"" is replaced by ""advocate""."
+25	320	285	320	285	"“Chief Metropolitan Magistrate"" excluded."
+25	321	286	321	286	"""Chief Metropolitan Magistrate or Chief Judicial Magistrate, or such Metropolitan or Judicial Magistrate"" is replaced by ""Chief Judicial Magistrate or such Magistrate""."
+25	322	287	322	287	“pleader” is replaced by “advocate”. “as the case The word may be” excluded.
+25	323	288	323	288	BSA sections replace corresponding Indian Evidence Act sections.
+25	324	289	324	289	No change.
+25	325	290	325	290	No change.
+25	326	291	326	291	No change.
+25	327	291A	327	291A	BSA sections replace corresponding Indian Evidence Act sections.
+25	328	292	328	292	BSA sections replace corresponding Indian Evidence Act sections. “any such”, “of and “as the mint officer” the case may be” are excluded.
+25	329	293	329	293	"In 329(4) (g) the words ""State Government or, and or “Government” certified ""are added and, excluded."
+25	330	294	330	294	Two new provisos are added. Time limit of thirty days for acceptance or denial of the genuineness of the document, provided the Court may relax the time limit as stated in the first proviso. And the second proviso states that experts should be called only if he is disputed by any parties during “may the trial. The words be prescribed by the State Government” “the State Government may, by is replaced by rules, provide”
+26	331	295	331	295	No change.
+26	332	296	332	296	No change.
+26	333	297	333	297	No change.
+26	334	298	334	298	No change.
+26	335	299	335	299	No change.
+26	336	-	336		Newly added section. Evidence of public servants, experts, police officers in certain cases may be secured through the successor officer of such a public servant, etc.
+26	337	300	337	300	No change.
+26	338	301	338	301	"""Pleader"" is replaced by ""Advocate""."
+26	339	302	339	302	"""Pleader"" is replaced by ""Advocate""."
+26	340	303	340	303	"""Pleader"" is replaced by ""Advocate""."
+26	341	304	341	304	"""Pleader"" is replaced by ""Advocate""."
+26	342	305	342	305	"The words ""duly authorised by him"" are added in subsection (5)."
+26	343	306	343	306	"""or a Metropolitan magistrate"" excluded and ""the criminal law amendment Act 1952"" replaced by ""any other law for the time being in force""."
+26	344	307	344	307	No change.
+26	345	308	345	308	No change.
+26	346	309	346	309	"The BNS sections replace the corresponding IPC sections. The word ""Magistrate"" is replaced by ""Court"". A new clause (b) is added to the last proviso of subsection (2), which states, ""Where the circumstances are beyond the control of a party, not more than two adjournments may be granted by the Court after hearing the objections of the other party and for the reasons to be recorded in writing”. The word ""pleader” is replaced by “advocate”."
+27	347	310	347	310	No change.
+27	348	311	348	311	No change.
+27	349	311A	349	311A	"“or The words ""or finger impressions"" and voice sample"" are added. One new proviso added which provides that the Magistrate may, for reasons to be recorded in writing, order any person to give such a specimen or sample without him being arrested."
+27	350	312	350	312	No change.
+27	351	313	351	313	No change.
+27	352	314	352	314	No change.
+27	353	315	353	315	No change.
+27	354	316	354	316	No change.
+27	355	317	355	317	"""pleader"" is replaced by ""advocate"". A new explanation is –“For added the purpose of this section, personal attendance of the accused includes attendance through audio-video electronic means”."
+27	356	-	356		A newly added section which gives provision for Inquiry, trial or judgment in absentia of proclaimed offender. An extra-ordinary provision.
+27	357	318	357	318	No change.
+27	358	319	358	319	No change.
+27	359	320	359	320	In the table of compoundable offences, the corresponding IPC sections are replaced by BNS sections. Section 497 IPC is excluded as it is not included in BNS. The rest remains same.
+28	360	321	360	321	"""by the Delhi Special Police Establishment under the Delhi Special Establishment Act 1946 (25 of 1946)"" is replaced by ""under any Central Act,"" and a new proviso is added which provides further that no Court shall allow such withdrawal without giving an opportunity of being heard to the victim in the case."
+28	361	322	361	322	No change.
+28	362	323	362	323	No change.
+28	363	324	363	324	No change.
+28	364	325	364	325	No change.
+28	365	326	365	326	No change.
+28	366	327	366	327	No change.
+28	367	328	367	328	"“person of unsound mine” in the heading replaces “lunatic” Subsection (2) specifies about psychologist to be ""of Government hospital or Government medical college"" and ""mental retardation"" is replaced by ""intellectual disability""."
+28	368	329	368	329	"Nearest medical college is now specified as Government medical college. ""mental retardation"" is replaced by ""intellectual disability""."
+28	369	330	369	330	"""mental retardation"" is replaced by ""intellectual disability"" and ""public mental health establishment"" replaces ""lunatic asylum""."
+28	370	331	370	331	No change.
+28	371	332	371	332	No change.
+28	372	333	372	333	No change.
+29	373	334	373	334	No change.
+29	374	335	374	335	"""public mental health establishment"" replaces ""lunatic asylum"", and ""Mental Health care Act, 2017(10 of 2017"" replaces ""Indian LunacyAct,1912 (4 of 1912)""."
+29	375	336	375	336	No change.
+29	376	337	376	337	"""person of unsound mind"" replaces ""lunatic"", ""lunatic asylum, the visitors of such asylum or any two of them,"" is replaced by ""public mental health establishment, the Mental Health Review Board constituted under the Mental Health care Act, 2017(10 of 2017) ""."
+29	377	338	377	338	"The words ""person of unsound mind"" replace ""lunatic"" in the heading. ""public mental health establishment"" replaces ""lunatic asylum""."
+29	378	339	378	339	"The words ""person of unsound mind"" replace ""lunatic"" in the heading."
+29	379	340	379	340	No change.
+29	380	341	380	341	No change.
+29	381	342	381	342	No change.
+29	382	343	382	343	No change.
+29	383	344	383	344	"The fine increased to ""one thousand rupees"" from ""five hundred rupees”."
+29	384	345	384	345	"BNS sections replace IPC Sections. Fine increased to ""one thousand rupees"" from ""two hundred rupees""."
+29	385	346	385	346	No change.
+29	386	347	386	347	No change.
+29	387	348	387	348	No change.
+29	388	349	388	349	No change.
+30	389	350	389	350	"The fine increased to ""five hundred rupees"" from "" One hundred rupees""."
+30	390	351	390	351	No change.
+30	391	352	391	352	No change.
+30	392	353	392	353	"""pleaders"" is replaced by ""advocates."" A new proviso is added to subsection (4), which provides that the Court shall, as far as practicable, upload a copy of the judgement on its portal within a period of seven days from the date of judgement. And the words ""either in person or through audio-video electronic means"". are added in subsection (5)."
+30	393	354	393	354	No change.
+30	394	356	394	356	Reframing of phrases without any change in essence.
+30	395	357	395	357	No change.
+30	396	357A &amp; 357B	396	357A 357B	No change.
+30	397	357C	397	357C	"BNS sections replace corresponding IPC sections. ""under sections 4, 6, 8 or section 10 of the Protection of Children from Sexual Offences Act, 2012 "" is added."
+30	398	-	398		“Every State Government shall prepare and notify a Witness Protection Scheme for the State with a view to ensure protection of the witnesses”.
+30	399	358	399	358	No change.
+30	400	359	400	359	"""pleader"" is replaced by ""advocate""."
+31	401	360	401	360	"“or The words ""with or without sureties"" are excluded bail bond"" are added. ‘the Children Act 1960 (60 of 1960)"" is replaced by ""The Juvenile Justice (Care and Protection of Children) Act, 2015""."
+31	402	361	402	361	"‘The Children Act 1960 (60 of 1960)"" is replaced by ""The Juvenile Justice (Care and Protection of Children) Act, 2015""."
+31	403	362	403	362	No change.
+31	404	363	404	363	New Proviso added to subsection (5), which provides further that the Court may, on an application made on this behalf by the Prosecuting Officer, provide to the Government, free of cost, a certified copy of such judgement, order, deposition, or record.
+31	405	364	405	364	"The words ""the accused so required"" replaced by ""if either party so requires""."
+31	406	365	406	365	No change.
+31	407	366	407	366	"The words ""shall be"" replaced by ""forthwith""."
+31	408	367	408	367	No change.
+31	409	368	409	368	No change.
+31	410	369	410	369	No change.
+31	411	370	411	370	No change.
+31	412	371	412	371	"The words ""either physically, or through electronic means"" is added."
+31	413	372	413	372	No change.
+31	414	373	414	373	No change.
+32	415	374	415	374	"""a Metropolitan Magistrate or Assistant Sessions Judge"" excluded."
+32	416	375	416	375	"""Metropolitan Magistrate"" excluded."
+32	417	376	417	376	"""Metropolitan Magistrate"" excluded. Imprisonment limit is reduced from six months to three months."
+32	418	377	418	377	"The words ""the Delhi Special Police Establishment, constituted under the Delhi Special Police Establishment Act, 1946 (25 of 1946), or by any other"" are excluded."
+32	419	378	419	378	"The words ""the Delhi Special Police Establishment, constituted under the Delhi Special Police Establishment Act, 1946 (25 of 1946), or by any other"" are excluded."
+32	420	379	420	379	No change.
+32	421	380	421	380	"The word ""contained"" excluded."
+32	422	381	422	381	"The word ""Assistant Session Judge"" excluded."
+32	423	382	423	382	"""pleader"" is replaced by ""advocate""."
+32	424	383	424	383	No change.
+32	425	384	425	384	"""pleader"" is replaced by ""advocate""."
+32	426	385	426	385	"""pleader"" is replaced by ""advocate""."
+32	427	386	427	386	"""pleader"" is replaced by ""advocate""."
+32	428	387	428	387	No change.
+32	429	388	429	388	No change.
+32	430	389	430	389	"""or bail bond"" added."
+32	431	390	431	390	No change.
+32	432	391	432	391	"""pleader"" is replaced by ""advocate""."
+32	433	392	433	392	No change.
+33	434	393	434	393	No change.
+33	435	394	435	394	No change.
+33	436	395	436	395	"""Metropolitan Magistrate"" and “or him” excluded."
+33	437	396	437	396	No change.
+33	438	397	438	397	"The words ""or bail bond "" added and ""bail"" excluded."
+33	439	398	439	398	No change.
+33	440	399	440	399	No change.
+33	441	400	441	400	No change.
+33	442	401	442	401	"""pleader"" is replaced by ""advocate""."
+33	443	402	443	402	No change.
+33	444	403	444	403	"“pleader"" is replaced by ""advocate""."
+33	445	405	445	405	No change.
+33	446	406	446	406	"""not exceeding one thousand rupees"" is excluded."
+33	447	407	447	407	"In subsection (4) ""or bail bond"" is added and ""with or without sureties"" excluded. From the subsection (7) ""not exceeding one thousand rupees"" is excluded."
+33	448	408	448	408	"replaced by “sum”, The words ""one thousand rupees"" are whereas ""two hundred and fifty rupees"" is replaced by “sum not exceeding ten thousand rupees""."
+33	449	409	449	409	"From subsection (1) ""any Assistant Sessions Judge or"" are excluded."
+33	450	410	450	410	No change.
+33	451	411	451	411	No change.
+33	452	412	452	412	No change.
+33	453	413	453	413	No change.
+33	454	414	454	414	No change.
+34	455	415	455	415	No change.
+34	456	416	456	416	"The heading ""Commutation of sentence of death on pregnant woman"" replaces the heading ""Postponement of capital sentence on pregnant woman""."
+34	457	417	457	417	"The words ""or section 23 of the Provincial Insolvency Act, 1920 (5 of 1920), as the case may be;"" excluded."
+34	458	418	458	418	No change.
+34	459	419	459	419	No change.
+34	460	420	460	420	No change.
+34	461	421	461	421	"The words, ""but no such payment has been made"" added in subsection (1)."
+34	462	422	462	422	No change.
+34	463	423	463	423	No change.
+34	464	424	464	424	"The words ""with or without sureties"" are excluded"" and or bail bond"" are added."
+34	465	425	465	425	No change.
+34	466	426	466	426	No change.
+34	467	427	467	427	No change.
+34	468	428	468	428	No change.
+34	469	429	469	429	No change.
+34	470	430	470	430	No change.
+34	471	431	471	431	No change.
+34	472	-	472		Newly added section.
+35	473	432	473	432	“male” is excluded. In sub-section (5) the word
+35	474	433	474	433	Five new clauses are added regarding commutation of sentence and four clauses are excluded from 433 CrPC.
+35	475	433A	475	433A	No change.
+35	476	434	476	434	No change.
+35	477	435	477	435	"The word ""concurrence"" replaces ""consultation"". The words ""the Delhi Special Police Establishment constituted under the Delhi Special Police Establishment Act, 1946 (25 of 1946), or"" are excluded."
+35	478	436	478	436	"“bail” is replaced by ""or bail bond"". “without The word sureties” is excluded. In subsection(2) “bond or”, “or bail bond” are added."
+35	479	436A	479	436A	"“or life imprisonment is added."" One new proviso is added to subsection (1), which states about the bail of first-time offenders. Two new subsections (2) and (3) are added, which are about bail for individuals having multiple pending investigations, inquiries or trials for more than one offence, and applications by the superintendent of jail where is detained, respectively.“bail” is added the accused person in place of “his personal bond with or without sureties,"" “also” is used in place of “further”."
+35	480	437	480	437	"In first proviso ""is under the age of 16 years"" is replaced by ""child"". In third proviso, ""or for police custody beyond the first fifteen days"" added. The words ""without sureties"" are excluded."
+35	481	437A	481	437A	"The words ""bail bond with sureties"" are replaced by ""bond or bail bond""."
+35	482	438	482	438	No change.
+35	483	439	483	439	No change.
+35	484	440	484	440	No change.
+35	485	441	485	441	"The words ""bail or released on his own bond"" replaced by “bail” is replaced by “bond or bail ""bond or bail bond"" and bond” in sub-section “or bail (1). In subsection (2) and (3), bond” is added."
+36	486	441A	486	441A	No change.
+36	487	442	487	442	"The words ""bail bond"" are added in subsection (1) and (2)."
+36	488	443	488	443	No change.
+36	489	444	489	444	No change.
+36	490	445	490	445	"The words ""bond with or without sureties"" are replaced by ""bond or bail bond""."
+36	491	446	491	446	No change.
+36	492	446A	492	446A	"The words ""bail bond"" are added."
+36	493	447	493	447	No change.
+36	494	448	494	448	"The word ""minor"" is replaced by ""child""."
+36	495	449	495	449	No change.
+36	496	450	496	450	No change.
+36	497	451	497	451	"“or the Magistrate empowered In subsection (1), the words, to take cognizance or commit the case for trial”, ""investigation,"" and “or the Magistrate” are added. New subsections (2), (3), (4), and (5) are added, which stipulate the process of disposal, destruction, confiscation, or delivery of the property."
+36	498	452	498	452	"""investigation"" and ""or the Magistrate” are The words and “Court” is replaced by “case” added, in subsection (1). “or the Magistrate” is added in The words subsection (2)."
+36	499	453	499	453	"The words ""within six months from the date of such order"" are added for specifying the time limit for delivery to the purchaser."
+36	500	454	500	454	“or Magistrate” is added. The word
+36	501	455	501	455	No change.
+36	502	456	502	456	"The words ""attended by"" are replaced by ""by use of"" in subsection (1)."
+37	503	457	503	457	No change.
+37	504	458	504	458	"The words ""may be prescribed"" are replaced by ""as the State Government may, by rules, provide""."
+37	505	459	505	459	"""five hundred rupees"" is replaced by ""less than ten thousand rupees""."
+37	506	460	506	460	No change.
+37	507	461	507	461	"The words ""or telegraph"" are excluded."
+37	508	462	508	462	No change.
+37	509	463	509	463	No change.
+37	510	464	510	464	No change.
+37	511	465	511	465	No change.
+37	512	466	512	466	No change.
+37	513	467	513	467	No change.
+37	514	468	514	468	"A new explanation is added. ""For the purpose of computing the period of limitation, the relevant date shall be the date of filing a complaint under section 223 or the date of recording 173."" “elsewhere” is excluded information under section from subsection (1)."
+37	515	469	515	469	No change.
+37	516	470	516	470	No change.
+37	517	471	517	471	No change.
+37	518	472	518	472	No change.
+37	519	473	519	473	No change.
+37	520	474	520	474	No change.
+38	521	475	521	475	"The word ""military"" is replaced by ""army""."
+38	522	476	522	476	No change.
+38	523	477	523	477	"The word ""prescribed"" is replaced by ""provided by rules made by the State Government""."
+38	524	478	524	478	No change.
+38	525	479	525	479	No change.
+38	526	480	526	480	"The word ""pleader"" is replaced by ""advocate""."
+38	527	481	527	481	No change.
+38	528	482	528	482	No change.
+38	529	483	529	483	"In the heading words ""Court of Judicial Magistrates"" are replaced by ""Courts"". And ""Courts of Session and"", ""the Judges and"" are added. The word ""such"" is excluded."
+38	530	-	530		Newly added under heading Trial and proceedings to be held in electronic mode.
+38	531	484	531	484	"Proviso to subsection (2) (a) is excluded. In sub-section 2(b), the word ""prescribed"" is replaced at one place by ""provided by rules"" and at another place by the word “specified”. Proviso to subsection (2) (d) is excluded. the word “prescribed” In sub-section (3), is replaced by “specified”. The word “old” is replaced by “said” at many places in this section."
