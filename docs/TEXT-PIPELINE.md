@@ -1,4 +1,4 @@
-# How the section text is made
+# How the text is made
 
 The official Hindi PDFs have no usable text layer (see [source/README.md](../source/README.md)), so the text is rebuilt with OCR. Every step is a script, and running them again gives the same `content/`.
 
@@ -13,6 +13,19 @@ The official Hindi PDFs have no usable text layer (see [source/README.md](../sou
 | 5. Apply the decisions taken by looking at the PDF | `python3 scripts/review_sheets.py apply bnss` | `content/<act>/sections/*.json` |
 
 Steps 3–5 take seconds. Run them in this order whenever a script or a decision changes.
+
+### The Schedules
+
+| Step | Command | Output |
+|---|---|---|
+| 1. OCR the form pages (part of step 1 above, `--layout form`) | `scripts/ocr_all.sh` | `extracted/<act>/pages/page-NNN.json` |
+| 2. Read the First Schedule column by column (about 30 minutes per Act) | `python3 scripts/ocr_schedule.py bnss` (and `crpc`) | `extracted/<act>/schedule/page-NNN.json` |
+| 3. Split the forms | `python3 scripts/split_forms.py bnss` (and `crpc`) | `content/<act>/forms/`, `schedule-2.json`, `extracted/<act>/forms-report.txt` |
+| 4. Pair the forms of the two Acts | `python3 scripts/pair_forms.py` | `content/mapping/forms.csv`, `extracted/mapping/forms-report.txt` |
+| 5. Put the First Schedule's rows back together | `python3 scripts/split_schedule.py bnss` (and `crpc`) | `content/<act>/schedule/`, `schedule-1.json`, `extracted/<act>/schedule-report.txt` |
+| 6. Corrections and decisions, as for the sections | `review_words.py bnss --part forms --apply`, then `review_sheets.py apply bnss --part forms`; the same with `--part schedule` | `extracted/<act>/forms-*.csv`, `schedule-*.csv` |
+
+Steps 3–6 take seconds. Step 2 needs Tesseract (see `scripts/ocr_all.sh`). Run it with `OMP_THREAD_LIMIT=1`, as `ocr_all.sh` does: when two runs go at once (one per Act), Tesseract's threads otherwise slow each other down many times over.
 
 ## What each step checks
 
@@ -39,6 +52,20 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 - `make` crops each doubtful line from the PDF, next to both readings, 15 to an image.
 - Each one was looked at and decided (`decide`). Decisions are kept in `extracted/<act>/decisions.csv`, with the correct word as printed.
 
+**Forms (`scripts/split_forms.py`, `scripts/pair_forms.py`)**
+- A form starts at its centred heading "प्ररूप सं० N". A misread number is given by the sequence, and every repair is reported.
+- The layout of a line is kept with tabs: a seal at the left and a signature at the right, a centred sub-heading. "……" is a blank.
+- "मैं" ("I") and "में" ("in") look alike in this type. Each "मैं" is decided by its sentence: it stays only when the sentence has a first-person verb ("हूं", "होऊंगा") and the word before can begin a clause.
+- The forms are paired by the likeness of their titles, in order, and by the sections they cite. The pairs also put back the 1s that OCR loses in the BNSS forms' "(धारा 49 देखिए)" (for 491), because the CrPC numbers come exactly from that PDF's text layer.
+
+**First Schedule (`scripts/ocr_schedule.py`, `scripts/split_schedule.py`)**
+- Each of the six columns is cropped and read on its own by both models. A crop starts just below the rule under the column numbers and ends just above the rule at the foot, so the first line keeps its vowel signs and the last line its "ु".
+- BNSS numbers are read again by the digits-only reader. The CrPC's come from its text layer.
+- OCR reads the BNSS type's 1 as a speck ("जो ( वर्ष से", ". मास के लिए") or after the comma (",1000" for 1,000). These are put back.
+- A cell ends with "।", or is one of the short entries printed without it ("यथोक्त"). A row ends when all its cells have ended.
+- "संज्ञेय"/"असंज्ञेय" and "जमानतीय"/"अजमानतीय" differ only by the "अ" in front, which OCR misreads in this small type. A misread entry is decided by its shape together with its printed width, which is measured in the page image (the two words are 2–6 points apart). Both must agree, or the entry is checked by eye.
+- A misread court ("काड़ माजस्ट्रट") is corrected to the court it matches clearly best.
+
 ## Results (October 2026)
 
 | | BNSS 2023 | CrPC 1973 |
@@ -55,15 +82,34 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 
 Every BNSS section number cited in the mapping exists in the text. Every CrPC section in the mapping exists too. The only CrPC sections with no BNSS counterpart are the 10 the new law dropped.
 
+**The Schedules**
+
+| | BNSS 2023 | CrPC 1973 |
+|---|---|---|
+| Forms (Second Schedule) | 58 | 57 (1–56 and 44क) |
+| Form pairs | 57 (form 1 is new) | |
+| Forms' section numbers repaired from the pairs | 15 | — |
+| First Schedule rows | 465, and 3 in Part II | 453, and 3 in Part II, under 22 IPC chapter headings |
+| Entries decided by shape and width | 94 | 2 |
+| Courts corrected | 11 | — |
+| Corrected automatically (forms / First Schedule) | 7 words (9 places) / 12 words (29 places) | 1 word / 1 word |
+| Checked by eye against the PDF (forms / First Schedule) | 102 decisions (48 corrections) / 114 decisions (73 corrections) | 24 decisions (18 corrections) / 95 decisions (46 corrections) |
+| Amendment footnotes in the First Schedule | — | 21 |
+| Words left for review | 0 | 0 |
+
+The section numbers in the First Schedule's first column rise without a break in both Acts. Every word of the First Schedule that appears nowhere in either Act's sections was also looked at in the PDF. This catches the misreadings that both models made the same way, which the two readings cannot flag. A sample of the entries decided by width was checked against the PDF (12 of 12 right).
+
 ## Not done yet
 
-- **Proofreading by a person.** Every section shows "अभी सत्यापित नहीं" until someone has read it against the PDF. Set `"verified": true` then. OCR misreadings that both models made the same way, in words that are not rare, can still be there.
-- **The Schedules.** The BNSS First and Second Schedules (PDF pages 222–319) and the CrPC Schedules and Appendices (pages 137–207) are read by OCR but not yet split into pages.
+- **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. Set `"verified": true` then. OCR misreadings that both models made the same way, in words that are not rare, can still be there.
 - **CrPC amendments after 2016.** The CrPC copy predates the Criminal Law (Amendment) Act, 2018. The sections it may have changed carry a note on the page.
 
 ## Choices about the printed text
 
 - Typing slips in a source PDF are kept as printed. For example, the CrPC prints "दुप्रेरक" in §306 and "सुपुर्दी" in §326.
+- The Schedules keep theirs too:
+  - CrPC: "अजमातीय" (PDF page 147), "मृत्य" (pages 146, 150), "यो दोनों" (148), "लो सेवक" (143), "पांज हजार" (157).
+  - BNSS: "दोनो" (6 places), "आंतकवादी", "परिणास्वरूप", and "कारगार" in form 16.
 - Typesetting artifacts are corrected:
   - The CrPC PDF doubles the व of "वक्ता" ("अधिववक्ता", in its text layer too).
   - It sets षड्यंत्र and प्रथमदृष्ट्या with य़ ("षडय़ंत्र").
