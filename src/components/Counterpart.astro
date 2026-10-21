@@ -32,8 +32,8 @@ const isNew = infoOf(act).era === 'new';
 const isForm = kind === 'form';
 // Until the Act's sections are paired with the other Act's (BNS with the IPC), none is "new" or "dropped".
 const paired = isPaired(act);
-// An old law's pending matters: its new law's repeal and savings section, once that law is on the site.
-const savings = isNew ? undefined : infoOf(act).savings;
+// What the old law still governs, under its new law's repeal and savings section, once that law is on the site.
+const { savings, savings_hi } = isNew ? {} : infoOf(act);
 
 interface Item {
   href: string;
@@ -106,9 +106,9 @@ const none = !paired
     )
   }
   {
-    savings && !isForm && acts[other.id] && (
+    savings && savings_hi && !isForm && acts[other.id] && (
       <p class="hint">
-        1 जुलाई 2024 से ठीक पहले लंबित अपील, आवेदन, विचारण, जांच या अन्वेषण इसी पुरानी संहिता के अनुसार निपटाए जाते हैं (<a href={href(sectionPath(other.id, savings))}>{other.short_hi} धारा {savings}</a>)।
+        {savings_hi} (<a href={href(sectionPath(other.id, savings))}>{other.short_hi} धारा {savings}</a>)।
       </p>
     )
   }

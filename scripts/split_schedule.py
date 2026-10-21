@@ -47,7 +47,7 @@ import sys
 from pathlib import Path
 
 from review_words import same_letters
-from split_sections import ACTS as SECTION_ACTS, clean, crpc_footnotes, has_letters, page_flags, paragraphs, table_cell
+from split_sections import ACTS as SECTION_ACTS, clean, has_letters, page_flags, paragraphs, plain_footnotes, table_cell
 
 HEAD = ["धारा", "अपराध", "दंड", "संज्ञेय या असंज्ञेय", "जमानतीय या अजमानतीय", "किस न्यायालय द्वारा विचारणीय है"]
 ACTS = {
@@ -392,7 +392,7 @@ def main() -> None:
         notes = [l for l in data["body"] if foot is not None and l["y"] >= foot - 2]
         if notes:
             record = records[n]
-            record["footnotes"] = [t for _owners, t in crpc_footnotes(n, notes, foot, [], record)]
+            record["footnotes"] = [t for _owners, t in plain_footnotes(act, n, notes, foot, [], record)]
 
     order = []
     for n, record in records.items():

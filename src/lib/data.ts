@@ -6,14 +6,21 @@ import { LANDING_ACT } from './site.mjs';
  * Every Act the site covers or will cover, in the order the Act switcher lists them: the new laws,
  * then the old ones, each paired with the law it replaced. An Act is on the site ("live") once its
  * text is in content/<id>/; until then the switcher shows it greyed. `savings` is the new law's
- * repeal and savings section, under which matters pending on 1 July 2024 go on under the old law.
+ * repeal and savings section, which keeps some matters under the old law, and `savings_hi` says
+ * which, in a line for the old law's pages (the IEA's is written when the BSA is added).
  */
 const CATALOG = [
   { id: 'bnss', name_hi: 'भारतीय नागरिक सुरक्षा संहिता, 2023', short_hi: 'बीएनएसएस', era: 'new', pair: 'crpc' },
   { id: 'bns', name_hi: 'भारतीय न्याय संहिता, 2023', short_hi: 'बीएनएस', era: 'new', pair: 'ipc' },
   { id: 'bsa', name_hi: 'भारतीय साक्ष्य अधिनियम, 2023', short_hi: 'बीएसए', era: 'new', pair: 'iea' },
-  { id: 'crpc', name_hi: 'दंड प्रक्रिया संहिता, 1973', short_hi: 'सीआरपीसी', era: 'old', pair: 'bnss', savings: '531' },
-  { id: 'ipc', name_hi: 'भारतीय दंड संहिता, 1860', short_hi: 'आईपीसी', era: 'old', pair: 'bns', savings: '358' },
+  {
+    id: 'crpc', name_hi: 'दंड प्रक्रिया संहिता, 1973', short_hi: 'सीआरपीसी', era: 'old', pair: 'bnss', savings: '531',
+    savings_hi: '1 जुलाई 2024 से ठीक पहले लंबित अपील, आवेदन, विचारण, जांच या अन्वेषण इसी पुरानी संहिता के अनुसार निपटाए जाते हैं',
+  },
+  {
+    id: 'ipc', name_hi: 'भारतीय दंड संहिता, 1860', short_hi: 'आईपीसी', era: 'old', pair: 'bns', savings: '358',
+    savings_hi: '1 जुलाई 2024 से पहले किए गए अपराधों का दंड, और उनका अन्वेषण या कार्यवाही, इसी पुरानी संहिता के अनुसार होते हैं, मानो इसका निरसन नहीं हुआ',
+  },
   { id: 'iea', name_hi: 'भारतीय साक्ष्य अधिनियम, 1872', short_hi: 'आईईए', era: 'old', pair: 'bsa', savings: '170' },
 ] as const;
 
@@ -26,8 +33,9 @@ export interface ActInfo {
   era: 'new' | 'old';
   /** The Act this one replaced, or was replaced by. */
   pair: ActId;
-  /** An old law's section in its new law that keeps pending matters under it. */
+  /** An old law's section in its new law that keeps some matters under it, and which matters. */
   savings?: string;
+  savings_hi?: string;
 }
 
 export const catalog: readonly ActInfo[] = CATALOG;

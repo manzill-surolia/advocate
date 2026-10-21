@@ -8,7 +8,7 @@ The official Hindi PDFs have no usable text layer (see [source/README.md](../sou
 |---|---|---|
 | 1. OCR every page (takes a few hours) | `scripts/ocr_all.sh` | `extracted/<act>/pages/page-NNN.json` |
 | 2. Read the tables printed inside sections, column by column | `python3 scripts/ocr_tables.py bnss` (and `crpc`; the BNS has none) | `extracted/<act>/tables/*.json` |
-| 3. Split the pages into chapters and sections | `python3 scripts/split_sections.py bnss` (and `bns`, `crpc`) | `content/<act>/`, `extracted/<act>/split-report.txt`, `flags.csv` |
+| 3. Split the pages into chapters and sections | `python3 scripts/split_sections.py bnss` (and `bns`, `crpc`, `ipc`) | `content/<act>/`, `extracted/<act>/split-report.txt`, `flags.csv` |
 | 4. Correct the OCR slips the Act's own text proves | `python3 scripts/review_words.py bnss --apply` | `extracted/<act>/corrections.csv`, `review.csv` |
 | 5. Apply the decisions taken by looking at the PDF | `python3 scripts/review_sheets.py apply bnss` | `content/<act>/sections/*.json` |
 
@@ -34,11 +34,17 @@ Steps 3–6 take seconds. Step 2 needs Tesseract (see `scripts/ocr_all.sh`). Run
 - BNSS and BNS: the Gazette's margin headings are read separately from the body. Numbers are read again by a digits-only reader, and a change is kept only when the readings agree.
 - The BNS is set wider than the BNSS: its margin headings reach 123 pt and its body runs 144–497 pt (the BNSS's 128–470). It is read with `--columns 134 508`; with the BNSS's 119 and 483, the ends of the left-margin headings ran into the body.
 - CrPC: numbers and clause markers ((1), (क), (iv)) are taken from the PDF's own text layer, which has them exactly even though its Hindi letters are damaged. So are the footnote markers, which tie each amendment footnote to its section, and each footnote's year, Act and section numbers.
+- IPC: the same, with three differences in its PDF (`--marker-max 6.5 --erase-markers --place-digits`):
+  - Its footnote markers are set at 5.8 pt and run into the next word ("¹[विस्तार" read "शूविस्तार"), so they are whited out of the page image before OCR and put back from the layer.
+  - OCR loses many of its 1s outright ("धारा 7" for 117, "() जो कोई" for (1)). Every number of the layer is placed by its position on the line: it replaces the OCR's digits there, fills an empty "()", or is inserted.
+  - Its layer joins a line's words with ZWJ (U+200D), so they are split there before anything is measured, footnote rows included.
 
 **Splitting (`scripts/split_sections.py`)**
 - A section starts at an indented "173." line. A misread number ("45." for 115, "6." for 116) is placed by the section after it. Every such repair is listed in `split-report.txt`.
 - A chapter's sub-headings are kept as its parts: the lettered ones ("क—समन", BNSS, CrPC) and the BNS's centred "… के विषय में" ("उपहति के विषय में"), each right above the section it starts.
 - Chapters are numbered in sequence. Lettered CrPC sections (41क, 105ञ) get ids 41A, 105J in URLs.
+- The IPC prints sections repealed together as one entry ("161 से 165क तक—…निरसित"): it becomes §161, labelled "161–165क".
+- Paragraphs: a centred "दृष्टांत" and a row of asterisks are paragraphs of their own, and a line back at the margin in mid-sentence joins the indented line before it. The IPC's lists numbered in words ("पहला—", "दूसरा—") start paragraphs.
 - Clause markers are checked against their sequence ((i), (ii), (iii)…). A misread one ("(पं)" for (ii)) is repaired.
 - Recurring OCR slips are fixed everywhere (`WORD_FIXES` and `clean()`), for example the visarga read as a colon ("पूर्णत:" → "पूर्णतः").
 
@@ -72,23 +78,29 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 
 ## Results (October 2026)
 
-| | BNSS 2023 | CrPC 1973 | BNS 2023 |
-|---|---|---|---|
-| Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings |
-| Words flagged by the two readings | 777 | 882 | 577 |
-| Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) |
-| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) | 256 decisions (139 corrections), 27 of them titles |
-| Numbers put back from the PDF's text layer | — | 43 lines | — |
-| Section numbers repaired | 11 | 6 | 14 |
-| Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — |
-| Amendment footnotes | — | 190, each on the section with its marker | — |
-| Words left for review | 0 | 0 | 0 |
+| | BNSS 2023 | CrPC 1973 | BNS 2023 | IPC 1860 |
+|---|---|---|---|---|
+| Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings |
+| Words flagged by the two readings | 770 | 874 | 573 | 810 |
+| Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) |
+| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) | 256 decisions (139 corrections), 27 of them titles | 181 decisions (100 corrections) |
+| Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted |
+| Section numbers repaired | 11 | 6 | 14 | — (the layer has them) |
+| Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — |
+| Amendment footnotes | — | 190, each on the section with its marker | — | 392 |
+| Words left for review | 0 | 0 | 0 | 0 |
 
 **The BNS** (read in October 2026):
 - **Every title was checked by eye.** Its margin headings have no second reading, so the two-reading check never flags them. All 358 were laid beside their crop of the PDF: 27 were wrong and are corrected through `decisions.csv`. So are the 20 chapter titles and 25 sub-headings, two of which are corrected in `clean()`.
 - **A "1" is read as "4" or lost** in this type ("42." for 112, "406." for 106). A section start is placed when its number, or the next start's, is the expected one read that way.
 - **Look-alike items need their own crop.** A "मिलता-जुलता" row has no position, so `review_sheets.py make` crops the first line with the word *or the suggestion*, which can be another line. Four calls made from such crops were wrong and were redone.
 - **Slips both readings share** are fixed in `clean()`: "दुष्प्ररेण" for दुष्प्रेरण (100 places, 28 of them flagged).
+
+**The IPC** (read in October 2026):
+- **Its section list was checked:** every number 1–511 is there (162–165 inside the 161–165क entry), lettered sections run without gaps, and the 63 lettered ones match the Code's list. That is how §489ङ was found: OCR read its "ङ." as "ड:.", and it had been joined to §489घ.
+- **Its 26 chapter titles, 19 sub-headings and every title word found in no Act's text** were checked in the PDF: 8 slips fixed in `clean()` ("हृत्या" for हत्या, "व्यपह्मत" for व्यपहृत, "ख्रोत" for स्रोत …).
+- **Spot checks against the PDF:** §§1, 4, 13, 75, 161, 300, 376कख, 498क, 511.
+- **Slips both readings share** are fixed in `clean()`, which runs its word list again after removing stray halants ("जु्मनि" became "जुमनि" only after the first pass; this also corrected CrPC §344).
 
 Every BNSS section number cited in the mapping exists in the text. Every CrPC section in the mapping exists too. The only CrPC sections with no BNSS counterpart are the 10 the new law dropped.
 
@@ -120,6 +132,7 @@ The section numbers in the First Schedule's first column rise without a break in
 - The Schedules keep theirs too:
   - CrPC: "अजमातीय" (PDF page 147), "मृत्य" (pages 146, 150), "यो दोनों" (148), "लो सेवक" (143), "पांज हजार" (157).
   - BNSS: "दोनो" (6 places), "आंतकवादी", "परिणास्वरूप", and "कारगार" in form 16.
+- The IPC keeps its own as printed: "असम्यक्त" (§171ग's title), "प्रतिषेघ" (§263क's title), "प्रत्यार्वतन" (§378), and in §300's illustrations "गाली चलाता" (for गोली) and "प्रदीप्त आदेश" (for आवेश).
 - The BNS keeps its own as printed: "रूपए" beside "रुपए", "पुरूष" (§§2, 75), "विरूद्ध" in places, "स्टांम्प" (§178), "समूदाय" (§196), "दंड़नीय" (§341), "उक्तच" (§358), "भिन्नें" (§6's title), and "मे" for में in §§179 and 342's titles.
 - Typesetting artifacts are corrected:
   - The CrPC PDF doubles the व of "वक्ता" ("अधिववक्ता", in its text layer too).

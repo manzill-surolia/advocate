@@ -324,14 +324,91 @@ def mark_lost_digits(text: str) -> str:
     return "अध्याय #" if text.strip() == "अध्याय" else text
 
 
-def transplant_digits(page_lines: list[dict], layer: list[Word], log: list[str]) -> None:
+# A token of the text layer that is all digits and punctuation: exact, since only its Hindi
+# glyphs are damaged ("(1941", "1891,", "4)").
+LAYER_NUMBER = re.compile(r"[0-9()\[\].,;:/–-]*[0-9][0-9()\[\].,;:/–-]*")
+# What OCR makes of a number in this type: its 1s lost, read as "।" or "]" ("89]" for 1891), or
+# nothing left between brackets ("—()" for "—(1)"). (Not "०": the text sets numbers in Latin
+# digits, and "०" is the abbreviation mark of "सं०".)
+OCR_NUMBER = re.compile(r"[0-9#][0-9।|\]#]*|(?<![ऀ-ॿ])[।|\]]+(?![ऀ-ॿ])|(?<=\()(?=\))")
+
+
+def layer_numbers(layer: list[Word], marker_max: float) -> list[tuple[Word, bool]]:
+    """The numbers of the text layer, each with its own place, and whether it is a whole token of
+    digits and punctuation ("(1941", "1)") or digits inside a longer one ("1—जब"). The IPC's layer
+    joins a footnote's words with zero-width joiners ("की\u200dिारा\u200d2"), so a number inside
+    a token is given its share of the token's width, by characters. Footnote markers (under
+    `marker_max` points) are left out."""
+    out = []
+    for lw in layer:
+        if lw.y1 - lw.y0 < marker_max:
+            continue
+        width, at = (lw.x1 - lw.x0) / max(len(lw.text), 1), 0
+        for part in lw.text.split("\u200d"):
+            whole = LAYER_NUMBER.fullmatch(part) is not None
+            for m in ([re.match(r".*", part)] if whole else re.finditer(r"[0-9]+", part)):
+                a, b = at + m.start(), at + m.end()
+                out.append((Word(m[0], lw.x0 + a * width, lw.y0, lw.x0 + b * width, lw.y1, (0, 0, 0)), whole))
+            at += len(part) + 1
+    return out
+
+
+def place_layer_digits(words: list[Word], layer: list[Word], marker_max: float, log: list[str]) -> list[Word]:
+    """Put each number of the text layer into the OCR word at its place (IPC).
+
+    Tesseract loses this type's 1s ("89]" for 1891, "(941" for (1941), and drops a lone "1"
+    altogether ("अनुसूची ," for "अनुसूची 1,"), so lines' numbers seldom line up for
+    transplant_digits. The layer has every number and where it is: an OCR word of digits and
+    punctuation at that place takes the layer's token; one with letters too, just the number;
+    and a number with no OCR word at its place is put in as a word of its own."""
+    out = list(words)
+    claimed: set[int] = set()  # OCR words already given a number (by id)
+
+    def fits(word: Word, number: str) -> bool:
+        """The word holds a number OCR may have made of this one: its digits, in order, in it."""
+        read = re.sub(r"[^0-9]", "", "".join(m[0] for m in OCR_NUMBER.finditer(word.text)))
+        return bool(OCR_NUMBER.search(word.text)) and re.search(".*".join(read), re.sub(r"[^0-9]", "", number)) is not None
+
+    for lw, whole in layer_numbers(layer, marker_max):
+        mid_y, mid_x = (lw.y0 + lw.y1) / 2, (lw.x0 + lw.x1) / 2
+        on_line = [w for w in out if w.y0 - 2 <= mid_y <= w.y1 + 2 and id(w) not in claimed]
+        if not on_line:
+            continue
+        hit = next((w for w in on_line if w.x0 - 1 <= mid_x <= w.x1 + 1), None)
+        if hit is None or not OCR_NUMBER.search(hit.text):
+            # A number placed by its share of a joined token can land a little off: take the
+            # nearest number OCR did read, if it can be this one.
+            near = [w for w in on_line if fits(w, lw.text) and min(abs(w.x0 - lw.x1), abs(w.x1 - lw.x0), abs((w.x0 + w.x1) / 2 - mid_x)) < 15]
+            hit = min(near, key=lambda w: abs((w.x0 + w.x1) / 2 - mid_x)) if near else hit
+        if hit is not None and whole and not re.search(r"[ऀ-ॿ]", OCR_NUMBER.sub("", hit.text)):
+            new_text = lw.text  # the OCR word is the number (and its brackets): take the layer's
+        elif hit is not None and OCR_NUMBER.search(hit.text):
+            new_text = OCR_NUMBER.sub(re.sub(r"[^0-9]", "", lw.text), hit.text, count=1)
+        else:
+            near = min(on_line, key=lambda w: min(abs(w.x0 - lw.x1), abs(w.x1 - lw.x0)))
+            word = Word(lw.text, lw.x0, lw.y0, lw.x1, lw.y1, near.line)
+            before = [i for i, w in enumerate(out) if w.line == near.line and w.x0 < lw.x0]
+            out.insert(before[-1] + 1 if before else out.index(near), word)
+            claimed.add(id(word))
+            log.append(f"number put in from the PDF: {lw.text} @{round(lw.y0, 1)}")
+            continue
+        word = Word(new_text, hit.x0, hit.y0, hit.x1, hit.y1, hit.line, hit.conf)
+        if new_text != hit.text:
+            log.append(f"{hit.text} → {new_text} (PDF)")
+        out[out.index(hit)] = word
+        claimed.add(id(word))
+    return out
+
+
+def transplant_digits(page_lines: list[dict], layer: list[Word], log: list[str], marker_max: float = 8) -> None:
     """Replace each OCR line's numbers with the exact ones from the PDF text layer.
 
-    The CrPC PDF's text layer drops and reorders Hindi glyphs but keeps every digit. Its
-    words on the same line (by vertical centre) give the true numbers, in order; they are
-    copied over only when the counts match. Superscript footnote markers (digits under
-    8pt) are not part of the line's text and are skipped."""
-    words = [w for w in layer if not (re.fullmatch(r"\d+", w.text) and w.y1 - w.y0 < 8)]
+    The CrPC and IPC PDFs' text layers drop and reorder Hindi glyphs but keep every digit.
+    Its words on the same line (by vertical centre) give the true numbers, in order; they
+    are copied over only when the counts match. Superscript footnote markers (digits set
+    smaller than `marker_max` points: the CrPC's under 8pt, the IPC's under 6.5pt, whose
+    footnotes are set in 7.2pt) are not part of the line's text and are skipped."""
+    words = [w for w in layer if not (re.fullmatch(r"\d+", w.text) and w.y1 - w.y0 < marker_max)]
     for line in page_lines:
         top, bottom = line["y"] - 3, line["y"] + line["h"] + 3
         on_line = sorted((w for w in words if top <= (w.y0 + w.y1) / 2 <= bottom), key=lambda w: w.x0)
@@ -369,7 +446,8 @@ def footnote_top(layer: list[Word], height: float) -> float | None:
     body = sorted(w.y1 - w.y0 for w in hindi)[len(hindi) // 2]
     rows: dict[int, list[bool]] = {}
     for w in hindi:
-        rows.setdefault(round(w.y0), []).append(w.y1 - w.y0 < 0.9 * body)
+        # The IPC's layer joins a line's words with ZWJ: count each of them.
+        rows.setdefault(round(w.y0), []).extend([w.y1 - w.y0 < 0.9 * body] * len(w.text.strip("\u200d").split("\u200d")))
     top = None
     for y in sorted(rows, reverse=True):
         small = rows[y]
@@ -558,6 +636,13 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
         psm = 6 if args.layout in ("full", "form") else 4
     image = render(args.pdf, page, args.dpi, "body", x0, x1, top, height)
     blanks: list[tuple[float, float, float, float]] = []
+    if args.erase_markers:
+        # The IPC's superscript markers run into the word after them: "³[विस्तार" is read
+        # "शूविस्तार", its "[" lost. The text layer has each marker's box, so it is whited out
+        # before reading. (Its right edge is pulled in: a "[" can start right after it.)
+        marks = [(w.x0, w.y0, w.x1 - 0.6, w.y1) for w in layer
+                 if re.fullmatch(r"\d+", w.text) and w.y1 - w.y0 < args.marker_max and w.y0 >= top]
+        image = erase(image, marks, x0, top, args.dpi)
     if args.layout == "form":
         blanks = dot_leaders(image, x0, top, args.dpi)
         image = erase(image, blanks, x0, top, args.dpi)
@@ -567,9 +652,11 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
         return form_lines(found, blanks, log) if args.layout == "form" else repaired_lines(found, log)
 
     words = ocr_words(image, x0, top, args.dpi, psm, args.tessdata_dir)
+    if args.place_digits:
+        words = place_layer_digits(words, layer, args.marker_max, log)
     if args.digits_from_layer:
         result["body"] = page_lines(words, log)
-        transplant_digits(result["body"], layer, log)
+        transplant_digits(result["body"], layer, log, args.marker_max)
         result["footnote_y"] = footnote_top(layer, height)
     else:
         repair_numbers(args.pdf, page, words, layer, args.tessdata_dir, log)
@@ -605,7 +692,14 @@ def main() -> None:
     parser.add_argument("--tessdata-dir", help="folder with hin/eng.traineddata (e.g. tessdata_best)")
     parser.add_argument("--model-b", help="folder with the second Hindi model (e.g. /usr/share/tesseract-ocr/5/tessdata)")
     parser.add_argument("--digits-from-layer", action="store_true",
-                        help="copy numbers from the PDF text layer instead of re-reading them (CrPC)")
+                        help="copy numbers from the PDF text layer instead of re-reading them (CrPC, IPC)")
+    parser.add_argument("--marker-max", type=float, default=8,
+                        help="with --digits-from-layer: layer digits smaller than this (points) are footnote "
+                             "markers, not text (CrPC 8, IPC 6.5)")
+    parser.add_argument("--place-digits", action="store_true",
+                        help="put the text layer's numbers into the OCR words at their places (IPC)")
+    parser.add_argument("--erase-markers", action="store_true",
+                        help="white out those markers before reading, so they do not run into the next word (IPC)")
     parser.add_argument("--force", action="store_true", help="redo pages that already have output")
     parser.add_argument("--footnotes-only", action="store_true",
                         help="only find the footnote block again, in pages already read (CrPC)")

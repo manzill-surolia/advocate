@@ -9,4 +9,5 @@ export const OFFICIAL_SOURCES = {
   bnss: 'https://bprd.mha.gov.in/page/new_criminal_laws',
   bns: 'https://bprd.mha.gov.in/page/new_criminal_laws',
   crpc: 'https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf',
+  ipc: 'https://www.indiacode.nic.in/handle/123456789/4219',
 };

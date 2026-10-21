@@ -6,11 +6,11 @@ This is the project checklist. **Keep it current:**
 
 Where work stands right now (branch, PR, next step) is in [HANDOVER.md](HANDOVER.md).
 
-The official PDFs are in `Indian Laws/`. The five that are also in `source/` are byte-for-byte the same files, so git stores them once.
+The official PDFs are in `Indian Laws/`. The six that are also in `source/` are byte-for-byte the same files, so git stores them once.
 
 | Old law | New law | On the site |
 |---|---|---|
-| भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | 🔄 BNS on the site; IPC next |
+| भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | 🔄 Both on the site; pairing next |
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ⬜ |
 | सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ⬜ |
@@ -33,6 +33,10 @@ The official PDFs are in `Indian Laws/`. The five that are also in `source/` are
   - BNSS 530, 146 and 155 titles, fixed through `extracted/bnss/decisions.csv`;
   - CrPC 41D's stray old §41(2): the PDF itself prints it there, so it stays as printed, with a caution note (`NOTE_41D` in `scripts/split_sections.py`).
 - ✅ BNSS §216's title, which the splitter cut short ("धमकी देने, आदि की दशा"), now reads in full: a heading without its "।" goes on across a wider gap. Found while splitting the BNS.
+- ✅ Found while splitting the IPC (PR #5):
+  - CrPC §344 read "जुमनि" for जुर्माने; now corrected.
+  - CrPC §218's illustration was split mid-sentence, and §437's two provisos ran together.
+  - BNSS §110's clause (ग) was joined to (ख), and §334's closing words to clause (ख).
 - ⬜ CrPC: "कया" for क्या in §§173, 330 and 465 looks like an OCR slip both readings share; check against the PDF.
 - ⬜ Proofreading: 0 of 534 / 0 of 531 checked by a person.
 - ⬜ Checking the 541 change lines. BPRD's table misses BNSS 242 (three → five offences charged together).
@@ -46,9 +50,10 @@ The official PDFs are in `Indian Laws/`. The five that are also in `source/` are
   - The IPC PDF uploaded first was a Rajasthan Police Academy training compilation, which abridges the sections (§300 keeps 2 of its 4 illustrations). It has been replaced, and nothing was taken from it.
 - ✅ BNS text: no text layer, so OCR as for the BNSS (`--layout gazette --columns 134 508`: its margins are set wider). 358 sections, 20 chapters and 25 chapter sub-headings; doubtful words checked against the PDF (256 decisions); all 358 titles checked by eye (27 corrected). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
 - ✅ BNS on the site (`/bns/`), in the switcher under "नया". Its counterpart card says "आईपीसी से मिलान जल्द" until the pairing exists.
-- ⬜ IPC text: the text layer is damaged like the CrPC PDF's (ह, ध, न and ख all come out as "ि"; the reph as "त"), so OCR, with numbers, clause markers and footnote markers from the layer (`--layout plain --digits-from-layer`, `split_crpc`).
-- ⬜ IPC sections, chapters, site pages.
-- ⬜ Proofreading: BNS 0 of 358 checked by a person; IPC not yet on the site.
+- ✅ BNS illustrations (PR #5): a "दृष्टांत" was glued to the end of the clause before it (§2(ग), §§101, 208, 212, 335), and several were split mid-sentence (§§27, 58, 59, 210, 238). §251's "अपवाद" is now its own paragraph.
+- ✅ IPC text (PR #5): `source/ipc/ipc-1860-hindi.pdf`, read with OCR. Numbers come from the PDF's text layer, placed by position; footnote markers are erased before reading. 570 sections (§§1–511 and 63 lettered; 161–165क repealed as one entry), 26 chapters, 19 sub-headings, 392 amendment footnotes. Doubtful words checked against the PDF (181 decisions), and every title word found in no Act's text. See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
+- ✅ IPC on the site (`/ipc/`), in the switcher under "पुराना". Its card says "बीएनएस से मिलान जल्द", and gives BNS §358: offences committed before 1 July 2024 are still punished, investigated and tried under the IPC.
+- ⬜ Proofreading: BNS 0 of 358, IPC 0 of 570 checked by a person.
 - ⬜ Section pairing: BPRD's [COMPARISON SUMMARY BNS to IPC](https://bprd.nic.in/uploads/pdf/COMPARISON%20SUMMARY%20BNS%20to%20IPC%20.pdf) (to be uploaded to `source/mapping/`; this environment can't reach bprd.nic.in), then `content/mapping/bns-ipc.csv`.
 - ⬜ Change lines for the BNS (`changes.csv`), after the pairing.
 - ⬜ Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.
