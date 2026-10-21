@@ -38,7 +38,7 @@ jobs() {
   chunk "$CRPC" extracted/crpc/pages 1 136 "--layout plain --digits-from-layer"
   chunk "$CRPC" extracted/crpc/pages 137 178 "--layout full --top 50 --digits-from-layer"
   chunk "$CRPC" extracted/crpc/pages 179 207 "--layout form --top 50 --digits-from-layer"
-  chunk "$IPC" extracted/ipc/pages 1 100 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers"
+  chunk "$IPC" extracted/ipc/pages 1 100 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers --place-digits"
 }
 
 export OMP_THREAD_LIMIT=1 BEST MODEL_B

@@ -251,6 +251,9 @@ def clean(text: str) -> str:
     text = re.sub("(परी|प्रती|समी|निरी|पुनरी) (क्ष)", r"\1\2", text)
     # The CrPC font's "रद्द" read as "रह": "रद्द कर देगा", "रद्द करना" (but "रह गया", "रह चुका").
     text = re.sub("(?<![\u0900-\u097f])रह(?= कर (?:देगा|सकता|सकेगा|दिया)| करना| किया)", "रद्द", text)
+    # A row of asterisks marking omitted text ("*      *      *", IPC §4) is read as "न न न न न".
+    if re.fullmatch(r"\*?\s*न(?:\s+[न*]){2,}\s*", text):
+        return "* * * * *"
     # A stray "$" is never part of the Hindi text (BNSS §1 prints a broken glyph "ps" there).
     return re.sub(r"[0-9]*\$", "", text)
 
@@ -709,6 +712,23 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
 
     tables = load_tables(act)
     placed: set[int] = set()
+
+    # A section start or chapter heading whose number OCR lost ("7ख रिश्वत—" for 171ख, "अध्याय ."
+    # for अध्याय 1) takes it from the text layer first, so it is found as one.
+    for page in pages:
+        for line in body_of(page):
+            if not line.get("unsure"):
+                continue
+            digits = line["pdf_digits"]
+            if re.fullmatch(r"\W*अध्याय\s*[.।|#]?\s*", line["text"].strip()) and len(digits) == 1:
+                restored = f"अध्याय {digits[0]}"
+            else:
+                restored = restore_digits(line["text"], digits)
+                if not (restored and CRPC_START.match(restored.strip())):
+                    continue
+            problems.append(f"page {page['page']}: number put back from the PDF: {restored[:50]} — fixed")
+            line["text"] = restored
+            line["unsure"] = False
 
     # Every line that looks like a section start, in order, so one whose number lost a digit
     # ("6." for 116) can be placed by the start after it.

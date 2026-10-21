@@ -324,6 +324,81 @@ def mark_lost_digits(text: str) -> str:
     return "अध्याय #" if text.strip() == "अध्याय" else text
 
 
+# A token of the text layer that is all digits and punctuation: exact, since only its Hindi
+# glyphs are damaged ("(1941", "1891,", "4)").
+LAYER_NUMBER = re.compile(r"[0-9()\[\].,;:/–-]*[0-9][0-9()\[\].,;:/–-]*")
+# What OCR makes of a number in this type: its 1s lost, read as "।" or "]" ("89]" for 1891).
+# (Not "०": the text sets numbers in Latin digits, and "०" is the abbreviation mark of "सं०".)
+OCR_NUMBER = re.compile(r"[0-9#][0-9।|\]#]*|(?<![ऀ-ॿ])[।|\]]+(?![ऀ-ॿ])")
+
+
+def layer_numbers(layer: list[Word], marker_max: float) -> list[tuple[Word, bool]]:
+    """The numbers of the text layer, each with its own place, and whether it is a whole token of
+    digits and punctuation ("(1941", "1)") or digits inside a longer one ("1—जब"). The IPC's layer
+    joins a footnote's words with zero-width joiners ("की\u200dिारा\u200d2"), so a number inside
+    a token is given its share of the token's width, by characters. Footnote markers (under
+    `marker_max` points) are left out."""
+    out = []
+    for lw in layer:
+        if lw.y1 - lw.y0 < marker_max:
+            continue
+        width, at = (lw.x1 - lw.x0) / max(len(lw.text), 1), 0
+        for part in lw.text.split("\u200d"):
+            whole = LAYER_NUMBER.fullmatch(part) is not None
+            for m in ([re.match(r".*", part)] if whole else re.finditer(r"[0-9]+", part)):
+                a, b = at + m.start(), at + m.end()
+                out.append((Word(m[0], lw.x0 + a * width, lw.y0, lw.x0 + b * width, lw.y1, (0, 0, 0)), whole))
+            at += len(part) + 1
+    return out
+
+
+def place_layer_digits(words: list[Word], layer: list[Word], marker_max: float, log: list[str]) -> list[Word]:
+    """Put each number of the text layer into the OCR word at its place (IPC).
+
+    Tesseract loses this type's 1s ("89]" for 1891, "(941" for (1941), and drops a lone "1"
+    altogether ("अनुसूची ," for "अनुसूची 1,"), so lines' numbers seldom line up for
+    transplant_digits. The layer has every number and where it is: an OCR word of digits and
+    punctuation at that place takes the layer's token; one with letters too, just the number;
+    and a number with no OCR word at its place is put in as a word of its own."""
+    out = list(words)
+    claimed: set[int] = set()  # OCR words already given a number (by id)
+
+    def fits(word: Word, number: str) -> bool:
+        """The word holds a number OCR may have made of this one: its digits, in order, in it."""
+        read = re.sub(r"[^0-9]", "", "".join(m[0] for m in OCR_NUMBER.finditer(word.text)))
+        return bool(OCR_NUMBER.search(word.text)) and re.search(".*".join(read), re.sub(r"[^0-9]", "", number)) is not None
+
+    for lw, whole in layer_numbers(layer, marker_max):
+        mid_y, mid_x = (lw.y0 + lw.y1) / 2, (lw.x0 + lw.x1) / 2
+        on_line = [w for w in out if w.y0 - 2 <= mid_y <= w.y1 + 2 and id(w) not in claimed]
+        if not on_line:
+            continue
+        hit = next((w for w in on_line if w.x0 - 1 <= mid_x <= w.x1 + 1), None)
+        if hit is None or not OCR_NUMBER.search(hit.text):
+            # A number placed by its share of a joined token can land a little off: take the
+            # nearest number OCR did read, if it can be this one.
+            near = [w for w in on_line if fits(w, lw.text) and min(abs(w.x0 - lw.x1), abs(w.x1 - lw.x0), abs((w.x0 + w.x1) / 2 - mid_x)) < 15]
+            hit = min(near, key=lambda w: abs((w.x0 + w.x1) / 2 - mid_x)) if near else hit
+        if hit is not None and whole and not re.search(r"[ऀ-ॿ]", OCR_NUMBER.sub("", hit.text)):
+            new_text = lw.text  # the OCR word is the number (and its brackets): take the layer's
+        elif hit is not None and OCR_NUMBER.search(hit.text):
+            new_text = OCR_NUMBER.sub(re.sub(r"[^0-9]", "", lw.text), hit.text, count=1)
+        else:
+            near = min(on_line, key=lambda w: min(abs(w.x0 - lw.x1), abs(w.x1 - lw.x0)))
+            word = Word(lw.text, lw.x0, lw.y0, lw.x1, lw.y1, near.line)
+            before = [i for i, w in enumerate(out) if w.line == near.line and w.x0 < lw.x0]
+            out.insert(before[-1] + 1 if before else out.index(near), word)
+            claimed.add(id(word))
+            log.append(f"number put in from the PDF: {lw.text} @{round(lw.y0, 1)}")
+            continue
+        word = Word(new_text, hit.x0, hit.y0, hit.x1, hit.y1, hit.line, hit.conf)
+        if new_text != hit.text:
+            log.append(f"{hit.text} → {new_text} (PDF)")
+        out[out.index(hit)] = word
+        claimed.add(id(word))
+    return out
+
+
 def transplant_digits(page_lines: list[dict], layer: list[Word], log: list[str], marker_max: float = 8) -> None:
     """Replace each OCR line's numbers with the exact ones from the PDF text layer.
 
@@ -575,6 +650,8 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
         return form_lines(found, blanks, log) if args.layout == "form" else repaired_lines(found, log)
 
     words = ocr_words(image, x0, top, args.dpi, psm, args.tessdata_dir)
+    if args.place_digits:
+        words = place_layer_digits(words, layer, args.marker_max, log)
     if args.digits_from_layer:
         result["body"] = page_lines(words, log)
         transplant_digits(result["body"], layer, log, args.marker_max)
@@ -617,6 +694,8 @@ def main() -> None:
     parser.add_argument("--marker-max", type=float, default=8,
                         help="with --digits-from-layer: layer digits smaller than this (points) are footnote "
                              "markers, not text (CrPC 8, IPC 6.5)")
+    parser.add_argument("--place-digits", action="store_true",
+                        help="put the text layer's numbers into the OCR words at their places (IPC)")
     parser.add_argument("--erase-markers", action="store_true",
                         help="white out those markers before reading, so they do not run into the next word (IPC)")
     parser.add_argument("--force", action="store_true", help="redo pages that already have output")
