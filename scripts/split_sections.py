@@ -203,6 +203,7 @@ WORD_FIXES = {"प्रारभिक": "प्रारंभिक", "सं
               "अभितन्रास": "अभित्रास", "बल्नात्": "बलात्", "मिध्या": "मिथ्या",
               # IPC titles: हृ read as ह्म or ह्व, न inserted, स्र read as ख्र.
               "अभिनत्रास": "अभित्रास", "उपहतति": "उपहति", "ख्रोत": "स्रोत", "हृत्या": "हत्या", "अपह्वत": "अपहृत", "अपह्ृत": "अपहृत", "व्यपह्मत": "व्यपहृत",
+              "किन्द्रीय": "केन्द्रीय",  # IPC footnotes
               # IPC chapter titles, whose markers are set in the title's larger type and so are read:
               # chapter 7 ("सेना ²[नौसेना और वायुसेना]"), chapter 18 ("संपत्ति ¹*** चिह्नों").
               "सेना 2 “नौसेना": "सेना [नौसेना", "संपत्ति 1 चिह्नों संबंधी": "संपत्ति *** चिह्नों संबंधी"}
@@ -325,6 +326,20 @@ def table_cell(text: str) -> str:
 
 # --- paragraphs ----------------------------------------------------------------
 
+# The IPC numbers some lists in words: "पहला—", "दूसरा—" … (§§ 21, 320, 370).
+ORDINAL = re.compile(r"^\[?(पहला|दूसरा|तीसरा|चौथा|पांचवां|छठा|छठवां|सातवां|आठवां|नवां|दसवां|ग्यारहवां|बारहवां)\s*—")
+CLAUSE_END = re.compile(r"(?:[।:;,—]|[;,]\s*(?:या|और|अथवा|तथा))\]?\s*$")
+HEADING = re.compile(r"^[\W\d]*(दृष्टांत|दृष्टान्त|उदाहरण|स्पष्टीकरण)[\W\d]*$")
+
+
+def standalone(line: dict, left: float) -> bool:
+    """A centred "दृष्टांत", or a row of asterisks marking omitted text: a paragraph of its own."""
+    if not line:
+        return False
+    text = clean(line["text"])
+    return text == "* * * * *" or (line["x"] > left + 100 and bool(HEADING.match(text)))
+
+
 def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str]:
     """Join wrapped lines into paragraphs.
 
@@ -349,13 +364,25 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str
             not out
             or text.startswith(TABLE_MARK) or prev.startswith(TABLE_MARK)
             or (MARKER.match(text) and not cites)
+            or ORDINAL.match(text)
             or clause_ended
             or (cont_x is not None and x < cont_x - 8)
             # A one-line clause, then text back at the left edge (more than one indent step).
             or (cont_x is None and first_x is not None and x < first_x - 30 and (hanging or prev.endswith(END_PUNCT)))
-            or (x > left + 12 and prev.endswith(END_PUNCT) and (cont_x is None or cont_x < left + 8))
+            or (x > left + 12 and prev.rstrip("]").endswith(END_PUNCT) and (cont_x is None or cont_x < left + 8))
+            # A heading or an asterisk row stands alone: glued to what follows, its indented next line
+            # would set the paragraph's margin, and the line after it split the sentence.
+            or standalone(line, left) or standalone(prev_line, left)
         )
-        if new:
+        if (new and cont_x is not None and x < cont_x - 8 and len(out[-1]) > 1 and prev_line["x"] > x + 8
+                and re.search("[\u0900-\u0963]$", prev) and CLAUSE_END.search(out[-1][-2])
+                and not MARKER.match(text) and not ORDINAL.match(text) and not standalone(line, left)):
+            # Back out to the left in mid-sentence, after an indented line that followed the end of
+            # a clause: that line was not this paragraph's continuation but the first line of a new
+            # one ("छठवां—" after "पांचवां—…; या").
+            out.append([out[-1].pop(), text])
+            cont_x, first_x = x, prev_line["x"]
+        elif new:
             out.append([text])
             cont_x, first_x = None, x
         else:
@@ -674,12 +701,12 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
             text = f"{row[0]} के अधिनियम सं० {row[1]} की धारा {row[2]} " + text[act.end():]
         elif line.get("unsure"):
             text = restore_digits(text, line["pdf_digits"]) or text
-        text = re.sub(r"^[^ऀ-ॿ\d(]*", "", text).strip()
+        text = re.sub(r"^[^ऀ-ॿ\d(“‘]*", "", text).strip()
         number = next((n for n, y in numbers if abs(y - line["y"]) < 4), None)
         if number:
             # "2 ]1980 के …", or the number run into the year: "11978 के …" for "1 1978".
             text = re.sub(rf"^{number}(?=(?:19|20)[0-9]{{2}}\b)|^[0-9]{{1,2}}(?:\s+|(?=[^0-9\s]))", "", text)
-            text = re.sub(r"^[^ऀ-ॿ\d(]*", "", text)
+            text = re.sub(r"^[^ऀ-ॿ\d(“‘]*", "", text)
         text = re.sub(r"(?<=[0-9])।(?=\s)", "", clean(text))
         if number or not page_notes:
             owners_of = []

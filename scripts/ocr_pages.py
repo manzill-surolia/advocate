@@ -446,7 +446,8 @@ def footnote_top(layer: list[Word], height: float) -> float | None:
     body = sorted(w.y1 - w.y0 for w in hindi)[len(hindi) // 2]
     rows: dict[int, list[bool]] = {}
     for w in hindi:
-        rows.setdefault(round(w.y0), []).append(w.y1 - w.y0 < 0.9 * body)
+        # The IPC's layer joins a line's words with ZWJ: count each of them.
+        rows.setdefault(round(w.y0), []).extend([w.y1 - w.y0 < 0.9 * body] * len(w.text.strip("\u200d").split("\u200d")))
     top = None
     for y in sorted(rows, reverse=True):
         small = rows[y]
