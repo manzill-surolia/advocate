@@ -324,14 +324,15 @@ def mark_lost_digits(text: str) -> str:
     return "अध्याय #" if text.strip() == "अध्याय" else text
 
 
-def transplant_digits(page_lines: list[dict], layer: list[Word], log: list[str]) -> None:
+def transplant_digits(page_lines: list[dict], layer: list[Word], log: list[str], marker_max: float = 8) -> None:
     """Replace each OCR line's numbers with the exact ones from the PDF text layer.
 
-    The CrPC PDF's text layer drops and reorders Hindi glyphs but keeps every digit. Its
-    words on the same line (by vertical centre) give the true numbers, in order; they are
-    copied over only when the counts match. Superscript footnote markers (digits under
-    8pt) are not part of the line's text and are skipped."""
-    words = [w for w in layer if not (re.fullmatch(r"\d+", w.text) and w.y1 - w.y0 < 8)]
+    The CrPC and IPC PDFs' text layers drop and reorder Hindi glyphs but keep every digit.
+    Its words on the same line (by vertical centre) give the true numbers, in order; they
+    are copied over only when the counts match. Superscript footnote markers (digits set
+    smaller than `marker_max` points: the CrPC's under 8pt, the IPC's under 6.5pt, whose
+    footnotes are set in 7.2pt) are not part of the line's text and are skipped."""
+    words = [w for w in layer if not (re.fullmatch(r"\d+", w.text) and w.y1 - w.y0 < marker_max)]
     for line in page_lines:
         top, bottom = line["y"] - 3, line["y"] + line["h"] + 3
         on_line = sorted((w for w in words if top <= (w.y0 + w.y1) / 2 <= bottom), key=lambda w: w.x0)
@@ -558,6 +559,13 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
         psm = 6 if args.layout in ("full", "form") else 4
     image = render(args.pdf, page, args.dpi, "body", x0, x1, top, height)
     blanks: list[tuple[float, float, float, float]] = []
+    if args.erase_markers:
+        # The IPC's superscript markers run into the word after them: "³[विस्तार" is read
+        # "शूविस्तार", its "[" lost. The text layer has each marker's box, so it is whited out
+        # before reading. (Its right edge is pulled in: a "[" can start right after it.)
+        marks = [(w.x0, w.y0, w.x1 - 0.6, w.y1) for w in layer
+                 if re.fullmatch(r"\d+", w.text) and w.y1 - w.y0 < args.marker_max and w.y0 >= top]
+        image = erase(image, marks, x0, top, args.dpi)
     if args.layout == "form":
         blanks = dot_leaders(image, x0, top, args.dpi)
         image = erase(image, blanks, x0, top, args.dpi)
@@ -569,7 +577,7 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
     words = ocr_words(image, x0, top, args.dpi, psm, args.tessdata_dir)
     if args.digits_from_layer:
         result["body"] = page_lines(words, log)
-        transplant_digits(result["body"], layer, log)
+        transplant_digits(result["body"], layer, log, args.marker_max)
         result["footnote_y"] = footnote_top(layer, height)
     else:
         repair_numbers(args.pdf, page, words, layer, args.tessdata_dir, log)
@@ -605,7 +613,12 @@ def main() -> None:
     parser.add_argument("--tessdata-dir", help="folder with hin/eng.traineddata (e.g. tessdata_best)")
     parser.add_argument("--model-b", help="folder with the second Hindi model (e.g. /usr/share/tesseract-ocr/5/tessdata)")
     parser.add_argument("--digits-from-layer", action="store_true",
-                        help="copy numbers from the PDF text layer instead of re-reading them (CrPC)")
+                        help="copy numbers from the PDF text layer instead of re-reading them (CrPC, IPC)")
+    parser.add_argument("--marker-max", type=float, default=8,
+                        help="with --digits-from-layer: layer digits smaller than this (points) are footnote "
+                             "markers, not text (CrPC 8, IPC 6.5)")
+    parser.add_argument("--erase-markers", action="store_true",
+                        help="white out those markers before reading, so they do not run into the next word (IPC)")
     parser.add_argument("--force", action="store_true", help="redo pages that already have output")
     parser.add_argument("--footnotes-only", action="store_true",
                         help="only find the footnote block again, in pages already read (CrPC)")

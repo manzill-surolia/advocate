@@ -10,8 +10,8 @@ the same height. Chapters are "अध्याय N" followed by the centred cha
 sub-headings are kept as its "parts": lettered ones ("क—समन", BNSS) and the BNS's centred
 "… के विषय में" headings ("उपहति के विषय में").
 
-CrPC (one column): a section starts with "N. शीर्षक—(1) …", the title being the bold text
-before the em dash. Lettered sections ("41क") get a Latin id ("41A") to match the BNSS ↔
+CrPC and IPC (one column): a section starts with "N. शीर्षक—(1) …", the title being the bold
+text before the em dash. Lettered sections ("41क") get a Latin id ("41A") to match the BNSS ↔
 CrPC mapping, with the Hindi label kept for display. Footnotes (the amending Acts, below
 the rule at the foot of the page) are attached to the section they appear with.
 
@@ -20,7 +20,7 @@ model) differs from the first, for proofreading. "verified" is true only for the
 listed in extracted/<act>/verified.csv (section,checked_by,date): those a person has read
 against the PDF. The list is kept apart from content/, which this script rewrites.
 
-Usage: python3 scripts/split_sections.py bnss|bns|crpc
+Usage: python3 scripts/split_sections.py bnss|bns|crpc|ipc
 """
 
 import csv
@@ -57,12 +57,27 @@ ACTS = {
         "start_x": 156,
     },
     "crpc": {
+        "layout": "plain",
         "pages": range(1, 137),
         "pdf": "source/crpc/crpc_1973_in_hindi.pdf",
         "label": "दंड प्रक्रिया संहिता, 1973 (1974 का 2) — हिंदी पाठ, CRPF (गृह मंत्रालय)",
         "url": "https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf",
         "last": 484,
         "page_offset": 0,
+        # Text-layer heights (points) of the footnote numbers: a marker in the text, a footnote's
+        # own number at the margin, and the numbers inside a footnote (its year, Act, section).
+        "footnote_sizes": {"mark": (6.5, 8), "number": 6.5, "row": 8},
+    },
+    "ipc": {
+        "layout": "plain",
+        "pages": range(1, 101),
+        "pdf": "source/ipc/ipc-1860-hindi.pdf",
+        "label": "भारतीय दंड संहिता, 1860 (1860 का 45) — हिंदी पाठ, विधायी विभाग (इंडिया कोड)",
+        "url": "https://www.indiacode.nic.in/handle/123456789/4219",
+        "last": 511,
+        "page_offset": 0,
+        # Set smaller than the CrPC's: markers 5.8pt, footnote numbers 4.5pt, footnotes 7.2pt.
+        "footnote_sizes": {"mark": (5.2, 6.5), "number": 5.2, "row": 7},
     },
 }
 
@@ -567,11 +582,11 @@ LAYER_MARKER = re.compile(r"\((?:[ivxl]+|[0-9]{1,2}[क-ह]?|[क-ह]{1,2})\)"
 OCR_MARKER = re.compile(r"\([^()\s]{0,5}\)")
 
 
-def layer_markers(page_no: int) -> list[tuple[float, float, str]]:
-    """Clause and sub-section markers in the CrPC PDF's own text layer, which has them right where
-    OCR misreads the small type ("(ए)" for "(i)", "()" for "(1)"): (x, y, marker), in reading order."""
+def layer_markers(act: str, page_no: int) -> list[tuple[float, float, str]]:
+    """Clause and sub-section markers in the PDF's own text layer (CrPC, IPC), which has them right
+    where OCR misreads the small type ("(ए)" for "(i)", "()" for "(1)"): (x, y, marker), in reading order."""
     out = []
-    for w in pdf_text_layer(Path(ACTS["crpc"]["pdf"]), page_no):
+    for w in pdf_text_layer(Path(ACTS[act]["pdf"]), page_no):
         for m in LAYER_MARKER.finditer(w.text):
             out.append((w.x0, w.y0, m[0]))
     return out
@@ -619,20 +634,21 @@ def restore_digits(text: str, digits: list[str]) -> str | None:
     return text
 
 
-def crpc_footnotes(page_no: int, notes: list[dict], foot_y: float | None, owners: list[tuple[float, dict]],
-                   current: dict) -> list[tuple[list[dict], str]]:
-    """The CrPC footnotes on a page (its lines below the footnote rule), each with the sections
-    (or forms) it belongs to: those whose text has its marker. The text layer has both numbers:
-    the superscript marker in the text (about 7pt) and the footnote's own number at the margin
-    (about 5.5pt). A footnote without a marker found goes to `current`, the page's last one.
-    `owners` is the (y, owner) of each body line on the page."""
-    layer = [w for w in pdf_text_layer(Path(ACTS["crpc"]["pdf"]), page_no) if re.fullmatch(r"[0-9]{1,4}", w.text)]
+def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | None, owners: list[tuple[float, dict]],
+                    current: dict) -> list[tuple[list[dict], str]]:
+    """The footnotes on a CrPC or IPC page (its lines below the footnote rule), each with the
+    sections (or forms) it belongs to: those whose text has its marker. The text layer has both
+    numbers: the superscript marker in the text and the footnote's own number at the margin, each
+    set in its own size (ACTS[act]["footnote_sizes"]). A footnote without a marker found goes to
+    `current`, the page's last one. `owners` is the (y, owner) of each body line on the page."""
+    sizes = ACTS[act]["footnote_sizes"]
+    layer = [w for w in pdf_text_layer(Path(ACTS[act]["pdf"]), page_no) if re.fullmatch(r"[0-9]{1,4}", w.text)]
     marks: dict[str, list[float]] = {}  # a footnote can be cited more than once on a page
     for w in layer:
-        if len(w.text) <= 2 and 6.5 <= w.y1 - w.y0 < 8 and foot_y is not None and w.y0 < foot_y - 2:
+        if len(w.text) <= 2 and sizes["mark"][0] <= w.y1 - w.y0 < sizes["mark"][1] and foot_y is not None and w.y0 < foot_y - 2:
             marks.setdefault(w.text, []).append(w.y0)
     numbers = [(w.text, w.y0) for w in layer
-               if len(w.text) <= 2 and w.y1 - w.y0 < 6.5 and w.x0 < 80 and foot_y is not None and w.y0 >= foot_y - 3]
+               if len(w.text) <= 2 and w.y1 - w.y0 < sizes["number"] and w.x0 < 80 and foot_y is not None and w.y0 >= foot_y - 3]
     page_notes: list[list] = []  # [number, section, text]
     for line in notes:
         # The footnote's fixed words, as OCR varies them ("अधनियम", "सं0", "2005के").
@@ -642,7 +658,7 @@ def crpc_footnotes(page_no: int, notes: list[dict], foot_y: float | None, owners
         # "{year} के अधिनियम सं० {no.} की धारा {section} द्वारा …": the three numbers from
         # the text layer's row (OCR loses their 1s), the words after them from OCR.
         row = [w.text for w in sorted(layer, key=lambda w: w.x0)
-               if abs(w.y0 - line["y"]) < 4 and w.y1 - w.y0 >= 8]  # not the 5.5pt footnote number
+               if abs(w.y0 - line["y"]) < 4 and w.y1 - w.y0 >= sizes["row"]]  # not the footnote's own number
         act = re.search(r"के\s+अधिनियम\s+सं\s?०.*?की\s+धारा\s+\S+\s+(?=और|द्वारा)", text)
         if act and len(row) >= 3 and re.fullmatch(r"(19|20)[0-9]{2}", row[0]):
             text = f"{row[0]} के अधिनियम सं० {row[1]} की धारा {row[2]} " + text[act.end():]
@@ -667,7 +683,11 @@ def crpc_footnotes(page_no: int, notes: list[dict], foot_y: float | None, owners
     return [(owners_of, text) for _number, owners_of, text in page_notes]
 
 
-def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
+# "161 से 165क तक—…द्वारा निरसित": one entry for a run of repealed sections (IPC).
+RANGE = re.compile(r"^से\s+(\d{1,3}[क-ठ]{0,2})\s+तक\s*—")
+
+
+def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
     problems: list[str] = []
     sections: list[dict] = []
     chapters: list[dict] = []
@@ -687,7 +707,7 @@ def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
             return start
         return None
 
-    tables = load_tables("crpc")
+    tables = load_tables(act)
     placed: set[int] = set()
 
     # Every line that looks like a section start, in order, so one whose number lost a digit
@@ -701,12 +721,12 @@ def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
         flags = page_flags(page)
         foot_y = page.get("footnote_y")
         body = body_of(page)
-        markers = layer_markers(page["page"])
+        markers = layer_markers(act, page["page"])
         for line in body:
             take_layer_markers(line, markers)
         # Where each line ends, from the text layer (OCR lines carry only their start): a clause
         # line that stops well short of the text's right edge ends its clause.
-        words = pdf_text_layer(Path(ACTS["crpc"]["pdf"]), page["page"])
+        words = pdf_text_layer(Path(ACTS[act]["pdf"]), page["page"])
         for line in body:
             line["x1"] = max((w.x1 for w in words if abs(w.y0 - line["y"]) < 4 and w.x1 > line["x"]), default=0)
         right = max((line["x1"] for line in body), default=0)
@@ -753,17 +773,25 @@ def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
                 chapters[-1].setdefault("parts", []).append({"title_hi": part, "from": str(last_base + 1)})
                 continue
             if number is None and pending_chapter is not None and not pending_chapter["sections"]:
+                # A chapter's title is centred; a line set at the text's edge after it is a
+                # preamble (the IPC's "उद्देशिका—…", after "अध्याय 1 प्रस्तावना"), not shown.
+                if pending_chapter["title_hi"] and line["x"] < 150:
+                    continue
                 if not MARKER.match(text):
                     pending_chapter["title_hi"] = (pending_chapter["title_hi"] + " " + text).strip()
                     continue
+            span = RANGE.match(start[2]) if number is not None else None
             if number is not None:
                 base = int(re.match(r"\d+", number)[0])
                 for missing in range(last_base + 1, base):
                     problems.append(f"धारा {missing} not found (before page {page['page']})")
                 last_base = base
+                if span:
+                    # The run's last section is covered too: "161 से 165क तक" ends at 165.
+                    last_base = int(re.match(r"\d+", span[1])[0])
                 current = {
                     "number": latin_id(number),
-                    "label": number if latin_id(number) != number else None,
+                    "label": f"{number}–{span[1]}" if span else number if latin_id(number) != number else None,
                     "chapter": chapters[-1]["number"] if chapters else "",
                     "title_hi": "",
                     "lines": [dict(line, text=start[2])],
@@ -789,13 +817,13 @@ def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
                         line["text"] = restored
                     else:
                         current["flags"].append(f"अंक जांचें (PDF में: {', '.join(line['pdf_digits'])}): {line['text']}")
-        # Footnotes: each goes to the section whose text has its marker (crpc_footnotes).
+        # Footnotes: each goes to the section whose text has its marker (plain_footnotes).
         if notes and current is not None:
-            for owners_of, text in crpc_footnotes(page["page"], notes, foot_y, owners, current):
+            for owners_of, text in plain_footnotes(act, page["page"], notes, foot_y, owners, current):
                 for owner in owners_of:
                     owner["footnotes"].append(text)
 
-    for n in range(last_base + 1, ACTS["crpc"]["last"] + 1):
+    for n in range(last_base + 1, ACTS[act]["last"] + 1):
         problems.append(f"धारा {n} not found (end of text)")
     for s in sections:
         lines = s.pop("lines")
@@ -808,7 +836,8 @@ def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
         head, sep = parts[0], first[len(parts[0]):][:1] if len(parts) > 1 else ""
         if not sep:
             problems.append(f"धारा {s['number']}: no heading found")
-        s["title_hi"] = head.strip()
+        # A run of repealed sections has no heading of its own: "से 165क तक".
+        s["title_hi"] = "निरसित" if RANGE.match(first) else head.strip()
         consumed = len(head) + len(sep)
         for line in lines:
             take = min(consumed, len(line["text"]))
@@ -827,7 +856,7 @@ def main() -> None:
     act = sys.argv[1]
     cfg = ACTS[act]
     pages = load_pages(act)
-    sections, chapters, problems = split_crpc(pages) if act == "crpc" else split_gazette(act, pages)
+    sections, chapters, problems = (split_plain if cfg.get("layout") == "plain" else split_gazette)(act, pages)
 
     out = Path(f"content/{act}/sections")
     out.mkdir(parents=True, exist_ok=True)

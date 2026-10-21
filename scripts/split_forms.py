@@ -34,7 +34,7 @@ import sys
 from pathlib import Path
 
 from ocr_pages import BLANK
-from split_sections import ACTS as SECTION_ACTS, LINE_MARKER, MARKER, clean, crpc_footnotes, latin_id, page_flags
+from split_sections import ACTS as SECTION_ACTS, LINE_MARKER, MARKER, clean, latin_id, page_flags, plain_footnotes
 
 ACTS = {
     # The BNSS numbers are OCR'd (the number repair puts back lost 1s, but not a 1 read as 4:
@@ -251,7 +251,7 @@ def split(act: str) -> tuple[list[dict], dict, list[str]]:
             if cfg["check_numbers"] and numbers:
                 current["flags"].append(f"अंक जांचें ({', '.join(numbers)}): {text} @{page_no}:{line['y']}")
         if notes and current is not None:
-            for owners_of, text in crpc_footnotes(page_no, notes, foot_y, owners, current):
+            for owners_of, text in plain_footnotes(act, page_no, notes, foot_y, owners, current):
                 for owner in owners_of:
                     owner["footnotes"].append(text)
     schedule["title_hi"] = clean(before_first[0]) if before_first else ""
