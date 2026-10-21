@@ -6,31 +6,27 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 - **Live:** BNSS 2023 and CrPC 1973 in Hindi: all sections, both Schedules, the forms, the right rail (PRs #1–#3).
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
-- **Chosen next item:** IPC 1860 → BNS 2023. The plan, in order:
-  1. Any number of Acts in `src/lib/data.ts`, and the switcher grouped into "नया" / "पुराना" (PR A, this branch).
-  2. The BNS text, through the same pipeline as the BNSS, and its pages (PR B). It goes live before the IPC; its counterpart card says "आईपीसी से मिलान जल्द".
-  3. The IPC text (OCR, numbers from the text layer, as the CrPC), the BNS ↔ IPC pairing from BPRD's table, and the change lines.
+- **Chosen item:** IPC 1860 → BNS 2023, in steps:
+  1. ✅ Any number of Acts in `src/lib/data.ts`; the switcher grouped into "नया" / "पुराना".
+  2. ✅ The BNS text, through the same pipeline as the BNSS, and its pages. Its counterpart card says "आईपीसी से मिलान जल्द".
+  3. ⬜ The IPC text, the BNS ↔ IPC pairing from BPRD's table, the change lines.
 
 ## In progress
 
 - **Branch:** `claude/eager-goodall-2mp05p`.
-- **PR A:** "Acts as a catalogue; switcher grouped into नया / पुराना" (draft).
-  - ✅ `data.ts`: catalogue of six Acts; live ones found by `import.meta.glob` over `content/*/`; `pairOf()`, `actOf()`, `isPaired()`; Schedules and forms optional.
-  - ✅ Components and pages no longer assume two Acts (`ActHome`, `ActStats`, `Counterpart`, `ChapterNav`, `schedule-1`, `sitemap`, `404`, `/data/<act>.json`).
-  - ✅ Switcher groups; BNS, BSA, IPC, Evidence Act greyed "जल्द".
-  - ✅ Build: outside the switcher, every page, the sitemap and `/data/*.json` are byte-identical to the base's.
+- **PR:** [#4](https://github.com/manzill-surolia/advocate/pull/4) "Acts as a catalogue; grouped switcher; the BNS on the site" (draft). Steps 1 and 2 above, plus BNSS §216's title (the splitter had cut it short).
+  - ✅ Build: 1546 pages (the base's 1187, plus 358 BNS sections and `/bns/`). Every other page that differs is explained (§216's title, the switcher, `/about/`, `/404/`, the sitemap).
+  - ✅ Steps 3–5 for bnss and crpc: the only content changes are §216's title and one proofreading flag in BNSS §125.
   - ⬜ Merge (the user's call).
-- **PR B (BNS text):**
-  - ✅ OCR of all 145 pages into `extracted/bns/pages/` (about 10 minutes with 4 jobs; not committed yet).
-  - ⬜ `scripts/split_sections.py`: add `bns` (pages 1–145, last 358, page offset 8), generalise `split_bnss` into `split_gazette`, and read the centred sub-headings inside chapters ("उपहति के विषय में") as chapter parts. Gate: steps 3–5 for bnss and crpc still give zero `git diff`.
-  - ⬜ `review_words.py bns --apply`, `review_sheets.py make bns`, decide each sheet, steps 3–5.
-  - ⬜ `deploy.yml` copies `source/bns/H2023-45.pdf` to `public/pdf/bns.pdf`; `/about/` source line; `source/README.md`; `TEXT-PIPELINE.md` results.
 
 ## Next
 
-- Finish PR B (above).
-- Copy the official IPC PDF from `Indian Laws/` to `source/ipc/` (git stores it once) and record its URL in `source/README.md` (asked the user for it).
-- Ask the user to upload BPRD's "COMPARISON SUMMARY BNS to IPC" to `source/mapping/`.
+1. **IPC text.** The official PDF is `Indian Laws/भारतीय दंड संहिता, 1860.pdf` (Legislative Department, August 2023, 100 pages). Asked the user for its download URL.
+   - Copy it to `source/ipc/` (git stores it once) and record it in `source/README.md`.
+   - Same layout as the CrPC PDF (one column, footnotes at the foot; ink 72–546 pt), and its text layer is damaged the same way. So: `ocr_pages.py --layout plain --digits-from-layer`, then generalise `split_crpc` into a function of the Act (it reads `ACTS["crpc"]` directly in four places, and the CrPC's 2016/2018 notes must stay CrPC-only).
+   - Lettered sections (120क, 376कख, 498क) get Latin ids, as the CrPC's do.
+2. **Pairing.** Ask the user to upload BPRD's "COMPARISON SUMMARY BNS to IPC" (https://bprd.nic.in/uploads/pdf/COMPARISON%20SUMMARY%20BNS%20to%20IPC%20.pdf) to `source/mapping/`. Then `scripts/parse_mapping.py` for it → `content/mapping/bns-ipc.csv`; the site picks the file up by its name.
+3. **Change lines** for the BNS in `content/mapping/changes.csv`.
 
 ## Gotchas
 
@@ -43,6 +39,10 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **PDF pages:** `pdftoppm -r 110 -f N -l N -png source/bnss/H2023-46.pdf out` renders a page to look at.
 - **Tesseract isn't preinstalled:** `apt-get install -y tesseract-ocr tesseract-ocr-hin`. `scripts/ocr_all.sh` fetches the best models into `build/tessdata_best/`. A Gazette page takes about 15 s.
 - **`import.meta.glob` options must be written out in each call:** Vite ignores options passed as a variable or spread, and the glob silently becomes lazy.
+- **Gazette margins differ by Act.** The BNS's body runs 144–497 pt and the BNSS's 128–470; check the gutters (blank columns of the page image) before reading a new Gazette Act, then pass `--columns`.
+- **Margin headings have no second reading.** Check every title by eye: crop each heading beside its title (the BNS had 27 wrong of 358).
+- **"मिलता-जुलता" crops can show the wrong line.** They have no position, so `review_sheets.py make` crops the first line holding the word or the suggestion. Crop the line with the exact word before deciding.
+- **The BNS prints some slips:** "रूपए", "पुरूष", "विरूद्ध" and others. Zoom in (`pdftoppm -r 400`) before calling रु/रू; they are kept as printed (TEXT-PIPELINE.md).
 - **Blocked hosts:** indiacode.nic.in, legislative.gov.in, bprd.nic.in and bprd.mha.gov.in are blocked by this environment's network policy. The user uploads those files.
 
 ## Session log
@@ -52,4 +52,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-19/20 | earlier sessions | OCR, sections, Schedules, forms, verified badge, `/about/` | #1 |
 | 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Right rail, change lines, assistant placeholder, rails 1.5× | #2 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Four OCR slips, `CLAUDE.md`, this handover file | #3 (merged) |
-| 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | BNS ↔ IPC begins: Act catalogue, grouped switcher; BNS OCR; official IPC PDF checked | PR A |
+| 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | BNS ↔ IPC begins: Act catalogue, grouped switcher; the BNS read, reviewed and on the site; BNSS §216's title; official IPC PDF checked | #4 |

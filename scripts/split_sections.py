@@ -183,7 +183,9 @@ WORD_FIXES = {"प्रारभिक": "प्रारंभिक", "सं
               # Headings, which have no second reading: margin headings (BNSS), chapter titles.
               "प्रारंक्िक": "प्रारंभिक", "तल्नाशी": "तलाशी", "तल्लाशी": "तलाशी", "सपत्ति": "संपत्ति",
               "जाचों": "जांचों", "मामल्रों": "मामलों", "नयूसेंस": "न्यूसेंस", "अधनीस्थ": "अधीनस्थ",
-              "मजिस्ट्रैट": "मजिस्ट्रेट"}
+              "मजिस्ट्रैट": "मजिस्ट्रेट",
+              # BNS headings: chapter 19 ("आपराधिक अभित्रास, …"), chapter 6's part ("… बलात् श्रम के विषय में").
+              "अभितन्रास": "अभित्रास", "बल्नात्": "बलात्"}
 # The visarga (ः) is printed like a colon and read as ":", sometimes as both ("पूर्णतः:").
 VISARGA = re.compile("(?<=[ऀ-ॿ])ः?:ः?")
 
@@ -223,6 +225,8 @@ def clean(text: str) -> str:
     # षड्यंत्र: the CrPC typeface prints it "षडय़ंत्र", read as "षडयंत्र", "षडयुंत्र", "षडयृंत्र".
     text = re.sub("षडय\u093c?[\u0941\u0943]?ंत्र", "षड्यंत्र", text)
     text = text.replace("अन्तर्ग्स्त", "अन्तर्ग्रस्त")
+    # The BNS type's "प्रे" of दुष्प्रेरण, दुष्प्रेरक, दुष्प्रेरित, which both OCR models read "प्ररे" or "प्रर".
+    text = re.sub("दुष्प्ररे?", "दुष्प्रेर", text)
     text = text.replace("दृव", "द्व")  # "दृवारा": no word has दृ before व
     text = re.sub("(?<![\u0900-\u097f])हए(?![\u0900-\u097f])", "हुए", text)
     text = re.sub("शर्ते(?![\u0900-\u097f])", "शर्तें", text)  # the CrPC's bindu, small in its type
@@ -394,8 +398,10 @@ def margin_blocks(page: dict) -> list[tuple[float, str]]:
             if CITATION.match(line["text"]):
                 prev = None
                 continue
-            # A heading ends with "।"; the next one can follow with no more space than a line's.
-            if prev is None or line["y"] - (prev["y"] + prev["h"]) > 9 or re.search(r"[।|]\s*$", prev["text"]):
+            # A heading ends with "।", and the next one can follow straight after it. Until its "।" a heading
+            # goes on across a gap of up to two lines: some pages set its lines further apart (BNS page
+            # 103), and OCR can lose one of its lines (BNS 19, BNSS 216).
+            if prev is None or line["y"] - (prev["y"] + prev["h"]) > 26 or re.search(r"[।|]\s*$", prev["text"]):
                 blocks.append([line])
             else:
                 blocks[-1].append(line)

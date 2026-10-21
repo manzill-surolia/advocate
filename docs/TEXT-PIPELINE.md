@@ -72,17 +72,23 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 
 ## Results (October 2026)
 
-| | BNSS 2023 | CrPC 1973 |
-|---|---|---|
-| Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) |
-| Words flagged by the two readings | 777 | 882 |
-| Corrected automatically | 29 words (144 places) | 9 words (10 places) |
-| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) |
-| Numbers put back from the PDF's text layer | — | 43 lines |
-| Section numbers repaired | 11 | 6 |
-| Tables rebuilt | §359 (2 tables) | §320 (2 tables) |
-| Amendment footnotes | — | 190, each on the section with its marker |
-| Words left for review | 0 | 0 |
+| | BNSS 2023 | CrPC 1973 | BNS 2023 |
+|---|---|---|---|
+| Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings |
+| Words flagged by the two readings | 777 | 882 | 577 |
+| Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) |
+| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) | 256 decisions (139 corrections), 27 of them titles |
+| Numbers put back from the PDF's text layer | — | 43 lines | — |
+| Section numbers repaired | 11 | 6 | 14 |
+| Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — |
+| Amendment footnotes | — | 190, each on the section with its marker | — |
+| Words left for review | 0 | 0 | 0 |
+
+**The BNS** (read in October 2026):
+- **Every title was checked by eye.** Its margin headings have no second reading, so the two-reading check never flags them. All 358 were laid beside their crop of the PDF: 27 were wrong and are corrected through `decisions.csv`. So are the 20 chapter titles and 25 sub-headings, two of which are corrected in `clean()`.
+- **A "1" is read as "4" or lost** in this type ("42." for 112, "406." for 106). A section start is placed when its number, or the next start's, is the expected one read that way.
+- **Look-alike items need their own crop.** A "मिलता-जुलता" row has no position, so `review_sheets.py make` crops the first line with the word *or the suggestion*, which can be another line. Four calls made from such crops were wrong and were redone.
+- **Slips both readings share** are fixed in `clean()`: "दुष्प्ररेण" for दुष्प्रेरण (100 places, 28 of them flagged).
 
 Every BNSS section number cited in the mapping exists in the text. Every CrPC section in the mapping exists too. The only CrPC sections with no BNSS counterpart are the 10 the new law dropped.
 
@@ -114,6 +120,7 @@ The section numbers in the First Schedule's first column rise without a break in
 - The Schedules keep theirs too:
   - CrPC: "अजमातीय" (PDF page 147), "मृत्य" (pages 146, 150), "यो दोनों" (148), "लो सेवक" (143), "पांज हजार" (157).
   - BNSS: "दोनो" (6 places), "आंतकवादी", "परिणास्वरूप", and "कारगार" in form 16.
+- The BNS keeps its own as printed: "रूपए" beside "रुपए", "पुरूष" (§§2, 75), "विरूद्ध" in places, "स्टांम्प" (§178), "समूदाय" (§196), "दंड़नीय" (§341), "उक्तच" (§358), "भिन्नें" (§6's title), and "मे" for में in §§179 and 342's titles.
 - Typesetting artifacts are corrected:
   - The CrPC PDF doubles the व of "वक्ता" ("अधिववक्ता", in its text layer too).
   - It sets षड्यंत्र and प्रथमदृष्ट्या with य़ ("षडय़ंत्र").
