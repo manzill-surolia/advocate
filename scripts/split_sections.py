@@ -4,9 +4,11 @@ Reads extracted/<act>/pages/page-NNN.json (from scripts/ocr_pages.py) and writes
 content/<act>/sections/<number>.json and content/<act>/chapters.json. Nothing is
 invented: a section that can't be found is reported, not filled in.
 
-BNSS (Gazette layout): a section starts with a line "N." (or ". " when OCR lost the number,
-which the expected sequence then fills in); its title is the margin heading printed at the
-same height. Chapters are "अध्याय N" followed by the centred chapter title.
+BNSS and BNS (Gazette layout): a section starts with a line "N." (or ". " when OCR lost the
+number, which the expected sequence then fills in); its title is the margin heading printed at
+the same height. Chapters are "अध्याय N" followed by the centred chapter title. A chapter's
+sub-headings are kept as its "parts": lettered ones ("क—समन", BNSS) and the BNS's centred
+"… के विषय में" headings ("उपहति के विषय में").
 
 CrPC (one column): a section starts with "N. शीर्षक—(1) …", the title being the bold text
 before the em dash. Lettered sections ("41क") get a Latin id ("41A") to match the BNSS ↔
@@ -18,7 +20,7 @@ model) differs from the first, for proofreading. "verified" is true only for the
 listed in extracted/<act>/verified.csv (section,checked_by,date): those a person has read
 against the PDF. The list is kept apart from content/, which this script rewrites.
 
-Usage: python3 scripts/split_sections.py bnss|crpc
+Usage: python3 scripts/split_sections.py bnss|bns|crpc
 """
 
 import csv
@@ -39,6 +41,15 @@ ACTS = {
         "last": 531,
         # Gazette page numbers run on from the Hindi Gazette issue: PDF page 1 is page 155.
         "page_offset": 154,
+    },
+    "bns": {
+        "pages": range(1, 146),
+        "pdf": "source/bns/H2023-45.pdf",
+        "label": "भारतीय न्याय संहिता, 2023 (2023 का 45) — राजपत्र का हिंदी पाठ, BPRD",
+        "url": "https://bprd.mha.gov.in/page/new_criminal_laws",
+        "last": 358,
+        # PDF page 1 is Gazette page 9.
+        "page_offset": 8,
     },
     "crpc": {
         "pages": range(1, 137),
@@ -396,8 +407,12 @@ def margin_title(text: str) -> str:
     return heading_title(re.sub(r"\s+", " ", re.sub(r"(?<![0-9])[._]+(?![0-9])", " ", text)))
 
 
-def split_bnss(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
-    cfg = ACTS["bnss"]
+# A BNS sub-heading inside a chapter, centred above the section it starts: "उपहति के विषय में".
+SUBHEADING = re.compile(r"विषयों?\s+में$")
+
+
+def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
+    cfg = ACTS[act]
     problems: list[str] = []
     sections: list[dict] = []
     chapters: list[dict] = []
@@ -411,8 +426,15 @@ def split_bnss(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
               if line["x"] > 140 and (m := BNSS_START.match(line["text"].strip()))]
     after = {(pi, i): starts[k + 1][2] if k + 1 < len(starts) else "" for k, (pi, i, _) in enumerate(starts)}
 
-    tables = load_tables("bnss")
+    tables = load_tables(act)
     placed: set[int] = set()
+    first = {(pi, i) for pi, i, _ in starts}
+
+    def subheading(pi: int, i: int, text: str) -> bool:
+        """A centred "… के विषय में" line with a section starting on the next line."""
+        lines = pages[pi]["body"]
+        following = (pi, i + 1) if i + 1 < len(lines) else (pi + 1, 0)
+        return lines[i]["x"] > 200 and bool(SUBHEADING.search(text)) and not MARKER.match(text) and following in first
 
     for pi, page in enumerate(pages):
         flags = page_flags(page)
@@ -429,7 +451,7 @@ def split_bnss(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
             text = line["text"].strip()
             chap = CHAPTER.match(text)
             if chap:
-                # The Act's chapters run 1 to 39 with no inserted ones; the printed number is
+                # The Act's chapters run in sequence with no inserted ones; the printed number is
                 # sometimes misread ("7" for 11) or lost.
                 number = str(int(chapters[-1]["number"]) + 1) if chapters else "1"
                 if chap[1] and chap[1] != number:
@@ -451,6 +473,12 @@ def split_bnss(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
                     # later section unreachable.
                     number = n
             part = part_title(line) if number is None else None
+            if not part and number is None and subheading(pi, i, text):
+                part = text
+                # Right under the chapter's title, which also ends "… के विषय में" (BNS chapter 4:
+                # "दुष्प्रेरण, आपराधिक षड़यंत्र और प्रयत्न के विषय में", then "दुष्प्रेरण के विषय में").
+                if pending_chapter is not None and not pending_chapter["sections"] and not SUBHEADING.search(pending_chapter["title_hi"]):
+                    part = None
             if part and chapters:
                 chapters[-1].setdefault("parts", []).append({"title_hi": part, "from": str(expected)})
                 continue
@@ -770,7 +798,7 @@ def main() -> None:
     act = sys.argv[1]
     cfg = ACTS[act]
     pages = load_pages(act)
-    sections, chapters, problems = (split_bnss if act == "bnss" else split_crpc)(pages)
+    sections, chapters, problems = split_crpc(pages) if act == "crpc" else split_gazette(act, pages)
 
     out = Path(f"content/{act}/sections")
     out.mkdir(parents=True, exist_ok=True)

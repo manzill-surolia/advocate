@@ -7,7 +7,8 @@ Put the **original, official** files here. Never edit them. The site's text in `
 | `bnss/` | Bharatiya Nagarik Suraksha Sanhita, 2023 (Act 46 of 2023), **Hindi** text | BPRD (bprd.mha.gov.in), Gazette of India (egazette.gov.in) or India Code (indiacode.nic.in) |
 | `crpc/` | Code of Criminal Procedure, 1973 (Act 2 of 1974), **Hindi** text, latest amended version | India Code, or Legislative Department (legislative.gov.in) Hindi publications |
 | `mapping/` | BNSS ↔ CrPC correspondence table | BPRD "Comparison summary BNSS to CrPC" PDF (bprd.nic.in), or the MHA/NCRB tables |
-| `bns/` | Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), Hindi text. Kept for later (BNS ↔ IPC). | BPRD |
+| `bns/` | Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), Hindi text | BPRD |
+| `ipc/` | Indian Penal Code, 1860 (Act 45 of 1860), **Hindi** text, latest amended version | India Code, or Legislative Department Hindi publications |
 | `bsa/` | Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), Hindi text. Kept for later (BSA ↔ Evidence Act). | BPRD |
 
 ## Rules
@@ -23,7 +24,7 @@ Put the **original, official** files here. Never edit them. The site's text in `
 | File | Act | Source URL | Date downloaded | Text layer |
 |---|---|---|---|---|
 | `bnss/H2023-46.pdf` | भारतीय नागरिक सुरक्षा संहिता, 2023 (319 pages, Gazette pp. 155–473) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Needs OCR, see [docs/OCR-TEST.md](../docs/OCR-TEST.md) |
-| `bns/H2023-45.pdf` | भारतीय न्याय संहिता, 2023 (145 pages) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Needs OCR |
+| `bns/H2023-45.pdf` | भारतीय न्याय संहिता, 2023 (145 pages, Gazette pp. 9–153) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Read with OCR, as the BNSS |
 | `bsa/H2023-47.pdf` | भारतीय साक्ष्य अधिनियम, 2023 (61 pages) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Needs OCR |
 | `crpc/crpc_1973_in_hindi.pdf` | दण्ड प्रक्रिया संहिता, 1973 (207 pages, made from Word, Jan 2017) | https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf | 2026-10-20 | Present but damaged (see below). Needs OCR |
 | `mapping/Comparison summary BNSS to CrPC.pdf` | BNSS ↔ CrPC correspondence table, English (38 pages, June 2024; A. K. Yadav, IPS, CAPT Bhopal) | https://bprd.nic.in/uploads/pdf/Comparison%20summary%20BNSS%20to%20CrPC.pdf | 2026-10-20 | Clean. Parsed by `scripts/parse_mapping.py` |
@@ -53,3 +54,8 @@ Put the **original, official** files here. Never edit them. The site's text in `
   - **CrPC sections with no BNSS counterpart:** 8, 10, 16–19, 27, 153, 355, 404.
 
 **About these PDFs:** all three were made with "Microsoft Print to PDF", so their Hindi letters can't be copied or searched (only some digits survive). The searchable text is rebuilt with OCR. When you find an official copy whose Hindi text *can* be selected and copied in a PDF viewer, upload it too. It would save the OCR step.
+
+**About the IPC:** `Indian Laws/भारतीय दंड संहिता, 1860.pdf` (uploaded 2026-10-21) is the Legislative Department's Hindi text: 100 pages, made from Word in August 2023, sections 1–511 with the amendment footnotes up to the Criminal Law (Amendment) Act, 2018 and the 2019 Jammu and Kashmir change.
+- **Text layer:** present but damaged, like the CrPC's. The font's glyphs map to the wrong letters: ह, ध, न and ख all come out as "ि" ("अहिहियम" for अधिनियम), and the reph as "त" ("कायत" for कार्य). So the text is rebuilt with OCR, and numbers come from the layer.
+- **Not used:** the IPC PDF uploaded first under the same name, a Rajasthan Police Academy training compilation (May 2022). It is abridged ("in simple language", with §300's illustrations cut from four to two) and retyped in the Kruti Dev font. It was replaced and nothing was taken from it.
+- **Pairing:** BPRD's "COMPARISON SUMMARY BNS to IPC" (https://bprd.nic.in/uploads/pdf/COMPARISON%20SUMMARY%20BNS%20to%20IPC%20.pdf), from the same series as the BNSS ↔ CrPC table. Not uploaded yet.
