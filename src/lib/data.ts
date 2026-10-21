@@ -1,16 +1,41 @@
-import bnssChapters from '../../content/bnss/chapters.json';
-import bnssSchedule1 from '../../content/bnss/schedule-1.json';
-import bnssSchedule2 from '../../content/bnss/schedule-2.json';
-import crpcChapters from '../../content/crpc/chapters.json';
-import crpcSchedule1 from '../../content/crpc/schedule-1.json';
-import crpcSchedule2 from '../../content/crpc/schedule-2.json';
 import changesCsv from '../../content/mapping/changes.csv?raw';
-import mappingCsv from '../../content/mapping/bnss-crpc.csv?raw';
 import formsCsv from '../../content/mapping/forms.csv?raw';
-import bnssVerifiedCsv from '../../extracted/bnss/verified.csv?raw';
-import crpcVerifiedCsv from '../../extracted/crpc/verified.csv?raw';
+import { LANDING_ACT } from './site.mjs';
 
-export type ActId = 'bnss' | 'crpc';
+/**
+ * Every Act the site covers or will cover, in the order the Act switcher lists them: the new laws,
+ * then the old ones, each paired with the law it replaced. An Act is on the site ("live") once its
+ * text is in content/<id>/; until then the switcher shows it greyed. `savings` is the new law's
+ * repeal and savings section, under which matters pending on 1 July 2024 go on under the old law.
+ */
+const CATALOG = [
+  { id: 'bnss', name_hi: 'भारतीय नागरिक सुरक्षा संहिता, 2023', short_hi: 'बीएनएसएस', era: 'new', pair: 'crpc' },
+  { id: 'bns', name_hi: 'भारतीय न्याय संहिता, 2023', short_hi: 'बीएनएस', era: 'new', pair: 'ipc' },
+  { id: 'bsa', name_hi: 'भारतीय साक्ष्य अधिनियम, 2023', short_hi: 'बीएसए', era: 'new', pair: 'iea' },
+  { id: 'crpc', name_hi: 'दंड प्रक्रिया संहिता, 1973', short_hi: 'सीआरपीसी', era: 'old', pair: 'bnss', savings: '531' },
+  { id: 'ipc', name_hi: 'भारतीय दंड संहिता, 1860', short_hi: 'आईपीसी', era: 'old', pair: 'bns', savings: '358' },
+  { id: 'iea', name_hi: 'भारतीय साक्ष्य अधिनियम, 1872', short_hi: 'आईईए', era: 'old', pair: 'bsa', savings: '170' },
+] as const;
+
+export type ActId = (typeof CATALOG)[number]['id'];
+
+export interface ActInfo {
+  id: ActId;
+  name_hi: string;
+  short_hi: string;
+  era: 'new' | 'old';
+  /** The Act this one replaced, or was replaced by. */
+  pair: ActId;
+  /** An old law's section in its new law that keeps pending matters under it. */
+  savings?: string;
+}
+
+export const catalog: readonly ActInfo[] = CATALOG;
+
+export const infoOf = (id: ActId): ActInfo => catalog.find((info) => info.id === id)!;
+
+/** The other Act of an Act's pair, live or not. */
+export const pairOf = (id: ActId): ActInfo => infoOf(infoOf(id).pair);
 
 export interface Source {
   label: string;
@@ -93,20 +118,17 @@ export interface Chapter {
   parts?: { title_hi: string; from: string }[];
 }
 
-export interface Act {
-  id: ActId;
-  name_hi: string;
-  short_hi: string;
+export interface Act extends ActInfo {
   chapters: Chapter[];
   sections: Map<string, Section>;
-  /** The First Schedule: the classification of offences. */
-  schedule: Schedule;
-  /** The Second Schedule's forms, in order. */
+  /** The First Schedule: the classification of offences (BNSS, CrPC). */
+  schedule?: Schedule;
+  /** The Second Schedule's forms, in order; none for an Act without forms. */
   forms: Form[];
 }
 
-function byNumber<T extends { number: string }>(files: Record<string, unknown>, order: string[]): T[] {
-  const found = new Map(Object.values(files).map((data) => [(data as T).number, data as T]));
+function byNumber<T extends { number: string }>(files: Record<string, T>, order: string[]): T[] {
+  const found = new Map(Object.values(files).map((data) => [data.number, data]));
   return order.filter((n) => found.has(n)).map((n) => found.get(n)!);
 }
 
@@ -121,7 +143,7 @@ const latinId = (number: string) =>
  * (section,checked_by,date). scripts/split_sections.py reads it too; reading it here as well
  * means a row added on GitHub shows on the next deploy.
  */
-function proofread(csv: string): Set<string> {
+function proofread(csv = ''): Set<string> {
   return new Set(
     csv
       .trim()
@@ -132,79 +154,92 @@ function proofread(csv: string): Set<string> {
   );
 }
 
-function loadSections(files: Record<string, unknown>, verified: Set<string>): Map<string, Section> {
+function loadSections(files: Record<string, Section>, verified: Set<string>): Map<string, Section> {
   const sections = new Map<string, Section>();
-  for (const data of Object.values(files)) {
-    const section = data as Section;
+  for (const section of Object.values(files)) {
     sections.set(section.number, { ...section, verified: section.verified || verified.has(section.number) });
   }
   return sections;
 }
 
-export const acts: Record<ActId, Act> = {
-  bnss: {
-    id: 'bnss',
-    name_hi: 'भारतीय नागरिक सुरक्षा संहिता, 2023',
-    short_hi: 'बीएनएसएस',
-    chapters: bnssChapters,
-    sections: loadSections(
-      import.meta.glob('../../content/bnss/sections/*.json', { eager: true, import: 'default' }),
-      proofread(bnssVerifiedCsv),
-    ),
-    schedule: {
-      ...bnssSchedule1,
-      pages: byNumber(import.meta.glob('../../content/bnss/schedule/*.json', { eager: true, import: 'default' }), bnssSchedule1.pages),
-    },
-    forms: byNumber(import.meta.glob('../../content/bnss/forms/*.json', { eager: true, import: 'default' }), bnssSchedule2.forms),
-  },
-  crpc: {
-    id: 'crpc',
-    name_hi: 'दंड प्रक्रिया संहिता, 1973',
-    short_hi: 'सीआरपीसी',
-    chapters: crpcChapters,
-    sections: loadSections(
-      import.meta.glob('../../content/crpc/sections/*.json', { eager: true, import: 'default' }),
-      proofread(crpcVerifiedCsv),
-    ),
-    schedule: {
-      ...crpcSchedule1,
-      pages: byNumber(import.meta.glob('../../content/crpc/schedule/*.json', { eager: true, import: 'default' }), crpcSchedule1.pages),
-    },
-    forms: byNumber(import.meta.glob('../../content/crpc/forms/*.json', { eager: true, import: 'default' }), crpcSchedule2.forms),
-  },
+// Every Act's files, found by folder: content/<act>/… and extracted/<act>/verified.csv. (Vite reads
+// these options only when they are written out in each call.)
+const chapterFiles = import.meta.glob<Chapter[]>('../../content/*/chapters.json', { eager: true, import: 'default' });
+const sectionFiles = import.meta.glob<Section>('../../content/*/sections/*.json', { eager: true, import: 'default' });
+const schedule1Files = import.meta.glob<Omit<Schedule, 'pages'> & { pages: string[] }>('../../content/*/schedule-1.json', {
+  eager: true,
+  import: 'default',
+});
+const schedulePageFiles = import.meta.glob<SchedulePage>('../../content/*/schedule/*.json', { eager: true, import: 'default' });
+const schedule2Files = import.meta.glob<{ forms: string[] }>('../../content/*/schedule-2.json', { eager: true, import: 'default' });
+const formFiles = import.meta.glob<Form>('../../content/*/forms/*.json', { eager: true, import: 'default' });
+const verifiedFiles = import.meta.glob<string>('../../extracted/*/verified.csv', { eager: true, query: '?raw', import: 'default' });
+
+/** The files under `dir` ("../../content/bnss/sections/"). */
+const within = <T>(files: Record<string, T>, dir: string): Record<string, T> =>
+  Object.fromEntries(Object.entries(files).filter(([path]) => path.startsWith(dir)));
+
+function loadAct(info: ActInfo): Act | undefined {
+  const dir = `../../content/${info.id}/`;
+  const chapters = chapterFiles[`${dir}chapters.json`];
+  if (!chapters) return undefined;
+  const schedule1 = schedule1Files[`${dir}schedule-1.json`];
+  const schedule2 = schedule2Files[`${dir}schedule-2.json`];
+  return {
+    ...info,
+    chapters,
+    sections: loadSections(within(sectionFiles, `${dir}sections/`), proofread(verifiedFiles[`../../extracted/${info.id}/verified.csv`])),
+    schedule: schedule1 && { ...schedule1, pages: byNumber(within(schedulePageFiles, `${dir}schedule/`), schedule1.pages) },
+    forms: schedule2 ? byNumber(within(formFiles, `${dir}forms/`), schedule2.forms) : [],
+  };
+}
+
+/** The Acts on the site: those whose text is in content/. */
+export const acts: Partial<Record<ActId, Act>> = Object.fromEntries(
+  catalog.flatMap((info) => {
+    const act = loadAct(info);
+    return act ? [[info.id, act]] : [];
+  }),
+);
+
+/** An Act on the site; for one that isn't, use `acts[id]`, which may be undefined. */
+export function actOf(id: ActId): Act {
+  const act = acts[id];
+  if (!act) throw new Error(`${id} is not on the site (no content/${id}/chapters.json)`);
+  return act;
+}
+
+// content/mapping/<new>-<old>.csv pairs one section of the new law with one of the old (the header
+// names the two Acts: "bnss,crpc"). A section that maps to several sections appears on several
+// rows; a blank cell means the section has no counterpart in the other code. forms.csv pairs the
+// BNSS and CrPC forms the same way (scripts/pair_forms.py).
+type PairRow = Partial<Record<ActId, string>>;
+
+function pairRows(csv: string): PairRow[] {
+  const [head = [], ...rows] = csv
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.split(',').map((cell) => cell.trim()));
+  return rows.map((row) => Object.fromEntries(head.map((id, i) => [id, row[i] ?? ''])));
+}
+
+const pairTables = Object.values(
+  import.meta.glob<string>('../../content/mapping/*-*.csv', { eager: true, query: '?raw', import: 'default' }),
+).map(pairRows);
+const pairs = pairTables.flat();
+const formPairs = pairRows(formsCsv);
+
+/** True once the Act's sections are paired with its pair's (a mapping file names it). */
+export const isPaired = (id: ActId): boolean => pairTables.some((rows) => rows.some((row) => id in row));
+
+const matches = (rows: PairRow[], id: ActId, number: string): string[] => {
+  const other = infoOf(id).pair;
+  return rows.filter((row) => row[id] === number && row[other]).map((row) => row[other]!);
 };
 
-export function otherAct(id: ActId): ActId {
-  return id === 'bnss' ? 'crpc' : 'bnss';
-}
+export const counterparts = (id: ActId, number: string): string[] => matches(pairs, id, number);
 
-// Each CSV row pairs one BNSS section with one CrPC section. A section that
-// maps to several sections appears on several rows; a blank cell means the
-// section has no counterpart in the other code.
-const pairs = mappingCsv
-  .trim()
-  .split(/\r?\n/)
-  .slice(1)
-  .map((line) => line.split(',').map((cell) => cell.trim()))
-  .map(([bnss = '', crpc = '']) => ({ bnss, crpc }));
-
-export function counterparts(id: ActId, number: string): string[] {
-  const other = otherAct(id);
-  return pairs.filter((pair) => pair[id] === number && pair[other]).map((pair) => pair[other]);
-}
-
-// The forms, paired the same way (scripts/pair_forms.py): one row per pair, blank for none.
-const formPairs = formsCsv
-  .trim()
-  .split(/\r?\n/)
-  .slice(1)
-  .map((line) => line.split(',').map((cell) => cell.trim()))
-  .map(([bnss = '', crpc = '']) => ({ bnss, crpc }));
-
-export function formCounterparts(id: ActId, number: string): string[] {
-  const other = otherAct(id);
-  return formPairs.filter((pair) => pair[id] === number && pair[other]).map((pair) => pair[other]);
-}
+export const formCounterparts = (id: ActId, number: string): string[] => matches(formPairs, id, number);
 
 /** A CSV file's rows, with "quoted, cells" (and "" for a quote inside one) as Excel writes them. */
 function csvRows(csv: string): string[][] {
@@ -254,32 +289,32 @@ export const changeOf = (id: ActId, number: string): string | undefined => chang
 
 /** The forms made under a section ("(धारा 63 देखिए)"). */
 export function formsCiting(id: ActId, section: string): Form[] {
-  return acts[id].forms.filter((form) => form.sections.includes(section));
+  return acts[id]?.forms.filter((form) => form.sections.includes(section)) ?? [];
 }
 
-export const formOf = (id: ActId, number: string) => acts[id].forms.find((form) => form.number === number);
+export const formOf = (id: ActId, number: string) => acts[id]?.forms.find((form) => form.number === number);
 
 // Reading order follows chapters.json, skipping sections not yet uploaded.
 export function readingOrder(id: ActId): string[] {
-  const act = acts[id];
+  const act = actOf(id);
   return act.chapters.flatMap((chapter) => chapter.sections).filter((n) => act.sections.has(n));
 }
 
-/** Both acts, the new law first. */
-export const actList: Act[] = [acts.bnss, acts.crpc];
+/** The Acts on the site, in the catalogue's order: the new laws first. */
+export const actList: Act[] = catalog.flatMap((info) => acts[info.id] ?? []);
 
 export const sectionPath = (act: ActId, number: string) => `/${act}/${number}/`;
 export const formPath = (act: ActId, number: string) => `/${act}/forms/${number}/`;
 export const schedulePath = (act: ActId) => `/${act}/schedule-1/`;
 
-/** An act's overview: "/" for BNSS, whose /bnss/ page duplicates the landing page. */
-export const overviewPath = (act: ActId) => (act === 'bnss' ? '/' : `/${act}/`);
+/** An act's overview: "/" for the landing act (BNSS), whose own page duplicates the landing page. */
+export const overviewPath = (act: ActId) => (act === LANDING_ACT ? '/' : `/${act}/`);
 
 /** Sections listed in chapters.json, uploaded or not. */
 export const listedCount = (act: Act) => act.chapters.reduce((n, c) => n + c.sections.length, 0);
 
 export function chapterOf(act: ActId, number: string): Chapter | undefined {
-  return acts[act].chapters.find((c) => c.sections.includes(number));
+  return actOf(act).chapters.find((c) => c.sections.includes(number));
 }
 
 export interface SectionPage {
@@ -334,4 +369,4 @@ export function hindiNumber(id: string): string {
 }
 
 /** A section's printed number, whether or not its text is uploaded. */
-export const labelOf = (act: ActId, id: string) => acts[act].sections.get(id)?.label ?? hindiNumber(id);
+export const labelOf = (act: ActId, id: string) => acts[act]?.sections.get(id)?.label ?? hindiNumber(id);

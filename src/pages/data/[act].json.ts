@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { actList, acts, formLabel, formPath, labelOf, type ActId } from '../../lib/data';
+import { actList, actOf, formLabel, formPath, labelOf, type ActId } from '../../lib/data';
 
 // The left rail's chapter lists (see scripts/nav.ts): only the current chapter is in the page HTML.
 export function getStaticPaths() {
@@ -7,7 +7,7 @@ export function getStaticPaths() {
 }
 
 export const GET: APIRoute = ({ params }) => {
-  const act = acts[params.act as ActId];
+  const act = actOf(params.act as ActId);
   const chapters = act.chapters.map((chapter) => ({
     number: chapter.number,
     sections: chapter.sections.map((n) => {
@@ -16,16 +16,18 @@ export const GET: APIRoute = ({ params }) => {
     }),
   }));
   // The Second Schedule's forms, as one more group: each with its own link and label.
-  chapters.push({
-    number: 'forms',
-    sections: act.forms.map((form) => ({
-      n: `f${form.number}`,
-      l: `प्ररूप ${formLabel(form)}`,
-      t: form.title_hi,
-      a: true,
-      h: formPath(act.id, form.number),
-      s: `प्ररूप ${formLabel(form)}`,
-    })),
-  });
+  if (act.forms.length) {
+    chapters.push({
+      number: 'forms',
+      sections: act.forms.map((form) => ({
+        n: `f${form.number}`,
+        l: `प्ररूप ${formLabel(form)}`,
+        t: form.title_hi,
+        a: true,
+        h: formPath(act.id, form.number),
+        s: `प्ररूप ${formLabel(form)}`,
+      })),
+    });
+  }
   return new Response(JSON.stringify(chapters), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 };

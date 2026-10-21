@@ -1,0 +1,55 @@
+धारा 1: printed number read as ".", placed by the next section (page 1) — fixed
+धारा 11: printed number read as "4.", placed by the next section (page 13) — fixed
+धारा 91: printed number read as "9.", placed by the next section (page 41) — fixed
+धारा 106: printed number read as "406.", placed by the next section (page 48) — fixed
+धारा 111: printed number read as ".", placed by the next section (page 49) — fixed
+धारा 112: printed number read as "42.", placed by the next section (page 51) — fixed
+धारा 113: printed number read as "43.", placed by the next section (page 51) — fixed
+धारा 115: printed number read as "45.", placed by the next section (page 53) — fixed
+धारा 118: printed number read as "48.", placed by the next section (page 54) — fixed
+धारा 119: printed number read as "49.", placed by the next section (page 55) — fixed
+धारा 140: printed number read as "440.", placed by the next section (page 64) — fixed
+धारा 151: printed number read as "45.", placed by the next section (page 67) — fixed
+धारा 154: printed number read as "454.", placed by the next section (page 68) — fixed
+धारा 181: printed number read as "48.", placed by the next section (page 73) — fixed
+धारा 2: clause marker "(ड)" read as (ङ) — fixed
+धारा 2: clause marker "(ड)" read as (ङ) — fixed
+धारा 2: clause marker "(पं)" read as (ii) — fixed
+धारा 4: clause marker "(ड)" read as (ङ) — fixed
+धारा 38: clause marker "(ड)" read as (ङ) — fixed
+धारा 43: clause marker "(ड)" read as (ङ) — fixed
+धारा 63: clause marker "(एप)" read as (iii) — fixed
+धारा 63: clause marker "(५)" read as (iv) — fixed
+धारा 63: clause marker "(शं)" read as (vi) — fixed
+धारा 63: clause marker "(भा)" read as (vii) — fixed
+धारा 64: clause marker "(पं)" read as (iii) — fixed
+धारा 64: clause marker "(ड)" read as (ङ) — fixed
+धारा 64: clause marker "(अ)" read as (ञ) — fixed
+धारा 78: clause marker "(एप)" read as (iii) — fixed
+धारा 101: clause marker "(ड)" read as (ङ) — fixed
+धारा 116: clause marker "(ड)" read as (ङ) — fixed
+धारा 129: clause marker "(ड)" read as (ङ) — fixed
+धारा 139: clause marker "(एप)" read as (iii) — fixed
+धारा 143: clause marker "(ड)" read as (ङ) — fixed
+धारा 189: clause marker "(ड)" read as (ङ) — fixed
+धारा 227: clause marker "(ड)" read as (ङ) — fixed
+धारा 263: clause marker "(ड)" read as (ङ) — fixed
+धारा 294: clause marker "(ड)" read as (ङ) — fixed
+धारा 303: clause marker "(ड)" read as (ङ) — fixed
+धारा 305: clause marker "(ड)" read as (ङ) — fixed
+धारा 308: clause marker "(ड)" read as (ङ) — fixed
+धारा 314: clause marker "(ड)" read as (ङ) — fixed
+धारा 316: clause marker "(ड)" read as (ङ) — fixed
+धारा 318: clause marker "(ड)" read as (ङ) — fixed
+धारा 319: clause marker "(॥)" not understood: (॥) कोई व्यक्ति प्रतिरूपण द्वारा छल करता है, यह तब
+धारा 324: clause marker "(ड)" read as (ङ) — fixed
+धारा 326: clause marker "(ड)" read as (ङ) — fixed
+धारा 330: clause marker "(ड)" read as (ङ) — fixed
+धारा 330: clause marker "(ड)" read as (ङ) — fixed
+धारा 335: clause marker "(अ)" not understood: (अ) जो बेईमानी से या कपटपूर्वक इस आशय से—
+धारा 335: clause marker "(आ)" read as (v) — fixed
+धारा 335: clause marker "(इ)" read as (vi) — fixed
+धारा 335: clause marker "(ड)" read as (ङ) — fixed
+धारा 335: clause marker "(ड)" read as (ङ) — fixed
+धारा 356: clause marker "(ड)" read as (ङ) — fixed
+धारा 358: clause marker "(ड)" read as (ङ) — fixed

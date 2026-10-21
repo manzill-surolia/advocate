@@ -1,7 +1,7 @@
 ---
 // An act's overview card: its counts, and where to start reading. In the right rail on wide
 // screens; `inline` repeats it under the overview's hero where the rail is a drawer.
-import { acts, counterparts, labelOf, listedCount, otherAct, readingOrder, sectionPath, type ActId } from '../lib/data';
+import { actOf, counterparts, isPaired, labelOf, listedCount, pairOf, readingOrder, sectionPath, type ActId } from '../lib/data';
 import { href } from '../lib/url';
 
 interface Props {
@@ -12,8 +12,8 @@ interface Props {
 }
 
 const { act: actId, scheduleRows, inline } = Astro.props;
-const act = acts[actId];
-const other = acts[otherAct(actId)];
+const act = actOf(actId);
+const other = pairOf(actId);
 const first = readingOrder(actId)[0];
 const total = listedCount(act);
 const uploaded = act.sections.size;
@@ -31,11 +31,11 @@ const mapped = act.chapters.flatMap((c) => c.sections).filter((n) => counterpart
     <div class="stat"><span class="label">अध्याय</span><span class="value">{act.chapters.length}</span></div>
     <div class="stat"><span class="label">पाठ उपलब्ध</span><span class="value">{uploaded}</span></div>
     <div class="stat ok"><span class="label">सत्यापित</span><span class="value">{verified}</span></div>
-    <div class="stat"><span class="label">प्ररूप</span><span class="value">{act.forms.length}</span></div>
-    <div class="stat"><span class="label">अनुसूची प्रविष्टियां</span><span class="value">{scheduleRows}</span></div>
+    {act.forms.length > 0 && <div class="stat"><span class="label">प्ररूप</span><span class="value">{act.forms.length}</span></div>}
+    {scheduleRows > 0 && <div class="stat"><span class="label">अनुसूची प्रविष्टियां</span><span class="value">{scheduleRows}</span></div>}
   </div>
   <p class="ai-note">
-    {mapped} धाराओं का मिलान {other.name_hi} से किया गया है। हर पाठ आधिकारिक PDF से लिया गया है; "सत्यापित" धाराएं उससे मिलाकर जांची जा चुकी हैं।
+    {isPaired(actId) ? `${mapped} धाराओं का मिलान ${other.name_hi} से किया गया है।` : `${other.name_hi} से धाराओं का मिलान अभी बाकी है।`} हर पाठ आधिकारिक PDF से लिया गया है; "सत्यापित" धाराएं उससे मिलाकर जांची जा चुकी हैं।
     <a href={href('/about/')}>यह पाठ कैसे बना</a>
   </p>
   {first && <a class="ai-btn primary block" href={href(sectionPath(actId, first))}>धारा {labelOf(actId, first)} से पढ़ें</a>}

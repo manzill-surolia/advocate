@@ -17,8 +17,8 @@ First Schedule's pages: extracted/<act>/<part>-review.csv, <part>-decisions.csv 
 content/<act>/<part>/ (scripts/review_words.py --part …). A schedule item names its column too
 ("@page:y:column"), and its crop is that one cell's line.
 
-Usage: python3 scripts/review_sheets.py make|apply bnss|crpc [--part forms|schedule]
-       python3 scripts/review_sheets.py decide bnss|crpc [--part forms|schedule] ID=ok ID=WORD ID:WRONG=RIGHT ...
+Usage: python3 scripts/review_sheets.py make|apply bnss|bns|crpc [--part forms|schedule]
+       python3 scripts/review_sheets.py decide bnss|bns|crpc [--part forms|schedule] ID=ok ID=WORD ID:WRONG=RIGHT ...
 """
 
 import base64
@@ -29,8 +29,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-PDFS = {"bnss": "source/bnss/H2023-46.pdf", "crpc": "source/crpc/crpc_1973_in_hindi.pdf"}
-RIGHT = {"bnss": 483, "crpc": 540}   # right edge of the body text, in points
+PDFS = {"bnss": "source/bnss/H2023-46.pdf", "bns": "source/bns/H2023-45.pdf", "crpc": "source/crpc/crpc_1973_in_hindi.pdf"}
+RIGHT = {"bnss": 483, "bns": 500, "crpc": 540}   # right edge of the body text, in points
 PER_SHEET = 15
 OUT = Path("build/review")
 

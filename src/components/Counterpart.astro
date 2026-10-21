@@ -10,8 +10,10 @@ import {
   formLabel,
   formOf,
   formPath,
+  infoOf,
+  isPaired,
   labelOf,
-  otherAct,
+  pairOf,
   sectionPath,
   type ActId,
 } from '../lib/data';
@@ -25,9 +27,13 @@ interface Props {
 }
 
 const { act, number, kind, inline } = Astro.props;
-const other = acts[otherAct(act)];
-const isNew = act === 'bnss';
+const other = pairOf(act);
+const isNew = infoOf(act).era === 'new';
 const isForm = kind === 'form';
+// Until the Act's sections are paired with the other Act's (BNS with the IPC), none is "new" or "dropped".
+const paired = isPaired(act);
+// An old law's pending matters: its new law's repeal and savings section, once that law is on the site.
+const savings = isNew ? undefined : infoOf(act).savings;
 
 interface Item {
   href: string;
@@ -45,14 +51,16 @@ const items: Item[] = isForm
   : counterparts(act, number).map((m) => ({
       href: href(sectionPath(other.id, m)),
       serial: `धारा ${labelOf(other.id, m)}`,
-      title: other.sections.get(m)?.title_hi ?? '',
-      change: isNew ? undefined : changeOf('bnss', m),
+      title: acts[other.id]?.sections.get(m)?.title_hi ?? '',
+      change: isNew ? undefined : changeOf(other.id, m),
     }));
 // A new section's line covers all its old counterparts; a dropped old section's line says why.
 const ownChange = isForm || (!isNew && items.length) ? undefined : changeOf(act, number);
 const anyChange = Boolean(ownChange) || items.some((item) => item.change);
 const eyebrow = isNew ? (isForm ? 'पुराना प्ररूप' : 'पुराना कानून') : isForm ? 'यह प्ररूप बदल दिया गया है' : 'यह धारा बदल दी गई है';
-const none = isNew
+const none = !paired
+  ? `${other.short_hi} से मिलान जल्द`
+  : isNew
   ? isForm
     ? 'नया प्ररूप — पुराने कानून में नहीं था'
     : 'नई धारा — पुराने कानून में नहीं थी'
@@ -98,9 +106,9 @@ const none = isNew
     )
   }
   {
-    !isNew && !isForm && (
+    savings && !isForm && acts[other.id] && (
       <p class="hint">
-        1 जुलाई 2024 से ठीक पहले लंबित अपील, आवेदन, विचारण, जांच या अन्वेषण इसी पुरानी संहिता के अनुसार निपटाए जाते हैं (<a href={href(sectionPath('bnss', '531'))}>{acts.bnss.short_hi} धारा 531</a>)।
+        1 जुलाई 2024 से ठीक पहले लंबित अपील, आवेदन, विचारण, जांच या अन्वेषण इसी पुरानी संहिता के अनुसार निपटाए जाते हैं (<a href={href(sectionPath(other.id, savings))}>{other.short_hi} धारा {savings}</a>)।
       </p>
     )
   }

@@ -1,5 +1,6 @@
 ---
 import Shell from '../layouts/Shell.astro';
+import { actList, overviewPath } from '../lib/data';
 import { SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 ---
@@ -9,8 +10,13 @@ import { href } from '../lib/url';
     <h1 class="doc-title">पृष्ठ नहीं मिला</h1>
     <p class="lede">यह पृष्ठ मौजूद नहीं है। धारा संख्या जांचें, या सभी धाराएं देखें।</p>
     <div class="hero-actions">
-      <a class="btn primary" href={href('/')}>भारतीय नागरिक सुरक्षा संहिता, 2023</a>
-      <a class="btn" href={href('/crpc/')}>दंड प्रक्रिया संहिता, 1973</a>
+      {
+        actList.map((act, i) => (
+          <a class:list={['btn', i === 0 && 'primary']} href={href(overviewPath(act.id))}>
+            {act.name_hi}
+          </a>
+        ))
+      }
     </div>
   </article>
 </Shell>

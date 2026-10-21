@@ -97,6 +97,16 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto
 .menu a:hover { background: var(--bg-sunken); color: var(--text); }
 .menu a[aria-current="true"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .menu-meta { flex: none; font-size: 11.6px; color: var(--text-faint); font-family: var(--mono); }
+.menu-group + .menu-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
+/* An act not on the site yet: listed, not linked. */
+.menu-soon {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+  padding: 7px 10px;
+  font-size: 13.4px;
+  color: var(--text-faint);
+  cursor: default;
+}
+.menu-soon .menu-meta { font-family: inherit; }
 
 /* ---------------------------------------------------------------- left rail (chapters) */
 

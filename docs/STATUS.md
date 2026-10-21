@@ -10,7 +10,7 @@ The official PDFs are in `Indian Laws/`. The five that are also in `source/` are
 
 | Old law | New law | On the site |
 |---|---|---|
-| भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | ⬜ |
+| भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | 🔄 BNS on the site; IPC next |
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ⬜ |
 | सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ⬜ |
@@ -32,17 +32,26 @@ The official PDFs are in `Indian Laws/`. The five that are also in `source/` are
 - ✅ The four OCR slips found while writing the change lines, each checked against the PDF page:
   - BNSS 530, 146 and 155 titles, fixed through `extracted/bnss/decisions.csv`;
   - CrPC 41D's stray old §41(2): the PDF itself prints it there, so it stays as printed, with a caution note (`NOTE_41D` in `scripts/split_sections.py`).
+- ✅ BNSS §216's title, which the splitter cut short ("धमकी देने, आदि की दशा"), now reads in full: a heading without its "।" goes on across a wider gap. Found while splitting the BNS.
+- ⬜ CrPC: "कया" for क्या in §§173, 330 and 465 looks like an OCR slip both readings share; check against the PDF.
 - ⬜ Proofreading: 0 of 534 / 0 of 531 checked by a person.
 - ⬜ Checking the 541 change lines. BPRD's table misses BNSS 242 (three → five offences charged together).
 - ⬜ A newer official CrPC Hindi copy with the 2018 amendment (§154, 173(1A), 309, 374, 438(4), 439) and the 2019 §1(2) change.
 
 ## IPC 1860 → BNS 2023
 
-- ✅ Both PDFs uploaded. IPC is only in `Indian Laws/` so far; BNS is also in `source/bns/`.
-- ⬜ IPC text: legacy Kruti Dev font (`fo"k;` = विषय). Convert to Unicode with a font converter rather than OCR, then check.
-- ⬜ BNS text: no text layer, so OCR (as for BNSS).
-- ⬜ Sections, chapters, site pages, proofreading.
-- ⬜ Section pairing: BPRD's "BNS to IPC" comparison table (not uploaded yet), or build it from the two texts.
+- ✅ Both PDFs uploaded.
+  - **BNS:** `source/bns/H2023-45.pdf`, the Gazette text (145 pages, Gazette pp. 9–153), same layout as the BNSS.
+  - **IPC:** `Indian Laws/भारतीय दंड संहिता, 1860.pdf`, uploaded 2026-10-21. It is the Legislative Department's official Hindi text (100 pages, August 2023): §§1–511 with the amendment footnotes, up to the 2018 and 2019 Acts.
+  - The IPC PDF uploaded first was a Rajasthan Police Academy training compilation, which abridges the sections (§300 keeps 2 of its 4 illustrations). It has been replaced, and nothing was taken from it.
+- ✅ BNS text: no text layer, so OCR as for the BNSS (`--layout gazette --columns 134 508`: its margins are set wider). 358 sections, 20 chapters and 25 chapter sub-headings; doubtful words checked against the PDF (256 decisions); all 358 titles checked by eye (27 corrected). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
+- ✅ BNS on the site (`/bns/`), in the switcher under "नया". Its counterpart card says "आईपीसी से मिलान जल्द" until the pairing exists.
+- ⬜ IPC text: the text layer is damaged like the CrPC PDF's (ह, ध, न and ख all come out as "ि"; the reph as "त"), so OCR, with numbers, clause markers and footnote markers from the layer (`--layout plain --digits-from-layer`, `split_crpc`).
+- ⬜ IPC sections, chapters, site pages.
+- ⬜ Proofreading: BNS 0 of 358 checked by a person; IPC not yet on the site.
+- ⬜ Section pairing: BPRD's [COMPARISON SUMMARY BNS to IPC](https://bprd.nic.in/uploads/pdf/COMPARISON%20SUMMARY%20BNS%20to%20IPC%20.pdf) (to be uploaded to `source/mapping/`; this environment can't reach bprd.nic.in), then `content/mapping/bns-ipc.csv`.
+- ⬜ Change lines for the BNS (`changes.csv`), after the pairing.
+- ⬜ Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.
 
 ## Indian Evidence Act 1872 → BSA 2023
 
@@ -80,4 +89,9 @@ The official PDFs are in `Indian Laws/`. The five that are also in `source/` are
   - "not legal advice" notice;
   - privacy (DPDP Act, 2023);
   - then in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click.
-- ⬜ `src/lib/data.ts` assumes exactly two Acts (`ActId = 'bnss' | 'crpc'`). It has to handle N Acts before BNS/IPC can go on the site.
+- ✅ Any number of Acts (`src/lib/data.ts`):
+  - a catalogue of six (BNSS, BNS, BSA; CrPC, IPC, Evidence Act), each with its pair;
+  - an Act is on the site once `content/<id>/chapters.json` exists;
+  - pairs are read from `content/mapping/<new>-<old>.csv`; an Act without one shows "… से मिलान जल्द";
+  - Schedules and forms only where an Act has them.
+- ✅ Act switcher in two groups, "नया" and "पुराना". Acts not on the site yet are greyed, with "जल्द".
