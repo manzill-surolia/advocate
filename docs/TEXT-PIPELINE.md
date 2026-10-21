@@ -7,8 +7,8 @@ The official Hindi PDFs have no usable text layer (see [source/README.md](../sou
 | Step | Command | Output |
 |---|---|---|
 | 1. OCR every page (takes a few hours) | `scripts/ocr_all.sh` | `extracted/<act>/pages/page-NNN.json` |
-| 2. Read the tables printed inside sections, column by column | `python3 scripts/ocr_tables.py bnss` (and `crpc`) | `extracted/<act>/tables/*.json` |
-| 3. Split the pages into chapters and sections | `python3 scripts/split_sections.py bnss` (and `crpc`) | `content/<act>/`, `extracted/<act>/split-report.txt`, `flags.csv` |
+| 2. Read the tables printed inside sections, column by column | `python3 scripts/ocr_tables.py bnss` (and `crpc`; the BNS has none) | `extracted/<act>/tables/*.json` |
+| 3. Split the pages into chapters and sections | `python3 scripts/split_sections.py bnss` (and `bns`, `crpc`) | `content/<act>/`, `extracted/<act>/split-report.txt`, `flags.csv` |
 | 4. Correct the OCR slips the Act's own text proves | `python3 scripts/review_words.py bnss --apply` | `extracted/<act>/corrections.csv`, `review.csv` |
 | 5. Apply the decisions taken by looking at the PDF | `python3 scripts/review_sheets.py apply bnss` | `content/<act>/sections/*.json` |
 
@@ -31,11 +31,13 @@ Steps 3–6 take seconds. Step 2 needs Tesseract (see `scripts/ocr_all.sh`). Run
 
 **OCR (`scripts/ocr_pages.py`)**
 - Tesseract's best Hindi model reads each page. A second Hindi model reads it again; wherever the two differ, the word is flagged.
-- BNSS: the Gazette's margin headings are read separately from the body. Numbers are read again by a digits-only reader, and a change is kept only when the readings agree.
+- BNSS and BNS: the Gazette's margin headings are read separately from the body. Numbers are read again by a digits-only reader, and a change is kept only when the readings agree.
+- The BNS is set wider than the BNSS: its margin headings reach 123 pt and its body runs 144–497 pt (the BNSS's 128–470). It is read with `--columns 134 508`; with the BNSS's 119 and 483, the ends of the left-margin headings ran into the body.
 - CrPC: numbers and clause markers ((1), (क), (iv)) are taken from the PDF's own text layer, which has them exactly even though its Hindi letters are damaged. So are the footnote markers, which tie each amendment footnote to its section, and each footnote's year, Act and section numbers.
 
 **Splitting (`scripts/split_sections.py`)**
 - A section starts at an indented "173." line. A misread number ("45." for 115, "6." for 116) is placed by the section after it. Every such repair is listed in `split-report.txt`.
+- A chapter's sub-headings are kept as its parts: the lettered ones ("क—समन", BNSS, CrPC) and the BNS's centred "… के विषय में" ("उपहति के विषय में"), each right above the section it starts.
 - Chapters are numbered in sequence. Lettered CrPC sections (41क, 105ञ) get ids 41A, 105J in URLs.
 - Clause markers are checked against their sequence ((i), (ii), (iii)…). A misread one ("(पं)" for (ii)) is repaired.
 - Recurring OCR slips are fixed everywhere (`WORD_FIXES` and `clean()`), for example the visarga read as a colon ("पूर्णत:" → "पूर्णतः").
