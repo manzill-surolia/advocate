@@ -200,7 +200,10 @@ WORD_FIXES = {"प्रारभिक": "प्रारंभिक", "सं
               "जाचों": "जांचों", "मामल्रों": "मामलों", "नयूसेंस": "न्यूसेंस", "अधनीस्थ": "अधीनस्थ",
               "मजिस्ट्रैट": "मजिस्ट्रेट",
               # BNS headings: chapter 19 ("आपराधिक अभित्रास, …"), chapter 6's part ("… बलात् श्रम के विषय में").
-              "अभितन्रास": "अभित्रास", "बल्नात्": "बलात्"}
+              "अभितन्रास": "अभित्रास", "बल्नात्": "बलात्",
+              # IPC chapter titles, whose markers are set in the title's larger type and so are read:
+              # chapter 7 ("सेना ²[नौसेना और वायुसेना]"), chapter 18 ("संपत्ति ¹*** चिह्नों").
+              "सेना 2 “नौसेना": "सेना [नौसेना", "संपत्ति 1 चिह्नों संबंधी": "संपत्ति *** चिह्नों संबंधी"}
 # The visarga (ः) is printed like a colon and read as ":", sometimes as both ("पूर्णतः:").
 VISARGA = re.compile("(?<=[ऀ-ॿ])ः?:ः?")
 
@@ -734,13 +737,22 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
     # ("6." for 116) can be placed by the start after it.
     starts = [(page["page"], id(line), m[1]) for page in pages for body in [body_of(page)]
               for k, line in enumerate(body) if (m := looks_like_start(body, k))]
+    start_ids = {line_id for _, line_id, _ in starts}
+    bodies = [body_of(page) for page in pages]
+
+    def subheading(pi: int, k: int, text: str) -> bool:
+        """A centred "… के विषय में" line with a section starting on the next line (IPC: "चोरी के विषय में")."""
+        body = bodies[pi]
+        following = body[k + 1] if k + 1 < len(body) else next((b[0] for b in bodies[pi + 1:] if b), None)
+        return (body[k]["x"] > 140 and bool(SUBHEADING.search(text)) and not MARKER.match(text)
+                and following is not None and id(following) in start_ids)
     after = {(page_no, line_id): starts[k + 1][2] if k + 1 < len(starts) else ""
              for k, (page_no, line_id, _) in enumerate(starts)}
 
-    for page in pages:
+    for pi, page in enumerate(pages):
         flags = page_flags(page)
         foot_y = page.get("footnote_y")
-        body = body_of(page)
+        body = bodies[pi]
         markers = layer_markers(act, page["page"])
         for line in body:
             take_layer_markers(line, markers)
@@ -789,8 +801,14 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                         last_base < base <= last_base + 15 and letters):
                     number = str(base) + letters
             part = part_title(line) if number is None else None
+            if not part and number is None and subheading(pi, k, text):
+                part = text
+                # Right under the chapter's title, which also ends "… के विषय में" (IPC chapter 16).
+                if pending_chapter is not None and not pending_chapter["sections"] and not SUBHEADING.search(pending_chapter["title_hi"]):
+                    part = None
             if part and chapters:
-                chapters[-1].setdefault("parts", []).append({"title_hi": part, "from": str(last_base + 1)})
+                # It starts at the next section found ("489A" after the IPC's currency-notes heading).
+                chapters[-1].setdefault("parts", []).append({"title_hi": part, "from": None})
                 continue
             if number is None and pending_chapter is not None and not pending_chapter["sections"]:
                 # A chapter's title is centred; a line set at the text's edge after it is a
@@ -823,6 +841,8 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                 owners.append((line["y"], current))
                 if chapters:
                     chapters[-1]["sections"].append(current["number"])
+                    for opened in chapters[-1].get("parts", []):
+                        opened["from"] = opened["from"] or current["number"]
                 continue
             if current is not None:
                 owners.append((line["y"], current))
@@ -854,6 +874,9 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
         first = " ".join(l["text"] for l in lines[:3])
         parts = HEAD_DASH.split(first, 1)
         head, sep = parts[0], first[len(parts[0]):][:1] if len(parts) > 1 else ""
+        if not sep and (bracket := re.match(r"\[[^\]]{1,80}\]", first)):
+            # A repealed section printed without the dash: "478. [व्यापार चिह्न ।] व्यापार और … निरसित ।"
+            head, sep = bracket[0], " "
         if not sep:
             problems.append(f"धारा {s['number']}: no heading found")
         # A run of repealed sections has no heading of its own: "से 165क तक".
