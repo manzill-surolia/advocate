@@ -412,8 +412,14 @@ def margin_title(text: str) -> str:
     return heading_title(re.sub(r"\s+", " ", re.sub(r"(?<![0-9])[._]+(?![0-9])", " ", text)))
 
 
+def read_as(read: str, number: int) -> bool:
+    """True when OCR may have read `number` as `read`: in the Gazette's type each 1 is kept, read
+    as 4 or lost ("45" for 115, "42" for 112, "406" for 106)."""
+    return bool(read) and re.fullmatch("".join("[14]?" if d == "1" else d for d in str(number)), read) is not None
+
+
 # A BNS sub-heading inside a chapter, centred above the section it starts: "उपहति के विषय में".
-SUBHEADING = re.compile(r"विषयों?\s+में$")
+SUBHEADING = re.compile(r"विषय(?:ों)?\s+में$")
 
 
 def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
@@ -469,10 +475,14 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
             number = None
             if start:
                 n = int(start[1]) if start[1] else None
-                if n != expected and after[(pi, i)] == str(expected + 1):
+                if n != expected and read_as(after[(pi, i)], expected + 1):
                     number = expected  # the next start is expected + 1: this one's number was misread
                     problems.append(f"धारा {expected}: printed number read as \"{start[1]}.\", placed by the next "
                                     f"section (page {page['page']}) — fixed")
+                elif n != expected and read_as(start[1], expected):
+                    number = expected
+                    problems.append(f"धारा {expected}: printed number read as \"{start[1]}.\", a misread 1 "
+                                    f"(page {page['page']}) — fixed")
                 elif n is not None and expected <= n <= expected + 10:
                     # Within a few of the expected number: one missed start must not make every
                     # later section unreachable.
@@ -480,6 +490,14 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
             part = part_title(line) if number is None else None
             if not part and number is None and subheading(pi, i, text):
                 part = text
+                # A heading on two lines (BNS 357: "असहाय व्यक्ति … की संविदा / का भंग के विषय में"): its
+                # first line, set as wide as the body, went to the section before. Take it back when it
+                # sits right above, under a paragraph's space, and ends no sentence.
+                above = lines[i - 1] if i >= 2 else None
+                if (above is not None and current is not None and current["lines"] and current["lines"][-1] is above
+                        and line["y"] - above["y"] < 20 and above["y"] - lines[i - 2]["y"] > 22
+                        and not re.search(r"[।:;,—]\s*$", above["text"])):
+                    part = current["lines"].pop()["text"].strip() + " " + text
                 # Right under the chapter's title, which also ends "… के विषय में" (BNS chapter 4:
                 # "दुष्प्रेरण, आपराधिक षड़यंत्र और प्रयत्न के विषय में", then "दुष्प्रेरण के विषय में").
                 if pending_chapter is not None and not pending_chapter["sections"] and not SUBHEADING.search(pending_chapter["title_hi"]):
