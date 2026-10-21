@@ -15,7 +15,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## In progress
 
-- **Branch:** `claude/cool-bell-ezrjep`, draft PR into the base.
+- **Branch:** `claude/cool-bell-ezrjep`.
+- **PR:** [#6](https://github.com/manzill-surolia/advocate/pull/6) "BNS ↔ IPC pairing from the two texts" (draft).
   - **Checklist always loaded:** CLAUDE.md now imports `docs/STATUS.md` (`@docs/STATUS.md`), so every session starts with the checklist. Every plan ends with a full copy of it, and a "what is pending" question is answered from it.
   - **Pairing:** the user doesn't have BPRD's BNS–IPC table, and bprd.nic.in, mha.gov.in and archive.org are all blocked here. So `scripts/pair_sections.py bns ipc` builds it from the texts → `content/mapping/bns-ipc.csv`.
     - 543 pairs; 9 new BNS sections; 30 IPC entries unpaired (16 repealed inside the IPC, 14 dropped by the BNS).
@@ -67,4 +68,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Four OCR slips, `CLAUDE.md`, this handover file | #3 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | BNS ↔ IPC begins: Act catalogue, grouped switcher; the BNS read, reviewed and on the site; BNSS §216's title; official IPC PDF checked | #4 |
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | The IPC read (numbers placed from the text layer), reviewed and on the site; paragraph fixes in all Acts; per-Act savings line | #5 (merged) |
-| 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | this branch |
+| 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | #6 |
