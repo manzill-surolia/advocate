@@ -9,7 +9,8 @@ Hindi model ("tessdata_best").
 Layouts:
   gazette  Gazette pages: left margin (Act citations such as "2023 का 45") | body | right
            margin (section headings), cropped and read separately so margin text does not
-           get mixed into the body.
+           get mixed into the body. --columns sets where the body starts and ends: the BNSS's
+           (119, 483) by default; the BNS's margin headings reach 123 pt, so it uses 134 508.
   plain    One column (the CrPC): the whole page below the header band.
   full     Schedule tables: the whole page, read line by line.
   form     Schedule forms: as "full", but the dotted blanks ("..........") are found in the
@@ -40,7 +41,7 @@ For every page it writes OUT_DIR/page-NNN.json:
 
 Usage:
   python3 scripts/ocr_pages.py PDF OUT_DIR PAGES [--layout gazette|plain|full|form] [--top PT]
-      [--tessdata-dir DIR] [--model-b DIR]
+      [--columns LEFT RIGHT] [--tessdata-dir DIR] [--model-b DIR]
   PAGES is a list like "1-221" or "5 71 73".
 
 Needs: pdftoppm, pdftotext and pdfinfo (poppler-utils), tesseract with "hin" and "eng".
@@ -58,8 +59,9 @@ from pathlib import Path
 
 BUILD_DIR = Path("build/ocr")
 
-# Gazette column bounds in PDF points (page is 612 x 792): left margin | body | right margin.
-GAZETTE_COLUMNS = {"left": (0, 119), "body": (119, 483), "right": (483, 612)}
+# Gazette column bounds in PDF points (page is 612 x 792): where the body starts and ends, between
+# the left and right margins (the BNSS's; see --columns).
+GAZETTE_COLUMNS = (119, 483)
 # Where the running header ends, by layout (Gazette pages: "भारत का राजपत्र असाधारण"; CrPC:
 # the page number).
 DEFAULT_TOP = {"gazette": 58, "full": 58, "form": 58, "plain": 52}
@@ -547,8 +549,9 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
     log: list[str] = []
     result: dict = {"page": page, "layout": args.layout}
 
+    columns = {"left": (0, args.columns[0]), "body": tuple(args.columns), "right": (args.columns[1], width)}
     if args.layout == "gazette":
-        x0, x1 = GAZETTE_COLUMNS["body"]
+        x0, x1 = columns["body"]
         psm = 4
     else:
         x0, x1 = 0, width
@@ -576,7 +579,7 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
         if args.layout != "gazette":
             result[side] = []
             continue
-        sx0, sx1 = GAZETTE_COLUMNS[side]
+        sx0, sx1 = columns[side]
         side_image = render(args.pdf, page, args.dpi, side, sx0, sx1, top, height)
         side_words = ocr_words(side_image, sx0, top, args.dpi, 4, args.tessdata_dir)
         repair_numbers(args.pdf, page, side_words, layer, args.tessdata_dir, log)
@@ -596,6 +599,8 @@ def main() -> None:
     parser.add_argument("pages", nargs="+", help='e.g. "1-221" or "5 71 73"')
     parser.add_argument("--layout", choices=["gazette", "plain", "full", "form"], default="gazette")
     parser.add_argument("--top", type=float, help="where the running header ends, in points")
+    parser.add_argument("--columns", type=float, nargs=2, default=GAZETTE_COLUMNS, metavar=("LEFT", "RIGHT"),
+                        help="where a Gazette page's body column starts and ends, in points (BNS: 134 508)")
     parser.add_argument("--dpi", type=int, default=400)
     parser.add_argument("--tessdata-dir", help="folder with hin/eng.traineddata (e.g. tessdata_best)")
     parser.add_argument("--model-b", help="folder with the second Hindi model (e.g. /usr/share/tesseract-ocr/5/tessdata)")

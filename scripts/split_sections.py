@@ -41,6 +41,8 @@ ACTS = {
         "last": 531,
         # Gazette page numbers run on from the Hindi Gazette issue: PDF page 1 is page 155.
         "page_offset": 154,
+        # A section's first line is indented past this (points); its other lines start at 128.
+        "start_x": 140,
     },
     "bns": {
         "pages": range(1, 146),
@@ -50,6 +52,9 @@ ACTS = {
         "last": 358,
         # PDF page 1 is Gazette page 9.
         "page_offset": 8,
+        # Set wider than the BNSS (scripts/ocr_pages.py --columns 134 508): lines start at 144,
+        # a section's first line at 168.
+        "start_x": 156,
     },
     "crpc": {
         "pages": range(1, 137),
@@ -423,7 +428,7 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
     # printed number was misread ("45." for 115, "247." for 241, "." for 111) can be placed by
     # the start after it.
     starts = [(pi, i, m[1]) for pi, page in enumerate(pages) for i, line in enumerate(page["body"])
-              if line["x"] > 140 and (m := BNSS_START.match(line["text"].strip()))]
+              if line["x"] > cfg["start_x"] and (m := BNSS_START.match(line["text"].strip()))]
     after = {(pi, i): starts[k + 1][2] if k + 1 < len(starts) else "" for k, (pi, i, _) in enumerate(starts)}
 
     tables = load_tables(act)
@@ -460,7 +465,7 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
                 chapters.append(pending_chapter)
                 current = None
                 continue
-            start = BNSS_START.match(text) if line["x"] > 140 else None
+            start = BNSS_START.match(text) if line["x"] > cfg["start_x"] else None
             number = None
             if start:
                 n = int(start[1]) if start[1] else None
