@@ -1,0 +1,97 @@
+new,old,action,note
+,13,dropped,repealed in the IPC before 2023
+,15,dropped,repealed in the IPC before 2023
+,16,dropped,repealed in the IPC before 2023
+,56,dropped,repealed in the IPC before 2023
+,58,dropped,repealed in the IPC before 2023
+,59,dropped,repealed in the IPC before 2023
+,61,dropped,repealed in the IPC before 2023
+,62,dropped,repealed in the IPC before 2023
+,138A,dropped,repealed in the IPC before 2023
+,161,dropped,repealed in the IPC before 2023
+,216B,dropped,repealed in the IPC before 2023
+,226,dropped,repealed in the IPC before 2023
+,478,dropped,repealed in the IPC before 2023
+,480,dropped,repealed in the IPC before 2023
+,490,dropped,repealed in the IPC before 2023
+,492,dropped,repealed in the IPC before 2023
+1,1,pair,"IPC 1 (name, extent) is BNS 1(1)"
+2,8,pair,IPC definition is a clause of BNS 2
+2,17,pair,IPC definition is a clause of BNS 2
+2,22,pair,IPC definition is a clause of BNS 2
+2,25,pair,IPC definition is a clause of BNS 2
+2,29A,pair,IPC definition is a clause of BNS 2
+2,31,pair,IPC definition is a clause of BNS 2
+2,33,pair,IPC definition is a clause of BNS 2
+2,45,pair,IPC definition is a clause of BNS 2
+2,47,pair,IPC definition is a clause of BNS 2
+335,29A,unpair,29A defines electronic record; BNS 2(39) carries IT Act definitions
+,14,dropped,no BNS definition of servant of Government
+,18,dropped,BNS does not define India
+,50,dropped,BNS does not define section
+,53A,dropped,transportation references: not carried over
+5,54,pair,"commutation: BNS 5 (appropriate government, BNSS 474)"
+5,55,pair,commutation: BNS 5
+48,,new,abetment outside India of an offence in India: new; mirrors BNS 47 (IPC 108A)
+47,236,pair,BNS 47's general rule covers abetting in India a counterfeiting outside India
+167,139,pair,"persons subject to the Army, Navy and Air Force Acts"
+152,124A,ok,sedition replaced by acts endangering sovereignty; wording reworked
+153,124A,unpair,BNS 153 is IPC 125 (war against a friendly foreign State)
+,153AA,dropped,arms in processions: not in the BNS
+191,144,unpair,IPC 144 (armed member of unlawful assembly) is BNS 189(4)
+191,147,pair,punishment for rioting is BNS 191(2)
+115,323,pair,punishment for hurt is BNS 115(2)
+117,325,pair,punishment for grievous hurt is BNS 117(2)
+87,366B,unpair,importation of a girl from abroad is BNS 141
+,497,dropped,"adultery: struck down (Joseph Shine, 2018), not in the BNS"
+,377,dropped,unnatural offences: not in the BNS
+,309,dropped,"attempt to suicide: not an offence in the BNS (BNS 226 is a new, narrower offence)"
+226,,new,attempt to suicide to compel or restrain a public servant: new
+,310,dropped,thug: not in the BNS
+,311,dropped,punishment for being a thug: not in the BNS
+178,230,pair,"counterfeiting coin or stamp, incl. altering a coin (BNS 178 and its explanations)"
+178,232,pair,"counterfeiting coin or stamp, incl. altering a coin (BNS 178 and its explanations)"
+178,246,pair,"counterfeiting coin or stamp, incl. altering a coin (BNS 178 and its explanations)"
+178,247,pair,"counterfeiting coin or stamp, incl. altering a coin (BNS 178 and its explanations)"
+178,248,pair,"counterfeiting coin or stamp, incl. altering a coin (BNS 178 and its explanations)"
+178,249,pair,"counterfeiting coin or stamp, incl. altering a coin (BNS 178 and its explanations)"
+178,255,pair,"counterfeiting coin or stamp, incl. altering a coin (BNS 178 and its explanations)"
+178,231,ok,counterfeiting coin
+179,237,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,238,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,239,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,240,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,241,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,250,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,251,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,254,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,258,pair,"import, export, delivery or use as genuine (BNS 179)"
+179,260,pair,"import, export, delivery or use as genuine (BNS 179)"
+180,242,pair,possession of counterfeit coin or stamp (BNS 180)
+180,243,pair,possession of counterfeit coin or stamp (BNS 180)
+180,252,pair,possession of counterfeit coin or stamp (BNS 180)
+180,253,pair,possession of counterfeit coin or stamp (BNS 180)
+180,259,pair,possession of counterfeit coin or stamp (BNS 180)
+181,233,pair,instruments or material for counterfeiting (BNS 181)
+181,234,pair,instruments or material for counterfeiting (BNS 181)
+181,235,pair,instruments or material for counterfeiting (BNS 181)
+181,256,pair,instruments or material for counterfeiting (BNS 181)
+181,257,pair,instruments or material for counterfeiting (BNS 181)
+,264,dropped,false weights and measures: not in the BNS
+,265,dropped,false weights and measures: not in the BNS
+,266,dropped,false weights and measures: not in the BNS
+,267,dropped,false weights and measures: not in the BNS
+331,455,ok,lurking house-trespass after preparation for hurt: BNS 331(5)
+333,455,unpair,BNS 333 is IPC 452 (plain house-trespass)
+331,456,pair,by night: BNS 331(2)
+331,458,pair,"by night, after preparation for hurt: BNS 331(6)"
+333,458,unpair,BNS 333 is IPC 452
+65,376,ok,"IPC 376(3), rape of a woman under sixteen, is BNS 65(1)"
+141,366B,ok,importation of a girl (now a girl or boy) from abroad
+69,,new,sexual intercourse by deceitful means: new
+95,,new,"hiring, employing or engaging a child to commit an offence: new"
+111,,new,organised crime: new
+112,,new,petty organised crime: new
+113,,new,terrorist act: new
+304,,new,snatching: new
+358,,new,repeal and savings: repeals the IPC

@@ -2,7 +2,7 @@
 // How the text was made, and what the "सत्यापित" / "अभी सत्यापित नहीं" badge on every section means.
 // Each section's badge links to #verification.
 import Shell from '../layouts/Shell.astro';
-import { actList, acts, overviewPath } from '../lib/data';
+import { actList, acts, isPaired, overviewPath } from '../lib/data';
 import { OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
@@ -16,7 +16,7 @@ const status = actList
 
 <Shell
   title={`यह पाठ कैसे बना — ${SITE_NAME}`}
-  description="नई–पुरानी धारा पर भारतीय नागरिक सुरक्षा संहिता, 2023, दंड प्रक्रिया संहिता, 1973 और भारतीय न्याय संहिता, 2023 का हिंदी पाठ कहां से लिया गया, कैसे जांचा गया, 'सत्यापित' का अर्थ, और बदलाव का सार कैसे लिखा गया।"
+  description="नई–पुरानी धारा पर भारतीय नागरिक सुरक्षा संहिता, 2023, दंड प्रक्रिया संहिता, 1973, भारतीय न्याय संहिता, 2023 और भारतीय दंड संहिता, 1860 का हिंदी पाठ कहां से लिया गया, कैसे जांचा गया, 'सत्यापित' का अर्थ, और बदलाव का सार कैसे लिखा गया।"
 >
   <article class="doc about">
     <h1 class="doc-title">यह पाठ कैसे बना</h1>
@@ -41,8 +41,7 @@ const status = actList
           acts.bns && (
             <li>
               <strong>भारतीय न्याय संहिता, 2023</strong>: भारत के राजपत्र (असाधारण) में प्रकाशित हिंदी पाठ,{' '}
-              <a href={OFFICIAL_SOURCES.bns} target="_blank" rel="noopener noreferrer">BPRD</a> से। भारतीय दंड संहिता, 1860 से
-              इसकी धाराओं का मिलान अभी बाकी है।
+              <a href={OFFICIAL_SOURCES.bns} target="_blank" rel="noopener noreferrer">BPRD</a> से।
             </li>
           )
         }
@@ -56,8 +55,18 @@ const status = actList
           )
         }
         <li>
-          <strong>नई और पुरानी धाराओं का मिलान</strong>: BPRD की "Comparison summary BNSS to CrPC" तालिका से। उससे केवल धारा
-          संख्याएं ली गई हैं, कोई अनुवाद नहीं। <a href="#changes">बदलाव का सार</a> इस साइट का अपना लिखा है।
+          <strong>नई और पुरानी धाराओं का मिलान</strong>: भारतीय नागरिक सुरक्षा संहिता और दंड प्रक्रिया संहिता का, BPRD की
+          "Comparison summary BNSS to CrPC" तालिका से। उससे केवल धारा संख्याएं ली गई हैं, कोई अनुवाद नहीं।{' '}
+          {
+            isPaired('bns') && (
+              <>
+                भारतीय न्याय संहिता और भारतीय दंड संहिता का मिलान इस साइट ने दोनों के आधिकारिक हिंदी पाठ की तुलना करके स्वयं
+                किया है: पुरानी धारा का हर अंश नई संहिता के सबसे मिलते-जुलते अंश से मिलाया गया, और जहां मेल कमज़ोर या अधूरा
+                रहा, वहां दोनों धाराएं पढ़कर तय किया गया। इस मिलान को अभी किसी व्यक्ति ने नहीं जांचा है।{' '}
+              </>
+            )
+          }
+          <a href="#changes">बदलाव का सार</a> इस साइट का अपना लिखा है।
         </li>
       </ul>
     </div>

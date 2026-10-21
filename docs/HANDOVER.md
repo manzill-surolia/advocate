@@ -4,35 +4,33 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-21)
 
-- **Live:** BNSS 2023, CrPC 1973 and BNS 2023 in Hindi (PRs #1–#4). The Act switcher groups the Acts into "नया" and "पुराना".
+- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi (PRs #1–#5, all merged). The Act switcher groups the Acts into "नया" and "पुराना".
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
 - **Chosen item:** IPC 1860 → BNS 2023, in steps:
   1. ✅ Any number of Acts; the grouped switcher (PR #4).
   2. ✅ The BNS text and pages (PR #4).
-  3. ✅ The IPC text and pages (PR #5, below).
-  4. ⬜ The BNS ↔ IPC pairing from BPRD's table, then the change lines.
+  3. ✅ The IPC text and pages (PR #5).
+  4. 🔄 The BNS ↔ IPC pairing, built from the two texts (this branch, below).
+  5. ⬜ The BNS change lines.
 
 ## In progress
 
-- **Branch:** `claude/eager-goodall-2mp05p`.
-- **PR:** [#5](https://github.com/manzill-surolia/advocate/pull/5) "The IPC on the site" (draft).
-  - **IPC:** 570 sections (161–165क repealed as one entry), 26 chapters, 19 sub-headings, 392 footnotes. All 104 doubtful words decided; the titles and the section list checked against the PDF.
-  - **OCR:** `ocr_pages.py --marker-max 6.5 --erase-markers --place-digits` for the IPC; `footnote_top` counts ZWJ-joined words.
-  - **Splitter fixes that reach the live Acts:**
-    - "दृष्टांत" headings and asterisk rows stand alone;
-    - mid-sentence paragraph splits are mended;
-    - the word fixes run again after halant cleanup.
-    - The changes, each checked: BNS §§2, 27, 30, 58, 59, 101, 208, 210, 212, 238, 251, 335; BNSS §§110, 334; CrPC §§218, 344, 437.
-  - **Card:** each old Act has its own savings line (`savings_hi` in `src/lib/data.ts`); the IPC's gives BNS §358.
-  - ✅ Build: 2117 pages (the base's 1546, plus 570 IPC sections and `/ipc/`). Every other page that differs is explained: the switcher, `/about/`, `/404/`, the sitemap, and the 17 sections above.
-  - ✅ Browser: `/ipc/`, `/ipc/300/`, `/ipc/161/`, light, dark, 390 px; no errors, no sideways scroll.
+- **Branch:** `claude/cool-bell-ezrjep`, draft PR into the base.
+  - **Checklist always loaded:** CLAUDE.md now imports `docs/STATUS.md` (`@docs/STATUS.md`), so every session starts with the checklist. Every plan ends with a full copy of it, and a "what is pending" question is answered from it.
+  - **Pairing:** the user doesn't have BPRD's BNS–IPC table, and bprd.nic.in, mha.gov.in and archive.org are all blocked here. So `scripts/pair_sections.py bns ipc` builds it from the texts → `content/mapping/bns-ipc.csv`.
+    - 543 pairs; 9 new BNS sections; 30 IPC entries unpaired (16 repealed inside the IPC, 14 dropped by the BNS).
+    - 96 hand decisions with reasons in `extracted/mapping/bns-ipc-decisions.csv`; "open flags: none". Method and results: TEXT-PIPELINE.md, "Section pairing from the texts".
+  - **BNS §2:** "(42) “सरकार"" → (12), and the straight quotes of clauses (20) and (32) → ”, through `extracted/bns/decisions.csv` (checked in the PDF, page 4 and 7).
+  - **`/about/`:** says how each pairing was made; the BNS–IPC one is not yet checked by a person.
+  - ✅ Build: 2117 pages, as before. Against a base build, only `/about/`, the 358 BNS and the 570 IPC section pages and the two Act home pages differ (the counterpart cards).
+  - ✅ Browser: `/bns/103/`, `/ipc/302/`, `/bns/303/` (IPC 378 + 379), `/bns/2/`, `/ipc/377/` (dropped), `/bns/111/` (new), `/bns/178/`, `/about/`; light, dark, 390 px; no errors, no sideways scroll.
   - ⬜ Merge (the user's call).
 
 ## Next
 
-1. **Pairing.** Ask the user to upload BPRD's "COMPARISON SUMMARY BNS to IPC" (https://bprd.nic.in/uploads/pdf/COMPARISON%20SUMMARY%20BNS%20to%20IPC%20.pdf) to `source/mapping/`. Then `scripts/parse_mapping.py` for it → `content/mapping/bns-ipc.csv`; the site picks the file up by its name. Check every number in it against both texts, as for the BNSS (the IPC has 63 lettered sections).
-2. **Change lines** for the BNS in `content/mapping/changes.csv`, written by comparing the two texts (CLAUDE.md's rules).
-3. **CrPC "कया"** (§§173, 330, 465): still to check against the PDF.
+1. **Change lines for the BNS** in `content/mapping/changes.csv` (`bns,<n>,…`), written by comparing each BNS section with its IPC pairs (CLAUDE.md's rules). Also a line for each IPC section the BNS dropped (`ipc,<n>,…`), saying why: for the 16 repealed long ago, that they were repealed before 2023. `extracted/mapping/bns-ipc-report.tsv` lists the pairs with their scores, the place to start.
+2. **CrPC "कया"** (§§173, 330, 465): still to check against the PDF.
+3. **Evidence Act 1872 → BSA 2023:** OCR both (as for the BNS and IPC), then `pair_sections.py bsa iea`.
 
 ## Gotchas
 
@@ -53,7 +51,12 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Words both readings get wrong aren't flagged.** For a new Act, list the title words found in no Act's text and check those in the PDF (eight IPC slips were found this way). Spot-check the long sections too: §300's "गाली"/"आदेश" are real words, and turned out to be printed so.
 - **A missing section isn't reported** when the Act has no list to check against. Check the numbers: every base number present, lettered runs without gaps (§489ङ was found joined to §489घ).
 - **The splitter changes all Acts.** After any change to `paragraphs()` or `clean()`, rerun steps 3–5 for all four Acts and read every changed paragraph of the live ones before committing.
-- **Blocked hosts:** indiacode.nic.in, legislative.gov.in, bprd.nic.in and bprd.mha.gov.in are blocked by this environment's network policy. The user uploads those files.
+- **Blocked hosts:** indiacode.nic.in, legislative.gov.in, bprd.nic.in, bprd.mha.gov.in, mha.gov.in and web.archive.org are blocked by this environment's network policy. The user uploads those files when they have them.
+- **Pairing from the texts:**
+  - Short sections are the weak spot: one-clause definitions and punishment clauses are mostly boilerplate. Read the "DROPPED?" rows first.
+  - A section the BNS rewrote into a merged one (coins, stamps, the "by night" house-breaking sections) has no words in common, so find it by topic: grep the BNS for the key word.
+  - A pair proposed from one side only (share 0.00 on the other) is usually a merge, but check it: IPC 497 → BNS 84 and 366B → 87 were wrong.
+- **`pair_sections.py` isn't part of steps 3–5,** but its scores read the text. Rerun it after a text change; it must still print "open flags: none".
 
 ## Session log
 
@@ -63,4 +66,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Right rail, change lines, assistant placeholder, rails 1.5× | #2 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Four OCR slips, `CLAUDE.md`, this handover file | #3 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | BNS ↔ IPC begins: Act catalogue, grouped switcher; the BNS read, reviewed and on the site; BNSS §216's title; official IPC PDF checked | #4 |
-| 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | The IPC read (numbers placed from the text layer), reviewed and on the site; paragraph fixes in all Acts; per-Act savings line | #5 |
+| 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | The IPC read (numbers placed from the text layer), reviewed and on the site; paragraph fixes in all Acts; per-Act savings line | #5 (merged) |
+| 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | this branch |
