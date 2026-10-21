@@ -200,7 +200,9 @@ WORD_FIXES = {"प्रारभिक": "प्रारंभिक", "सं
               "जाचों": "जांचों", "मामल्रों": "मामलों", "नयूसेंस": "न्यूसेंस", "अधनीस्थ": "अधीनस्थ",
               "मजिस्ट्रैट": "मजिस्ट्रेट",
               # BNS headings: chapter 19 ("आपराधिक अभित्रास, …"), chapter 6's part ("… बलात् श्रम के विषय में").
-              "अभितन्रास": "अभित्रास", "मिध्या": "मिथ्या", "बल्नात्": "बलात्",
+              "अभितन्रास": "अभित्रास", "बल्नात्": "बलात्", "मिध्या": "मिथ्या",
+              # IPC titles: हृ read as ह्म or ह्व, न inserted, स्र read as ख्र.
+              "अभिनत्रास": "अभित्रास", "उपहतति": "उपहति", "ख्रोत": "स्रोत", "हृत्या": "हत्या", "अपह्वत": "अपहृत", "अपह्ृत": "अपहृत", "व्यपह्मत": "व्यपहृत",
               # IPC chapter titles, whose markers are set in the title's larger type and so are read:
               # chapter 7 ("सेना ²[नौसेना और वायुसेना]"), chapter 18 ("संपत्ति ¹*** चिह्नों").
               "सेना 2 “नौसेना": "सेना [नौसेना", "संपत्ति 1 चिह्नों संबंधी": "संपत्ति *** चिह्नों संबंधी"}
@@ -582,8 +584,8 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
 # --- CrPC -------------------------------------------------------------------------
 
 # "154. शीर्षक—(1) …", "[41क. …" for an inserted section (the dot is sometimes lost in OCR).
-# "ड" is how the OCR reads the letter ङ in "105ङ".
-CRPC_START = re.compile(r"^\W{0,3}\[?\s*(\d{1,3}[क-ठड]{0,2})\s*[.,]*\s+(\S.*)$")
+# "ड" is how the OCR reads the letter ङ in "105ङ", or "ड:" (IPC "489ङ.").
+CRPC_START = re.compile(r"^\W{0,3}\[?\s*(\d{1,3}[क-ठड]{0,2})\s*[.,:]*\s+(\S.*)$")
 LAYER_MARKER = re.compile(r"\((?:[ivxl]+|[0-9]{1,2}[क-ह]?|[क-ह]{1,2})\)")
 # A bracketed token in an OCR line that may be a marker: "(1)", "(क)", "(ii)", and the misread
 # ones "()", "(!)", "(])", "(ए)".
