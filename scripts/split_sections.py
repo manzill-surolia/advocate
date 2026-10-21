@@ -179,6 +179,11 @@ NOTE_2018 = ("यह पाठ लगभग 2016 के संस्करण �
              "परिवर्तन किया हो सकता है; 30 जून 2024 को प्रभावी पाठ के लिए अद्यतन आधिकारिक संस्करण देखें।")
 NOTE_2019 = ("यह पाठ 2019 से पहले का है, जब यह संहिता जम्मू-कश्मीर पर लागू नहीं थी; जम्मू-कश्मीर पुनर्गठन "
              "अधिनियम, 2019 के बाद इसका विस्तार बदल गया।")
+# The PDF prints the original section 41(2) again after section 41D (page 14): Act 5 of 2009 replaced
+# it, and the new (2) is printed in section 41. The text stays as printed, with this caution.
+NOTE_41D = ("इस धारा के अंत में छपी उपधारा (2) वास्तव में धारा 41 की पुरानी उपधारा (2) है, जिसे दंड प्रक्रिया "
+            "संहिता (संशोधन) अधिनियम, 2008 (2009 का 5) ने बदल दिया था; नई उपधारा (2) धारा 41 में है। स्रोत PDF "
+            "में यह यहीं छपी है, इसलिए यहां वैसे ही दिखाई गई है।")
 
 
 def clean(text: str) -> str:
@@ -794,6 +799,8 @@ def main() -> None:
         if act == "crpc":
             if s["number"] == "1":
                 note = NOTE_2019
+            elif s["number"] == "41D":
+                note = NOTE_41D
             elif s["number"] in AMENDED_2018 or any(re.search(r"\b376", t) for t in text_hi):
                 note = NOTE_2018
         record = {

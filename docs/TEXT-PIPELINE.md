@@ -51,6 +51,8 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 **Review by eye (`scripts/review_sheets.py`)**
 - `make` crops each doubtful line from the PDF, next to both readings, 15 to an image.
 - Each one was looked at and decided (`decide`). Decisions are kept in `extracted/<act>/decisions.csv`, with the correct word as printed.
+- A decision also corrects a section's title. A title slip found later is added the same way, with the whole phrase as the word, so it can only match the title: BNSS 530 ("इलैक्ट्रानिक" printed at the foot of the page before), 146 and 155.
+- A decision that inserts a word (BNSS 530) would insert it again if `apply` ran twice on the same files. That is why steps 3–5 always run together: step 3 writes the files afresh.
 
 **Forms (`scripts/split_forms.py`, `scripts/pair_forms.py`)**
 - A form starts at its centred heading "प्ररूप सं० N". A misread number is given by the sequence, and every repair is reported.
