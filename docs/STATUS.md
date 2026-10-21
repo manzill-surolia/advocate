@@ -10,7 +10,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 
 | Old law | New law | On the site |
 |---|---|---|
-| भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | 🔄 Both on the site; pairing next |
+| भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | 🔄 Both on the site and paired; change lines next |
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ⬜ |
 | सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ⬜ |
@@ -49,13 +49,18 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
   - **IPC:** `Indian Laws/भारतीय दंड संहिता, 1860.pdf`, uploaded 2026-10-21. It is the Legislative Department's official Hindi text (100 pages, August 2023): §§1–511 with the amendment footnotes, up to the 2018 and 2019 Acts.
   - The IPC PDF uploaded first was a Rajasthan Police Academy training compilation, which abridges the sections (§300 keeps 2 of its 4 illustrations). It has been replaced, and nothing was taken from it.
 - ✅ BNS text: no text layer, so OCR as for the BNSS (`--layout gazette --columns 134 508`: its margins are set wider). 358 sections, 20 chapters and 25 chapter sub-headings; doubtful words checked against the PDF (256 decisions); all 358 titles checked by eye (27 corrected). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
-- ✅ BNS on the site (`/bns/`), in the switcher under "नया". Its counterpart card says "आईपीसी से मिलान जल्द" until the pairing exists.
+- ✅ BNS on the site (`/bns/`), in the switcher under "नया".
 - ✅ BNS illustrations (PR #5): a "दृष्टांत" was glued to the end of the clause before it (§2(ग), §§101, 208, 212, 335), and several were split mid-sentence (§§27, 58, 59, 210, 238). §251's "अपवाद" is now its own paragraph.
 - ✅ IPC text (PR #5): `source/ipc/ipc-1860-hindi.pdf`, read with OCR. Numbers come from the PDF's text layer, placed by position; footnote markers are erased before reading. 570 sections (§§1–511 and 63 lettered; 161–165क repealed as one entry), 26 chapters, 19 sub-headings, 392 amendment footnotes. Doubtful words checked against the PDF (181 decisions), and every title word found in no Act's text. See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
-- ✅ IPC on the site (`/ipc/`), in the switcher under "पुराना". Its card says "बीएनएस से मिलान जल्द", and gives BNS §358: offences committed before 1 July 2024 are still punished, investigated and tried under the IPC.
+- ✅ IPC on the site (`/ipc/`), in the switcher under "पुराना". Its card gives BNS §358: offences committed before 1 July 2024 are still punished, investigated and tried under the IPC.
+- ✅ BNS §2's "(42) “सरकार"" is (12), and two straight quotes are ” (checked against the PDF; found while pairing).
 - ⬜ Proofreading: BNS 0 of 358, IPC 0 of 570 checked by a person.
-- ⬜ Section pairing: BPRD's [COMPARISON SUMMARY BNS to IPC](https://bprd.nic.in/uploads/pdf/COMPARISON%20SUMMARY%20BNS%20to%20IPC%20.pdf) (to be uploaded to `source/mapping/`; this environment can't reach bprd.nic.in), then `content/mapping/bns-ipc.csv`.
-- ⬜ Change lines for the BNS (`changes.csv`), after the pairing.
+- 🔄 Section pairing, built by comparing the two official Hindi texts (BPRD's table isn't available: the user doesn't have it, and bprd.nic.in is blocked here). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md), "Section pairing from the texts".
+  - `scripts/pair_sections.py bns ipc` → `content/mapping/bns-ipc.csv`; hand decisions in `extracted/mapping/bns-ipc-decisions.csv` (96, each with its reason).
+  - 543 pairs. All 358 BNS sections are listed, 9 of them new (48, 69, 95, 111, 112, 113, 226, 304, 358). 540 of 570 IPC entries are paired: 16 of the other 30 were repealed inside the IPC long before, and 14 the BNS doesn't keep (14, 18, 50, 53A, 153AA, 264–267, 309, 310, 311, 377, 497).
+  - Every weak or missing match was settled by reading both texts, and the result was cross-checked against a list of about 480 well-known pairs.
+- ⬜ The pairing checked by a person.
+- ⬜ Change lines for the BNS (`changes.csv`), including why each dropped IPC section went (next PR).
 - ⬜ Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.
 
 ## Indian Evidence Act 1872 → BSA 2023
@@ -64,7 +69,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 - ⬜ 1872 text: damaged text layer like the CrPC PDF, so OCR.
 - ⬜ BSA text: no text layer, so OCR.
 - ⬜ Sections, site pages, proofreading.
-- ⬜ Pairing: BPRD's "BSA to IEA" table, or build it from the two texts.
+- ⬜ Pairing: `scripts/pair_sections.py bsa iea` once both texts exist (BPRD's "BSA to IEA" table as a checklist, if it can be had).
 
 ## CPC 1908: unchanged
 
@@ -87,6 +92,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 ## Site-wide
 
 - ✅ Session handover: [CLAUDE.md](../CLAUDE.md), loaded at the start of every session, and [HANDOVER.md](HANDOVER.md), the live state.
+- 🔄 This checklist is in every session's context: CLAUDE.md imports it (`@docs/STATUS.md`), and every plan ends with a full copy of it.
 - ⬜ AI assistant backend:
   - Claude API behind a Cloudflare Worker, key kept server-side;
   - answers that link to sections (the panel already renders links);

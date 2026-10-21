@@ -83,7 +83,7 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 | Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings |
 | Words flagged by the two readings | 770 | 874 | 573 | 810 |
 | Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) |
-| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) | 256 decisions (139 corrections), 27 of them titles | 181 decisions (100 corrections) |
+| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) | 259 decisions (142 corrections), 27 of them titles | 181 decisions (100 corrections) |
 | Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted |
 | Section numbers repaired | 11 | 6 | 14 | — (the layer has them) |
 | Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — |
@@ -95,6 +95,7 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 - **A "1" is read as "4" or lost** in this type ("42." for 112, "406." for 106). A section start is placed when its number, or the next start's, is the expected one read that way.
 - **Look-alike items need their own crop.** A "मिलता-जुलता" row has no position, so `review_sheets.py make` crops the first line with the word *or the suggestion*, which can be another line. Four calls made from such crops were wrong and were redone.
 - **Slips both readings share** are fixed in `clean()`: "दुष्प्ररेण" for दुष्प्रेरण (100 places, 28 of them flagged).
+- **Found while pairing:** in §2, "(42) “सरकार"" for (12) “सरकार”, and a straight quote for ” in clauses (20) and (32). Checked against the PDF and corrected through `decisions.csv`.
 
 **The IPC** (read in October 2026):
 - **Its section list was checked:** every number 1–511 is there (162–165 inside the 161–165क entry), lettered sections run without gaps, and the 63 lettered ones match the Code's list. That is how §489ङ was found: OCR read its "ङ." as "ड:.", and it had been joined to §489घ.
@@ -120,6 +121,25 @@ Every BNSS section number cited in the mapping exists in the text. Every CrPC se
 | Words left for review | 0 | 0 |
 
 The section numbers in the First Schedule's first column rise without a break in both Acts. Every word of the First Schedule that appears nowhere in either Act's sections was also looked at in the PDF. This catches the misreadings that both models made the same way, which the two readings cannot flag. A sample of the entries decided by width was checked against the PDF (12 of 12 right).
+
+## Section pairing from the texts (BNS ↔ IPC)
+
+No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, and bprd.nic.in is blocked here), so the pairing is built from the two official Hindi texts: `python3 scripts/pair_sections.py bns ipc` (about 20 s) → `content/mapping/bns-ipc.csv`. The same script can pair the BSA with the Evidence Act once both texts exist.
+
+- **How.** Every paragraph of either Act (a title counts as one) is matched to the most alike paragraph of the other: TF-IDF over words and word pairs, with the IDF squared so the words that name an offence outweigh the shared punishment clause, plus 0.3 × the likeness of the two whole sections to break ties. Spellings are evened out first (दण्ड/दंड), and verb endings cut, because the BNS rewrote the IPC's "करेगा" as "करता है". Two sections pair when 30% of either one's words land in the other: this finds merges (IPC 378 + 379 → BNS 303), splits and the definitions gathered into BNS 2.
+- **Review.** `extracted/mapping/bns-ipc-report.tsv` flags every weak or close match, every BNS section with no IPC match and every IPC section with no BNS match. Each was settled by reading both texts, in `extracted/mapping/bns-ipc-decisions.csv` (96 decisions, each with its reason). The script applies them last, so it always reproduces the CSV. It reports "open flags: none" when nothing is left.
+- **Cross-check.** The result was also compared with a list of about 480 well-known pairs written down before the comparison (from general knowledge, not a source). Every difference was read in both texts. In 34 the list was wrong or incomplete (an off-by-one after IPC 174A and 216A; 368 → 142; 401 → 313; 463 → 336; 470 → 340), and in the rest the script had missed a short section, now added by hand.
+- **Result.** 543 pairs.
+  - All 358 BNS sections are listed; 9 have no IPC counterpart: 48, 69, 95, 111, 112, 113, 226, 304, 358.
+  - 540 of the 570 IPC entries are paired. Of the other 30:
+    - 16 were repealed inside the IPC long before (13, 15, 16, 56, 58, 59, 61, 62, 138A, 161–165क, 216B, 226, 478, 480, 490, 492);
+    - 14 the BNS doesn't keep: 14, 18, 50, 53A, 153AA, 264–267, 309, 310, 311, 377, 497.
+- **What the script missed, and why** (all settled by hand):
+  - one-clause definitions (IPC 8, 17, 22 … → BNS 2);
+  - short punishment sections (323 → 115, 325 → 117, 147 → 191);
+  - the coin and stamp sections, which the BNS rewrote into four sections covering coin, stamp, currency and bank notes together (IPC 230–260 → BNS 178–181);
+  - the IPC's "by night" house-breaking sections, folded into BNS 331's after-sunset clauses (455, 456, 458).
+- **Nobody has checked the pairing yet.** `/about/` says so.
 
 ## Not done yet
 
