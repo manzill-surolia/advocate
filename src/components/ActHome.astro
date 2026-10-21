@@ -3,22 +3,23 @@
 // chapter as a group of section cards. Used by the landing page (BNSS) and /<act>/.
 import Shell from '../layouts/Shell.astro';
 import {
-  acts,
+  actOf,
   counterparts,
   formCounterparts,
   formLabel,
   formOf,
   formPath,
+  isPaired,
   labelOf,
   listedCount,
-  otherAct,
   overviewPath,
+  pairOf,
   readingOrder,
   schedulePath,
   sectionPath,
   type ActId,
 } from '../lib/data';
-import { OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
+import { LANDING_ACT, OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 import ActStats from './ActStats.astro';
 import ActSwitcher from './ActSwitcher.astro';
@@ -29,18 +30,24 @@ interface Props {
 }
 
 const { act: actId } = Astro.props;
-const act = acts[actId];
-const other = acts[otherAct(actId)];
+const act = actOf(actId);
+const other = pairOf(actId);
+const paired = isPaired(actId);
 const first = readingOrder(actId)[0];
 const total = listedCount(act);
-const landing = actId === 'bnss';
+const landing = actId === LANDING_ACT;
 // The First Schedule's entries in each part (a one-cell row is a chapter heading, not an entry).
-const partRows = act.schedule.parts.map((part) =>
-  act.schedule.pages.flatMap((page) => page.tables).filter((t) => t.caption === part).reduce((n, t) => n + t.rows.filter((r) => r.length > 1).length, 0),
+const schedule = act.schedule;
+const partRows = (schedule?.parts ?? []).map((part) =>
+  schedule!.pages.flatMap((page) => page.tables).filter((t) => t.caption === part).reduce((n, t) => n + t.rows.filter((r) => r.length > 1).length, 0),
 );
 const scheduleRows = partRows.reduce((a, b) => a + b, 0);
 const siteLede = 'भारतीय नागरिक सुरक्षा संहिता, 2023 की हर धारा का आधिकारिक हिंदी पाठ, दंड प्रक्रिया संहिता, 1973 की समकक्ष धारा के लिंक और बदलाव के सार के साथ।';
-const lede = landing ? siteLede : `${act.name_hi} की हर धारा का हिंदी पाठ, ${other.name_hi} की समकक्ष धारा के साथ।`;
+const lede = landing
+  ? siteLede
+  : paired
+    ? `${act.name_hi} की हर धारा का हिंदी पाठ, ${other.name_hi} की समकक्ष धारा के साथ।`
+    : `${act.name_hi} की हर धारा का आधिकारिक हिंदी पाठ। ${other.name_hi} से इसकी धाराओं का मिलान जल्द।`;
 // The landing page names the site in search results.
 const website = {
   '@type': 'WebSite',
@@ -91,7 +98,7 @@ const website = {
                 <a class="card" href={href(sectionPath(actId, number))}>
                   <span class="card-serial">धारा {labelOf(actId, number)}</span>
                   <span class="card-title">{section.title_hi}</span>
-                  <span class="card-meta">{meta || (actId === 'bnss' ? 'नई धारा' : '—')}</span>
+                  <span class="card-meta">{meta || (!paired ? '' : act.era === 'new' ? 'नई धारा' : '—')}</span>
                 </a>
               ) : (
                 <span class="card is-missing">
@@ -105,44 +112,48 @@ const website = {
         </section>
       ))
     }
-    <section class="group" id="schedule-1">
-      <h2 class="group-title">
-        प्रथम अनुसूची — {act.schedule.subtitle_hi}
-        <span class="group-count">{scheduleRows}</span>
-      </h2>
-      <div class="card-grid">
-        {
-          act.schedule.parts.map((part, i) => (
-            <a class="card" href={`${href(schedulePath(actId))}#part-${i + 1}`}>
-              <span class="card-serial">भाग {i + 1}</span>
-              <span class="card-title">{part.replace(/^\S+?[—.]\s*/, '')}</span>
-              <span class="card-meta">{partRows[i]} प्रविष्टियां</span>
-            </a>
-          ))
-        }
-      </div>
-    </section>
-    <section class="group" id="schedule-2">
-      <h2 class="group-title">
-        द्वितीय अनुसूची — प्ररूप
-        <span class="group-count">{act.forms.length}</span>
-      </h2>
-      <div class="card-grid">
-        {
-          act.forms.map((form) => {
-            const matches = formCounterparts(actId, form.number).map((m) => formOf(other.id, m)).filter((f) => f !== undefined);
-            const meta = matches.length ? `${other.short_hi} प्ररूप ${matches.map(formLabel).join(', ')}` : actId === 'bnss' ? 'नया प्ररूप' : '—';
-            return (
-              <a class="card" href={href(formPath(actId, form.number))}>
-                <span class="card-serial">प्ररूप {formLabel(form)}</span>
-                <span class="card-title">{form.title_hi}</span>
-                <span class="card-meta">{meta}</span>
+    {
+      schedule && (
+        <section class="group" id="schedule-1">
+          <h2 class="group-title">
+            प्रथम अनुसूची — {schedule.subtitle_hi}
+            <span class="group-count">{scheduleRows}</span>
+          </h2>
+          <div class="card-grid">
+            {schedule.parts.map((part, i) => (
+              <a class="card" href={`${href(schedulePath(actId))}#part-${i + 1}`}>
+                <span class="card-serial">भाग {i + 1}</span>
+                <span class="card-title">{part.replace(/^\S+?[—.]\s*/, '')}</span>
+                <span class="card-meta">{partRows[i]} प्रविष्टियां</span>
               </a>
-            );
-          })
-        }
-      </div>
-    </section>
+            ))}
+          </div>
+        </section>
+      )
+    }
+    {
+      act.forms.length > 0 && (
+        <section class="group" id="schedule-2">
+          <h2 class="group-title">
+            द्वितीय अनुसूची — प्ररूप
+            <span class="group-count">{act.forms.length}</span>
+          </h2>
+          <div class="card-grid">
+            {act.forms.map((form) => {
+              const matches = formCounterparts(actId, form.number).map((m) => formOf(other.id, m)).filter((f) => f !== undefined);
+              const meta = matches.length ? `${other.short_hi} प्ररूप ${matches.map(formLabel).join(', ')}` : act.era === 'new' ? 'नया प्ररूप' : '—';
+              return (
+                <a class="card" href={href(formPath(actId, form.number))}>
+                  <span class="card-serial">प्ररूप {formLabel(form)}</span>
+                  <span class="card-title">{form.title_hi}</span>
+                  <span class="card-meta">{meta}</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )
+    }
     <p class="hint disclaimer">
       यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
     </p>

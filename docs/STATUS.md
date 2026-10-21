@@ -38,11 +38,16 @@ The official PDFs are in `Indian Laws/`. The five that are also in `source/` are
 
 ## IPC 1860 → BNS 2023
 
-- ✅ Both PDFs uploaded. IPC is only in `Indian Laws/` so far; BNS is also in `source/bns/`.
-- ⬜ IPC text: legacy Kruti Dev font (`fo"k;` = विषय). Convert to Unicode with a font converter rather than OCR, then check.
-- ⬜ BNS text: no text layer, so OCR (as for BNSS).
+- ✅ Both PDFs uploaded.
+  - **BNS:** `source/bns/H2023-45.pdf`, the Gazette text (145 pages, Gazette pp. 9–153), same layout as the BNSS.
+  - **IPC:** `Indian Laws/भारतीय दंड संहिता, 1860.pdf`, uploaded 2026-10-21. It is the Legislative Department's official Hindi text (100 pages, August 2023): §§1–511 with the amendment footnotes, up to the 2018 and 2019 Acts.
+  - The IPC PDF uploaded first was a Rajasthan Police Academy training compilation, which abridges the sections (§300 keeps 2 of its 4 illustrations). It has been replaced, and nothing was taken from it.
+- 🔄 BNS text: no text layer, so OCR as for the BNSS (`--layout gazette`). Pages read; splitting and review next.
+- ⬜ IPC text: the text layer is damaged like the CrPC PDF's (ह, ध, न and ख all come out as "ि"; the reph as "त"), so OCR, with numbers, clause markers and footnote markers from the layer (`--layout plain --digits-from-layer`, `split_crpc`).
 - ⬜ Sections, chapters, site pages, proofreading.
-- ⬜ Section pairing: BPRD's "BNS to IPC" comparison table (not uploaded yet), or build it from the two texts.
+- ⬜ Section pairing: BPRD's [COMPARISON SUMMARY BNS to IPC](https://bprd.nic.in/uploads/pdf/COMPARISON%20SUMMARY%20BNS%20to%20IPC%20.pdf) (to be uploaded to `source/mapping/`; this environment can't reach bprd.nic.in), then `content/mapping/bns-ipc.csv`.
+- ⬜ Change lines for the BNS (`changes.csv`), after the pairing.
+- ⬜ Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.
 
 ## Indian Evidence Act 1872 → BSA 2023
 
@@ -80,4 +85,9 @@ The official PDFs are in `Indian Laws/`. The five that are also in `source/` are
   - "not legal advice" notice;
   - privacy (DPDP Act, 2023);
   - then in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click.
-- ⬜ `src/lib/data.ts` assumes exactly two Acts (`ActId = 'bnss' | 'crpc'`). It has to handle N Acts before BNS/IPC can go on the site.
+- ✅ Any number of Acts (`src/lib/data.ts`):
+  - a catalogue of six (BNSS, BNS, BSA; CrPC, IPC, Evidence Act), each with its pair;
+  - an Act is on the site once `content/<id>/chapters.json` exists;
+  - pairs are read from `content/mapping/<new>-<old>.csv`; an Act without one shows "… से मिलान जल्द";
+  - Schedules and forms only where an Act has them.
+- ✅ Act switcher in two groups, "नया" and "पुराना". Acts not on the site yet are greyed, with "जल्द".

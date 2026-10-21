@@ -3,17 +3,18 @@
 import ChapterNav from '../../components/ChapterNav.astro';
 import SectionMeta from '../../components/SectionMeta.astro';
 import Shell from '../../layouts/Shell.astro';
-import { actList, acts, otherAct, overviewPath, schedulePath, type ActId, type LawTable } from '../../lib/data';
+import { actList, actOf, overviewPath, schedulePath, type ActId, type LawTable } from '../../lib/data';
 import { SITE_NAME } from '../../lib/site.mjs';
 import { href } from '../../lib/url';
 
+// Only the Acts with a First Schedule: the BNSS and the CrPC, each paired with the other.
 export function getStaticPaths() {
-  return actList.map((act) => ({ params: { act: act.id } }));
+  return actList.filter((act) => act.schedule).map((act) => ({ params: { act: act.id } }));
 }
 
-const act = acts[Astro.params.act as ActId];
-const other = acts[otherAct(act.id)];
-const { schedule } = act;
+const act = actOf(Astro.params.act as ActId);
+const other = actOf(act.pair);
+const schedule = act.schedule!;
 const pages = schedule.pages;
 const notes = pages[0]?.text_hi ?? [];
 // One table per part, its rows from every page, each page's first row marked with its PDF page.
@@ -133,9 +134,9 @@ const title = `${schedule.title_hi} — ${schedule.subtitle_hi}`;
         <div class="stat"><span class="label">PDF पृष्ठ</span><span class="value">{pages.length}</span></div>
       </div>
       <p class="ai-note">
-        हर पंक्ति {act.id === 'bnss' ? 'भारतीय न्याय संहिता, 2023' : 'भारतीय दंड संहिता, 1860'} की एक धारा की है। स्तंभ 4–6 बताते हैं कि अपराध संज्ञेय है या नहीं, जमानतीय है या नहीं, और किस न्यायालय द्वारा विचारणीय है।
+        हर पंक्ति {act.era === 'new' ? 'भारतीय न्याय संहिता, 2023' : 'भारतीय दंड संहिता, 1860'} की एक धारा की है। स्तंभ 4–6 बताते हैं कि अपराध संज्ञेय है या नहीं, जमानतीय है या नहीं, और किस न्यायालय द्वारा विचारणीय है।
       </p>
-      <a class="ai-btn block" href={href(schedulePath(other.id))}>{other.name_hi} की {other.schedule.title_hi} <span aria-hidden="true">→</span></a>
+      <a class="ai-btn block" href={href(schedulePath(other.id))}>{other.name_hi} की {other.schedule!.title_hi} <span aria-hidden="true">→</span></a>
       <a class="ai-btn block" href={`${href(overviewPath(act.id))}#schedule-2`}>द्वितीय अनुसूची — प्ररूप <span aria-hidden="true">→</span></a>
     </section>
   </div>
