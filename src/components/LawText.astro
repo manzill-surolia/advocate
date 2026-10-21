@@ -9,10 +9,11 @@ const { section } = Astro.props;
 
 // Indent clauses "(क)", sub-clauses "(i)", and provisos/explanations so the
 // structure of the Act stays readable.
+// An amendment bracket can come first: "[(ख) …" (CrPC).
 function paragraphClass(text: string): string | undefined {
-  if (/^\([ivx]+\)/.test(text)) return 'subclause';
-  if (/^\([ऀ-ॿ]+\)/.test(text)) return 'clause';
-  if (/^(परंतुक|परन्तु|परंतु|स्पष्टीकरण|दृष्टांत|उदाहरण)/.test(text)) return 'proviso';
+  if (/^\[?\([ivx]+\)/.test(text)) return 'subclause';
+  if (/^\[?\([ऀ-ॿ]+\)/.test(text)) return 'clause';
+  if (/^\[?(परंतुक|परन्तु|परंतु|स्पष्टीकरण|दृष्टांत|उदाहरण)/.test(text)) return 'proviso';
   return undefined;
 }
 

@@ -6,6 +6,8 @@ import crpcSchedule1 from '../../content/crpc/schedule-1.json';
 import crpcSchedule2 from '../../content/crpc/schedule-2.json';
 import mappingCsv from '../../content/mapping/bnss-crpc.csv?raw';
 import formsCsv from '../../content/mapping/forms.csv?raw';
+import bnssVerifiedCsv from '../../extracted/bnss/verified.csv?raw';
+import crpcVerifiedCsv from '../../extracted/crpc/verified.csv?raw';
 
 export type ActId = 'bnss' | 'crpc';
 
@@ -107,11 +109,33 @@ function byNumber<T extends { number: string }>(files: Record<string, unknown>, 
   return order.filter((n) => found.has(n)).map((n) => found.get(n)!);
 }
 
-function loadSections(files: Record<string, unknown>): Map<string, Section> {
+const LETTERS = 'कखगघङचछजझञटठ';
+
+/** "41क" → "41A": the id used in URLs and the mapping. */
+const latinId = (number: string) =>
+  number.replace(/[कखगघङचछजझञटठ]/g, (ch) => String.fromCharCode(65 + LETTERS.indexOf(ch)));
+
+/**
+ * Sections a person has proofread against the PDF: extracted/<act>/verified.csv
+ * (section,checked_by,date). scripts/split_sections.py reads it too; reading it here as well
+ * means a row added on GitHub shows on the next deploy.
+ */
+function proofread(csv: string): Set<string> {
+  return new Set(
+    csv
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => latinId(line.split(',')[0]!.trim()))
+      .filter(Boolean),
+  );
+}
+
+function loadSections(files: Record<string, unknown>, verified: Set<string>): Map<string, Section> {
   const sections = new Map<string, Section>();
   for (const data of Object.values(files)) {
     const section = data as Section;
-    sections.set(section.number, section);
+    sections.set(section.number, { ...section, verified: section.verified || verified.has(section.number) });
   }
   return sections;
 }
@@ -124,6 +148,7 @@ export const acts: Record<ActId, Act> = {
     chapters: bnssChapters,
     sections: loadSections(
       import.meta.glob('../../content/bnss/sections/*.json', { eager: true, import: 'default' }),
+      proofread(bnssVerifiedCsv),
     ),
     schedule: {
       ...bnssSchedule1,
@@ -138,6 +163,7 @@ export const acts: Record<ActId, Act> = {
     chapters: crpcChapters,
     sections: loadSections(
       import.meta.glob('../../content/crpc/sections/*.json', { eager: true, import: 'default' }),
+      proofread(crpcVerifiedCsv),
     ),
     schedule: {
       ...crpcSchedule1,
@@ -254,8 +280,6 @@ export const formLabel = (form: Form) => form.label ?? form.number;
 
 /** True while any section still holds placeholder text; such builds stay out of search engines. */
 export const hasSample = actList.some((act) => [...act.sections.values()].some((s) => s.sample));
-
-const LETTERS = 'कखगघङचछजझञटठ';
 
 /** "41A" → "41क": the number as the Act prints it. */
 export function hindiNumber(id: string): string {

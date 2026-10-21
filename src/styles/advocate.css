@@ -160,6 +160,14 @@ li[hidden], details.nav-group[hidden] { display: none; }
 .chip { display: inline-block; padding: 1px 8px; font-size: 11px; font-weight: 650; color: var(--accent-text); background: var(--accent-soft); border-radius: 999px; }
 .chip--ok { color: var(--ok); background: var(--ok-soft); }
 .chip--warn { color: var(--warn); background: var(--warn-soft); }
+a.chip { text-decoration: none; }
+a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
+.ai-note a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+/* The about page: Hindi prose at reading size. */
+.about .prose { font-family: var(--hindi); font-size: 15.5px; line-height: 1.8; }
+.about .prose ul { padding-left: 1.3em; }
+.about .prose li + li { margin-top: 6px; }
+.about .hero-actions { margin-top: 30px; }
 
 .banner { margin: 0 0 18px; padding: 10px 13px; font-size: 13px; line-height: 1.55; color: var(--text-soft); background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 8px; }
 .banner.warn { background: color-mix(in srgb, #f59e0b 12%, transparent); border-color: color-mix(in srgb, #f59e0b 34%, transparent); }

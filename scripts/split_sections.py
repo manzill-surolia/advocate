@@ -14,12 +14,14 @@ CrPC mapping, with the Hindi label kept for display. Footnotes (the amending Act
 the rule at the foot of the page) are attached to the section they appear with.
 
 Every section gets "flags": the words where the second OCR reading (Tesseract's other Hindi
-model) differs from the first, for proofreading. "verified" stays false until a person has
-checked the section against the PDF.
+model) differs from the first, for proofreading. "verified" is true only for the sections
+listed in extracted/<act>/verified.csv (section,checked_by,date): those a person has read
+against the PDF. The list is kept apart from content/, which this script rewrites.
 
 Usage: python3 scripts/split_sections.py bnss|crpc
 """
 
+import csv
 import difflib
 import json
 import re
@@ -51,7 +53,13 @@ ACTS = {
 LETTERS = "कखगघङचछजझञटठ"  # 41क = 41A, 105ठ = 105L
 # The number can be lost in OCR; an inserted chapter is bracketed and footnoted ("! [अध्याय 21क").
 CHAPTER = re.compile(r"^[\s\[!'’‘*|]{0,6}अध्याय\s*(\d+\s?[क-ह]?)?\s*[\]!'’*|]{0,3}$")
-MARKER = re.compile(r"^(\(\s*(\d+[क-ह]?|[क-ह]{1,2}|[ivxl]+)\s*\)|परंतु|परन्तु|स्पष्टीकरण|दृष्टांत|उदाहरण)")
+# A paragraph's first word; an amendment bracket can come before it ("[(ख) कोई मजिस्ट्रेट …").
+MARKER = re.compile(r"^\[?(\(\s*(\d+[क-ह]?|[क-ह]{1,2}|[ivxl]+)\s*\)|परंतु|परन्तु|स्पष्टीकरण|दृष्टांत|उदाहरण)")
+# A footnote's superscript number before such a start, read as a mark: "“[(ख)", "' [स्पष्टीकरण".
+LEAD_MARK = re.compile(r"^[!'’‘“”*|]+\s*(?=\[|परंतु|परन्तु|स्पष्टीकरण)")
+# A line ending in one of these words goes on with the number it names, so a "(3)" starting the
+# next line is that number ("धारा 193 की उपधारा / (3) के अधीन"), not a sub-section marker.
+REFERENCE_END = re.compile(r"(उपधारा|उपखंड|खंड|धारा|अध्याय|पैरा|स्तंभ|अनुच्छेद)$")
 CITATION = re.compile(r"^\d{4}\s+का\s+\d+$")  # margin note "2023 का 45": an Act cited in the text
 # A chapter's lettered sub-part, a short centred line: "क-समन", "ख—गिरफ्तारी का वारंट".
 PART = re.compile(r"^([क-ह])\s*[-—–.]+\s*(\S.{0,60})$")
@@ -96,8 +104,12 @@ def fix_markers(lines: list[dict], number: str) -> list[str]:
     that list. Each repair is reported."""
     notes = []
     found = []  # (line, start, end, token) for each marker at the start of a line
+    previous = ""
     for line in lines:
         text = line["text"].strip()
+        cites, previous = REFERENCE_END.search(previous), text
+        if cites:
+            continue  # "उपधारा / (3) के अधीन": a number cited, not a marker
         pos = 0
         while (m := LINE_MARKER.match(text[pos:])) and len(found) < 10_000:
             found.append((line, pos, pos + m.end(), (m[1] or m[2]).replace("]", "")))
@@ -271,16 +283,23 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str
     of the current paragraph's continuation lines ("और उसका सार ..." after a list of clauses).
     The Gazette (BNSS) sets clauses with a hanging indent, so a line back at the margin after a
     one-line clause is new text; the CrPC wraps clauses to the margin (hanging=False), so there
-    it is new text only after a line that ends a clause."""
+    it is new text after a line that ends a clause, or after a short clause line (a clause line
+    wraps only when it is full: "(ख) जनजाति क्षेत्रों को," then "लागू नहीं होंगे, …").
+    A marker right after a line ending "उपधारा", "खंड" … is the number that line cites."""
     out: list[list[str]] = []
     cont_x = first_x = None
+    prev_line: dict = {}
     for line in lines:
         text, x = line["text"].strip(), line["x"]
         prev = out[-1][-1] if out else ""
+        cites = REFERENCE_END.search(prev.strip())
+        clause_ended = (not hanging and prev_line.get("short") and x <= left + 4 and not cites
+                        and bool(out) and re.match(r"^\([^0-9)]", out[-1][0]))
         new = (
             not out
             or text.startswith(TABLE_MARK) or prev.startswith(TABLE_MARK)
-            or MARKER.match(text)
+            or (MARKER.match(text) and not cites)
+            or clause_ended
             or (cont_x is not None and x < cont_x - 8)
             # A one-line clause, then text back at the left edge (more than one indent step).
             or (cont_x is None and first_x is not None and x < first_x - 30 and (hanging or prev.endswith(END_PUNCT)))
@@ -292,6 +311,7 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str
         else:
             out[-1].append(text)
             cont_x = x if cont_x is None else min(cont_x, x)
+        prev_line = line
     joined = []
     for para in out:
         text = ""
@@ -622,6 +642,14 @@ def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
         markers = layer_markers(page["page"])
         for line in body:
             take_layer_markers(line, markers)
+        # Where each line ends, from the text layer (OCR lines carry only their start): a clause
+        # line that stops well short of the text's right edge ends its clause.
+        words = pdf_text_layer(Path(ACTS["crpc"]["pdf"]), page["page"])
+        for line in body:
+            line["x1"] = max((w.x1 for w in words if abs(w.y0 - line["y"]) < 4 and w.x1 > line["x"]), default=0)
+        right = max((line["x1"] for line in body), default=0)
+        for line in body:
+            line["short"] = 0 < line["x1"] < right - 60
         owners: list[tuple[float, dict]] = []  # (y, section) of each body line on the page
         notes = [l for l in page["body"] if foot_y is not None and l["y"] >= foot_y - 2]
         for k, line in enumerate(body):
@@ -709,6 +737,8 @@ def split_crpc(pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
         problems.append(f"धारा {n} not found (end of text)")
     for s in sections:
         lines = s.pop("lines")
+        for line in lines:
+            line["text"] = LEAD_MARK.sub("", line["text"].strip())
         problems += fix_markers(lines, s["number"])
         # The heading runs from "N." to the em dash, sometimes over two lines.
         first = " ".join(l["text"] for l in lines[:3])
@@ -741,6 +771,17 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.json"):
         old.unlink()
+    # Sections a person has proofread against the PDF ("41A" or "41क").
+    checked = set()
+    verified_file = Path(f"extracted/{act}/verified.csv")
+    if verified_file.exists():
+        numbers = {s["number"] for s in sections}
+        for row in csv.DictReader(verified_file.open(encoding="utf-8")):
+            number = latin_id(row["section"].strip()) if row["section"].strip() else ""
+            if number in numbers:
+                checked.add(number)
+            elif number:
+                problems.append(f"verified.csv: no section \"{row['section']}\"")
     seen = set()
     for s in sections:
         if s["number"] in seen:
@@ -768,7 +809,7 @@ def main() -> None:
             **({"footnotes": s["footnotes"]} if s.get("footnotes") else {}),
             "source": {"label": cfg["label"], "url": cfg["url"], "pdf_pages": s["pages"],
                        **({"gazette_pages": gazette} if cfg["page_offset"] else {})},
-            "verified": False,
+            "verified": s["number"] in checked,
             "flags": s["flags"],
         }
         (out / f"{s['number']}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

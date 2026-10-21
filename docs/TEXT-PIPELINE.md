@@ -101,7 +101,7 @@ The section numbers in the First Schedule's first column rise without a break in
 
 ## Not done yet
 
-- **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. Set `"verified": true` then. OCR misreadings that both models made the same way, in words that are not rare, can still be there.
+- **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. For a section, list it in `extracted/<act>/verified.csv` then (see README, "Marking sections as proofread"). OCR misreadings that both models made the same way, in words that are not rare, can still be there.
 - **CrPC amendments after 2016.** The CrPC copy predates the Criminal Law (Amendment) Act, 2018. The sections it may have changed carry a note on the page.
 
 ## Choices about the printed text

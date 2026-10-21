@@ -79,7 +79,7 @@ These files are written by `scripts/split_sections.py`. Fix a word through `extr
 - `tables`: a table printed in the section, placed before paragraph `at`, with `caption`, `head` and `rows`.
 - `footnotes` (CrPC): the amendment footnotes printed under the section. `note_hi`: a caution shown above the text.
 - `source.pdf_pages`: the pages of the PDF in `source/` the section is on. The page links to the PDF at that page.
-- `verified`: set to `true` only after the section has been proofread against the official PDF. The page shows a "सत्यापित" or "अभी सत्यापित नहीं" badge.
+- `verified`: `true` only for sections listed in `extracted/<act>/verified.csv`, the sections a person has proofread against the official PDF. The page shows a "सत्यापित" or "अभी सत्यापित नहीं" badge, which links to `/about/` for what it means.
 - `flags`: where the two OCR readings differ (for proofreading; not shown).
 
 **`content/<act>/chapters.json`**: the reading order. Each chapter lists its section numbers. Sections without a JSON file yet show greyed out in the index.
@@ -129,6 +129,18 @@ bnss,crpc
 
 - A section that maps to several sections gets several rows.
 - A blank cell means no counterpart: a new BNSS section, or a CrPC section that was dropped.
+
+## Marking sections as proofread
+
+Proofread a section on the site: the "आधिकारिक PDF" link next to the badge opens the PDF at its page. Then add a row to `extracted/bnss/verified.csv` (or `extracted/crpc/verified.csv`) and push:
+
+```csv
+section,checked_by,date
+173,Manzill,2026-10-21
+41क,Manzill,2026-10-21
+```
+
+The section's badge turns "सत्यापित" on the next deploy: the site reads this file when it is built (and `scripts/split_sections.py` copies it into the section files). Editing it on GitHub is enough. Found a mistake while reading? Note the section and the word. It goes into `extracted/<act>/decisions.csv`, and the fix survives every rebuild.
 
 ## Run locally
 
