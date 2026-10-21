@@ -327,9 +327,10 @@ def mark_lost_digits(text: str) -> str:
 # A token of the text layer that is all digits and punctuation: exact, since only its Hindi
 # glyphs are damaged ("(1941", "1891,", "4)").
 LAYER_NUMBER = re.compile(r"[0-9()\[\].,;:/–-]*[0-9][0-9()\[\].,;:/–-]*")
-# What OCR makes of a number in this type: its 1s lost, read as "।" or "]" ("89]" for 1891).
-# (Not "०": the text sets numbers in Latin digits, and "०" is the abbreviation mark of "सं०".)
-OCR_NUMBER = re.compile(r"[0-9#][0-9।|\]#]*|(?<![ऀ-ॿ])[।|\]]+(?![ऀ-ॿ])")
+# What OCR makes of a number in this type: its 1s lost, read as "।" or "]" ("89]" for 1891), or
+# nothing left between brackets ("—()" for "—(1)"). (Not "०": the text sets numbers in Latin
+# digits, and "०" is the abbreviation mark of "सं०".)
+OCR_NUMBER = re.compile(r"[0-9#][0-9।|\]#]*|(?<![ऀ-ॿ])[।|\]]+(?![ऀ-ॿ])|(?<=\()(?=\))")
 
 
 def layer_numbers(layer: list[Word], marker_max: float) -> list[tuple[Word, bool]]:

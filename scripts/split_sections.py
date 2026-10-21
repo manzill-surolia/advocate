@@ -200,7 +200,7 @@ WORD_FIXES = {"प्रारभिक": "प्रारंभिक", "सं
               "जाचों": "जांचों", "मामल्रों": "मामलों", "नयूसेंस": "न्यूसेंस", "अधनीस्थ": "अधीनस्थ",
               "मजिस्ट्रैट": "मजिस्ट्रेट",
               # BNS headings: chapter 19 ("आपराधिक अभित्रास, …"), chapter 6's part ("… बलात् श्रम के विषय में").
-              "अभितन्रास": "अभित्रास", "बल्नात्": "बलात्",
+              "अभितन्रास": "अभित्रास", "मिध्या": "मिथ्या", "बल्नात्": "बलात्",
               # IPC chapter titles, whose markers are set in the title's larger type and so are read:
               # chapter 7 ("सेना ²[नौसेना और वायुसेना]"), chapter 18 ("संपत्ति ¹*** चिह्नों").
               "सेना 2 “नौसेना": "सेना [नौसेना", "संपत्ति 1 चिह्नों संबंधी": "संपत्ति *** चिह्नों संबंधी"}
@@ -232,6 +232,8 @@ def clean(text: str) -> str:
     text = re.sub("\u094d{2,}", "\u094d", text)
     text = re.sub("([\u093e-\u094c])\u094d", r"\1", text)
     text = text.replace("\u0942\u0943", "\u0943")
+    for wrong, right in WORD_FIXES.items():  # again: the halant removed above can complete a slip ("जु्मनि")
+        text = text.replace(wrong, right)
     # A colon inside a word or after a bare letter is the visarga ("पुन:", "अंशत:", "दु:साहसिक");
     # after a vowel sign or halant it is a colon ("है:", "अर्थात्:—").
     text = VISARGA.sub(lambda m: "\u0903" if "\u0903" in m[0] or re.match("[\u0915-\u0939\u093c]", text[m.start() - 1])
