@@ -150,7 +150,6 @@ li[hidden], details.nav-group[hidden] { display: none; }
 .law-table th, .law-table td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
 .law-table th { font-weight: 600; color: var(--text-soft); background: var(--bg-sunken); white-space: normal; overflow-wrap: anywhere; }
 .law-table .col-numbers td { padding: 3px 10px; font-size: 12.5px; color: var(--text-faint); text-align: center; background: var(--bg-sunken); }
-.old-law .law-table table { font-size: 13.5px; }
 .law-table tbody tr:last-child td { border-bottom: 0; }
 .law-table td + td, .law-table th + th { border-left: 1px solid var(--border); }
 
@@ -181,68 +180,63 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .pager-link.next { grid-column: 2; }
 }
 
-/* ---------------------------------------------------------------- the old-law column */
+/* ---------------------------------------------------------------- rails */
 
-/* CCAF's right rail is 316px, sized for its AI panel. Here it holds the old law, read side by side
-   with the new law, so the two columns share the width equally. */
-.layout--compare { grid-template-columns: var(--rail-left) minmax(0, 1fr) minmax(0, 1fr); }
-.layout--compare .rail-right { background: var(--bg-rail); }
-.layout--compare .rail-right .rail-inner { padding: 36px 32px 72px; }
-.layout--compare .content { padding: 36px 36px 96px; }
+/* Both rails are 1.5× CCAF's (292px and 316px), for as long as each is a column. The values sit in
+   the same breakpoints as ccaf.css's, which sets them to 0 where a rail becomes a drawer. */
+@media (min-width: 981px) {
+  :root { --rail-left: 438px; }
+}
+@media (min-width: 1281px) {
+  :root { --rail-right: 474px; }
+}
+.rail-right .rail-inner { display: grid; gap: 14px; padding: 24px 20px 48px; }
+.rail-context { display: grid; gap: 14px; }
+.narrow-only { display: none; }
 
-.old-head { margin: 0 0 18px; }
-.old-law + .old-law { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--border); }
-.old-title { margin: 0 0 8px; font-family: var(--hindi); font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; }
-.old-title .serial-chip { margin-right: 10px; font-size: 13px; }
-.old-law .law { font-size: 15.5px; }
-.old-open { margin-top: 6px; }
-
-/* Below 1280px ccaf.css turns the right rail into a drawer. The old law stays a column for as long
-   as the left rail does, then joins the page flow under the new law (Compliance's pattern for its
-   assessment rail). */
-@media (min-width: 981px) and (max-width: 1280px) {
-  .layout--compare .content { padding: 30px 24px 88px; }
-  .layout--compare .rail-right {
-    position: sticky;
-    inset: calc(var(--topbar-h) + 2px) auto auto;
-    grid-column: 3;
-    width: auto;
-    height: calc(100vh - var(--topbar-h) - 2px);
-    height: calc(100dvh - var(--topbar-h) - 2px);
-    z-index: auto;
-    transform: none;
-    visibility: visible;
-    transition: none;
-  }
-  .layout--compare .rail-right .rail-inner { padding: 30px 24px 72px; }
+@media (max-width: 1280px) {
+  .rail-right { width: min(570px, 100vw); }
+  /* The drawer holds only the assistant; a page's own card is repeated in the page (.narrow-only). */
+  .rail-context { display: none; }
+  .narrow-only { display: block; }
 }
 @media (max-width: 980px) {
-  .layout--compare { grid-template-columns: 0 minmax(0, 1fr); }
-  .layout--compare .rail-left { grid-column: 1; grid-row: 1 / span 2; }
-  .layout--compare .content { padding-bottom: 28px; }
-  .layout--compare .rail-right {
-    position: static;
-    grid-column: 2;
-    width: auto;
-    height: auto;
-    transform: none;
-    visibility: visible;
-    overflow: visible;
-    border-left: 0;
-    border-top: 1px solid var(--border);
-    box-shadow: none;
-  }
-  .layout--compare .rail-right .rail-inner { max-width: 904px; margin: 0 auto; padding: 28px 22px 64px; }
+  .rail-left { width: min(450px, 86vw); }
 }
-@media (max-width: 600px) {
-  .layout--compare .content { padding: 20px 16px 24px; }
-  .layout--compare .rail-right .rail-inner { padding: 22px 16px 56px; }
-  .law { font-size: 16px; }
-}
+
+/* ---------------------------------------------------------------- counterpart card */
+
+/* A section's (or form's) counterpart in the other code: link, and in a line or two what changed. */
+.counterpart { padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.counterpart .eyebrow { margin: 0 0 4px; }
+.counterpart-act { margin: 0 0 12px; font-size: 14px; font-weight: 650; line-height: 1.45; }
+.counterpart-act .counterpart-since { font-weight: 400; color: var(--text-faint); }
+.counterpart-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.counterpart-link { display: flex; align-items: baseline; gap: 10px; font-family: var(--hindi); font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--accent-text); }
+.counterpart-link:hover .counterpart-title { text-decoration: underline; text-underline-offset: 2px; }
+.counterpart-link .serial-chip { flex: none; margin: 0; font-size: 12.5px; }
+.counterpart-link .arrow { flex: none; margin-left: auto; }
+.counterpart-none { display: block; font-family: var(--hindi); font-size: 15px; }
+.counterpart-change { margin: 6px 0 0; font-family: var(--hindi); font-size: 14px; line-height: 1.7; color: var(--text-soft); }
+.counterpart-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.counterpart .hint { margin: 10px 0 0; font-family: var(--hindi); line-height: 1.6; }
+.counterpart--inline { margin: 0 0 24px; }
+
+/* ---------------------------------------------------------------- assistant */
+
+.assistant .ai-head { flex-wrap: wrap; }
+.assistant .ai-head h3 { font-family: var(--hindi); font-size: 14.5px; }
+.assistant .ai-head .chip { margin-left: auto; }
+.assistant .ai-note { font-family: var(--hindi); font-size: 13.4px; line-height: 1.7; }
+.assistant .ai-msg { font-family: var(--hindi); font-size: 13.6px; line-height: 1.7; }
+.ai-links { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; white-space: normal; }
+.ai-links a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.assistant textarea:disabled, .assistant .ai-btn:disabled { cursor: not-allowed; }
+.assistant-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0; }
+.assistant-foot .hint { margin: 0; font-family: var(--hindi); line-height: 1.6; }
 
 /* ---------------------------------------------------------------- home / overview */
 
-.layout--overview .rail-right .rail-inner { padding: 20px 16px 48px; }
 .card-serial { display: flex; align-items: center; gap: 7px; font-family: var(--mono); letter-spacing: .02em; text-transform: none; font-size: 11.8px; }
 .card-title { font-family: var(--hindi); }
 .card-meta { display: flex; align-items: center; gap: 7px; font-family: inherit; }
@@ -260,30 +254,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .stat .value { display: block; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat.ok .value { color: var(--ok); }
 
-/* The overview's summary card sits above the cards once the right rail stops being a column. */
-@media (max-width: 1280px) {
-  .layout--overview .rail-right {
-    position: static;
-    grid-column: 2;
-    grid-row: 1;
-    width: auto;
-    height: auto;
-    transform: none;
-    visibility: visible;
-    overflow: visible;
-    background: none;
-    border-left: 0;
-    box-shadow: none;
-  }
-  .layout--overview .content { grid-row: 2; padding-top: 8px; }
-  .layout--overview .rail-right .rail-inner { max-width: 1044px; margin: 0 auto; padding: 22px 22px 0; }
-}
-@media (max-width: 980px) {
-  .layout--overview .rail-left { grid-column: 1; grid-row: 1 / span 2; }
-}
-@media (max-width: 600px) {
-  .layout--overview .rail-right .rail-inner { padding: 18px 16px 0; }
-}
+.home > .narrow-only { margin: 0 0 30px; }
 
 /* ---------------------------------------------------------------- responsive extras */
 
@@ -300,8 +271,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 
 @media print {
-  .layout--compare { display: block; }
-  .layout--compare .rail-right { display: block !important; position: static; height: auto; border: 0; }
+  .assistant, .ai-toggle { display: none; }
   .disclaimer { display: block; }
 }
 

@@ -1,9 +1,11 @@
 ---
 // The page shell from manzill-surolia/Compliance (layouts/Shell.astro), itself CCAF's build_site.py
 // SHELL: sticky topbar, progress bar, and a three-column layout of left rail, content and right rail.
+// The right rail holds the page's own card (the "right" slot) above the assistant, as CCAF's does.
 import '../styles/ccaf.css';
 import '../styles/advocate.css';
 import ActSwitcher from '../components/ActSwitcher.astro';
+import AssistantPanel from '../components/AssistantPanel.astro';
 import { acts, hasSample, listedCount, type ActId } from '../lib/data';
 import { SITE_NAME } from '../lib/site.mjs';
 import { THEME_SCRIPT } from '../lib/theme-script.mjs';
@@ -19,17 +21,15 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   /** Shows the act switcher and the section filter in the topbar. */
   act?: ActId;
-  /** Section pages: the old law sits beside the new law in the right column. */
-  compare?: boolean;
-  /** Overview pages put the summary rail above the cards on narrower screens. */
-  overview?: boolean;
 }
 
-const { title, description, jsonLd = [], act, compare, overview } = Astro.props;
+const { title, description, jsonLd = [], act } = Astro.props;
 // Placeholder text stays out of search engines until the real text replaces it.
 const noindex = Astro.props.noindex || hasSample;
 const hasLeft = Astro.slots.has('left');
 const hasRight = Astro.slots.has('right');
+// Pages with rails (every page but /about/ and 404) have the assistant in the right one.
+const rails = hasLeft || hasRight;
 const canonical = new URL(Astro.props.canonical ? href(Astro.props.canonical) : Astro.url.pathname, Astro.site);
 // Narrow topbars show only the site name's last word (advocate.css).
 const brandCut = SITE_NAME.lastIndexOf(' ') + 1;
@@ -90,14 +90,21 @@ const ld = (data: Record<string, unknown>) =>
           </label>
         )
       }
+      {
+        rails && (
+          <button class="icon-btn ai-toggle" id="aiToggle" type="button" aria-label="AI सहायक दिखाएं" aria-controls="railRight" aria-expanded="false">
+            सहायक
+          </button>
+        )
+      }
       <button class="icon-btn" id="themeToggle" type="button" aria-label="थीम बदलें">
         <span class="sun">☀</span><span class="moon">◑</span>
       </button>
     </header>
     <div class="progress"><span id="progressBar"></span></div>
     {
-      hasLeft || hasRight ? (
-        <div class:list={['layout', compare && 'layout--compare', overview && 'layout--overview']}>
+      rails ? (
+        <div class="layout">
           {hasLeft && (
             <nav class="rail rail-left" id="railLeft" aria-label="अध्याय और धाराएं">
               <div class="rail-inner">
@@ -108,13 +115,16 @@ const ld = (data: Record<string, unknown>) =>
           <main class="content" id="content">
             <slot />
           </main>
-          {hasRight && (
-            <aside class="rail rail-right" id="railRight" aria-label={compare ? 'पुरानी धारा' : 'सारांश'}>
-              <div class="rail-inner">
-                <slot name="right" />
-              </div>
-            </aside>
-          )}
+          <aside class="rail rail-right" id="railRight" aria-label="सहायक">
+            <div class="rail-inner">
+              {hasRight && (
+                <div class="rail-context">
+                  <slot name="right" />
+                </div>
+              )}
+              <AssistantPanel />
+            </div>
+          </aside>
         </div>
       ) : (
         <main class="content" id="content">

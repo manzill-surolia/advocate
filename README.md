@@ -1,14 +1,16 @@
 # नई–पुरानी धारा
 
-भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) की हर धारा का हिंदी पाठ, दंड प्रक्रिया संहिता, 1973 (CrPC) की समकक्ष धारा के साथ — आमने-सामने।
+भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) की हर धारा का हिंदी पाठ, दंड प्रक्रिया संहिता, 1973 (CrPC) की समकक्ष धारा के लिंक और बदलाव के सार के साथ।
 
-A Hindi website that shows every section of the BNSS 2023 next to the matching section of the CrPC 1973, one section per page:
+A Hindi website with every section of the BNSS 2023, linked to the matching section of the CrPC 1973, one section per page:
 
 | Left | Middle | Right |
 |---|---|---|
-| Index: chapters (अध्याय), then sections, with search | New law (BNSS) | Matching old law (CrPC), text exactly as published |
+| Index: chapters (अध्याय), then sections, with search | The section's text | The matching section of the other code (link + one or two lines on what changed), then the AI assistant (placeholder) |
 
-Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle and BNSS 173 on the right), because many lawyers search by the old section number.
+Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle and, on the right, that BNSS 173 replaced it), because many lawyers search by the old section number.
+
+What is done and what is pending, for these and the other Acts: [docs/STATUS.md](docs/STATUS.md).
 
 > "नई–पुरानी धारा" is a working title. Change `SITE_NAME` in `src/lib/site.mjs`.
 
@@ -19,9 +21,12 @@ Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle a
   - `src/styles/ccaf.css` is CCAF's stylesheet, copied unchanged. `src/styles/advocate.css` holds only the additions.
   - The page shell, act switcher, chapter rail and overview pages are ports of Compliance's Astro components (`Shell`, `RegulationSwitcher`, `ControlNav`, `RegulationHome`).
   - **Top bar:** act switcher, section filter (`/` to focus), light/dark toggle.
-  - **Left rail:** chapters and sections.
-  - **Centre:** the new law, with ←/→ for previous/next.
-  - **Right:** the matching old law. It moves below the new law on tablets and phones.
+  - **Left rail:** chapters and sections. 438px, 1.5× CCAF's 292px.
+  - **Centre:** the section's text, with ←/→ for previous/next.
+  - **Right rail** (474px, 1.5× CCAF's 316px):
+    - The counterpart card: which section of the other code this one replaced or was replaced by, linked, and in a line or two what changed (`content/mapping/changes.csv`).
+    - Below it, the AI assistant. It is a placeholder for now (the box is disabled), but its plumbing works: the conversation is kept for the browser tab, so opening a link from an answer shows the same chat on the next page. `window.advocateAssistant.addMessage()` (`src/scripts/assistant.ts`) is the entry point the agent will use.
+  - **Below 1280px:** the right rail becomes a drawer, opened by the "सहायक" button in the topbar, and the counterpart card moves under the section's title. Below 980px the left rail becomes a drawer too.
 - **Text:** the full Hindi text of all 531 BNSS sections and all 534 CrPC sections (lettered ones like 41क included), with chapters, chapter parts, the compounding tables (BNSS 359, CrPC 320) and the CrPC's amendment footnotes.
   - The official PDFs have no usable text layer, so the text is rebuilt with OCR, checked by two OCR models, and every doubtful word was checked against the PDF. See [docs/TEXT-PIPELINE.md](docs/TEXT-PIPELINE.md).
   - Not yet proofread by a person: every page shows "अभी सत्यापित नहीं".
@@ -51,7 +56,7 @@ content/     Clean structured text the site is built from
   bnss/schedule-1.json, bnss/schedule/<pdf page>.json   First Schedule
   bnss/schedule-2.json, bnss/forms/<number>.json        Second Schedule (forms)
   crpc/...     the same for the CrPC
-  mapping/bnss-crpc.csv, mapping/forms.csv
+  mapping/bnss-crpc.csv, mapping/forms.csv, mapping/changes.csv
 src/         Website code (Astro): layouts/Shell.astro, components/, pages/, styles/ccaf.css + advocate.css
 docs/        Planning notes
 ```
@@ -116,6 +121,20 @@ These files are written by `scripts/split_sections.py`. Fix a word through `extr
 **`content/<act>/schedule-1.json`**: the First Schedule's title, its parts, and its pages in order.
 
 **`content/mapping/forms.csv`**: one row per BNSS ↔ CrPC form pair, written by `python3 scripts/pair_forms.py`. A blank cell means no counterpart (BNSS form 1 is new).
+
+**`content/mapping/changes.csv`**: what changed, in Hindi, in a line or two. The right rail's counterpart card shows it.
+
+```csv
+act,section,change_hi
+bnss,23,"जुर्माने की सीमा बढ़ी: प्रथम वर्ग मजिस्ट्रेट दस हजार की जगह पचास हजार, …"
+crpc,8,महानगर क्षेत्र की पूरी व्यवस्था समाप्त कर दी गई; …
+```
+
+- One `bnss` row for every BNSS section: what changed from its CrPC counterpart(s). A CrPC page shows the line of the BNSS section that replaced it.
+- One `crpc` row for each CrPC section the BNSS dropped (8, 10, 16–19, 27, 153, 355, 404): why.
+- The lines were written by comparing the two Hindi texts on the site. BPRD's table was used only as a checklist so no change was missed: its English summaries are in `extracted/mapping/rows.tsv` (written by `scripts/parse_mapping.py`), and nothing from them is shown.
+- Nobody has checked them yet. Every line shows "बदलाव का सार अभी जांचा नहीं", which links to `/about/#changes`.
+- Edit a line in Excel or on GitHub. Keep the cell quoted if it contains a comma. No script rewrites this file.
 
 **`content/mapping/bnss-crpc.csv`**: one row per BNSS ↔ CrPC pair, generated from the BPRD correspondence table by `python3 scripts/parse_mapping.py`. It can be edited in Excel, but re-running the script overwrites it.
 

@@ -1,0 +1,107 @@
+---
+// A section's (or form's) counterpart in the other code: which one it replaced or was replaced by,
+// linked, with what changed in a line or two (content/mapping/changes.csv). At the top of the right
+// rail; `inline` repeats it under the title where the rail is a drawer.
+import {
+  acts,
+  changeOf,
+  counterparts,
+  formCounterparts,
+  formLabel,
+  formOf,
+  formPath,
+  labelOf,
+  otherAct,
+  sectionPath,
+  type ActId,
+} from '../lib/data';
+import { href } from '../lib/url';
+
+interface Props {
+  act: ActId;
+  number: string;
+  kind: 'section' | 'form';
+  inline?: boolean;
+}
+
+const { act, number, kind, inline } = Astro.props;
+const other = acts[otherAct(act)];
+const isNew = act === 'bnss';
+const isForm = kind === 'form';
+
+interface Item {
+  href: string;
+  serial: string;
+  title: string;
+  /** What changed, shown under this link: on an old section's page, each new section's own line. */
+  change?: string;
+}
+
+const items: Item[] = isForm
+  ? formCounterparts(act, number)
+      .map((m) => formOf(other.id, m))
+      .filter((form) => form !== undefined)
+      .map((form) => ({ href: href(formPath(other.id, form.number)), serial: `प्ररूप ${formLabel(form)}`, title: form.title_hi }))
+  : counterparts(act, number).map((m) => ({
+      href: href(sectionPath(other.id, m)),
+      serial: `धारा ${labelOf(other.id, m)}`,
+      title: other.sections.get(m)?.title_hi ?? '',
+      change: isNew ? undefined : changeOf('bnss', m),
+    }));
+// A new section's line covers all its old counterparts; a dropped old section's line says why.
+const ownChange = isForm || (!isNew && items.length) ? undefined : changeOf(act, number);
+const anyChange = Boolean(ownChange) || items.some((item) => item.change);
+const eyebrow = isNew ? (isForm ? 'पुराना प्ररूप' : 'पुराना कानून') : isForm ? 'यह प्ररूप बदल दिया गया है' : 'यह धारा बदल दी गई है';
+const none = isNew
+  ? isForm
+    ? 'नया प्ररूप — पुराने कानून में नहीं था'
+    : 'नई धारा — पुराने कानून में नहीं थी'
+  : isForm
+    ? 'नए कानून में यह प्ररूप नहीं रखा गया'
+    : 'नए कानून में यह धारा नहीं रखी गई';
+---
+
+<section class:list={['counterpart', inline && 'counterpart--inline narrow-only']} aria-label={eyebrow}>
+  <p class="eyebrow">{eyebrow}</p>
+  <p class="counterpart-act">
+    {other.name_hi}
+    {!isNew && <span class="counterpart-since"> · 1 जुलाई 2024 से लागू</span>}
+  </p>
+  {
+    items.length > 0 ? (
+      <ul class="counterpart-list">
+        {items.map((item) => (
+          <li>
+            <a class="counterpart-link" href={item.href}>
+              <span class="serial-chip">{item.serial}</span>
+              <span class="counterpart-title">{item.title}</span>
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+            {item.change && <p class="counterpart-change">{item.change}</p>}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <strong class="counterpart-none">{none}</strong>
+    )
+  }
+  {ownChange && <p class="counterpart-change">{ownChange}</p>}
+  {
+    anyChange && (
+      <p class="counterpart-foot">
+        <a class="chip chip--warn" href={href('/about/#changes')} title="दोनों संहिताओं के पाठ की तुलना से लिखा गया सार; अभी किसी व्यक्ति ने इसे जांचा नहीं">
+          बदलाव का सार अभी जांचा नहीं
+        </a>
+      </p>
+    )
+  }
+  {
+    !isNew && !isForm && (
+      <p class="hint">
+        1 जुलाई 2024 से ठीक पहले लंबित अपील, आवेदन, विचारण, जांच या अन्वेषण इसी पुरानी संहिता के अनुसार निपटाए जाते हैं (<a href={href(sectionPath('bnss', '531'))}>{acts.bnss.short_hi} धारा 531</a>)।
+      </p>
+    )
+  }
+</section>

@@ -1,7 +1,7 @@
 ---
 import ChapterNav from '../../../components/ChapterNav.astro';
+import Counterpart from '../../../components/Counterpart.astro';
 import FormText from '../../../components/FormText.astro';
-import OldFormRail from '../../../components/OldFormRail.astro';
 import SectionMeta from '../../../components/SectionMeta.astro';
 import Shell from '../../../layouts/Shell.astro';
 import { formLabel, formPages, formPath, labelOf, overviewPath, sectionPath, type FormPage } from '../../../lib/data';
@@ -36,7 +36,6 @@ const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
   description={`${act.name_hi}, द्वितीय अनुसूची, प्ररूप ${label}: ${firstLine}…`}
   jsonLd={[breadcrumbs]}
   act={act.id}
-  compare
 >
   <ChapterNav slot="left" act={act.id} currentForm={form.number} />
 
@@ -50,6 +49,7 @@ const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
     </p>
     <h1 class="doc-title"><span class="serial-chip">प्ररूप {label}</span>{form.title_hi}</h1>
     <SectionMeta act={act.id} section={form} />
+    <Counterpart act={act.id} number={form.number} kind="form" inline />
     {
       form.sections.length > 0 && (
         <p class="form-see">
@@ -93,5 +93,5 @@ const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
     </p>
   </article>
 
-  <OldFormRail slot="right" act={act.id} number={form.number} />
+  <Counterpart slot="right" act={act.id} number={form.number} kind="form" />
 </Shell>
