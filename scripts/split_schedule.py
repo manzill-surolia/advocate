@@ -97,6 +97,10 @@ def cell_text(lines: list[dict], col: int, part: int) -> str:
         text = text[:-1] + part_text if text.endswith("-") and not text.endswith(" -") else (f"{text} {part_text}" if text else part_text)
     text = table_cell(text)
     text = re.sub(r"\s+\.(?=\s)", "", text)  # a lone dot between words: a speck in print
+    text = re.sub(r"(?<=\d)\.(?=\s+[ऀ-ॿ])", "", text)  # "7. वर्ष": the Schedule prints no dot after a number
+    # A 1 read as a speck ("जो ( वर्ष से", ". मास के लिए") or put after the comma (",1000" for 1,000).
+    text = re.sub(r"(?<![\d,])[.(]\s+(?=(?:वर्ष|मास|दिन)(?![ऀ-ॿ]))", "1 ", text)
+    text = re.sub(r"(?<!\d),(\d)(\d{3})(?!\d)", r"\1,\2", text)
     # Footnote marks before an inserted "[" ("1[तीन वर्ष के लिए"), as in the sections.
     text = re.sub(r"(^|\s)[!'’‘“|*1]\s*\[", r"\1[", text)
     if part == 1 and col == 1:

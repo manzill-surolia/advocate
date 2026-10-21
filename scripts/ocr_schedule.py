@@ -51,7 +51,7 @@ ACTS = {
         "layer": False,
         # Column edges shared by every page (points), refined page by page.
         "edges": [88, 137, 270, 356, 424, 489, 553],
-        "top": 88,           # below the column numbers "(1) … (6)"
+        "top": 84.5,         # just below the rule under the column numbers "(1) … (6)" (83.4–84.2)
         "bottom": 752,
         "first": {222: 312.5},  # the first page starts with the notes and the column heads
         # Part II: a four-column table at the foot of the last page.
@@ -128,16 +128,17 @@ def crpc_frame(pdf: Path, page: int, top: float | None) -> tuple[list[float], li
 
 
 def rule_below(pdf: Path, page: int, top: float) -> float | None:
-    """The y of the first rule across the page below `top` (the foot of a CrPC table)."""
+    """Just above the first rule across the page below `top` (the foot of a CrPC table). The
+    last line's "ु" and "ृ" can touch the rule, so the crop ends at the rule's top edge."""
     import numpy as np
     from PIL import Image
 
     width, height = page_size(pdf, page)
-    dpi = 100
+    dpi = 300
     image = render(pdf, page, dpi, "rules", 60, width - 50, top, height - 5)
     dark = np.array(Image.open(image).convert("L")) < 150
     full = np.nonzero(dark.sum(axis=1) > 0.85 * dark.shape[1])[0]
-    return round(top + full[0] * 72 / dpi - 1, 1) if len(full) else None
+    return round(top + full[0] * 72 / dpi - 0.1, 2) if len(full) else None
 
 
 def headings(act: str, page: int, top: float, bottom: float) -> list[dict]:
