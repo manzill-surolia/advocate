@@ -14,7 +14,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 ## In progress
 
 - **Branch:** `claude/gallant-bardeen-bpe75i`.
-- **PR:** "Fix four OCR slips; session handover files" (link added when the PR is opened).
+- **PR:** [#3](https://github.com/manzill-surolia/advocate/pull/3) "Fix four OCR slips; add session handover files" (draft, waiting for review).
 - **Plan:**
   - ✅ Restart the branch from the base; check that steps 3–5 reproduce `content/` (zero diff).
   - ✅ Check the four slips against the PDF pages (BNSS pp. 220–221, 61, 65; CrPC p. 14).
@@ -22,7 +22,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - ✅ CrPC 41D: the PDF prints the old §41(2) after 41D, so the text stays as printed, with `NOTE_41D` (`scripts/split_sections.py`).
   - ✅ Rerun steps 3–5: the diff touches only those four sections.
   - ✅ `CLAUDE.md`, this file, and the checklist in `docs/STATUS.md`.
-  - ⬜ Build, check the four pages in a browser, open the PR. **Next command:** `npm run build`.
+  - ✅ Build, check the four pages in a browser, open the PR.
+  - ⬜ Merge PR #3 (the user's call). Then restart this branch from the base for the next change, and move this block into the session log.
 
 ## Next
 
@@ -47,4 +48,4 @@ Nothing is chosen yet. Ask the user, offering these candidates from [STATUS.md](
 |---|---|---|---|
 | 2026-10-19/20 | earlier sessions | OCR, sections, Schedules, forms, verified badge, `/about/` | #1 |
 | 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Right rail, change lines, assistant placeholder, rails 1.5× | #2 (merged) |
-| 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Four OCR slips, `CLAUDE.md`, this handover file | this branch |
+| 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Four OCR slips, `CLAUDE.md`, this handover file | #3 |
