@@ -1,0 +1,7 @@
+प्ररूप 1: printed number read as '।' (page 260) — fixed
+प्ररूप 10: printed number read as '0' (page 269) — fixed
+प्ररूप 11: printed number read as '' (page 270) — placed by sequence
+प्ररूप 12: printed number read as '2' (page 271) — fixed
+प्ररूप 13: printed number read as '3' (page 272) — fixed
+प्ररूप 16: printed number read as '6' (page 275) — fixed
+प्ररूप 17: printed number read as '7' (page 276) — fixed

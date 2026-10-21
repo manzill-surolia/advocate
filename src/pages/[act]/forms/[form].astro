@@ -1,0 +1,97 @@
+---
+import ChapterNav from '../../../components/ChapterNav.astro';
+import FormText from '../../../components/FormText.astro';
+import OldFormRail from '../../../components/OldFormRail.astro';
+import SectionMeta from '../../../components/SectionMeta.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { formLabel, formPages, formPath, labelOf, overviewPath, sectionPath, type FormPage } from '../../../lib/data';
+import { SITE_NAME } from '../../../lib/site.mjs';
+import { href } from '../../../lib/url';
+
+export function getStaticPaths() {
+  return formPages().map((page) => ({
+    params: { act: page.act.id, form: page.form.number },
+    props: page,
+  }));
+}
+
+const { act, form, index, prev, next } = Astro.props as FormPage;
+const label = formLabel(form);
+const overview = overviewPath(act.id);
+const formsHref = `${href(overview)}#schedule-2`;
+const url = (path: string) => new URL(path, Astro.site).href;
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: act.name_hi, item: url(href(overview)) },
+    { name: 'द्वितीय अनुसूची — प्ररूप', item: url(formsHref) },
+    { name: `प्ररूप ${label} — ${form.title_hi}`, item: url(href(formPath(act.id, form.number))) },
+  ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+};
+const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
+---
+
+<Shell
+  title={`प्ररूप ${label} ${act.short_hi} — ${form.title_hi} | ${SITE_NAME}`}
+  description={`${act.name_hi}, द्वितीय अनुसूची, प्ररूप ${label}: ${firstLine}…`}
+  jsonLd={[breadcrumbs]}
+  act={act.id}
+  compare
+>
+  <ChapterNav slot="left" act={act.id} currentForm={form.number} />
+
+  <article class="doc">
+    <p class="eyebrow">
+      <a href={href(overview)}>{act.name_hi}</a>
+      <span class="sep">/</span>
+      <a href={formsHref}>द्वितीय अनुसूची</a>
+      <span class="sep">/</span>
+      {index} / {act.forms.length}
+    </p>
+    <h1 class="doc-title"><span class="serial-chip">प्ररूप {label}</span>{form.title_hi}</h1>
+    <SectionMeta act={act.id} section={form} />
+    {
+      form.sections.length > 0 && (
+        <p class="form-see">
+          ({form.sections.length > 1 ? 'धाराएं' : 'धारा'}{' '}
+          {form.sections.map((n, i) => (
+            <>
+              {i > 0 && ', '}
+              {act.sections.has(n) ? <a href={href(sectionPath(act.id, n))}>{labelOf(act.id, n)}</a> : labelOf(act.id, n)}
+            </>
+          ))}{' '}
+          देखिए)
+        </p>
+      )
+    }
+    <FormText form={form} />
+
+    <nav class="pager" aria-label="पिछला और अगला प्ररूप">
+      {
+        prev && (
+          <a class="pager-link prev" href={href(formPath(act.id, prev.number))} rel="prev">
+            <span class="pager-dir">← पिछला प्ररूप</span>
+            <span class="pager-name">
+              {formLabel(prev)} · {prev.title_hi}
+            </span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="pager-link next" href={href(formPath(act.id, next.number))} rel="next">
+            <span class="pager-dir">अगला प्ररूप →</span>
+            <span class="pager-name">
+              {formLabel(next)} · {next.title_hi}
+            </span>
+          </a>
+        )
+      }
+    </nav>
+    <p class="hint disclaimer">
+      यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
+    </p>
+  </article>
+
+  <OldFormRail slot="right" act={act.id} number={form.number} />
+</Shell>

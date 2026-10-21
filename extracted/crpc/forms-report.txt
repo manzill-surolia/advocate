@@ -1,0 +1,4 @@
+प्ररूप 1: printed number read as '' (page 179) — placed by sequence
+प्ररूप 10: printed number read as '[10' (page 183) — fixed
+प्ररूप 11: printed number read as '' (page 184) — placed by sequence
+प्ररूप 16: printed number read as '[16' (page 186) — fixed

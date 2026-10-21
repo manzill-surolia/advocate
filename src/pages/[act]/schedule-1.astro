@@ -1,0 +1,177 @@
+---
+// The First Schedule: the classification of offences, as one table per part, with a filter.
+import ChapterNav from '../../components/ChapterNav.astro';
+import SectionMeta from '../../components/SectionMeta.astro';
+import Shell from '../../layouts/Shell.astro';
+import { actList, acts, otherAct, overviewPath, schedulePath, type ActId, type LawTable } from '../../lib/data';
+import { SITE_NAME } from '../../lib/site.mjs';
+import { href } from '../../lib/url';
+
+export function getStaticPaths() {
+  return actList.map((act) => ({ params: { act: act.id } }));
+}
+
+const act = acts[Astro.params.act as ActId];
+const other = acts[otherAct(act.id)];
+const { schedule } = act;
+const pages = schedule.pages;
+const notes = pages[0]?.text_hi ?? [];
+// One table per part, its rows from every page, each page's first row marked with its PDF page.
+const parts: { caption: string; head: string[]; rows: { cells: string[]; page?: number }[] }[] = [];
+for (const page of pages) {
+  page.tables.forEach((table: LawTable, k: number) => {
+    let part = parts.find((p) => p.caption === table.caption);
+    if (!part) parts.push((part = { caption: table.caption, head: table.head, rows: [] }));
+    table.rows.forEach((cells, i) => part!.rows.push({ cells, page: i === 0 && k === 0 ? page.source?.pdf_pages?.[0] : undefined }));
+  });
+}
+const footnotes = pages.flatMap((page) => (page.footnotes ?? []).map((note) => ({ note, page: page.source?.pdf_pages?.[0] })));
+const pdfPages = pages.flatMap((page) => page.source?.pdf_pages ?? []);
+const gazettePages = pages.flatMap((page) => page.source?.gazette_pages ?? []);
+const source = {
+  label: pages[0]?.source?.label ?? '',
+  url: pages[0]?.source?.url,
+  pdf_pages: pdfPages.length ? [pdfPages[0]!, pdfPages[pdfPages.length - 1]!] : undefined,
+  gazette_pages: gazettePages.length ? [gazettePages[0]!, gazettePages[gazettePages.length - 1]!] : undefined,
+};
+const verified = pages.length > 0 && pages.every((page) => page.verified);
+const rowCount = parts.reduce((n, p) => n + p.rows.filter((r) => r.cells.length > 1).length, 0);
+const title = `${schedule.title_hi} — ${schedule.subtitle_hi}`;
+---
+
+<Shell
+  title={`${title} | ${act.name_hi} | ${SITE_NAME}`}
+  description={`${act.name_hi} की ${schedule.title_hi}: हर अपराध संज्ञेय है या असंज्ञेय, जमानतीय है या अजमानतीय, और किस न्यायालय द्वारा विचारणीय है।`}
+  act={act.id}
+>
+  <ChapterNav slot="left" act={act.id} currentSchedule />
+
+  <article class="doc schedule">
+    <p class="eyebrow">
+      <a href={href(overviewPath(act.id))}>{act.name_hi}</a>
+      <span class="sep">/</span>
+      {schedule.title_hi}
+    </p>
+    <h1 class="doc-title">{title}</h1>
+    <SectionMeta act={act.id} section={{ verified, source }} />
+    <div class="law">
+      {notes.map((text) => <p>{text}</p>)}
+    </div>
+
+    <label class="schedule-filter">
+      <span class="visually-hidden">धारा या शब्द से छांटें</span>
+      <input type="search" data-schedule-filter placeholder={`${rowCount} प्रविष्टियों में धारा या शब्द खोजें…`} autocomplete="off" />
+    </label>
+    <p class="hint" data-schedule-count hidden></p>
+
+    {
+      parts.map((part, p) => (
+        <figure class="law-table schedule-table" id={`part-${p + 1}`}>
+          <figcaption>{part.caption}</figcaption>
+          <div class="law-table-scroll">
+            <table data-cols={part.head.length}>
+              <thead>
+                <tr>{part.head.map((head) => <th scope="col">{head}</th>)}</tr>
+                <tr class="col-numbers">{part.head.map((_, k) => <td>{k + 1}</td>)}</tr>
+              </thead>
+              <tbody>
+                {part.rows.map(({ cells, page }) => (
+                  <>
+                    {page && (
+                      <tr class="page-mark">
+                        <td colspan={part.head.length}>
+                          <a href={`${href(`/pdf/${act.id}.pdf`)}#page=${page}`} target="_blank" rel="noopener">PDF पृष्ठ {page}</a>
+                        </td>
+                      </tr>
+                    )}
+                    {cells.length === 1 ? (
+                      <tr class="group-row">
+                        <th scope="rowgroup" colspan={part.head.length}>{cells[0]}</th>
+                      </tr>
+                    ) : (
+                      <tr>
+                        {cells.map((cell, k) => (
+                          <td data-label={part.head[k]}>{cell}</td>
+                        ))}
+                      </tr>
+                    )}
+                  </>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </figure>
+      ))
+    }
+    {
+      footnotes.length > 0 && (
+        <div class="footnotes">
+          <p class="footnotes-title">संशोधन टिप्पणियां</p>
+          <ol>
+            {footnotes.map(({ note, page }) => (
+              <li>
+                {note} <span class="hint">(PDF पृष्ठ {page})</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+    <p class="hint disclaimer">
+      यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
+    </p>
+  </article>
+
+  <div slot="right" class="stack">
+    <section class="ai-card">
+      <div class="ai-head">
+        <span class="ai-dot"></span>
+        <h3>{schedule.title_hi}</h3>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><span class="label">प्रविष्टियां</span><span class="value">{rowCount}</span></div>
+        <div class="stat"><span class="label">PDF पृष्ठ</span><span class="value">{pages.length}</span></div>
+      </div>
+      <p class="ai-note">
+        हर पंक्ति {act.id === 'bnss' ? 'भारतीय न्याय संहिता, 2023' : 'भारतीय दंड संहिता, 1860'} की एक धारा की है। स्तंभ 4–6 बताते हैं कि अपराध संज्ञेय है या नहीं, जमानतीय है या नहीं, और किस न्यायालय द्वारा विचारणीय है।
+      </p>
+      <a class="ai-btn block" href={href(schedulePath(other.id))}>{other.name_hi} की {other.schedule.title_hi} <span aria-hidden="true">→</span></a>
+      <a class="ai-btn block" href={`${href(overviewPath(act.id))}#schedule-2`}>द्वितीय अनुसूची — प्ररूप <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+</Shell>
+
+<script>
+  // Filter the rows: a bare number matches the section number (column 1) from its start ("120"
+  // finds 120, 120क, 120ख); words match anywhere in the row. Chapter headings stay with a match.
+  const input = document.querySelector<HTMLInputElement>('[data-schedule-filter]');
+  const count = document.querySelector<HTMLElement>('[data-schedule-count]');
+  if (input && count) {
+    const rows = [...document.querySelectorAll<HTMLTableRowElement>('.schedule-table tbody tr')];
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const apply = () => {
+      const q = input.value.trim().toLowerCase();
+      const number = /^\d+[क-ह]?(\(\d+\))?$/.test(q);
+      let shown = 0;
+      let section = ''; // a sub-row (no number of its own) belongs to the section above it
+      for (const row of rows) {
+        if (row.classList.contains('page-mark') || row.classList.contains('group-row')) {
+          row.hidden = q !== '';
+          continue;
+        }
+        const cols = (row.closest('table') as HTMLTableElement).dataset.cols;
+        const first = cols === '6' ? (row.cells[0]?.textContent?.trim() ?? '') : '';
+        if (first) section = first;
+        const match = !q || (number ? cols === '6' && section.startsWith(q) && !/^\d/.test(section.slice(q.length)) : (row.textContent ?? '').toLowerCase().includes(q));
+        row.hidden = !match;
+        if (match) shown++;
+      }
+      count.hidden = !q;
+      count.textContent = shown ? `${shown} प्रविष्टियां मिलीं` : 'कोई प्रविष्टि नहीं मिली';
+    };
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(apply, 120);
+    });
+  }
+</script>

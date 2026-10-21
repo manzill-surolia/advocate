@@ -310,3 +310,60 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .footnotes { margin: 22px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.8px; color: var(--text-soft); }
 .footnotes-title { margin: 0 0 6px; font-weight: 650; color: var(--text-faint); }
 .footnotes ol { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }
+
+/* ---------------------------------------------------------------- Second Schedule: forms */
+
+/* A form keeps its printed layout (FormText.astro): lines set right, centred, or split across. */
+.form > p { margin: 0 0 10px; }
+.form .form-right { text-align: right; }
+.form .form-centre { text-align: center; font-weight: 600; }
+.form .form-split { display: flex; justify-content: space-between; gap: 1.5em; }
+.form .form-split > span:last-child { text-align: right; }
+.form .blank { letter-spacing: .08em; color: var(--text-faint); }
+.form-see { margin: 0 0 14px; font-size: 13.6px; color: var(--text-soft); }
+.form-see a, .forms-cited a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.forms-cited { font-size: 12.4px; color: var(--text-faint); }
+
+/* ---------------------------------------------------------------- First Schedule: classification of offences */
+
+.schedule-filter { display: block; margin: 22px 0 6px; }
+.schedule-filter input {
+  width: 100%; max-width: 420px; height: 38px; padding: 0 12px;
+  font: inherit; font-size: 15px;
+  color: var(--text); background: var(--bg-sunken);
+  border: 1px solid var(--border); border-radius: 8px; outline: none;
+}
+.schedule-filter input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.schedule-table { margin-top: 18px; }
+.schedule-table table { font-size: 14px; }
+/* Six columns: the section number narrow, the offence widest. (The section tables' widths above are for three.) */
+.schedule-table table[data-cols="6"] th:nth-child(1) { width: 9%; }
+.schedule-table table[data-cols="6"] th:nth-child(2) { width: 31%; }
+.schedule-table table[data-cols="6"] th:nth-child(3) { width: 20%; }
+.schedule-table table[data-cols="6"] th:nth-child(4),
+.schedule-table table[data-cols="6"] th:nth-child(5) { width: 13%; }
+.schedule-table table[data-cols="6"] th:nth-child(6) { width: 14%; }
+.schedule-table table[data-cols="4"] th:nth-child(1) { width: 46%; }
+.schedule-table table[data-cols="4"] th:nth-child(2) { width: 18%; }
+.schedule-table td:first-child { font-variant-numeric: tabular-nums; }
+.schedule-table .page-mark td { padding: 2px 10px; font-size: 11.6px; text-align: right; background: var(--bg-sunken); }
+.schedule-table .page-mark a { color: var(--text-faint); }
+.schedule-table .group-row th { padding: 8px 10px; font-weight: 650; text-align: center; color: var(--text); background: var(--bg-sunken); }
+.schedule-table tr[hidden] { display: none; }
+
+/* Phones: each row becomes a small card, every cell labelled with its column's head. */
+@media (max-width: 700px) {
+  .schedule-table .law-table-scroll { overflow: visible; border: 0; }
+  .schedule-table table, .schedule-table tbody, .schedule-table tr, .schedule-table td, .schedule-table th { display: block; width: auto !important; }
+  .schedule-table thead { display: none; }
+  .schedule-table tbody tr { margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .schedule-table tbody tr[hidden] { display: none; }
+  .schedule-table td, .schedule-table td + td { padding: 5px 10px; border: 0; border-bottom: 1px solid var(--border); }
+  .schedule-table td:last-child { border-bottom: 0; }
+  .schedule-table td::before { content: attr(data-label); display: block; font-size: 11.4px; font-weight: 650; color: var(--text-faint); }
+  .schedule-table td:empty { display: none; }
+  .schedule-table .page-mark, .schedule-table .group-row { border: 0; margin: 14px 0 6px; }
+  .schedule-table .page-mark td { background: none; padding: 0; }
+  .schedule-table .page-mark td::before, .schedule-table .group-row th::before { content: none; }
+  .schedule-table .group-row th { border-radius: 8px; }
+}

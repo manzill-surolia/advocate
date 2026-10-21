@@ -11,7 +11,12 @@ Layouts:
            margin (section headings), cropped and read separately so margin text does not
            get mixed into the body.
   plain    One column (the CrPC): the whole page below the header band.
-  full     Schedule tables and forms: the whole page, read line by line.
+  full     Schedule tables: the whole page, read line by line.
+  form     Schedule forms: as "full", but the dotted blanks ("..........") are found in the
+           image and erased before reading, then put back as "……". Left in, they make
+           Tesseract garble the words next to them and drop lines like "तारीख.........."
+           entirely. Words far apart on one line ("(न्यायालय की मुद्रा)   (हस्ताक्षर)") are
+           kept apart by a tab. Needs numpy and Pillow.
 
 Repairs applied to the body (and margins):
   * Numbers: Tesseract drops the digit "1" in these fonts ("172" → "72", "(1)" → "(|)").
@@ -34,7 +39,7 @@ For every page it writes OUT_DIR/page-NNN.json:
   so an interrupted run can be resumed.
 
 Usage:
-  python3 scripts/ocr_pages.py PDF OUT_DIR PAGES [--layout gazette|plain|full] [--top PT]
+  python3 scripts/ocr_pages.py PDF OUT_DIR PAGES [--layout gazette|plain|full|form] [--top PT]
       [--tessdata-dir DIR] [--model-b DIR]
   PAGES is a list like "1-221" or "5 71 73".
 
@@ -57,7 +62,7 @@ BUILD_DIR = Path("build/ocr")
 GAZETTE_COLUMNS = {"left": (0, 119), "body": (119, 483), "right": (483, 612)}
 # Where the running header ends, by layout (Gazette pages: "भारत का राजपत्र असाधारण"; CrPC:
 # the page number).
-DEFAULT_TOP = {"gazette": 58, "full": 58, "plain": 52}
+DEFAULT_TOP = {"gazette": 58, "full": 58, "form": 58, "plain": 52}
 
 # Each number is re-read from these crops: (dpi, left padding, right padding in points).
 # The "1" Tesseract drops often sits 3-5 pt left of the word box, so every crop pads at
@@ -274,13 +279,15 @@ LETTER_FIXES = [
 FIRST_PERSON = re.compile(r"हूं|हूँ")  # Schedule forms really say "मैं ... हूं"
 
 
-def repair_text(line: str, log: list[str]) -> str:
+def repair_text(line: str, log: list[str], pronoun: bool = True) -> str:
+    """Letter repairs, word by word. With pronoun=False, "मैं" is left as read: the forms, where
+    "मैं" ("I") is common, decide it by sentence (scripts/split_forms.py)."""
     words = []
     for word in line.split(" "):
         new = word if word == "दूध" else HALF_DA.sub("द्", word)
         for old, replacement in LETTER_FIXES:
             new = new.replace(old, replacement)
-        if re.fullmatch(r"मैं[,;:]?", new) and not FIRST_PERSON.search(line):
+        if pronoun and re.fullmatch(r"मैं[,;:]?", new) and not FIRST_PERSON.search(line):
             new = new.replace("मैं", "में")
         if new == "|":
             new = "।"
@@ -381,6 +388,147 @@ def repaired_lines(words: list[Word], log: list[str]) -> list[dict]:
     return out
 
 
+# --- dotted blanks (forms) ---------------------------------------------------------
+
+BLANK = "……"  # how a dotted blank to fill in is written in the text
+TAB_GAP = 30     # points: words further apart than this on one line are kept apart by a tab
+
+
+def dark_components(dark) -> list[list[int]]:
+    """The 8-connected blobs of a boolean image, as [x0, y0, x1, y1, pixels] (x1, y1 exclusive).
+    Rows are taken as runs of dark pixels; a run joins every run above it that touches it."""
+    import numpy as np
+
+    padded = np.zeros((dark.shape[0], dark.shape[1] + 2), np.int8)
+    padded[:, 1:-1] = dark
+    ys, xs = np.nonzero(np.diff(padded, axis=1))
+    parent: list[int] = []
+    boxes: list[list[int]] = []
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    rows: dict[int, list[int]] = {}
+    for y, x in zip(ys.tolist(), xs.tolist()):
+        rows.setdefault(y, []).append(x)  # run starts and ends alternate, left to right
+    above: list[tuple[int, int, int]] = []
+    previous = None
+    for y in sorted(rows):
+        edges = rows[y]
+        if previous != y - 1:
+            above = []
+        current, j = [], 0
+        for s, e in zip(edges[::2], edges[1::2]):
+            run = len(parent)
+            parent.append(run)
+            boxes.append([s, y, e, y + 1, e - s])
+            while j < len(above) and above[j][1] < s:
+                j += 1
+            k = j
+            while k < len(above) and above[k][0] <= e:
+                a, b = find(run), find(above[k][2])
+                if a != b:
+                    parent[b] = a
+                k += 1
+            current.append((s, e, run))
+        above, previous = current, y
+    blobs: dict[int, list[int]] = {}
+    for i, (x0, y0, x1, y1, n) in enumerate(boxes):
+        blob = blobs.setdefault(find(i), [x0, y0, x1, y1, 0])
+        blob[0], blob[1] = min(blob[0], x0), min(blob[1], y0)
+        blob[2], blob[3] = max(blob[2], x1), max(blob[3], y1)
+        blob[4] += n
+    return list(blobs.values())
+
+
+def dot_leaders(image: Path, x0: float, y0: float, dpi: int) -> list[tuple[float, float, float, float]]:
+    """The dotted blanks in a rendered page, as (x0, y0, x1, y1) in PDF points: four or more
+    dots in a row on one baseline, each within 4 points of the last. A bindu or a lone full
+    stop never makes such a run."""
+    import numpy as np
+    from PIL import Image
+
+    pt = dpi / 72
+    gray = np.array(Image.open(image).convert("L"))
+    dots = sorted((b for b in dark_components(gray < 140)
+                   if b[2] - b[0] <= 2.2 * pt and b[3] - b[1] <= 2.2 * pt and b[4] >= 3), key=lambda b: b[0])
+    used, runs = set(), []
+    for i, dot in enumerate(dots):
+        if i in used:
+            continue
+        chain, middle = [i], (dot[1] + dot[3]) / 2
+        for j in range(i + 1, len(dots)):
+            if dots[j][0] - dots[chain[-1]][2] > 40 * pt:
+                break
+            if j not in used and dots[j][0] - dots[chain[-1]][2] <= 4 * pt and abs((dots[j][1] + dots[j][3]) / 2 - middle) <= 1.2 * pt:
+                chain.append(j)
+        if len(chain) >= 4:
+            used.update(chain)
+            chain = [dots[k] for k in chain]
+            runs.append((x0 + min(d[0] for d in chain) / pt, y0 + min(d[1] for d in chain) / pt,
+                         x0 + max(d[2] for d in chain) / pt, y0 + max(d[3] for d in chain) / pt))
+    return runs
+
+
+def erase(image: Path, boxes: list[tuple[float, float, float, float]], x0: float, y0: float, dpi: int) -> Path:
+    """A copy of the image with the boxes (PDF points) painted white."""
+    import numpy as np
+    from PIL import Image
+
+    pt = dpi / 72
+    gray = np.array(Image.open(image).convert("L"))
+    for bx0, by0, bx1, by1 in boxes:
+        gray[max(round((by0 - y0 - 1) * pt), 0):round((by1 - y0 + 1) * pt),
+             max(round((bx0 - x0 - 0.5) * pt), 0):round((bx1 - x0 + 0.5) * pt)] = 255
+    out = image.with_name(image.stem + "-erased.png")
+    Image.fromarray(gray).save(out)
+    return out
+
+
+def form_lines(words: list[Word], blanks: list[tuple[float, float, float, float]], log: list[str]) -> list[dict]:
+    """Lines of a form: Tesseract's lines, each dotted blank put back on the line whose band holds
+    it (or on a line of its own), "……" touching the word next to it when it touches it in print."""
+    grouped: dict[tuple[int, int, int], list[Word]] = {}
+    for word in words:
+        grouped.setdefault(word.line, []).append(word)
+    bands = list(grouped.values())
+    loose: list[list[Word]] = []
+    for bx0, by0, bx1, by1 in blanks:
+        blank = Word(BLANK, bx0, by0, bx1, by1, (0, 0, 0))
+        middle = (by0 + by1) / 2
+        near = [ws for ws in bands if min(w.y0 for w in ws) - 2 <= middle <= max(w.y1 for w in ws) + 3]
+        if near:
+            min(near, key=lambda ws: abs(middle - sum(w.y1 for w in ws) / len(ws))).append(blank)
+        elif (same := next((ws for ws in loose if abs((ws[0].y0 + ws[0].y1) / 2 - middle) < 3), None)):
+            same.append(blank)
+        else:
+            loose.append([blank])
+    out = []
+    for ws in sorted(bands + loose, key=lambda ws: min(w.y0 for w in ws)):
+        ws = sorted(ws, key=lambda w: w.x0)
+        text = ws[0].text
+        for prev, word in zip(ws, ws[1:]):
+            gap = word.x0 - prev.x1
+            sep = " \t " if gap > TAB_GAP else "" if BLANK in (word.text, prev.text) and gap < 2.5 else " "
+            text += sep + word.text
+        # The tab stays a word of its own through the letter repairs, which go word by word.
+        text = repair_text(text, log, pronoun=False).replace(" \t ", "\t")
+        text = re.sub(f"(?:{BLANK})+", BLANK, re.sub(f"{BLANK} {BLANK}", BLANK + BLANK, text))
+        if text.strip():
+            out.append({
+                "x": round(ws[0].x0, 1),
+                "x1": round(ws[-1].x1, 1),  # where the line ends: a short line ends its paragraph
+                "y": round(min(w.y0 for w in ws), 1),
+                "h": round(max(w.y1 for w in ws) - min(w.y0 for w in ws), 1),
+                "text": text.strip(),
+                "conf": round(min(w.conf for w in ws)),
+            })
+    return out
+
+
 def parse_pages(spec: list[str]) -> list[int]:
     pages = []
     for part in spec:
@@ -404,16 +552,25 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
         psm = 4
     else:
         x0, x1 = 0, width
-        psm = 6 if args.layout == "full" else 4
+        psm = 6 if args.layout in ("full", "form") else 4
     image = render(args.pdf, page, args.dpi, "body", x0, x1, top, height)
+    blanks: list[tuple[float, float, float, float]] = []
+    if args.layout == "form":
+        blanks = dot_leaders(image, x0, top, args.dpi)
+        image = erase(image, blanks, x0, top, args.dpi)
+        result["blanks"] = [[round(v, 1) for v in box] for box in blanks]
+
+    def page_lines(found: list[Word], log: list[str]) -> list[dict]:
+        return form_lines(found, blanks, log) if args.layout == "form" else repaired_lines(found, log)
+
     words = ocr_words(image, x0, top, args.dpi, psm, args.tessdata_dir)
     if args.digits_from_layer:
-        result["body"] = repaired_lines(words, log)
+        result["body"] = page_lines(words, log)
         transplant_digits(result["body"], layer, log)
         result["footnote_y"] = footnote_top(layer, height)
     else:
         repair_numbers(args.pdf, page, words, layer, args.tessdata_dir, log)
-        result["body"] = repaired_lines(words, log)
+        result["body"] = page_lines(words, log)
 
     for side in ("left", "right"):
         if args.layout != "gazette":
@@ -427,7 +584,7 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
 
     if args.model_b:
         b_words = ocr_words(image, x0, top, args.dpi, psm, args.model_b)
-        result["b"] = "\n".join(line["text"] for line in repaired_lines(b_words, []))
+        result["b"] = "\n".join(line["text"] for line in page_lines(b_words, []))
     result["fixes"] = log
     return result
 
@@ -437,7 +594,7 @@ def main() -> None:
     parser.add_argument("pdf", type=Path)
     parser.add_argument("out_dir", type=Path)
     parser.add_argument("pages", nargs="+", help='e.g. "1-221" or "5 71 73"')
-    parser.add_argument("--layout", choices=["gazette", "plain", "full"], default="gazette")
+    parser.add_argument("--layout", choices=["gazette", "plain", "full", "form"], default="gazette")
     parser.add_argument("--top", type=float, help="where the running header ends, in points")
     parser.add_argument("--dpi", type=int, default=400)
     parser.add_argument("--tessdata-dir", help="folder with hin/eng.traineddata (e.g. tessdata_best)")

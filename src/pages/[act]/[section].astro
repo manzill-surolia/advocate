@@ -50,7 +50,7 @@ const firstLine = section.text_hi.join(' ').slice(0, 150);
       {index} / {listedCount(act)}
     </p>
     <h1 class="doc-title"><span class="serial-chip">{label}</span>{section.title_hi}</h1>
-    <SectionMeta act={act.id} section={section} />
+    <SectionMeta act={act.id} section={section} number={section.number} />
     <LawText section={section} />
 
     <nav class="pager" aria-label="पिछली और अगली धारा">

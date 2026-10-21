@@ -36,7 +36,7 @@ const isNew = act === 'bnss';
         </h2>
         {section ? (
           <>
-            <SectionMeta act={other.id} section={section} />
+            <SectionMeta act={other.id} section={section} number={match} />
             <LawText section={section} />
             <a class="btn old-open" href={href(sectionPath(other.id, match))}>
               {other.short_hi} धारा {labelOf(other.id, match)} का पूरा पृष्ठ खोलें <span aria-hidden="true">→</span>

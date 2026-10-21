@@ -1,0 +1,16 @@
+BNSS प्ररूप 1 (पुलिस के समक्ष उपस्थित सूचना होने के लिए सूचना): no counterpart
+BNSS प्ररूप 16: धारा 14 read for 141 (CrPC प्ररूप 15, धारा 122) — fixed
+BNSS प्ररूप 17: धारा 14 read for 141 (CrPC प्ररूप 16, धारा 122) — fixed
+BNSS प्ररूप 23: धारा 16 read for 161 (CrPC प्ररूप 22, धारा 142) — fixed
+BNSS प्ररूप 44: धारा 46 read for 461 (CrPC प्ररूप 43, धारा 421) — fixed
+BNSS प्ररूप 45: धारा 46 read for 461 (CrPC प्ररूप 44, धारा 421) — fixed
+BNSS प्ररूप 49: धारा 49 read for 491 (CrPC प्ररूप 47, धारा 446) — fixed
+BNSS प्ररूप 50: धारा 49 read for 491 (CrPC प्ररूप 48, धारा 446) — fixed
+BNSS प्ररूप 51: धारा 49 read for 491 (CrPC प्ररूप 49, धारा 446) — fixed
+BNSS प्ररूप 52: धारा 49 read for 491 (CrPC प्ररूप 50, धारा 446) — fixed
+BNSS प्ररूप 53: धारा 49 read for 491 (CrPC प्ररूप 51, धारा 446) — fixed
+BNSS प्ररूप 54: धारा 49 read for 491 (CrPC प्ररूप 52, धारा 446) — fixed
+BNSS प्ररूप 55: धारा 49 read for 491 (CrPC प्ररूप 53, धारा 446) — fixed
+BNSS प्ररूप 56: धारा 49 read for 491 (CrPC प्ररूप 54, धारा 446) — fixed
+BNSS प्ररूप 57: धारा 49 read for 491 (CrPC प्ररूप 55, धारा 446) — fixed
+BNSS प्ररूप 58: धारा 49 read for 491 (CrPC प्ररूप 56, धारा 446) — fixed

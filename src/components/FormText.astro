@@ -1,0 +1,49 @@
+---
+import type { Form } from '../lib/data';
+
+interface Props {
+  form: Form;
+}
+
+const { form } = Astro.props;
+
+// A form keeps its printed layout: "\tX" is set at the right, "\tX\t" in the centre, and
+// "A\tB" puts A at the left and B at the right (a seal and a signature).
+function shape(text: string): { kind: string; cells: string[] } {
+  if (!text.includes('\t')) return { kind: 'text', cells: [text] };
+  const cells = text.split('\t');
+  if (cells.length === 2 && cells[0] === '') return { kind: 'right', cells: [cells[1]!] };
+  if (cells.length === 3 && cells[0] === '' && cells[2] === '') return { kind: 'centre', cells: [cells[1]!] };
+  return { kind: 'split', cells: cells.filter((cell) => cell !== '') };
+}
+
+// "……" is a blank to fill in: marked so it reads as a gap, not as text.
+const parts = (text: string) => text.split(/(……)/).filter(Boolean);
+---
+
+<div class="law form">
+  {
+    form.text_hi.map((text) => {
+      const { kind, cells } = shape(text);
+      return (
+        <p class={`form-${kind}`}>
+          {cells.map((cell) => (
+            <span>
+              {parts(cell).map((part) => (part === '……' ? <span class="blank" aria-label="रिक्त स्थान">……</span> : part))}
+            </span>
+          ))}
+        </p>
+      );
+    })
+  }
+</div>
+{
+  form.footnotes?.length && (
+    <div class="footnotes">
+      <p class="footnotes-title">संशोधन टिप्पणियां</p>
+      <ol>
+        {form.footnotes.map((note) => <li>{note}</li>)}
+      </ol>
+    </div>
+  )
+}
