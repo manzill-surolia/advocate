@@ -100,12 +100,17 @@ ACTS = {
         "url": "https://www.indiacode.nic.in/handle/123456789/4219",
         "last": 511,
         "page_offset": 0,
-        # Set smaller than the CrPC's: markers 5.8pt, footnote numbers 4.5pt, footnotes 7.2pt.
-        "footnote_sizes": {"mark": (5.2, 6.5), "number": 5.2, "row": 7},
+        # Set smaller than the CrPC's: markers 5.8pt, footnote numbers 4.5pt, footnotes 7.2pt. Five
+        # footnote numbers are set at the markers' 5.8pt (pp. 1, 72, 73, 74): numbers up to 6.5pt at
+        # the margin below the rule count, and a marker must stand 4pt above the first footnote line.
+        "footnote_sizes": {"mark": (5.2, 6.5), "number": 6.5, "row": 7, "rule_gap": 4},
         # Page 1: footnote 1 is on the Act's title (its extent; the marker is set in the title's
         # size, so none is found): it goes to §1. Footnote 2 is on the preamble's "[भारत]": left out.
         "title_notes_to_first": True,
         "drop_preamble_notes": True,
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Page 72's footnote 2: the layer joins its words, and its numbers were put back out of place.
+        "line_fixes": [(72, "सं ० 2018 की धारा 22 द्वारा “खंड (4)”", "सं ० 22 की धारा 4 द्वारा “खंड (i)”")],
     },
     "iea": {
         "layout": "plain",
