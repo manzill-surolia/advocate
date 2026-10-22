@@ -284,7 +284,7 @@ function csvRows(csv: string): string[][] {
 }
 
 // content/mapping/changes.csv: what changed, in a line or two, for each section of a new Act (BNSS,
-// BNS) from its old counterparts, and for each old section the new Act dropped, why. Written by
+// BNS, BSA) from its old counterparts, and for each old section the new Act dropped, why. Written by
 // comparing the two texts (scripts/diff_pair.py); nobody has checked them yet (see /about/#changes).
 const changes = new Map(
   csvRows(changesCsv)

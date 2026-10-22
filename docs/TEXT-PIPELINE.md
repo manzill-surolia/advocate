@@ -102,7 +102,7 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 | Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings | 170 / 12, 4 Parts and 10 sub-headings | 185 / 11 (§§1–167 and 18 lettered; §2 repealed), 3 Parts and 9 sub-headings |
 | Words flagged by the two readings | 770 | 874 | 573 | 810 | 255 | 234 |
 | Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) | 10 words (17 places) | 1 word (1 place) |
-| Checked by eye against the PDF | 364 decisions (205 corrections) | 235 decisions (122 corrections) | 281 decisions (164 corrections), 27 of them titles | 184 decisions (103 corrections) | 179 decisions (105 corrections), 16 of them titles | 92 decisions (48 corrections), 6 of them in titles |
+| Checked by eye against the PDF | 364 decisions (205 corrections) | 235 decisions (122 corrections) | 281 decisions (164 corrections), 27 of them titles | 184 decisions (103 corrections) | 183 decisions (109 corrections), 16 of them titles | 92 decisions (48 corrections), 6 of them in titles |
 | Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted | — | 483 corrected, 17 inserted |
 | Section numbers repaired | 11 | 6 | 14 | — (the layer has them) | 12 | — (the layer has them) |
 | Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — | — | — |
@@ -145,6 +145,14 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
   - ";" read as ":" at the end of ten clauses (the colons before provisos are real);
   - four closing quotes in §2.
 - **Spot checks against the PDF**, word by word: §§1, 3, 6, 23, 26 (the longest), 57, 88, 93, 94, 106, 107, 122, 154, 164, 170.
+- **Found while writing the change lines** (each checked against a 300 dpi crop of the Gazette page; corrected through `decisions.csv`, §58 through `line_fixes`):
+  - §17's text began with a stray "." (the section number's: "17.  वे कथन");
+  - §52(2) had a "।" the PDF doesn't print, after "पुस्तकों";
+  - §58's clause label "(ii)" was read "ही)", which joined clause (ii) to (i);
+  - §86(2) read "कि,.—" for कि,—;
+  - §132's first illustration read "में चाहता" for मैं चाहता.
+
+  A scan of all six Acts for paragraphs starting with punctuation and for doubled punctuation (",.", ",,", "। ।" …) found no other BSA case.
 - **Found in the other Acts while doing this** (shown to the user, not fixed): the same ह्य slip in BNSS §§70, 369 and BNS §§234, 237; (ञ) shown as (ज) in BNSS §§2, 243, 286, 507 and BNS §§2, 303, 335; and about 36 compounds that lost their line-end hyphen in all four Acts.
 
 **The IEA** (read in October 2026):
@@ -231,6 +239,31 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
   Every number word stays visible. Every line was written from the diff and checked against both texts. Merged sections are named in the BNSS lines' words ("पुरानी धारा 378 और 379 मिलाकर एक धारा बनी"); every change in imprisonment, fine or age is given with both numbers.
 - **Nobody has checked the lines yet.** The chip "बदलाव का सार अभी जांचा नहीं" shows on every card.
 
+## Change lines for the BSA
+
+`content/mapping/changes.csv` has a line for each of the 170 BSA sections, and for each of the 5 IEA sections the BSA dropped (2, 82, 88, 113, 166), in the same words as the BNS lines. 114 say "कोई सारभूत बदलाव नहीं।", and 25 more say so with a note (a renamed reference, "अधिवक्ता" for "बैरिस्टर, प्लीडर, अटर्नी या वकील", an obsolete British reference dropped).
+
+- **The BSA re-translated the IEA's Hindi** (पेश → प्रस्तुत 64 times, जबकि → जब 38, आफिसर → अधिकारी 20, विल → वसीयत 10 …), so a plain word diff marks nearly every section changed: only 4 of 170 came out "WORDING-ONLY". `diff_pair.py` now hides a table of such swaps (`SWAPS`, 55 words, each checked to carry no meaning) and hyphens inside compounds, for `bsa iea` only. "डिजिटल", चिह्नक → हस्ताक्षर, अटर्नी → अधिवक्ता, Act names and every number stay visible. With it, 13 sections are WORDING-ONLY. The table is used for that pair only: `diff_pair.py bns ipc` prints the same as before, byte for byte.
+- **How they were written.** `python3 scripts/diff_pair.py bsa iea 59-66`, then every section with a change, every merge and every number read in both texts. The 9 merges are named ("पुरानी धारा 24, 28 और 29 मिलाकर एक धारा बनी"). BSA 61 and 170 are "नई धारा".
+- **What changed, mostly:**
+  - electronic and digital records (§§2, 20, 32, 57, 58, 61, 63, 81, 85);
+  - British-era references dropped (§§1, 31, 52, 68, 74, 77, 78, 80, 88);
+  - IPC/CrPC references now to the BNS/BNSS.
+  
+  A few changes of substance:
+  - §4: facts connected with a relevant fact;
+  - §22: "प्रपीड़न";
+  - §24: Explanation 2;
+  - §35: tribunals;
+  - §39: "किसी अन्य क्षेत्र";
+  - §122: the tenant's estoppel after the tenancy;
+  - §138: "संपुष्ट" for असंपुष्ट;
+  - §165: the President's communications;
+  - §168.
+- **The IEA copy is from June 2018.** The lines for BSA 48 and 149 don't call the sections the 2018 amendment added (376कख, 376घक, 376घख) new, nor BSA 1 the 2019 Jammu and Kashmir change; `/about/` says so.
+- **Every number** in a line was checked against the BSA section and its IEA pairs by a script; the ones it could not find were each checked by hand: merged sections' numbers, the 2018 sections, dates, cross-references.
+- **Nobody has checked the lines yet.** The chip shows on every BSA and IEA card.
+
 ## Not done yet
 
 - **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. For a section, list it in `extracted/<act>/verified.csv` then (see README, "Marking sections as proofread"). OCR misreadings that both models made the same way, in words that are not rare, can still be there.
@@ -242,16 +275,19 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
 - The Schedules keep theirs too:
   - CrPC: "अजमातीय" (PDF page 147), "मृत्य" (pages 146, 150), "यो दोनों" (148), "लो सेवक" (143), "पांज हजार" (157).
   - BNSS: "दोनो" (6 places), "आंतकवादी", "परिणास्वरूप", and "कारगार" in form 16.
-- The IPC keeps its own as printed: "असम्यक्त" (§171ग's title), "प्रतिषेघ" (§263क's title), "प्रत्यार्वतन" (§378), and in §300's illustrations "गाली चलाता" (for गोली) and "प्रदीप्त आदेश" (for आवेश).
-- Three slips of meaning in the printed Hindi, kept as printed and named in the change lines:
+- The IPC keeps its own as printed: "असम्यक्त" (§171ग's title), "प्रतिषेघ" (§263क's title), "प्रत्यार्वतन" (§378), in §300's illustrations "गाली चलाता" (for गोली) and "प्रदीप्त आदेश" (for आवेश), and "223,," in §40's list.
+- Slips of meaning in the printed Hindi, kept as printed and named in the change lines:
   - BNS §48's main sentence is printed like §47's (abetting *in* India an act *outside* India), while its title and illustration describe the reverse;
   - BNS §105's second part reads "इस आशय के साथ" where the IPC has "इस ज्ञान के साथ", and the same sentence goes on "किसी आशय के बिना";
-  - the IPC PDF marks §376(2)'s omitted clause with asterisks under (क)(i) but still prints (झ), the clause the 2018 Act omitted.
+  - the IPC PDF marks §376(2)'s omitted clause with asterisks under (क)(i) but still prints (झ), the clause the 2018 Act omitted;
+  - BSA §118 says cruelty "मृत्यु के तुरन्त पहले", where the IEA (§113ख) and BNS §80, the definition it cites, say "मृत्यु के कुछ पूर्व";
+  - BSA §131 frees a Magistrate or police officer from saying "कब" (when) he got information about an offence, where the IEA (§125) says "कहां से" (from where);
+  - the IEA PDF prints §53क's list as "376, 376ग, 376ख, 376ग": the first 376ग is 376क (its text layer has the same).
 - The BNS keeps its own as printed: "रूपए" beside "रुपए", "पुरूष" (§§2, 75), "विरूद्ध" in places, "स्टांम्प" (§178), "समूदाय" (§196), "दंड़नीय" (§341), "उक्तच" (§358), "भिन्नें" (§6's title), and "मे" for में in §§179 and 342's titles.
 - The BSA keeps its own as printed: "सुंसगत" (§40), "सद्भापूर्वक" without its व (§12), "स्थोरा" (§26), "उद्यापित" (§6), "के अनुसार से अन्यथा" (§3), "विबंध" beside "विबन्ध", " - " for the dash in §119's tenth illustration, the short dash of "स्पष्टीकरण–" in §§21 and 24, and Part 3's title "सबूत के विषय". Its §27 heading prints "पश्चातवर्ती"; the shared word list shows it as पश्चात्वर्ती, as in the BNSS.
 - The IEA keeps its own as printed:
   - in titles: "राये" (§45), "प्रवर्तन" for पूर्वतन (§53), "सदंर्भ" (§95);
-  - in the text: "सुसगत" (§16), "विरद्ध" (§29), "व्युक्ति" and "बलात्संत" (§32), "प्रवष्टियां" (§34), "दोषसिद्धअ" and "अपमालेखीय" (§43), "प्रस्नों" (§45), "असंगतहों" (§46), "प्रतिलपि" (§63), "विभिन" (§65ख), "हस्तालेख" (§69), "प्रयोज" (§82), "प्रतिनधि" (§86), "घोडा" and "भाडे" (§92), "प्रात्याख्यान" (§101), "स्वभाविकतयः" (§108), "कूरता" (§113क), "प्रत्र" and "व्यापरी" (§114), "काई" (§128), "सुझता" (§141), "कलांकात्मक" (§151), "संव्यवहारी" (§160), "ग्रह्यता" and "शक्यधीन" (§162), "सद्भापूर्वक" (§14);
+  - in the text: "सुसगत" (§16), "विरद्ध" (§29), "व्युक्ति" and "बलात्संत" (§32), "प्रवष्टियां" (§34), "दोषसिद्धअ" and "अपमालेखीय" (§43), "प्रस्नों" (§45), "असंगतहों" (§46), "प्रतिलपि" (§63), "विभिन" (§65ख), "हस्तालेख" (§69), "प्रयोज" (§82), "प्रतिनधि" (§86), "घोडा" and "भाडे" (§92), "प्रात्याख्यान" (§101), "स्वभाविकतयः" (§108), "कूरता" (§113क), "प्रत्र" and "व्यापरी" (§114), "काई" (§128), "सुझता" (§141), "कलांकात्मक" (§151), "संव्यवहारी" (§160), "ग्रह्यता" and "शक्यधीन" (§162), "सद्भापूर्वक" (§14), "परिवर्तन" for प्रवर्तन (§41), "क, ग और घ" for ख, ग और घ in §136's illustration (घ);
   - §3 prints "ऐसे कथन मौखिक साक्ष्य कहलाते हैं;" twice, at the end of clause (1) and again on its own line;
   - in footnotes: "धारा 2 तथा द्वारा" (§32), "009 के अधिनियम" (§47क), "(1908 5)", "बैककारा", "बैंककर" (§34), "अनुकलन" (§57), "गवर्जन" (§§78, 81), "अन्तस्थापित" (§79), "गजेट" (§37), "1872 के अधिनियम 18" without सं० (§108).
 - The IPC's preamble isn't on the site, so its footnote (page 1's footnote 2, on "[भारत]") is left out too.

@@ -1,3 +1,4 @@
+page 26: line read as "ही) मूल से" set to "(ii) मूल से" (1 found)
 धारा 1: printed number read as ".", placed by the next section (page 1) — fixed
 धारा 11: printed number read as ".", placed by the next section (page 9) — fixed
 धारा 16: margin heading printed too faint for OCR, read by eye (page 12)

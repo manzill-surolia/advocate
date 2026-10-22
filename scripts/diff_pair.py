@@ -30,6 +30,28 @@ SMALL_WORDS = {
     "या", "जो", "के", "का", "की", "को", "में", "से", "पर", "द्वारा",
 }
 LABEL = re.compile(r"\(?[0-9a-zक-हivx]{1,4}\)|\(\d+\)|\([क-ह]\)|उपधारा|धारा|खंड")
+# Words a new Act's re-translation swaps throughout, old → new, hidden for that pair only. The BNS
+# kept most of the IPC's Hindi; the BSA re-translated the IEA's (पेश → प्रस्तुत 64 times), and also
+# writes compounds with a hyphen and दस्तावेज as masculine. Nothing that changes meaning is here:
+# "डिजिटल", चिह्नक → हस्ताक्षर, अटर्नी → अधिवक्ता, Act names and every number stay visible.
+SWAPS = {
+    ("bsa", "iea"): {
+        "पेश": "प्रस्तुत", "पेशकरण": "प्रस्तुतीकरण", "जबकि": "जब", "द्वितीयिक": "द्वितीयक",
+        "आफिसर": "अधिकारी", "आफिसरों": "अधिकारियों", "विल": "वसीयत", "विलों": "वसीयतों",
+        "मामूली": "साधारण", "सामान्य": "साधारण", "कक्षीकार": "मुवक्किल", "भाटक": "किराया",
+        "अनुज्ञा": "अनुमति", "प्रत्याख्यान": "इंकार", "इन्कार": "इंकार", "दस्तावेजें": "दस्तावेज",
+        "अभिधारी": "किराएदार", "अभिधृति": "किराएदारी", "अनन्यता": "पहचान", "सेशंस": "सेशन",
+        "प्रतिगृहीता": "प्रतिग्रहीता", "उपरांत": "पश्चात्", "संपृक्त": "संबद्ध", "असंसक्त": "असंबद्ध",
+        "अवेक्षा": "अवलोकन", "संप्रेक्षित": "अवलोकित", "अवस्थाओं": "दशाओं", "स्थावर": "अचल",
+        "मनुष्य": "व्यक्ति", "आदिष्ट": "आदेशित", "उपहासांकन": "व्यंगचित्र", "कौन्सल": "कौंसल",
+        "संदिग्धार्थ": "संदिग्ध", "परोक्षतः": "अप्रत्यक्षतः", "समपहरण": "जब्ती", "ईप्सा": "वांछा",
+        "अननुकूल": "प्रतिकूल", "हाजिरी": "उपस्थिति", "अर्जेंट": "अतिआवश्यक", "चीजें": "वस्तुएं",
+        "स्त्री": "महिला", "गृह": "घर", "प्रतिज्ञात": "अभिपुष्ट", "अधिक्षेप": "दोषारोपण",
+        "अध्यारोपित": "लांछित", "राये": "राय", "रायें": "राय",
+        "गई": "गया", "गए": "गया", "गयी": "गया", "किए": "किया", "दी": "दिया", "दिए": "दिया",
+        "हुई": "हुआ", "हुए": "हुआ",
+    },
+}
 
 
 def section(act: str, n: str) -> dict:
@@ -64,9 +86,14 @@ def diff(new_id: str, old_id: str, n: str, olds: list[str]) -> tuple[str, bool]:
     """(the diff to print, whether anything is left beyond wording)."""
     new = section_words(new_id, n, label=False)
     old = [w for o in olds for w in section_words(old_id, o, label=len(olds) > 1)]
+    # Compared through the pair's swaps (and without hyphens, where it has swaps); shown as printed.
+    swaps = SWAPS.get((new_id, old_id))
+    def key(w: str) -> str:
+        return swaps.get(w.replace("-", ""), w.replace("-", "")) if swaps and len(w) > 1 else w
+    old_keys, new_keys = [key(w) for w in old], [key(w) for w in new]
     segments: list[tuple] = []  # ("same", words) or ("changed", old words, new words)
-    for tag, a1, a2, b1, b2 in difflib.SequenceMatcher(a=old, b=new, autojunk=False).get_opcodes():
-        if tag == "equal" or wording_only(old[a1:a2], new[b1:b2]):
+    for tag, a1, a2, b1, b2 in difflib.SequenceMatcher(a=old_keys, b=new_keys, autojunk=False).get_opcodes():
+        if tag == "equal" or wording_only(old_keys[a1:a2], new_keys[b1:b2]):
             if segments and segments[-1][0] == "same":
                 segments[-1] = ("same", segments[-1][1] + new[b1:b2])
             else:
