@@ -123,6 +123,12 @@ ACTS = {
         "title_notes_to_first": True,
         # After §167 the PDF prints the repealed Schedule in one line: not part of §167.
         "end_at": r"^अनुसूची\s*[—–-]",
+        # A section's first line starts at the margin (x 100-115); the Act's date "[15 मार्च, 1872]",
+        # set at the right, must not be read as section 15.
+        "start_x_max": 160,
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Page 35: OCR read "[111क." as "[क," and the text layer's 111 was put in after it.
+        "line_fixes": [(35, "[क, 111 कुछ अपराधों", "[111क. कुछ अपराधों")],
     },
 }
 
@@ -843,7 +849,8 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
     def looks_like_start(body: list[dict], k: int) -> re.Match | None:
         line = body[k]
         start = CRPC_START.match(line["text"].strip())
-        if start and line["x"] > 80 and HEAD_DASH.search(" ".join(l["text"] for l in body[k:k + 3])):
+        if (start and 80 < line["x"] < ACTS[act].get("start_x_max", float("inf"))
+                and HEAD_DASH.search(" ".join(l["text"] for l in body[k:k + 3]))):
             return start
         return None
 
@@ -1067,7 +1074,14 @@ def main() -> None:
     cfg = ACTS[act]
     ACT_FIXES.update(cfg.get("word_fixes", {}))
     pages = load_pages(act)
+    fixed_lines = []
+    for page_no, wrong, right in cfg.get("line_fixes", []):
+        hits = [line for page in pages if page["page"] == page_no for line in page["body"] if wrong in line["text"]]
+        for line in hits:
+            line["text"] = line["text"].replace(wrong, right)
+        fixed_lines.append(f"page {page_no}: line read as \"{wrong}\" set to \"{right}\" ({len(hits)} found)")
     sections, chapters, problems = (split_plain if cfg.get("layout") == "plain" else split_gazette)(act, pages)
+    problems = fixed_lines + problems
 
     out = Path(f"content/{act}/sections")
     out.mkdir(parents=True, exist_ok=True)
