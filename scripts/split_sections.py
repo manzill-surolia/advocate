@@ -128,7 +128,12 @@ ACTS = {
         "start_x_max": 160,
         # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
         # Page 35: OCR read "[111क." as "[क," and the text layer's 111 was put in after it.
-        "line_fixes": [(35, "[क, 111 कुछ अपराधों", "[111क. कुछ अपराधों")],
+        # Pages 15 and 44: a row of asterisks marking omitted text (§§37, 155), read as letters.
+        "line_fixes": [(35, "[क, 111 कुछ अपराधों", "[111क. कुछ अपराधों"),
+                       (15, "ने ने ने ने", "* * * * *"),
+                       (44, "के जह जह जह जह जह जह", "* * * * *")],
+        # Its type's ह्य (ग्राह्य, ग्राह्यता, अग्राह्य) is read as ह्म by both OCR models: all 31 checked.
+        "word_fixes": {"ग्राह्म": "ग्राह्य"},
     },
 }
 
