@@ -125,6 +125,7 @@ ACTS = {
         "any_subheading": True,
         "keep_line_hyphens": True,
         "relative_indent": True,
+        "danda_space_from_layer": True,
         # The Act's title carries a footnote (its extent) whose marker is set in the title's size:
         # on the first page, a footnote with no marker found goes to the first section, not the last.
         "title_notes_to_first": True,
@@ -935,6 +936,13 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
         # Where each line ends, from the text layer (OCR lines carry only their start): a clause
         # line that stops well short of the text's right edge ends its clause.
         words = pdf_text_layer(Path(ACTS[act]["pdf"]), page["page"])
+        if cfg.get("danda_space_from_layer"):
+            # The type sets a space before "।", which OCR sometimes drops ("है।"): put it back on a
+            # line whose every "।" stands apart in the text layer (a few are set close: left as read).
+            for line in page["body"]:
+                band = [w.text for w in words if abs(w.y0 - line["y"]) < 4 and "।" in w.text]
+                if band and all(text == "।" for text in band):
+                    line["text"] = re.sub(r"(?<=\S)।", " ।", line["text"])
         for line in body:
             line["x1"] = max((w.x1 for w in words if abs(w.y0 - line["y"]) < 4 and w.x1 > line["x"]), default=0)
         right = max((line["x1"] for line in body), default=0)
