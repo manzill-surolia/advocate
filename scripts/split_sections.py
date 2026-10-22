@@ -100,8 +100,17 @@ ACTS = {
         "url": "https://www.indiacode.nic.in/handle/123456789/4219",
         "last": 511,
         "page_offset": 0,
-        # Set smaller than the CrPC's: markers 5.8pt, footnote numbers 4.5pt, footnotes 7.2pt.
-        "footnote_sizes": {"mark": (5.2, 6.5), "number": 5.2, "row": 7},
+        # Set smaller than the CrPC's: markers 5.8pt, footnote numbers 4.5pt, footnotes 7.2pt. Five
+        # footnote numbers are set at the markers' 5.8pt (pp. 1, 72, 73, 74): numbers up to 6.5pt at
+        # the margin below the rule count, and a marker must stand 4pt above the first footnote line.
+        "footnote_sizes": {"mark": (5.2, 6.5), "number": 6.5, "row": 7, "rule_gap": 4},
+        # Page 1: footnote 1 is on the Act's title (its extent; the marker is set in the title's
+        # size, so none is found): it goes to §1. Footnote 2 is on the preamble's "[भारत]": left out.
+        "title_notes_to_first": True,
+        "drop_preamble_notes": True,
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Page 72's footnote 2: the layer joins its words, and its numbers were put back out of place.
+        "line_fixes": [(72, "सं ० 2018 की धारा 22 द्वारा “खंड (4)”", "सं ० 22 की धारा 4 द्वारा “खंड (i)”")],
     },
     "iea": {
         "layout": "plain",
@@ -816,6 +825,9 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
     sizes = ACTS[act]["footnote_sizes"]
     # The row's numbers replace the citation only when it opens the footnote, not one cited inside it.
     cite_first = ACTS[act].get("citation_first", False)
+    # On the Act's first page, a footnote whose markers all stand above its first section is the
+    # preamble's, which the site doesn't show: it is left out.
+    drop_preamble = ACTS[act].get("drop_preamble_notes", False) and page_no == min(ACTS[act]["pages"])
     layer = [w for w in pdf_text_layer(Path(ACTS[act]["pdf"]), page_no) if re.fullmatch(r"[0-9]{1,4}", w.text)]
     marks: dict[str, list[float]] = {}  # a footnote can be cited more than once on a page
     for w in layer:
@@ -855,10 +867,11 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
                 above = [s for y, s in owners if y <= y_mark + 3]
                 if above and above[-1] not in owners_of:
                     owners_of.append(above[-1])
-            page_notes.append([number, owners_of or [current], text])
+            page_notes.append([number, [] if drop_preamble and marks.get(number) and not owners_of
+                               else owners_of or [current], text])
         else:
             page_notes[-1][2] += " " + text
-    return [(owners_of, text) for _number, owners_of, text in page_notes]
+    return [(owners_of, text) for _number, owners_of, text in page_notes if owners_of]
 
 
 # "161 से 165क तक—…द्वारा निरसित": one entry for a run of repealed sections (IPC).
