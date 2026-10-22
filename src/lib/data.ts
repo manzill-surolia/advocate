@@ -7,7 +7,7 @@ import { LANDING_ACT } from './site.mjs';
  * then the old ones, each paired with the law it replaced. An Act is on the site ("live") once its
  * text is in content/<id>/; until then the switcher shows it greyed. `savings` is the new law's
  * repeal and savings section, which keeps some matters under the old law, and `savings_hi` says
- * which, in a line for the old law's pages (the IEA's is written when the BSA is added).
+ * which, in a line for the old law's pages.
  */
 const CATALOG = [
   { id: 'bnss', name_hi: 'भारतीय नागरिक सुरक्षा संहिता, 2023', short_hi: 'बीएनएसएस', era: 'new', pair: 'crpc' },
@@ -21,7 +21,10 @@ const CATALOG = [
     id: 'ipc', name_hi: 'भारतीय दंड संहिता, 1860', short_hi: 'आईपीसी', era: 'old', pair: 'bns', savings: '358',
     savings_hi: '1 जुलाई 2024 से पहले किए गए अपराधों का दंड, और उनका अन्वेषण या कार्यवाही, इसी पुरानी संहिता के अनुसार होते हैं, मानो इसका निरसन नहीं हुआ',
   },
-  { id: 'iea', name_hi: 'भारतीय साक्ष्य अधिनियम, 1872', short_hi: 'आईईए', era: 'old', pair: 'bsa', savings: '170' },
+  {
+    id: 'iea', name_hi: 'भारतीय साक्ष्य अधिनियम, 1872', short_hi: 'आईईए', era: 'old', pair: 'bsa', savings: '170',
+    savings_hi: '1 जुलाई 2024 से ठीक पहले लंबित आवेदन, विचारण, जांच, अन्वेषण, कार्यवाही या अपील इसी पुराने अधिनियम के अनुसार निपटाए जाते हैं',
+  },
 ] as const;
 
 export type ActId = (typeof CATALOG)[number]['id'];
