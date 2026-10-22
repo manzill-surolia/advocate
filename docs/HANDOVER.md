@@ -15,7 +15,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## In progress
 
-- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #6's merge; draft PR into the base.
+- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #6's merge.
+- **PR:** [#7](https://github.com/manzill-surolia/advocate/pull/7) "BNS change lines" (draft).
   - **Change lines:** `content/mapping/changes.csv` now has 358 `bns,<n>` lines (179 "कोई सारभूत बदलाव नहीं।") and 30 `ipc,<n>` lines for the IPC sections the BNS dropped, saying why.
     - Written section by section from `scripts/diff_pair.py bns ipc <range>` (new: a word diff that hides the BNS's routine rewording), every number checked in both texts.
     - On an IPC page, each BNS link carries that BNS section's line; a dropped IPC section shows its own. The user's note that `/ipc/175/` showed links without a summary was the live site before these lines; with them it shows BNS 210's line.
@@ -91,4 +92,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | BNS ↔ IPC begins: Act catalogue, grouped switcher; the BNS read, reviewed and on the site; BNSS §216's title; official IPC PDF checked | #4 |
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | The IPC read (numbers placed from the text layer), reviewed and on the site; paragraph fixes in all Acts; per-Act savings line | #5 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | #6 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | this branch |
+| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | #7 |
