@@ -10,22 +10,19 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - ✅ **A.** BSA text and pages (PR #10);
   - ✅ **B.** IEA text and pages (PR #11);
   - ✅ **B′.** IPC §4's two stray footnotes, and five IPC footnotes that had run together (PR #12);
-  - 🔄 **C.** pairing (`pair_sections.py bsa iea`);
+  - ✅ **C.** pairing (PR #13, draft, waiting for the user's merge);
   - ⬜ **D.** change lines (`diff_pair.py bsa iea`).
 - **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
 
 ## In progress
 
 - **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #12's merge.
-- **Stage C, the BSA ↔ IEA pairing:**
-  - ⬜ the well-known pairs, written down before the script runs (general knowledge, not a source): `extracted/mapping/bsa-iea-known.csv`;
-  - ⬜ `python3 scripts/pair_sections.py bsa iea` → `content/mapping/bsa-iea.csv`, `extracted/mapping/bsa-iea-report.tsv`;
-  - ⬜ every flag settled in `extracted/mapping/bsa-iea-decisions.csv`, each with its reason, until "open flags: none";
-  - ⬜ cross-check against the known pairs, every difference read in both texts; docs, `/about/` bullet, checks, PR.
+- **PR #13:** stage C, "BSA ↔ IEA pairing" (draft), waiting for the user's merge.
+- **Stage C: done.** `python3 scripts/pair_sections.py bsa iea` → `content/mapping/bsa-iea.csv` (180 pairs), 13 decisions in `extracted/mapping/bsa-iea-decisions.csv`, "open flags: none"; run twice → same file. The known-pairs list (`extracted/mapping/bsa-iea-known.csv`) was committed before the first run. `/about/` has an `isPaired('bsa')` sentence.
 
 ## Next
 
-1. **Stage C** as above; then wait for its PR's merge and restart the branch from the base.
+1. **Wait for PR #13's merge.** Then restart the branch: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B claude/sharp-franklin-vzij1t origin/claude/upbeat-tesla-rm4vy8 && git push --force-with-lease -u origin claude/sharp-franklin-vzij1t`.
 2. **Stage D, change lines:** `python3 scripts/diff_pair.py bsa iea <range>`; append `bsa,<n>` rows for all 170 BSA sections and `iea,<n>` rows for the IEA sections with no BSA pair.
 3. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
    - gate: steps 3–5 for the existing Acts, then `git status --porcelain content extracted` must be empty;
@@ -102,4 +99,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A, the BSA read, reviewed, checked and on the site; existing-record slips reported (ग्राह्य, line-end hyphens, (ञ), IPC §4 footnotes) | #10 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers; crops and a trial run shown before each fix | #12 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage C: BSA ↔ IEA pairing | — (WIP) |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage C: BSA ↔ IEA pairing (180 pairs, 13 decisions), cross-checked against known pairs written down first | #13 |
