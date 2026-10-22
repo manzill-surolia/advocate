@@ -11,25 +11,25 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - ✅ **B.** IEA text and pages (PR #11);
   - ✅ **B′.** IPC §4's two stray footnotes, and five IPC footnotes that had run together (PR #12);
   - ✅ **C.** pairing (PR #13, merged);
-  - ✅ **D.** change lines (PR #14, draft, waiting for the user's merge).
+  - ✅ **D.** change lines (PR #14, merged).
 - **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): stray punctuation in BNSS §§147, 171, 331, IPC §§99, 370A and CrPC §196 (found in stage D); the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
 
 ## In progress
 
-- **Branch:** `claude/ecstatic-archimedes-i7lbvt`, from the base after PR #13's merge (`baa9f00`).
-- **PR #14:** stage D, "BSA ↔ IEA change lines" (draft), waiting for the user's merge. With it the Evidence Acts are done: both texts, the pairing and the change lines.
-- **Stage D: done.** 170 `bsa` and 5 `iea` rows in `content/mapping/changes.csv`; `diff_pair.py`'s `SWAPS` table for `bsa iea`; five BSA OCR slips fixed (§§17, 52, 58, 86, 132); `/about/` bullets. Checks: rows against `chapters.json` and the unpaired IEA sections, every number by script and by hand, steps 3–5 for the other five Acts unchanged, `pair_sections.py bsa iea` still "open flags: none", `dist/` differs from the base only in bsa/iea pages and `/about/`, browser checks at three widths in both themes.
+- **Branch:** `claude/ecstatic-archimedes-i7lbvt`, restarted from the base after PR #14's merge (`03b6753`).
+- **Going live** (the user's plan, one PR):
+  - 🔄 the ⚠️ text slips in the live Acts (the user's OK given);
+  - 🔄 the BSA Schedule on the site;
+  - 🔄 a sanity check of the whole site;
+  - 🔄 `robots.txt`: AI training crawlers blocked, search and live-answer agents open;
+  - 🔄 `docs/GOING-LIVE.md`;
+  - 🔄 a read-only survey of the CPC PDF, so the next session can plan the CPC.
+- **Decided:** the repo is private on GitHub Pro, and GitHub Pages serves it. No Cloudflare (moving the nameservers is too much for now). Search Console is verified, by the user.
 
 ## Next
 
-1. **Wait for PR #14's merge.** Then restart the branch from the base: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B <branch> origin/claude/upbeat-tesla-rm4vy8`.
-2. **The user's calls** (⚠️ in STATUS): each fix in its own PR, only when the user says so.
-3. **What's left on the checklist** (STATUS): the BSA Schedule on the site (a component change), the IEA's source URL, newer IEA/CrPC copies, the CPC, the MV Act, the First Schedule offence links, the AI assistant backend, the Part headings. Ask the user which comes next.
-4. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
-   - gate: steps 3–5 for the existing Acts, then `git status --porcelain content extracted` must be empty;
-   - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`;
-   - change lines: append rows from a TSV (act, section, line), refusing duplicates and unknown sections.
-   - Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
+1. Finish the steps above, one commit per kind, then a draft PR.
+2. **A new session plans CPC 1908** by [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
 
 ## Gotchas
 
@@ -102,4 +102,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers; crops and a trial run shown before each fix | #12 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage C: BSA ↔ IEA pairing (180 pairs, 13 decisions), cross-checked against known pairs written down first | #13 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Stage D: BSA ↔ IEA change lines (170 + 5), `diff_pair.py` swap table, five BSA OCR slips; existing-record slips reported (BNSS, IPC, CrPC punctuation) | #14 |
+| 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Stage D: BSA ↔ IEA change lines (170 + 5), `diff_pair.py` swap table, five BSA OCR slips; existing-record slips reported (BNSS, IPC, CrPC punctuation) | #14 (merged) |
+| 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Going live begins: text fixes, BSA Schedule, sanity check, crawler policy | |

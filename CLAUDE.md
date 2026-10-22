@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-नई–पुरानी धारा: a Hindi site with every section of the new criminal laws (BNSS, BNS) and the old ones (CrPC, IPC), each linked to its counterpart with a line or two on what changed. Astro, deployed to GitHub Pages (https://advocate.manzill.com/). Work runs across many sessions, so the handover rules below matter as much as the code.
+नई–पुरानी धारा: a Hindi site with every section of the new criminal laws (BNSS, BNS, BSA) and the old ones (CrPC, IPC, Evidence Act), each linked to its counterpart with a line or two on what changed. Astro, deployed to GitHub Pages (https://advocate.manzill.com/). The repo is **private**, and the owner has **GitHub Pro**, which is what lets GitHub Pages serve a private repo: never suggest making it public or moving the hosting for that reason. Work runs across many sessions, so the handover rules below matter as much as the code.
 
 ## Start of a session (takeover)
 
