@@ -2,7 +2,7 @@
 // The line under a section's title: whether the text has been proofread (the badge links to
 // /about/#verification, which says what that means), and the exact page of the official PDF it
 // was read from, so anyone can check it. Used for forms and the First Schedule too.
-import { formLabel, formPath, formsCiting, type ActId, type Source } from '../lib/data';
+import { formLabel, formPath, formsCiting, formsHeading, infoOf, type ActId, type Source } from '../lib/data';
 import { href } from '../lib/url';
 
 interface Props {
@@ -18,6 +18,8 @@ const gazette = section.source?.gazette_pages;
 const pages = gazette ?? section.source?.pdf_pages;
 const where = pages?.length ? `${gazette ? 'राजपत्र' : 'PDF'} पृष्ठ ${pages.length > 1 ? `${pages[0]}–${pages[pages.length - 1]}` : pages[0]}` : '';
 const forms = number ? formsCiting(act, number) : [];
+// A Schedule that is one form (the BSA's certificate) is named by its heading, not by number.
+const single = Boolean(infoOf(act).forms_hi);
 ---
 
 <p class="source">
@@ -37,11 +39,11 @@ const forms = number ? formsCiting(act, number) : [];
   {
     forms.length > 0 && (
       <span class="forms-cited">
-        प्ररूप{' '}
+        {!single && <>प्ररूप{' '}</>}
         {forms.map((form, i) => (
           <>
             {i > 0 && ', '}
-            <a href={href(formPath(act, form.number))} title={form.title_hi}>{formLabel(form)}</a>
+            <a href={href(formPath(act, form.number))} title={form.title_hi}>{single ? formsHeading(act) : formLabel(form)}</a>
           </>
         ))}
       </span>

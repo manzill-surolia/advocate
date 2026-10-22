@@ -25,7 +25,7 @@ a comma ...). Where the sentence has such a verb but the word before is a noun, 
 Every form gets "flags": the words where the second OCR reading differs from the first, for
 proofreading. "verified" stays false until a person has checked the form against the PDF.
 
-Usage: python3 scripts/split_forms.py bnss|crpc
+Usage: python3 scripts/split_forms.py bnss|crpc|bsa
 """
 
 import json
@@ -42,6 +42,11 @@ ACTS = {
     # CrPC's come from its text layer, exactly.
     "bnss": {"pages": range(260, 320), "last": 58, "letters": {}, "check_numbers": True},
     "crpc": {"pages": range(179, 208), "last": 56, "letters": {"44": "क"}, "check_numbers": False},  # 44क: inserted in 2005
+    # The BSA's Schedule is one form, the certificate under §63(4)(ग), with no "प्ररूप सं०" heading:
+    # its centred title starts it ("single"). Its Parts क and ख are centred lines inside it. The
+    # Gazette's signature ("डॉ राजीव मणि, सचिव") and the printer's lines below it are not part of it.
+    "bsa": {"pages": range(60, 62), "last": 1, "letters": {}, "check_numbers": False,
+            "single": "प्रमाणपत्र", "end_at": r"^डॉ\s"},
 }
 
 HEADING = re.compile(r"^[\[('’‘*!|]{0,3}\s*(?:प्ररूप|प्रूप|प्ररुप|प्र\s?रूप)\s*सं\s*(?:ख्या|०|0|\.)?\s*(?P<number>.*?)\s*[\])]?$")
@@ -177,6 +182,7 @@ def split(act: str) -> tuple[list[dict], dict, list[str]]:
     schedule = {"title_hi": "", "sections": [], "forms": []}
     current: dict | None = None
     before_first: list[str] = []
+    ended = False
     for page_no in cfg["pages"]:
         path = Path(f"extracted/{act}/pages/page-{page_no:03d}.json")
         if not path.exists():
@@ -202,7 +208,18 @@ def split(act: str) -> tuple[list[dict], dict, list[str]]:
         for line in body:
             i = page["body"].index(line)
             text = line["text"].strip()
+            if cfg.get("end_at") and re.match(cfg["end_at"], text):
+                ended = True
+            if ended:
+                continue
             centred = is_centred(line["x"], line.get("x1", right), left, right, wide=True)
+            if cfg.get("single") and current is None and centred and text == cfg["single"]:
+                # The one form's title; the Schedule's "(धारा … देखिए)" above it is the form's own.
+                current = {"base": "1", "letter": "", "title": [text], "sections": list(schedule["sections"]),
+                           "lines": [], "pages": [page_no], "flags": [], "footnotes": []}
+                forms.append(current)
+                owners.append((line["y"], current))
+                continue
             heading = HEADING.match(text) if centred else None
             if heading:
                 expected_base = int(re.match(r"\d+", forms[-1]["base"])[0]) if forms else 0

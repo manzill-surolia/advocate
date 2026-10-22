@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { actList, actOf, formLabel, formPath, labelOf, type ActId } from '../../lib/data';
+import { actList, actOf, formPath, formSerial, labelOf, type ActId } from '../../lib/data';
 
 // The left rail's chapter lists (see scripts/nav.ts): only the current chapter is in the page HTML.
 export function getStaticPaths() {
@@ -21,11 +21,11 @@ export const GET: APIRoute = ({ params }) => {
       number: 'forms',
       sections: act.forms.map((form) => ({
         n: `f${form.number}`,
-        l: `प्ररूप ${formLabel(form)}`,
+        l: formSerial(act.id, form),
         t: form.title_hi,
         a: true,
         h: formPath(act.id, form.number),
-        s: `प्ररूप ${formLabel(form)}`,
+        s: formSerial(act.id, form),
       })),
     });
   }

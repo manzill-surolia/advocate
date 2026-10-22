@@ -12,7 +12,10 @@ import { LANDING_ACT } from './site.mjs';
 const CATALOG = [
   { id: 'bnss', name_hi: 'भारतीय नागरिक सुरक्षा संहिता, 2023', short_hi: 'बीएनएसएस', era: 'new', pair: 'crpc' },
   { id: 'bns', name_hi: 'भारतीय न्याय संहिता, 2023', short_hi: 'बीएनएस', era: 'new', pair: 'ipc' },
-  { id: 'bsa', name_hi: 'भारतीय साक्ष्य अधिनियम, 2023', short_hi: 'बीएसए', era: 'new', pair: 'iea' },
+  {
+    id: 'bsa', name_hi: 'भारतीय साक्ष्य अधिनियम, 2023', short_hi: 'बीएसए', era: 'new', pair: 'iea',
+    forms_hi: { schedule: 'अनुसूची', form: 'प्रमाणपत्र' },
+  },
   {
     id: 'crpc', name_hi: 'दंड प्रक्रिया संहिता, 1973', short_hi: 'सीआरपीसी', era: 'old', pair: 'bnss', savings: '531',
     savings_hi: '1 जुलाई 2024 से ठीक पहले लंबित अपील, आवेदन, विचारण, जांच या अन्वेषण इसी पुरानी संहिता के अनुसार निपटाए जाते हैं',
@@ -39,6 +42,9 @@ export interface ActInfo {
   /** An old law's section in its new law that keeps some matters under it, and which matters. */
   savings?: string;
   savings_hi?: string;
+  /** Where its Schedule of forms is not the Second Schedule of numbered "प्ररूप": the BSA's
+   * "अनुसूची" is one form, a "प्रमाणपत्र". */
+  forms_hi?: { schedule: string; form: string };
 }
 
 export const catalog: readonly ActInfo[] = CATALOG;
@@ -84,7 +90,7 @@ export interface LawTable {
   rows: string[][];
 }
 
-/** A form of the Second Schedule ("प्ररूप सं० 2"). */
+/** A form of the Second Schedule ("प्ररूप सं० 2"), or a Schedule that is one form (the BSA's certificate). */
 export interface Form {
   /** Id used in URLs and the pairing: "2", or "44A" for the CrPC's form 44क. */
   number: string;
@@ -370,6 +376,17 @@ export function formPages(): FormPage[] {
 
 /** A form's printed number ("44क"). */
 export const formLabel = (form: Form) => form.label ?? form.number;
+
+const formsNames = (id: ActId) => infoOf(id).forms_hi ?? { schedule: 'द्वितीय अनुसूची', form: 'प्ररूप' };
+
+/** The Schedule an Act's forms are in: "द्वितीय अनुसूची", or the BSA's "अनुसूची". */
+export const formsSchedule = (id: ActId) => formsNames(id).schedule;
+
+/** The heading over an Act's forms: "द्वितीय अनुसूची — प्ररूप", or "अनुसूची — प्रमाणपत्र". */
+export const formsHeading = (id: ActId) => `${formsNames(id).schedule} — ${formsNames(id).form}`;
+
+/** A form's name in lists and chips: "प्ररूप 44क", or the Schedule's name where it is one form. */
+export const formSerial = (id: ActId, form: Form) => (infoOf(id).forms_hi ? formsSchedule(id) : `प्ररूप ${formLabel(form)}`);
 
 /** True while any section still holds placeholder text; such builds stay out of search engines. */
 export const hasSample = actList.some((act) => [...act.sections.values()].some((s) => s.sample));

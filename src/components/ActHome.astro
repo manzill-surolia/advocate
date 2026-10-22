@@ -9,6 +9,8 @@ import {
   formLabel,
   formOf,
   formPath,
+  formSerial,
+  formsHeading,
   isPaired,
   labelOf,
   listedCount,
@@ -135,7 +137,7 @@ const website = {
       act.forms.length > 0 && (
         <section class="group" id="schedule-2">
           <h2 class="group-title">
-            द्वितीय अनुसूची — प्ररूप
+            {formsHeading(actId)}
             <span class="group-count">{act.forms.length}</span>
           </h2>
           <div class="card-grid">
@@ -144,7 +146,7 @@ const website = {
               const meta = matches.length ? `${other.short_hi} प्ररूप ${matches.map(formLabel).join(', ')}` : act.era === 'new' ? 'नया प्ररूप' : '—';
               return (
                 <a class="card" href={href(formPath(actId, form.number))}>
-                  <span class="card-serial">प्ररूप {formLabel(form)}</span>
+                  <span class="card-serial">{formSerial(actId, form)}</span>
                   <span class="card-title">{form.title_hi}</span>
                   <span class="card-meta">{meta}</span>
                 </a>
