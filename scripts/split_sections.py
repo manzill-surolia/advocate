@@ -44,6 +44,8 @@ ACTS = {
         "page_offset": 154,
         # A section's first line is indented past this (points); its other lines start at 128.
         "start_x": 140,
+        # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop (§§70, 369).
+        "word_fixes": {"ग्राहय": "ग्राह्य", "बाहय": "बाह्य"},
     },
     "bns": {
         "pages": range(1, 146),
@@ -56,6 +58,8 @@ ACTS = {
         # Set wider than the BNSS (scripts/ocr_pages.py --columns 134 508): lines start at 144,
         # a section's first line at 168.
         "start_x": 156,
+        # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop (§§234, 237).
+        "word_fixes": {"ग्राहय": "ग्राह्य"},
     },
     "bsa": {
         # PDF pages 60-61 are the Schedule (a certificate form), not read here.
@@ -114,6 +118,8 @@ ACTS = {
         # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
         # Page 72's footnote 2: the layer joins its words, and its numbers were put back out of place.
         "line_fixes": [(72, "सं ० 2018 की धारा 22 द्वारा “खंड (4)”", "सं ० 22 की धारा 4 द्वारा “खंड (i)”")],
+        # Its type's ह्य is read as ह्म, as in the IEA, which is set in the same type (§§197, 200).
+        "word_fixes": {"ग्राह्म": "ग्राह्य"},
     },
     "iea": {
         "layout": "plain",
