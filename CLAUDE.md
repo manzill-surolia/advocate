@@ -41,6 +41,8 @@ npx astro preview --port 4321  # serve dist/
 python3 scripts/split_sections.py bnss && python3 scripts/review_words.py bnss --apply && python3 scripts/review_sheets.py apply bnss
 # Section pairing from the two texts (BNS ↔ IPC); hand decisions in extracted/mapping/bns-ipc-decisions.csv:
 python3 scripts/pair_sections.py bns ipc
+# Word diff of new sections against their old pairs, for writing changes.csv lines (reads only):
+python3 scripts/diff_pair.py bns ipc 100-125
 # Browser checks: Playwright is installed globally, with Chromium in /opt/pw-browsers
 NODE_PATH=$(npm root -g) node my-check.js
 ```
