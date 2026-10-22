@@ -37,7 +37,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
   - CrPC §344 read "जुमनि" for जुर्माने; now corrected.
   - CrPC §218's illustration was split mid-sentence, and §437's two provisos ran together.
   - BNSS §110's clause (ग) was joined to (ख), and §334's closing words to clause (ख).
-- ⬜ CrPC: "कया" for क्या in §§173, 330 and 465 looks like an OCR slip both readings share; check against the PDF.
+- 🔄 CrPC: "कया" for क्या in §§173, 330 and 465 was an OCR slip both readings shared. The PDF prints क्या in all three; corrected through `extracted/crpc/decisions.csv`.
 - ⬜ Proofreading: 0 of 534 / 0 of 531 checked by a person.
 - ⬜ Checking the 541 change lines. BPRD's table misses BNSS 242 (three → five offences charged together).
 - ⬜ A newer official CrPC Hindi copy with the 2018 amendment (§154, 173(1A), 309, 374, 438(4), 439) and the 2019 §1(2) change.
