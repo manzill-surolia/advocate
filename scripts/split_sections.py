@@ -73,6 +73,11 @@ ACTS = {
         # "… के विषय में" ("निकटता से संबद्ध तथ्य").
         "divisions": True,
         "any_subheading": True,
+        # Margin headings printed in so light a grey that OCR sees nothing (PDF page 12; a scan of
+        # every page for such ink found no other), read by eye from a zoomed crop.
+        "faint_titles": {"16": "कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा स्वीकृति"},
+        # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop.
+        "word_fixes": {"ग्राहय": "ग्राह्य"},
     },
     "crpc": {
         "layout": "plain",
@@ -225,6 +230,9 @@ WORD_FIXES = {"प्रारभिक": "प्रारंभिक", "सं
               # IPC chapter titles, whose markers are set in the title's larger type and so are read:
               # chapter 7 ("सेना ²[नौसेना और वायुसेना]"), chapter 18 ("संपत्ति ¹*** चिह्नों").
               "सेना 2 “नौसेना": "सेना [नौसेना", "संपत्ति 1 चिह्नों संबंधी": "संपत्ति *** चिह्नों संबंधी"}
+# Recurring slips of one Act only (ACTS[act]["word_fixes"]), set by main() for the Act being split:
+# kept apart from WORD_FIXES, so that no other Act's text changes.
+ACT_FIXES: dict[str, str] = {}
 # The visarga (ः) is printed like a colon and read as ":", sometimes as both ("पूर्णतः:").
 VISARGA = re.compile("(?<=[ऀ-ॿ])ः?:ः?")
 
@@ -254,6 +262,8 @@ def clean(text: str) -> str:
     text = re.sub("([\u093e-\u094c])\u094d", r"\1", text)
     text = text.replace("\u0942\u0943", "\u0943")
     for wrong, right in WORD_FIXES.items():  # again: the halant removed above can complete a slip ("जु्मनि")
+        text = text.replace(wrong, right)
+    for wrong, right in ACT_FIXES.items():
         text = text.replace(wrong, right)
     # A colon inside a word or after a bare letter is the visarga ("पुन:", "अंशत:", "दु:साहसिक");
     # after a vowel sign or halant it is a colon ("है:", "अर्थात्:—").
@@ -624,7 +634,10 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
                     problems.append(f"धारा {missing} not found (before page {page['page']})")
                 title = min(headings, key=lambda h: abs(h[0] - line["y"]), default=(None, ""))
                 found_title = title[1] if title[0] is not None and abs(title[0] - line["y"]) < 12 else ""
-                if not found_title:
+                if not found_title and str(number) in cfg.get("faint_titles", {}):
+                    found_title = cfg["faint_titles"][str(number)]
+                    problems.append(f"धारा {number}: margin heading printed too faint for OCR, read by eye (page {page['page']})")
+                elif not found_title:
                     problems.append(f"धारा {number}: no margin heading (page {page['page']})")
                 current = {
                     "number": str(number),
@@ -982,6 +995,7 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
 def main() -> None:
     act = sys.argv[1]
     cfg = ACTS[act]
+    ACT_FIXES.update(cfg.get("word_fixes", {}))
     pages = load_pages(act)
     sections, chapters, problems = (split_plain if cfg.get("layout") == "plain" else split_gazette)(act, pages)
 
