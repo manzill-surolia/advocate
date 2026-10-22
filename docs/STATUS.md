@@ -40,6 +40,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 - ✅ CrPC: "कया" for क्या in §§173, 330 and 465 was an OCR slip both readings shared. The PDF prints क्या in all three; corrected through `extracted/crpc/decisions.csv` (PR #8).
 - ⚠️ BNSS §70 shows "ग्राहय" and §369 "बाहय": the Gazette prints ग्राह्य and बाह्य, its ह्य with a visible halant, which OCR dropped (found while reading the BSA, which prints it the same way; the same slip in BNS §§234, 237). Not fixed: the user's call, in its own PR.
 - ⚠️ A hyphenated compound broken at a line end loses its hyphen: BNSS §63 "समयसमय", §§148–149 "तितरबितर" and 13 more places; CrPC §22 "समयसमय" and 7 more (the splitter joins "समय-" / "समय" without it; these Word-made PDFs never hyphenate a word at a line end). The same in the BNS and IPC, below. Found while reading the BSA, whose text keeps them. Not fixed: the user's call, in its own PR.
+- ⚠️ BNSS §§2, 243, 286 and 507 show the clause letter "(ज)" where the Gazette prints (ञ), the letter after (झ) (found while reading the BSA; the same in BNS §§2, 303, 335). Not fixed: the user's call, in its own PR.
 - ⬜ Proofreading: 0 of 534 / 0 of 531 checked by a person.
 - ⬜ Checking the 541 change lines. BPRD's table misses BNSS 242 (three → five offences charged together).
 - ⬜ A newer official CrPC Hindi copy with the 2018 amendment (§154, 173(1A), 309, 374, 438(4), 439) and the 2019 §1(2) change.
@@ -58,6 +59,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 - ✅ BNS §2's "(42) “सरकार"" is (12), and two straight quotes are ” (checked against the PDF; found while pairing).
 - ✅ OCR slips found while writing the change lines, each checked against the PDF: 16 BNS sections (mostly section references with "1" read as "4": §§42, 155, 199, 212, 249, 2) and IPC §§124, 222, 225 ("***" read as "कक कक"). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
 - ⚠️ Line-end hyphens lost in compounds (see the CrPC/BNSS line above): BNS §3 "छोटीछोटी", "बारीबारी", §330 "गृहअतिचार" and 7 more places; IPC §37 "संरक्षणभार", §445 "गृहभेदन". Not fixed: the user's call, in its own PR.
+- ⚠️ BNS §§2, 303 and 335 show "(ज)" for the clause letter (ञ) (see the BNSS line above). Not fixed: the user's call, in its own PR.
 - ⚠️ BNS §234 shows "ग्राहय" and §237 "अग्राहय": the Gazette prints ग्राह्य and अग्राह्य (see the same slip under the BNSS above). Not fixed: the user's call, in its own PR.
 - ⚠️ IPC §4 lists two footnotes that belong elsewhere: PDF page 1's footnote 1 (on the Act's title "(1860 का अधिनियम संख्यांक 45)": its extent) and footnote 2 (on the preamble's "[भारत]"); §4's own markers there are 9–11. Found while planning the Evidence Acts. The user's call: footnote 1 moves to §1 and footnote 2 is dropped (the preamble isn't on the site), in its own PR after the IEA is on the site.
 - ⬜ Proofreading: BNS 0 of 358, IPC 0 of 570 checked by a person.
