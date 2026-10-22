@@ -17,7 +17,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 ## In progress
 
 - **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #8's merge.
-- **PR:** stage A, "BSA 2023: text and pages" (draft), waiting for the user's merge. After the merge, restart the branch from the base for stage B.
+- **PR:** [#10](https://github.com/manzill-surolia/advocate/pull/10) "BSA 2023: text and pages" (draft), waiting for the user's merge. After the merge, restart the branch from the base for stage B.
 - **Stage A, the BSA (`bsa`): done.**
   - OCR of all 61 pages: `extracted/bsa/pages/` (pages 1–59 `--layout gazette --columns 128 491`; 60–61, the Schedule, `--layout form`, read but not used). `scripts/ocr_all.sh` has both lines.
   - `scripts/split_sections.py`: `ACTS["bsa"]` (170 sections, 12 chapters, `page_offset` 474, `start_x` 150) with per-Act flags, so the other Acts take the old path:
@@ -110,4 +110,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | #6 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | #7 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A, the BSA read, reviewed, checked and on the site; existing-record slips reported (ग्राह्य, line-end hyphens, (ञ), IPC §4 footnotes) | stage A |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A, the BSA read, reviewed, checked and on the site; existing-record slips reported (ग्राह्य, line-end hyphens, (ञ), IPC §4 footnotes) | #10 |
