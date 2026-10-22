@@ -10,7 +10,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## In progress
 
-- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #7's merge; draft PR into the base.
+- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #7's merge.
+- **PR:** [#8](https://github.com/manzill-surolia/advocate/pull/8) "CrPC: क्या for the OCR slip कया" (draft).
   - **CrPC "कया":** §§173, 330 and 465 read "कया"; the PDF prints क्या in all three (checked by cropping each line). Fixed through `extracted/crpc/decisions.csv`.
     - Steps 3–5 for `crpc` reproduced `content/` exactly before the change; after it, exactly those three files changed, one word each.
     - No other Act has "कया".
@@ -76,4 +77,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | The IPC read (numbers placed from the text layer), reviewed and on the site; paragraph fixes in all Acts; per-Act savings line | #5 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | #6 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | #7 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | this branch |
+| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 |
