@@ -8,31 +8,26 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
 - **Under way:** the Evidence Acts in stages, one draft PR each; the user merges each before the next starts:
   - ✅ **A.** BSA text and pages (PR #10);
-  - ✅ **B.** IEA text and pages (PR #11, draft, waiting for the user's merge);
-  - ⬜ **B′.** IPC §4's two stray footnotes (the user's call: footnote 1 → §1, footnote 2 dropped), its own small PR;
+  - ✅ **B.** IEA text and pages (PR #11);
+  - 🔄 **B′.** IPC §4's two stray footnotes (the user's call: footnote 1 → §1, footnote 2 dropped), its own small PR;
   - ⬜ **C.** pairing (`pair_sections.py bsa iea`);
   - ⬜ **D.** change lines (`diff_pair.py bsa iea`).
 - **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
 
 ## In progress
 
-- **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #10's merge.
-- **PR #11:** stage B, "IEA 1872: text and pages" (draft), waiting for the user's merge. After the merge, restart the branch from the base for stage B′.
-- **Stage B, the IEA (`iea`): done.**
-  - `source/iea/iea-1872-hindi.pdf`, a byte-for-byte copy of `Indian Laws/भारतीय सा᭯ य अिधिनयम, 1872.pdf` (sha256 5338edd3…).
-  - OCR of all 46 pages, `--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits` (`scripts/ocr_all.sh` has the line).
-  - `scripts/split_sections.py`: `ACTS["iea"]` (185 entries, 11 chapters, 3 Parts, 9 sub-headings, no `url`: `source.url` is written only when an Act has one). Every new behaviour is behind an IEA flag (listed in TEXT-PIPELINE, "Splitting"), so the other five Acts reproduce byte for byte.
-  - 92 decisions in `extracted/iea/decisions.csv` (48 corrections); `review_sheets.py make iea` → 0 items.
-  - Checked: every title, chapter, Part and sub-heading by eye; the section list; 137 footnotes against the layer, page by page; every layer row against an OCR line; the scans; 15 sections word by word.
-  - Site: deploy copies the PDF to `public/pdf/iea.pdf`; `/about/` bullet (no source link); `data.ts` IEA `savings_hi` from BSA §170(2).
+- **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #11's merge.
+- **Stage B′, IPC footnotes** (one PR, two commits):
+  - ⬜ PDF crops of the footnotes involved, beside the current text, sent to the user. Footnote 1 and footnote 2 of PDF p. 1 (§4's two strays); and the five footnotes whose number is printed at the markers' size (p. 1 footnote 4; p. 72 footnote 2; p. 73 footnote 2; p. 74 footnotes 1 and 2).
+  - ⬜ Commit 1 (approved earlier): `ACTS["ipc"]` gets `title_notes_to_first` (footnote 1 → §1) and a new gated `drop_preamble_notes` in `plain_footnotes()` (footnote 2, whose marker is on the preamble above §1, is left out). Only `content/ipc/sections/1.json` and `4.json` may change.
+  - ⬜ Commit 2, after the user's OK on the crops: `ACTS["ipc"]["footnote_sizes"]` takes margin numbers up to 6.5 pt, with `rule_gap` 4 (as the IEA). Every changed footnote read against the crops.
 
 ## Next
 
-1. **Wait for PR #11's merge.** Then restart the branch: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B claude/sharp-franklin-vzij1t origin/claude/upbeat-tesla-rm4vy8 && git push --force-with-lease -u origin claude/sharp-franklin-vzij1t`.
-2. **Stage B′, IPC §4's footnotes** (its own small PR): set `"title_notes_to_first": True` in `ACTS["ipc"]`, so page 1's footnote 1 (the Act's extent) goes to §1; drop footnote 2 (on the preamble's "[भारत]"; the preamble isn't on the site) with a gated rule. Only `content/ipc/sections/1.json` and `4.json` may change; the other Acts reproduce byte for byte. Crop page 1 to show the result. STATUS ⚠️ → ✅.
-3. **Stage C, pairing:** first write down the well-known BSA↔IEA pairs (general knowledge, not a source; kept in the PR body); then `python3 scripts/pair_sections.py bsa iea`; settle every flag in `extracted/mapping/bsa-iea-decisions.csv` until "open flags: none".
-4. **Stage D, change lines:** `python3 scripts/diff_pair.py bsa iea <range>`; append `bsa,<n>` rows for all 170 BSA sections and `iea,<n>` rows for the IEA sections with no BSA pair.
-5. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
+1. **Stage B′** as above; then STATUS (both IPC lines → ✅), TEXT-PIPELINE (IPC footnotes), checks, draft PR. After its merge, restart the branch: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B claude/sharp-franklin-vzij1t origin/claude/upbeat-tesla-rm4vy8 && git push --force-with-lease -u origin claude/sharp-franklin-vzij1t`.
+2. **Stage C, pairing:** first write down the well-known BSA↔IEA pairs (general knowledge, not a source; kept in the PR body); then `python3 scripts/pair_sections.py bsa iea`; settle every flag in `extracted/mapping/bsa-iea-decisions.csv` until "open flags: none".
+3. **Stage D, change lines:** `python3 scripts/diff_pair.py bsa iea <range>`; append `bsa,<n>` rows for all 170 BSA sections and `iea,<n>` rows for the IEA sections with no BSA pair.
+4. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
    - gate: steps 3–5 for the existing Acts, then `git status --porcelain content extracted` must be empty;
    - title sheets: crop each title beside its text. If a crop shows the neighbour's heading, look at the whole page;
    - words in no other Act: tokens absent from the other Acts' text, cropped line by line;
@@ -104,4 +99,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | `docs/ADDING-AN-ACT.md`: checklist and rules for adding the Evidence Act and later Acts | #9 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A, the BSA read, reviewed, checked and on the site; existing-record slips reported (ग्राह्य, line-end hyphens, (ञ), IPC §4 footnotes) | #10 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 (merged) |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers | — (WIP) |
