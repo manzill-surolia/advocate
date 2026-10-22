@@ -4,25 +4,26 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-22)
 
-- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, and change lines for all four (PRs #1–#7, all merged). The Act switcher groups the Acts into "नया" and "पुराना".
+- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, and change lines for all four (PRs #1–#8, all merged). The Act switcher groups the Acts into "नया" and "पुराना".
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
-- **IPC 1860 → BNS 2023 is done** (PRs #4–#7). Left for a person: checking the pairing and the change lines; proofreading.
+- **IPC 1860 → BNS 2023 is done** (PRs #4–#7), and the CrPC "कया" slip is fixed (PR #8). Left for a person: checking the pairing and the change lines; proofreading.
 
 ## In progress
 
-- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #7's merge.
-- **PR:** [#8](https://github.com/manzill-surolia/advocate/pull/8) "CrPC: क्या for the OCR slip कया" (draft).
-  - **CrPC "कया":** §§173, 330 and 465 read "कया"; the PDF prints क्या in all three (checked by cropping each line). Fixed through `extracted/crpc/decisions.csv`.
-    - Steps 3–5 for `crpc` reproduced `content/` exactly before the change; after it, exactly those three files changed, one word each.
-    - No other Act has "कया".
+- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #8's merge.
+- **PR:** #9 "Rules for adding an Act" (draft). Docs only:
+  - `docs/ADDING-AN-ACT.md`: the checklist, the stages, the records never to touch, consistency with the BNSS/BNS work, and the sample and sanity checks before every PR;
+  - CLAUDE.md links to it;
+  - STATUS.md: the "कया" item ✅ (PR #8).
   - ⬜ Merge (the user's call).
 
 ## Next
 
-1. **Evidence Act 1872 → BSA 2023:**
-   - OCR both (as for the BNS and IPC; check the Gazette gutters first);
-   - then `pair_sections.py bsa iea`;
-   - then the change lines with `diff_pair.py bsa iea`, in the BNSS lines' wording.
+1. **Evidence Act 1872 → BSA 2023,** in a new session, following [ADDING-AN-ACT.md](ADDING-AN-ACT.md) stage by stage, with one draft PR each:
+   - A. BSA text and pages (`source/bsa/H2023-47.pdf`; check the Gazette gutters first);
+   - B. IEA text and pages (copy the 1872 PDF into `source/iea/`; read it as the IPC was);
+   - C. `pair_sections.py bsa iea`;
+   - D. the change lines with `diff_pair.py bsa iea`, in the BNSS lines' wording.
 2. **Link the First Schedule's offence rows** (BNSS/CrPC) to their BNS/IPC sections.
 3. **CPC 1908, MV Act 1988:** OCR, sections, pages.
 
@@ -77,4 +78,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | The IPC read (numbers placed from the text layer), reviewed and on the site; paragraph fixes in all Acts; per-Act savings line | #5 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | #6 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | #7 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 |
+| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 (merged) |
+| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | `docs/ADDING-AN-ACT.md`: checklist and rules for adding the Evidence Act and later Acts | #9 |
