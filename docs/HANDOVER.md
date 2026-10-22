@@ -4,43 +4,27 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-22)
 
-- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC (PRs #1–#6, all merged). The Act switcher groups the Acts into "नया" and "पुराना".
+- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, and change lines for all four (PRs #1–#7, all merged). The Act switcher groups the Acts into "नया" and "पुराना".
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
-- **Chosen item:** IPC 1860 → BNS 2023, in steps:
-  1. ✅ Any number of Acts; the grouped switcher (PR #4).
-  2. ✅ The BNS text and pages (PR #4).
-  3. ✅ The IPC text and pages (PR #5).
-  4. ✅ The BNS ↔ IPC pairing, built from the two texts (PR #6).
-  5. 🔄 The BNS change lines (this branch, below).
+- **IPC 1860 → BNS 2023 is done** (PRs #4–#7). Left for a person: checking the pairing and the change lines; proofreading.
 
 ## In progress
 
-- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #6's merge.
-- **PR:** [#7](https://github.com/manzill-surolia/advocate/pull/7) "BNS change lines" (draft).
-  - **Change lines:** `content/mapping/changes.csv` now has 358 `bns,<n>` lines (179 "कोई सारभूत बदलाव नहीं।") and 30 `ipc,<n>` lines for the IPC sections the BNS dropped, saying why.
-    - Written section by section from `scripts/diff_pair.py bns ipc <range>` (new: a word diff that hides the BNS's routine rewording), every number checked in both texts.
-    - On an IPC page, each BNS link carries that BNS section's line; a dropped IPC section shows its own. The user's note that `/ipc/175/` showed links without a summary was the live site before these lines; with them it shows BNS 210's line.
-  - **OCR slips found on the way**, each checked in the PDF, fixed through `decisions.csv`, steps 3–5 rerun for `bns` and `ipc`:
-    - BNS §§2, 30, 42, 61, 155, 182, 186, 199, 212, 217, 249, 283, 294, 319, 335, 356;
-    - IPC §§124, 222, 225.
-    - The pairing is unchanged ("open flags: none").
-  - **Printed slips kept as printed, named in the lines:** BNS §48 (its main sentence reads like §47's), BNS §105 ("आशय" for "ज्ञान"). Also the IPC PDF's §376(2) omission marked at the wrong clause (TEXT-PIPELINE.md, "Choices about the printed text").
-  - **`/about/#changes`:** says how the BNS lines were written.
-  - ✅ Build: 2117 pages. Against a base build, only `/about/` and the BNS and IPC section pages differ.
-  - ✅ Browser:
-    - pages: `/ipc/175/`, `/bns/210/`, `/bns/303/`, `/ipc/379/`, `/ipc/377/`, `/ipc/13/`, `/bns/48/`, `/bns/105/`, `/bns/111/`, `/bnss/112/`, `/about/`;
-    - light and dark (stored theme), 1280 and 390 px;
-    - no errors, no sideways scroll.
+- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #7's merge.
+- **PR:** [#8](https://github.com/manzill-surolia/advocate/pull/8) "CrPC: क्या for the OCR slip कया" (draft).
+  - **CrPC "कया":** §§173, 330 and 465 read "कया"; the PDF prints क्या in all three (checked by cropping each line). Fixed through `extracted/crpc/decisions.csv`.
+    - Steps 3–5 for `crpc` reproduced `content/` exactly before the change; after it, exactly those three files changed, one word each.
+    - No other Act has "कया".
   - ⬜ Merge (the user's call).
 
 ## Next
 
-1. **CrPC "कया"** (§§173, 330, 465): check against the PDF.
-2. **Evidence Act 1872 → BSA 2023:**
-   - OCR both, as for the BNS and IPC;
+1. **Evidence Act 1872 → BSA 2023:**
+   - OCR both (as for the BNS and IPC; check the Gazette gutters first);
    - then `pair_sections.py bsa iea`;
-   - then the change lines with `diff_pair.py bsa iea`.
-3. **Link the First Schedule's offence rows** (BNSS/CrPC) to their BNS/IPC sections, now that the pairing exists.
+   - then the change lines with `diff_pair.py bsa iea`, in the BNSS lines' wording.
+2. **Link the First Schedule's offence rows** (BNSS/CrPC) to their BNS/IPC sections.
+3. **CPC 1908, MV Act 1988:** OCR, sections, pages.
 
 ## Gotchas
 
@@ -92,4 +76,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | BNS ↔ IPC begins: Act catalogue, grouped switcher; the BNS read, reviewed and on the site; BNSS §216's title; official IPC PDF checked | #4 |
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | The IPC read (numbers placed from the text layer), reviewed and on the site; paragraph fixes in all Acts; per-Act savings line | #5 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | #6 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | #7 |
+| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | #7 (merged) |
+| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 |

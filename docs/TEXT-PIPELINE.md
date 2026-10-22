@@ -83,12 +83,14 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 | Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings |
 | Words flagged by the two readings | 770 | 874 | 573 | 810 |
 | Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) |
-| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) | 281 decisions (164 corrections), 27 of them titles | 184 decisions (103 corrections) |
+| Checked by eye against the PDF | 364 decisions (205 corrections) | 235 decisions (122 corrections) | 281 decisions (164 corrections), 27 of them titles | 184 decisions (103 corrections) |
 | Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted |
 | Section numbers repaired | 11 | 6 | 14 | — (the layer has them) |
 | Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — |
 | Amendment footnotes | — | 190, each on the section with its marker | — | 392 |
 | Words left for review | 0 | 0 | 0 | 0 |
+
+**The CrPC, later fixes:** "कया" for क्या in §§173, 330 and 465, a slip both readings shared. The PDF prints क्या in all three; corrected through `decisions.csv` (October 2026).
 
 **The BNS** (read in October 2026):
 - **Every title was checked by eye.** Its margin headings have no second reading, so the two-reading check never flags them. All 358 were laid beside their crop of the PDF: 27 were wrong and are corrected through `decisions.csv`. So are the 20 chapter titles and 25 sub-headings, two of which are corrected in `clean()`.
