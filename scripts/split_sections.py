@@ -111,8 +111,14 @@ ACTS = {
         "label": "भारतीय साक्ष्य अधिनियम, 1872 (1872 का 1) — हिंदी पाठ, विधायी विभाग",
         "last": 167,
         "page_offset": 0,
-        # The CrPC's sizes fit: markers 7.2pt, footnote numbers 5.5pt, footnotes 8.8pt.
-        "footnote_sizes": {"mark": (6.5, 8), "number": 6.5, "row": 8},
+        # Markers 7.2pt, footnotes 8.8pt; a footnote's own number is 5.5pt on most pages but 7.2pt
+        # on some (pp. 13, 16–18, 27), so up to 8pt (only those at the margin, below the rule, count).
+        # Set that size, a footnote's number stands 2.2pt above its line: a marker must be 4pt above.
+        "footnote_sizes": {"mark": (6.5, 8), "number": 8, "row": 8, "rule_gap": 4},
+        # p. 29's footnote 7 cites "1951 के अधिनियम सं० 3" in its second sentence (plain_footnotes).
+        "citation_first": True,
+        # Page 15: §34's marker 2 ("प्रविष्टियां²") is in the layer at body size: {page: {number: [y]}}.
+        "extra_marks": {15: {"2": [249.0]}},
         # Parts with titles ("भाग 2" / "सबूत के विषय में"), centred sub-headings ("स्वीकृतियां"),
         # line-end hyphens kept, as for the BSA.
         "divisions": True,
@@ -135,8 +141,10 @@ ACTS = {
         # §18's bold heading is "स्वीकृति—कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा": it ends at its second dash.
         "title_dashes": {"18": 2},
         # Its type's ह्य (ग्राह्य, ग्राह्यता, अग्राह्य) is read as ह्म by both OCR models: all 31 checked.
-        # The sub-heading above §74 "लोक दस्तावेजें" is read "दस्तायेजें" (headings take no decisions).
-        "word_fixes": {"ग्राह्म": "ग्राह्य", "दस्तायेजें": "दस्तावेजें"},
+        # The sub-heading above §74 "लोक दस्तावेजें" is read "दस्तायेजें", and three words in footnotes
+        # (§§3, 45, 25) are misread: headings and footnotes take no decisions.
+        "word_fixes": {"ग्राह्म": "ग्राह्य", "दस्तायेजें": "दस्तावेजें",
+                       "स्थिरी करण": "स्थिरीकरण", "चिह्ननों": "चिह्नों", "अन्वेष्ण": "अन्वेषण"},
     },
 }
 
@@ -792,11 +800,16 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
     set in its own size (ACTS[act]["footnote_sizes"]). A footnote without a marker found goes to
     `current`, the page's last one. `owners` is the (y, owner) of each body line on the page."""
     sizes = ACTS[act]["footnote_sizes"]
+    # The row's numbers replace the citation only when it opens the footnote, not one cited inside it.
+    cite_first = ACTS[act].get("citation_first", False)
     layer = [w for w in pdf_text_layer(Path(ACTS[act]["pdf"]), page_no) if re.fullmatch(r"[0-9]{1,4}", w.text)]
     marks: dict[str, list[float]] = {}  # a footnote can be cited more than once on a page
     for w in layer:
-        if len(w.text) <= 2 and sizes["mark"][0] <= w.y1 - w.y0 < sizes["mark"][1] and foot_y is not None and w.y0 < foot_y - 2:
+        if len(w.text) <= 2 and sizes["mark"][0] <= w.y1 - w.y0 < sizes["mark"][1] and foot_y is not None \
+                and w.y0 < foot_y - sizes.get("rule_gap", 2):
             marks.setdefault(w.text, []).append(w.y0)
+    for number, ys in ACTS[act].get("extra_marks", {}).get(page_no, {}).items():
+        marks.setdefault(number, []).extend(ys)  # markers the layer sets at body size, found by eye
     numbers = [(w.text, w.y0) for w in layer
                if len(w.text) <= 2 and w.y1 - w.y0 < sizes["number"] and w.x0 < 80 and foot_y is not None and w.y0 >= foot_y - 3]
     page_notes: list[list] = []  # [number, section, text]
@@ -810,7 +823,8 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
         row = [w.text for w in sorted(layer, key=lambda w: w.x0)
                if abs(w.y0 - line["y"]) < 4 and w.y1 - w.y0 >= sizes["row"]]  # not the footnote's own number
         act = re.search(r"के\s+अधिनियम\s+सं\s?०.*?की\s+धारा\s+\S+\s+(?=और|द्वारा)", text)
-        if act and len(row) >= 3 and re.fullmatch(r"(19|20)[0-9]{2}", row[0]):
+        if act and len(row) >= 3 and re.fullmatch(r"(19|20)[0-9]{2}", row[0]) \
+                and not (cite_first and re.search("[ऀ-ॿ]", text[:act.start()])):
             text = f"{row[0]} के अधिनियम सं० {row[1]} की धारा {row[2]} " + text[act.end():]
         elif line.get("unsure"):
             text = restore_digits(text, line["pdf_digits"]) or text
