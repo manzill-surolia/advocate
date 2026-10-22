@@ -25,7 +25,7 @@ included), into extracted/<act>/<part>-corrections.csv and <part>-review.csv. Wo
 counted in the whole Act, sections included: a Schedule alone is too small to tell a rare word
 from a slip.
 
-Usage: python3 scripts/review_words.py bnss|bns|bsa|crpc|ipc [--apply] [--part sections|forms|schedule]
+Usage: python3 scripts/review_words.py bnss|bns|bsa|crpc|ipc|iea [--apply] [--part sections|forms|schedule]
 """
 
 import csv

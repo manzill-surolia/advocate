@@ -4,52 +4,40 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-22)
 
-- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, and change lines for all four (PRs #1–#9, all merged; #9 added [ADDING-AN-ACT.md](ADDING-AN-ACT.md), the rules this work follows). The Act switcher groups the Acts into "नया" and "पुराना".
+- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, change lines for all four, and now the BSA 2023's text (PRs #1–#10, all merged; #9 added [ADDING-AN-ACT.md](ADDING-AN-ACT.md), the rules this work follows). The Act switcher groups the Acts into "नया" and "पुराना".
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
-- **Under way:** the Evidence Acts, the BSA 2023 (`bsa`) and the Indian Evidence Act 1872 (`iea`), in four stages, one draft PR each; the user merges each before the next starts:
-  - **A.** BSA text and pages;
-  - **B.** IEA text and pages;
-  - **B′.** IPC §4's two stray footnotes (the user's call: footnote 1 → §1, footnote 2 dropped), its own small PR;
-  - **C.** pairing (`pair_sections.py bsa iea`);
-  - **D.** change lines (`diff_pair.py bsa iea`).
-- **The user's rules for this work:** never modify existing records (the four Acts' `content/` and `extracted/`, the existing mapping files, existing rows of `changes.csv`); only add. A shared script changes only behind per-Act config, and steps 3–5 for bnss, crpc, bns and ipc must reproduce `content/` and `extracted/` byte for byte before and after. No layout changes. An error found in an existing record: stop, show the evidence, ⚠️ in STATUS, fix only when told.
+- **Under way:** the Evidence Acts in stages, one draft PR each; the user merges each before the next starts:
+  - ✅ **A.** BSA text and pages (PR #10);
+  - ✅ **B.** IEA text and pages (PR #11, draft, waiting for the user's merge);
+  - ⬜ **B′.** IPC §4's two stray footnotes (the user's call: footnote 1 → §1, footnote 2 dropped), its own small PR;
+  - ⬜ **C.** pairing (`pair_sections.py bsa iea`);
+  - ⬜ **D.** change lines (`diff_pair.py bsa iea`).
+- **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
 
 ## In progress
 
-- **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #8's merge.
-- **PR:** [#10](https://github.com/manzill-surolia/advocate/pull/10) "BSA 2023: text and pages" (draft), waiting for the user's merge. After the merge, restart the branch from the base for stage B.
-- **Stage A, the BSA (`bsa`): done.**
-  - OCR of all 61 pages: `extracted/bsa/pages/` (pages 1–59 `--layout gazette --columns 128 491`; 60–61, the Schedule, `--layout form`, read but not used). `scripts/ocr_all.sh` has both lines.
-  - `scripts/split_sections.py`: `ACTS["bsa"]` (170 sections, 12 chapters, `page_offset` 474, `start_x` 150) with per-Act flags, so the other Acts take the old path:
-    - `divisions`: "भाग N" kept as `"division"` on the chapter it opens (4 Parts: 1 ch. 1; 2 ch. 2; 3 "सबूत के विषय", as printed, ch. 3–6; 4 "साक्ष्य का प्रस्तुत किया जाना और उसका प्रभाव", ch. 7–12);
-    - `any_subheading`: centred sub-headings not ending "के विषय में" (10, all checked against the PDF);
-    - `faint_titles`: §16's margin heading is printed in grey ink (~240/255) that OCR can't see; read by eye. A scan of all 61 pages found no other faint ink;
-    - `word_fixes` (applied by `clean()` only for that Act): "ग्राहय" → ग्राह्य (the type prints ह्य with a visible halant, which both OCR models drop);
-    - `keep_line_hyphens`: a compound broken at a line end keeps its hyphen ("एक-दूसरे").
-  - `scripts/review_sheets.py`: `PDFS`/`RIGHT` for `bsa`.
-  - 179 decisions in `extracted/bsa/decisions.csv` (105 corrections): the 117 review words, then slips both readings share (BSA words no other Act has, each cropped), lost 1s ("स्पष्टीकरण 1", references 117, 147, 148, 151, 136), (ञ) read as (ज), ";" read as ":", quotes. `review_sheets.py make bsa` → 0 items.
-  - All 170 titles (18 corrected), 12 chapter titles, 4 Parts, 10 sub-headings checked by eye; 15 sections read word by word against the PDF.
-  - Checks: steps 3–5 for bsa twice → no diff; steps 3–5 for bnss, crpc, bns, ipc reproduce `content/` and `extracted/` exactly; existing records untouched; build 2288 pages (2117 + 171); `dist/` diff against the base: only `/bsa/`, `data/bsa.json`, `/about/`, `/404/`, `sitemap.xml`, and every other page only in the Act switcher; browser 42 loads, 0 problems.
-  - Site: `OFFICIAL_SOURCES.bsa`, the deploy workflow copies the BSA PDF, `/about/` bullet.
-- **Found in existing records, reported to the user with PDF crops, ⚠️ in STATUS, not fixed (waiting for the user's word):**
-  - BNSS §§70, 369 and BNS §§234, 237: "ग्राहय/बाहय/अग्राहय" where the Gazette prints ग्राह्य/बाह्य/अग्राह्य.
-  - Line-end hyphens dropped in compounds, about 36 places: BNSS 16, BNS 10, CrPC 8, IPC 2 (examples in STATUS). The BSA's flag `keep_line_hyphens` is the fix, if the user wants it turned on for them.
-  - (ञ) shown as (ज): BNSS §§2, 243, 286, 507; BNS §§2, 303, 335.
-  - IPC §4's footnotes 1 and 2 (the user's call: stage B′).
+- **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #10's merge.
+- **PR #11:** stage B, "IEA 1872: text and pages" (draft), waiting for the user's merge. After the merge, restart the branch from the base for stage B′.
+- **Stage B, the IEA (`iea`): done.**
+  - `source/iea/iea-1872-hindi.pdf`, a byte-for-byte copy of `Indian Laws/भारतीय सा᭯ य अिधिनयम, 1872.pdf` (sha256 5338edd3…).
+  - OCR of all 46 pages, `--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits` (`scripts/ocr_all.sh` has the line).
+  - `scripts/split_sections.py`: `ACTS["iea"]` (185 entries, 11 chapters, 3 Parts, 9 sub-headings, no `url`: `source.url` is written only when an Act has one). Every new behaviour is behind an IEA flag (listed in TEXT-PIPELINE, "Splitting"), so the other five Acts reproduce byte for byte.
+  - 92 decisions in `extracted/iea/decisions.csv` (48 corrections); `review_sheets.py make iea` → 0 items.
+  - Checked: every title, chapter, Part and sub-heading by eye; the section list; 137 footnotes against the layer, page by page; every layer row against an OCR line; the scans; 15 sections word by word.
+  - Site: deploy copies the PDF to `public/pdf/iea.pdf`; `/about/` bullet (no source link); `data.ts` IEA `savings_hi` from BSA §170(2).
 
 ## Next
 
-1. **Wait for the stage A merge.** Then restart the branch: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B claude/sharp-franklin-vzij1t origin/claude/upbeat-tesla-rm4vy8 && git push --force-with-lease -u origin claude/sharp-franklin-vzij1t`.
-2. **Stage B, the IEA (`iea`):**
-   - `cp "Indian Laws/भारतीय सा᭯ य अिधिनयम, 1872.pdf" source/iea/iea-1872-hindi.pdf` (check sha256);
-   - OCR test on pages 1, 2, 7, 20, 46 with `--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits` (the CrPC's `footnote_sizes` fit its layer: markers 7.2 pt, footnote numbers 5.5, rows 8.8); check `footnote_top()`;
-   - `ACTS["iea"]`: no `url` (the user's call) → write `source.url` only when the Act has one; `divisions` and `any_subheading` for `split_plain` too; stop at the repealed "अनुसूची" after §167; the Act-title footnote to §1; edition notes on §§1, 53A, 146; `keep_line_hyphens`;
-   - review, titles by eye, the scans that found the BSA's slips (lost 1s, (ञ)/(ज), ";"/":", words no other Act has), samples, docs, `data.ts` IEA `savings_hi` from BSA §170(2), `/about/` bullet, checks, PR.
-3. Stage B′ (IPC §4), C (pairing), D (change lines): see the plan in STATUS.
-4. **Helper scripts were in the session's scratchpad.** Rebuild as needed:
-   - gate: steps 3–5 for the four Acts, then `git status --porcelain content extracted` must be empty;
-   - title sheets: crop each section's margin block beside its title. If a crop shows the neighbour's heading, look at the whole page: two sections starting with the same words fool a line match, not the splitter;
+1. **Wait for PR #11's merge.** Then restart the branch: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B claude/sharp-franklin-vzij1t origin/claude/upbeat-tesla-rm4vy8 && git push --force-with-lease -u origin claude/sharp-franklin-vzij1t`.
+2. **Stage B′, IPC §4's footnotes** (its own small PR): set `"title_notes_to_first": True` in `ACTS["ipc"]`, so page 1's footnote 1 (the Act's extent) goes to §1; drop footnote 2 (on the preamble's "[भारत]"; the preamble isn't on the site) with a gated rule. Only `content/ipc/sections/1.json` and `4.json` may change; the other Acts reproduce byte for byte. Crop page 1 to show the result. STATUS ⚠️ → ✅.
+3. **Stage C, pairing:** first write down the well-known BSA↔IEA pairs (general knowledge, not a source; kept in the PR body); then `python3 scripts/pair_sections.py bsa iea`; settle every flag in `extracted/mapping/bsa-iea-decisions.csv` until "open flags: none".
+4. **Stage D, change lines:** `python3 scripts/diff_pair.py bsa iea <range>`; append `bsa,<n>` rows for all 170 BSA sections and `iea,<n>` rows for the IEA sections with no BSA pair.
+5. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
+   - gate: steps 3–5 for the existing Acts, then `git status --porcelain content extracted` must be empty;
+   - title sheets: crop each title beside its text. If a crop shows the neighbour's heading, look at the whole page;
    - words in no other Act: tokens absent from the other Acts' text, cropped line by line;
+   - footnote count: the layer's footnote numbers per page against the footnotes `plain_footnotes()` places;
+   - lost lines: every text-layer row must have an OCR line within a few points;
    - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`.
    - Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
 
@@ -96,6 +84,10 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Section references in the Gazette type lose or misread "1"** (BNS "धारा 453" for 153, "424" for 124). Scan every new Act for:
   - "धारा N" with N above its last section;
   - references with a 4 that its old counterpart cites with a 1.
+- **OCR can merge two lines and drop the second** (IEA §65ख(3): a 26-pt-tall line, confidence 12, lost "चाहे यह—"). With a text layer, match every layer row to an OCR line; list lines taller than one line of type.
+- **Footnote numbers are not always set small.** The IEA sets them 5.5 pt on most pages, 7.2 pt (the markers' size) on five: count each page's footnotes against the layer's numbers. Run-together footnotes are the symptom.
+- **Indented blocks hide paragraph breaks.** Where clauses or illustrations are set as a block indented from the margin, a new paragraph is indented from the block, not from the margin (IEA `relative_indent`).
+- **Decisions don't reach chapter titles, sub-headings or footnotes.** Fix those through the Act's `word_fixes`.
 - **IPC "***" omission marks can come out as "कक कक".** Search for it in any Act read with `--erase-markers`.
 
 ## Session log
@@ -111,4 +103,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | #7 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | `docs/ADDING-AN-ACT.md`: checklist and rules for adding the Evidence Act and later Acts | #9 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A, the BSA read, reviewed, checked and on the site; existing-record slips reported (ग्राह्य, line-end hyphens, (ञ), IPC §4 footnotes) | #10 |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A, the BSA read, reviewed, checked and on the site; existing-record slips reported (ग्राह्य, line-end hyphens, (ञ), IPC §4 footnotes) | #10 (merged) |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 |

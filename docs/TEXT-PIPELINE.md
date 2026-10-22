@@ -7,8 +7,8 @@ The official Hindi PDFs have no usable text layer (see [source/README.md](../sou
 | Step | Command | Output |
 |---|---|---|
 | 1. OCR every page (takes a few hours) | `scripts/ocr_all.sh` | `extracted/<act>/pages/page-NNN.json` |
-| 2. Read the tables printed inside sections, column by column | `python3 scripts/ocr_tables.py bnss` (and `crpc`; the BNS and BSA have none) | `extracted/<act>/tables/*.json` |
-| 3. Split the pages into chapters and sections | `python3 scripts/split_sections.py bnss` (and `bns`, `bsa`, `crpc`, `ipc`) | `content/<act>/`, `extracted/<act>/split-report.txt`, `flags.csv` |
+| 2. Read the tables printed inside sections, column by column | `python3 scripts/ocr_tables.py bnss` (and `crpc`; the BNS, BSA and IEA have none) | `extracted/<act>/tables/*.json` |
+| 3. Split the pages into chapters and sections | `python3 scripts/split_sections.py bnss` (and `bns`, `bsa`, `crpc`, `ipc`, `iea`) | `content/<act>/`, `extracted/<act>/split-report.txt`, `flags.csv` |
 | 4. Correct the OCR slips the Act's own text proves | `python3 scripts/review_words.py bnss --apply` | `extracted/<act>/corrections.csv`, `review.csv` |
 | 5. Apply the decisions taken by looking at the PDF | `python3 scripts/review_sheets.py apply bnss` | `content/<act>/sections/*.json` |
 
@@ -39,6 +39,7 @@ Steps 3–6 take seconds. Step 2 needs Tesseract (see `scripts/ocr_all.sh`). Run
   - Its footnote markers are set at 5.8 pt and run into the next word ("¹[विस्तार" read "शूविस्तार"), so they are whited out of the page image before OCR and put back from the layer.
   - OCR loses many of its 1s outright ("धारा 7" for 117, "() जो कोई" for (1)). Every number of the layer is placed by its position on the line: it replaces the OCR's digits there, fills an empty "()", or is inserted.
   - Its layer joins a line's words with ZWJ (U+200D), so they are split there before anything is measured, footnote rows included.
+- IEA: as the IPC (`--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits`). Its layer sets markers at 7.2 pt and footnotes at 8.8 pt, like the CrPC's; a footnote's own number is 5.5 pt on most pages and 7.2 pt on five (pp. 13, 16–18, 27).
 
 **Splitting (`scripts/split_sections.py`)**
 - A section starts at an indented "173." line. A misread number ("45." for 115, "6." for 116) is placed by the section after it. Every such repair is listed in `split-report.txt`.
@@ -50,6 +51,17 @@ Steps 3–6 take seconds. Step 2 needs Tesseract (see `scripts/ocr_all.sh`). Run
   - a compound broken at a line end keeps its hyphen ("एक-" / "दूसरे" → "एक-दूसरे", `keep_line_hyphens`): these Word-made texts never hyphenate a word at a line end;
   - a slip both readings make in this type alone is fixed for this Act only (`word_fixes`: "ग्राहय" → ग्राह्य);
   - a margin heading printed too faint for OCR is given by hand, read from a zoomed crop (`faint_titles`: §16).
+- The IEA, behind its own flags in `ACTS["iea"]`:
+  - `divisions`, `any_subheading` and `keep_line_hyphens` as the BSA; its Parts have titles ("भाग 2" / "सबूत के विषय"), kept with them;
+  - the split stops at the repealed "अनुसूची—[…निरसित]" line after §167 (`end_at`), and the Act's date "[15 मार्च, 1872]", set at the right, is not read as §15 (`start_x_max`);
+  - the footnote on the Act's title (its extent) goes to §1, not to the page's last section (`title_notes_to_first`); its marker is set in the title's size;
+  - §18's bold heading holds a dash of its own, "स्वीकृति—कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा" (`title_dashes`);
+  - its clauses and illustrations are often set as an indented block (108 pt) with each paragraph's first line further in (144): a line indented past its paragraph's own continuation lines after a sentence end starts a paragraph (`relative_indent`);
+  - the type sets a space before "।", which OCR drops in places ("है।"): it is put back on a line whose every "।" stands apart in the text layer (`danda_space_from_layer`, 53 places);
+  - footnotes: numbers up to 8 pt, and a marker must stand 4 pt above the first footnote line, or the footnote's own number counts as one (`footnote_sizes`); §34's marker 2 is in the layer at body size and is given by hand (`extra_marks`); the layer's numbers replace a footnote's citation only when it opens the footnote (`citation_first`: p. 29's footnote 7 cites an Act in its second sentence);
+  - four lines OCR garbled, read by eye (`line_fixes`): §111क's start, §65ख(3)'s "चाहे यह—" (OCR merged it into the line above and lost it), and two rows of asterisks read as letters (§§37, 155);
+  - `word_fixes`: "ग्राह्म" → ग्राह्य (this type's ह्य, 31 places), the sub-heading "लोक दस्तावेजें", three footnote words, and spacing left by the layer's numbers and erased markers ("स्पष्टीकरण 1 —", "[ [");
+  - edition notes on §1 (the 2019 Jammu and Kashmir change) and §§53क, 146 (the Criminal Law (Amendment) Act, 2018), worded as the CrPC's.
 - The IPC prints sections repealed together as one entry ("161 से 165क तक—…निरसित"): it becomes §161, labelled "161–165क".
 - Paragraphs: a centred "दृष्टांत" and a row of asterisks are paragraphs of their own, and a line back at the margin in mid-sentence joins the indented line before it. The IPC's lists numbered in words ("पहला—", "दूसरा—") start paragraphs.
 - Clause markers are checked against their sequence ((i), (ii), (iii)…). A misread one ("(पं)" for (ii)) is repaired.
@@ -85,17 +97,17 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 
 ## Results (October 2026)
 
-| | BNSS 2023 | CrPC 1973 | BNS 2023 | IPC 1860 | BSA 2023 |
-|---|---|---|---|---|---|
-| Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings | 170 / 12, 4 Parts and 10 sub-headings |
-| Words flagged by the two readings | 770 | 874 | 573 | 810 | 255 |
-| Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) | 10 words (17 places) |
-| Checked by eye against the PDF | 364 decisions (205 corrections) | 235 decisions (122 corrections) | 281 decisions (164 corrections), 27 of them titles | 184 decisions (103 corrections) | 179 decisions (105 corrections), 16 of them titles |
-| Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted | — |
-| Section numbers repaired | 11 | 6 | 14 | — (the layer has them) | 12 |
-| Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — | — |
-| Amendment footnotes | — | 190, each on the section with its marker | — | 392 | — |
-| Words left for review | 0 | 0 | 0 | 0 | 0 |
+| | BNSS 2023 | CrPC 1973 | BNS 2023 | IPC 1860 | BSA 2023 | IEA 1872 |
+|---|---|---|---|---|---|---|
+| Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings | 170 / 12, 4 Parts and 10 sub-headings | 185 / 11 (§§1–167 and 18 lettered; §2 repealed), 3 Parts and 9 sub-headings |
+| Words flagged by the two readings | 770 | 874 | 573 | 810 | 255 | 234 |
+| Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) | 10 words (17 places) | 1 word (1 place) |
+| Checked by eye against the PDF | 364 decisions (205 corrections) | 235 decisions (122 corrections) | 281 decisions (164 corrections), 27 of them titles | 184 decisions (103 corrections) | 179 decisions (105 corrections), 16 of them titles | 92 decisions (48 corrections), 6 of them in titles |
+| Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted | — | 483 corrected, 17 inserted |
+| Section numbers repaired | 11 | 6 | 14 | — (the layer has them) | 12 | — (the layer has them) |
+| Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — | — | — |
+| Amendment footnotes | — | 190, each on the section with its marker | — | 392 | — | 137, each on the section with its marker |
+| Words left for review | 0 | 0 | 0 | 0 | 0 | 0 |
 
 **The CrPC, later fixes:** "कया" for क्या in §§173, 330 and 465, a slip both readings shared. The PDF prints क्या in all three; corrected through `decisions.csv` (October 2026).
 
@@ -134,6 +146,16 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
   - four closing quotes in §2.
 - **Spot checks against the PDF**, word by word: §§1, 3, 6, 23, 26 (the longest), 57, 88, 93, 94, 106, 107, 122, 154, 164, 170.
 - **Found in the other Acts while doing this** (shown to the user, not fixed): the same ह्य slip in BNSS §§70, 369 and BNS §§234, 237; (ञ) shown as (ज) in BNSS §§2, 243, 286, 507 and BNS §§2, 303, 335; and about 36 compounds that lost their line-end hyphen in all four Acts.
+
+**The IEA** (read in October 2026):
+- **Its section list was checked:** 185 entries, every number 1–167, and the 18 lettered sections of the Act's list (22क … 114क). §111क had been lost: OCR read "³[111क." as "[क," and the layer's 111 went in after it.
+- **Every title was checked by eye**, each beside a crop of its section's first lines: one was wrong (§18, cut at its first dash). So were the 11 chapter titles, the 3 Parts and the 9 sub-headings ("लोक दस्तायेजें" for दस्तावेजें).
+- **Slips both readings share**, found by cropping every IEA word that occurs in no other Act: "ग्राह्म" for ग्राह्य (31 places), "कया" for क्या (§§15, 20, 32, 45), §66 "नदेदीहो" for "न दे दी हो", §114क "खाण्ड" for खण्ड, and asterisk rows read as letters (§§37, 155; §86's "[ू **86*" for "[***"). Most of the other such words are printed as read (below).
+- **Footnotes were counted against the text layer, page by page:** 137 there, 137 placed, each on the section whose text has its marker (three are cited from two or three sections). This found the 7.2-pt footnote numbers, the footnote number taken as a marker, §34's body-size marker and p. 29's half-lost footnote (all under Splitting). Footnote words found in no other text were cropped: "स्थिरी करण", "चिह्ननों" and "अन्वेष्ण" were OCR slips.
+- **Lines OCR dropped:** every row of the text layer was matched to an OCR line. One had none: §65ख(3)'s "चाहे यह—".
+- **Scans as for the BSA:** no "धारा N" above 167 except the IPC's; clause letters run without gaps ((ञ) is right); "स्पष्टीकरण 1 —" and "अपवाद 1 —" lost their space; no "कक कक" (markers are erased before OCR); one "|" for "]" (§3).
+- **Spot checks against the PDF**, word by word: §§1, 2, 14, 32 (the longest), 65ख, 66, 73, 79, 86, 89, 91, 113ख, 117, 129, 167. They found §65ख(3)'s lost line and the paragraphs inside indented blocks (§§3, 32, 43, 78, 153).
+- **Found in the other Acts while doing this** (shown to the user, not fixed): IPC §197 "ग्राह्म" and §200 "अग्राह्म" (the same slip); IPC §53 and §376(2)(क) without the asterisk rows the PDF prints; IPC §§194, 195 "[ [भारत]" for [[भारत]; the space before "।" lost in 221 CrPC and 135 IPC places.
 
 **The IPC** (read in October 2026):
 - **Its section list was checked:** every number 1–511 is there (162–165 inside the 161–165क entry), lettered sections run without gaps, and the 63 lettered ones match the Code's list. That is how §489ङ was found: OCR read its "ङ." as "ड:.", and it had been joined to §489घ.
@@ -210,6 +232,11 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
   - the IPC PDF marks §376(2)'s omitted clause with asterisks under (क)(i) but still prints (झ), the clause the 2018 Act omitted.
 - The BNS keeps its own as printed: "रूपए" beside "रुपए", "पुरूष" (§§2, 75), "विरूद्ध" in places, "स्टांम्प" (§178), "समूदाय" (§196), "दंड़नीय" (§341), "उक्तच" (§358), "भिन्नें" (§6's title), and "मे" for में in §§179 and 342's titles.
 - The BSA keeps its own as printed: "सुंसगत" (§40), "सद्भापूर्वक" without its व (§12), "स्थोरा" (§26), "उद्यापित" (§6), "के अनुसार से अन्यथा" (§3), "विबंध" beside "विबन्ध", " - " for the dash in §119's tenth illustration, the short dash of "स्पष्टीकरण–" in §§21 and 24, and Part 3's title "सबूत के विषय". Its §27 heading prints "पश्चातवर्ती"; the shared word list shows it as पश्चात्वर्ती, as in the BNSS.
+- The IEA keeps its own as printed:
+  - in titles: "राये" (§45), "प्रवर्तन" for पूर्वतन (§53), "सदंर्भ" (§95);
+  - in the text: "सुसगत" (§16), "विरद्ध" (§29), "व्युक्ति" and "बलात्संत" (§32), "प्रवष्टियां" (§34), "दोषसिद्धअ" and "अपमालेखीय" (§43), "प्रस्नों" (§45), "असंगतहों" (§46), "प्रतिलपि" (§63), "विभिन" (§65ख), "हस्तालेख" (§69), "प्रयोज" (§82), "प्रतिनधि" (§86), "घोडा" and "भाडे" (§92), "प्रात्याख्यान" (§101), "स्वभाविकतयः" (§108), "कूरता" (§113क), "प्रत्र" and "व्यापरी" (§114), "काई" (§128), "सुझता" (§141), "कलांकात्मक" (§151), "संव्यवहारी" (§160), "ग्रह्यता" and "शक्यधीन" (§162), "सद्भापूर्वक" (§14);
+  - §3 prints "ऐसे कथन मौखिक साक्ष्य कहलाते हैं;" twice, at the end of clause (1) and again on its own line;
+  - in footnotes: "धारा 2 तथा द्वारा" (§32), "009 के अधिनियम" (§47क), "(1908 5)", "बैककारा", "बैंककर" (§34), "अनुकलन" (§57), "गवर्जन" (§§78, 81), "अन्तस्थापित" (§79), "गजेट" (§37), "1872 के अधिनियम 18" without सं० (§108).
 - Typesetting artifacts are corrected:
   - The CrPC PDF doubles the व of "वक्ता" ("अधिववक्ता", in its text layer too).
   - It sets षड्यंत्र and प्रथमदृष्ट्या with य़ ("षडय़ंत्र").

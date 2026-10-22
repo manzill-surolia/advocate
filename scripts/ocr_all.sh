@@ -1,5 +1,5 @@
 #!/bin/sh
-# OCR every page of the BNSS, BNS, BSA, CrPC and IPC PDFs into extracted/<act>/pages/page-NNN.json,
+# OCR every page of the BNSS, BNS, BSA, CrPC, IPC and IEA PDFs into extracted/<act>/pages/page-NNN.json,
 # 4 pages at a time. Pages already done are skipped, so the run can be resumed.
 #
 #   sh scripts/ocr_all.sh            (from the repository root)
@@ -21,6 +21,7 @@ BNS=source/bns/H2023-45.pdf
 BSA=source/bsa/H2023-47.pdf
 CRPC=source/crpc/crpc_1973_in_hindi.pdf
 IPC=source/ipc/ipc-1860-hindi.pdf
+IEA=source/iea/iea-1872-hindi.pdf
 
 # One job per 8 pages: "pdf out_dir first last extra-options"
 jobs() {
@@ -42,6 +43,7 @@ jobs() {
   chunk "$CRPC" extracted/crpc/pages 137 178 "--layout full --top 50 --digits-from-layer"
   chunk "$CRPC" extracted/crpc/pages 179 207 "--layout form --top 50 --digits-from-layer"
   chunk "$IPC" extracted/ipc/pages 1 100 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers --place-digits"
+  chunk "$IEA" extracted/iea/pages 1 46 "--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits"
 }
 
 export OMP_THREAD_LIMIT=1 BEST MODEL_B
