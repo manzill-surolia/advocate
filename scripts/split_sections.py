@@ -4,11 +4,12 @@ Reads extracted/<act>/pages/page-NNN.json (from scripts/ocr_pages.py) and writes
 content/<act>/sections/<number>.json and content/<act>/chapters.json. Nothing is
 invented: a section that can't be found is reported, not filled in.
 
-BNSS and BNS (Gazette layout): a section starts with a line "N." (or ". " when OCR lost the
+BNSS, BNS and BSA (Gazette layout): a section starts with a line "N." (or ". " when OCR lost the
 number, which the expected sequence then fills in); its title is the margin heading printed at
 the same height. Chapters are "अध्याय N" followed by the centred chapter title. A chapter's
-sub-headings are kept as its "parts": lettered ones ("क—समन", BNSS) and the BNS's centred
-"… के विषय में" headings ("उपहति के विषय में").
+sub-headings are kept as its "parts": lettered ones ("क—समन", BNSS), the BNS's centred
+"… के विषय में" headings ("उपहति के विषय में") and the BSA's other centred ones ("निकटता से संबद्ध
+तथ्य"). The BSA's Parts ("भाग 2") are kept as the "division" of the chapter they open.
 
 CrPC and IPC (one column): a section starts with "N. शीर्षक—(1) …", the title being the bold
 text before the em dash. Lettered sections ("41क") get a Latin id ("41A") to match the BNSS ↔
@@ -20,7 +21,7 @@ model) differs from the first, for proofreading. "verified" is true only for the
 listed in extracted/<act>/verified.csv (section,checked_by,date): those a person has read
 against the PDF. The list is kept apart from content/, which this script rewrites.
 
-Usage: python3 scripts/split_sections.py bnss|bns|crpc|ipc
+Usage: python3 scripts/split_sections.py bnss|bns|bsa|crpc|ipc
 """
 
 import csv
@@ -55,6 +56,29 @@ ACTS = {
         # Set wider than the BNSS (scripts/ocr_pages.py --columns 134 508): lines start at 144,
         # a section's first line at 168.
         "start_x": 156,
+    },
+    "bsa": {
+        # PDF pages 60-61 are the Schedule (a certificate form), not read here.
+        "pages": range(1, 60),
+        "pdf": "source/bsa/H2023-47.pdf",
+        "label": "भारतीय साक्ष्य अधिनियम, 2023 (2023 का 47) — राजपत्र का हिंदी पाठ, BPRD",
+        "url": "https://bprd.mha.gov.in/page/new_criminal_laws",
+        "last": 170,
+        # PDF page 1 is Gazette page 475.
+        "page_offset": 474,
+        # Its body runs 139-481 (scripts/ocr_pages.py --columns 128 491): lines start at 139.5, a
+        # section's first line at 162.
+        "start_x": 150,
+        # "भाग N" lines above chapters (see DIVISION), and centred sub-headings that don't end
+        # "… के विषय में" ("निकटता से संबद्ध तथ्य").
+        "divisions": True,
+        "any_subheading": True,
+        # Margin headings printed in so light a grey that OCR sees nothing (PDF page 12; a scan of
+        # every page for such ink found no other), read by eye from a zoomed crop.
+        "faint_titles": {"16": "कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा स्वीकृति"},
+        # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop.
+        "word_fixes": {"ग्राहय": "ग्राह्य"},
+        "keep_line_hyphens": True,
     },
     "crpc": {
         "layout": "plain",
@@ -207,6 +231,9 @@ WORD_FIXES = {"प्रारभिक": "प्रारंभिक", "सं
               # IPC chapter titles, whose markers are set in the title's larger type and so are read:
               # chapter 7 ("सेना ²[नौसेना और वायुसेना]"), chapter 18 ("संपत्ति ¹*** चिह्नों").
               "सेना 2 “नौसेना": "सेना [नौसेना", "संपत्ति 1 चिह्नों संबंधी": "संपत्ति *** चिह्नों संबंधी"}
+# Recurring slips of one Act only (ACTS[act]["word_fixes"]), set by main() for the Act being split:
+# kept apart from WORD_FIXES, so that no other Act's text changes.
+ACT_FIXES: dict[str, str] = {}
 # The visarga (ः) is printed like a colon and read as ":", sometimes as both ("पूर्णतः:").
 VISARGA = re.compile("(?<=[ऀ-ॿ])ः?:ः?")
 
@@ -236,6 +263,8 @@ def clean(text: str) -> str:
     text = re.sub("([\u093e-\u094c])\u094d", r"\1", text)
     text = text.replace("\u0942\u0943", "\u0943")
     for wrong, right in WORD_FIXES.items():  # again: the halant removed above can complete a slip ("जु्मनि")
+        text = text.replace(wrong, right)
+    for wrong, right in ACT_FIXES.items():
         text = text.replace(wrong, right)
     # A colon inside a word or after a bare letter is the visarga ("पुन:", "अंशत:", "दु:साहसिक");
     # after a vowel sign or halant it is a colon ("है:", "अर्थात्:—").
@@ -340,7 +369,7 @@ def standalone(line: dict, left: float) -> bool:
     return text == "* * * * *" or (line["x"] > left + 100 and bool(HEADING.match(text)))
 
 
-def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str]:
+def paragraphs(lines: list[dict], left: float, hanging: bool = True, keep_hyphen: bool = False) -> list[str]:
     """Join wrapped lines into paragraphs.
 
     A paragraph starts at a sub-section, clause or proviso marker; at a line that is
@@ -350,7 +379,9 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str
     one-line clause is new text; the CrPC wraps clauses to the margin (hanging=False), so there
     it is new text after a line that ends a clause, or after a short clause line (a clause line
     wraps only when it is full: "(ख) जनजाति क्षेत्रों को," then "लागू नहीं होंगे, …").
-    A marker right after a line ending "उपधारा", "खंड" … is the number that line cites."""
+    A marker right after a line ending "उपधारा", "खंड" … is the number that line cites.
+    With keep_hyphen (ACTS[act]["keep_line_hyphens"]), a compound broken at its hyphen keeps it
+    ("एक-" / "दूसरे" → "एक-दूसरे"): these Word-made texts never hyphenate a word at a line end."""
     out: list[list[str]] = []
     cont_x = first_x = None
     prev_line: dict = {}
@@ -393,7 +424,8 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str
     for para in out:
         text = ""
         for part in para:
-            text = text[:-1] + part if text.endswith("-") and not text.endswith(" -") else (text + " " + part if text else part)
+            text = (text + part if keep_hyphen else text[:-1] + part) if text.endswith("-") and not text.endswith(" -") \
+                else (text + " " + part if text else part)
         joined.append(re.sub(r"\s+", " ", text).strip())
     return [p for p in joined if p]
 
@@ -478,6 +510,17 @@ def read_as(read: str, number: int) -> bool:
 
 # A BNS sub-heading inside a chapter, centred above the section it starts: "उपहति के विषय में".
 SUBHEADING = re.compile(r"विषय(?:ों)?\s+में$")
+# The Evidence Acts group their chapters into Parts: a centred "भाग 2" above "अध्याय", its number
+# sometimes lost in OCR; the IEA prints the Part's title under it.
+DIVISION = re.compile(r"^[\W]{0,3}भाग\s*(\d+)?\s*[\W]{0,3}$")
+
+
+def loose_subheading(text: str) -> bool:
+    """A sub-heading that doesn't end "… के विषय में" (the Evidence Acts: "निकटता से संबद्ध तथ्य",
+    "स्वीकृतियां"), for Acts with "any_subheading": a short line that is no clause marker, no
+    "दृष्टांत" and ends no sentence. Only asked of a centred line right above a section start."""
+    return (not MARKER.match(text) and not HEADING.match(clean(text)) and not re.search(r"[।|:;,—-]\s*$", text)
+            and len(text.split()) <= 14)
 
 
 def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
@@ -488,6 +531,8 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
     expected = 1
     current = None
     pending_chapter = None  # chapter number seen, title lines still being collected
+    divisions: list[dict] = []  # "भाग N" (Acts with "divisions")
+    pending_division = None  # a Part seen, its first chapter not yet
     # Every line that looks like a section start ("173. …", indented), in order, so a start whose
     # printed number was misread ("45." for 115, "247." for 241, "." for 111) can be placed by
     # the start after it.
@@ -500,9 +545,12 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
     first = {(pi, i) for pi, i, _ in starts}
 
     def subheading(pi: int, i: int, text: str) -> bool:
-        """A centred "… के विषय में" line with a section starting on the next line."""
+        """A centred "… के विषय में" line with a section starting on the next line. With
+        "any_subheading", any centred heading there (a long one starts left of 200)."""
         lines = pages[pi]["body"]
         following = (pi, i + 1) if i + 1 < len(lines) else (pi + 1, 0)
+        if cfg.get("any_subheading") and lines[i]["x"] > cfg["start_x"] + 20 and loose_subheading(text) and following in first:
+            return True
         return lines[i]["x"] > 200 and bool(SUBHEADING.search(text)) and not MARKER.match(text) and following in first
 
     for pi, page in enumerate(pages):
@@ -518,6 +566,21 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
                     current["lines"].append(slot)
                 continue
             text = line["text"].strip()
+            if cfg.get("divisions"):
+                division = DIVISION.match(text)
+                if division:
+                    # A Part: kept on the chapter after it, numbered in sequence as the chapters are.
+                    pending_division = {"number": str(len(divisions) + 1)}
+                    if division[1] and division[1] != pending_division["number"]:
+                        problems.append(f"भाग {pending_division['number']}: printed number read as \"{division[1]}\" "
+                                        f"(page {page['page']}) — fixed")
+                    divisions.append(pending_division)
+                    current = None
+                    continue
+                if pending_division is not None and not CHAPTER.match(text):
+                    # The Part's title, when it has one, up to its first chapter.
+                    pending_division["title_hi"] = (pending_division.get("title_hi", "") + " " + text).strip()
+                    continue
             chap = CHAPTER.match(text)
             if chap:
                 # The Act's chapters run in sequence with no inserted ones; the printed number is
@@ -525,7 +588,9 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
                 number = str(int(chapters[-1]["number"]) + 1) if chapters else "1"
                 if chap[1] and chap[1] != number:
                     problems.append(f"अध्याय {number}: printed number read as \"{chap[1]}\" (page {page['page']}) — fixed")
-                pending_chapter = {"number": number, "title_hi": "", "sections": []}
+                pending_chapter = {"number": number, **({"division": pending_division} if pending_division else {}),
+                                   "title_hi": "", "sections": []}
+                pending_division = None
                 chapters.append(pending_chapter)
                 current = None
                 continue
@@ -573,7 +638,10 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
                     problems.append(f"धारा {missing} not found (before page {page['page']})")
                 title = min(headings, key=lambda h: abs(h[0] - line["y"]), default=(None, ""))
                 found_title = title[1] if title[0] is not None and abs(title[0] - line["y"]) < 12 else ""
-                if not found_title:
+                if not found_title and str(number) in cfg.get("faint_titles", {}):
+                    found_title = cfg["faint_titles"][str(number)]
+                    problems.append(f"धारा {number}: margin heading printed too faint for OCR, read by eye (page {page['page']})")
+                elif not found_title:
                     problems.append(f"धारा {number}: no margin heading (page {page['page']})")
                 current = {
                     "number": str(number),
@@ -601,10 +669,12 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
     for s in sections:
         problems += fix_markers(s["lines"], s["number"])
         # The Gazette text has no square brackets: one after a number is OCR noise ("धारा 311]").
-        text_hi, s["tables"] = place_tables(paragraphs(s.pop("lines"), left), tables)
+        text_hi, s["tables"] = place_tables(paragraphs(s.pop("lines"), left, keep_hyphen=cfg.get("keep_line_hyphens", False)), tables)
         s["text_hi"] = [re.sub(r"(?<=[0-9])\]", "", t) for t in text_hi]
     for c in chapters:
         c["title_hi"] = clean(heading_title(c["title_hi"]))
+        if c.get("division", {}).get("title_hi"):
+            c["division"]["title_hi"] = clean(heading_title(c["division"]["title_hi"]))
     return sections, chapters, problems
 
 
@@ -929,6 +999,7 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
 def main() -> None:
     act = sys.argv[1]
     cfg = ACTS[act]
+    ACT_FIXES.update(cfg.get("word_fixes", {}))
     pages = load_pages(act)
     sections, chapters, problems = (split_plain if cfg.get("layout") == "plain" else split_gazette)(act, pages)
 
