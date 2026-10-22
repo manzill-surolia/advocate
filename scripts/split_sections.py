@@ -123,6 +123,9 @@ ACTS = {
         # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
         # Page 72's footnote 2: the layer joins its words, and its numbers were put back out of place.
         "line_fixes": [(72, "सं ० 2018 की धारा 22 द्वारा “खंड (4)”", "सं ० 22 की धारा 4 द्वारा “खंड (i)”")],
+        # Lines OCR lost entirely, put back at the text layer's position: (page, y, x, text).
+        # Rows of asterisks marking an omitted item: §53's "तीसरा" (p. 8) and §376(2)(क)'s (i) (p. 72).
+        "add_lines": [(8, 430.3, 123.3, "* * * * *"), (72, 381.4, 183.3, "* * * * *")],
         # Its type's ह्य is read as ह्म, as in the IEA, which is set in the same type (§§197, 200).
         "word_fixes": {"ग्राह्म": "ग्राह्य"},
         "keep_line_hyphens": True,
@@ -1158,6 +1161,11 @@ def main() -> None:
         for line in hits:
             line["text"] = line["text"].replace(wrong, right)
         fixed_lines.append(f"page {page_no}: line read as \"{wrong}\" set to \"{right}\" ({len(hits)} found)")
+    for page_no, y, x, text in cfg.get("add_lines", []):
+        body = next(page for page in pages if page["page"] == page_no)["body"]
+        body.append({"x": x, "y": y, "h": 9.0, "text": text, "conf": 100})
+        body.sort(key=lambda line: line["y"])
+        fixed_lines.append(f"page {page_no}: line OCR lost put back at y {y}: \"{text}\"")
     sections, chapters, problems = (split_plain if cfg.get("layout") == "plain" else split_gazette)(act, pages)
     problems = fixed_lines + problems
 
