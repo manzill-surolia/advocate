@@ -1,5 +1,5 @@
 #!/bin/sh
-# OCR every page of the BNSS, BNS, CrPC and IPC PDFs into extracted/<act>/pages/page-NNN.json,
+# OCR every page of the BNSS, BNS, BSA, CrPC and IPC PDFs into extracted/<act>/pages/page-NNN.json,
 # 4 pages at a time. Pages already done are skipped, so the run can be resumed.
 #
 #   sh scripts/ocr_all.sh            (from the repository root)
@@ -18,6 +18,7 @@ done
 
 BNSS=source/bnss/H2023-46.pdf
 BNS=source/bns/H2023-45.pdf
+BSA=source/bsa/H2023-47.pdf
 CRPC=source/crpc/crpc_1973_in_hindi.pdf
 IPC=source/ipc/ipc-1860-hindi.pdf
 
@@ -35,6 +36,8 @@ jobs() {
   chunk "$BNSS" extracted/bnss/pages 222 259 "--layout full"            # First Schedule
   chunk "$BNSS" extracted/bnss/pages 260 319 "--layout form"            # Second Schedule (forms)
   chunk "$BNS" extracted/bns/pages 1 145 "--layout gazette --columns 134 508"  # sections 1-358
+  chunk "$BSA" extracted/bsa/pages 1 59 "--layout gazette --columns 128 491"   # sections 1-170
+  chunk "$BSA" extracted/bsa/pages 60 61 "--layout form"                       # the Schedule (certificate)
   chunk "$CRPC" extracted/crpc/pages 1 136 "--layout plain --digits-from-layer"
   chunk "$CRPC" extracted/crpc/pages 137 178 "--layout full --top 50 --digits-from-layer"
   chunk "$CRPC" extracted/crpc/pages 179 207 "--layout form --top 50 --digits-from-layer"
