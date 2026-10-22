@@ -103,6 +103,10 @@ ACTS = {
         "footnote_sizes": {"mark": (6.5, 8), "number": 6.5, "row": 8},
         # A compound broken at its hyphen keeps it: this Word-made PDF never breaks a word.
         "keep_line_hyphens": True,
+        # The space the type sets before "।", which OCR drops in places, put back from the text layer.
+        # Not beside a digit or after "(" or "[": OCR also reads the digit 1 as "।" ("(।872 का ।)",
+        # "धारा ।6।"), which the layer's numbers and the decisions put right later.
+        "danda_space_from_layer": "not_by_digits",
     },
     "ipc": {
         "layout": "plain",
@@ -127,8 +131,11 @@ ACTS = {
         # Rows of asterisks marking an omitted item: §53's "तीसरा" (p. 8) and §376(2)(क)'s (i) (p. 72).
         "add_lines": [(8, 430.3, 123.3, "* * * * *"), (72, 381.4, 183.3, "* * * * *")],
         # Its type's ह्य is read as ह्म, as in the IEA, which is set in the same type (§§197, 200).
-        "word_fixes": {"ग्राह्म": "ग्राह्य"},
+        # And the space left between two brackets once their markers are erased (§§194, 195).
+        "word_fixes": {"ग्राह्म": "ग्राह्य", "[ [": "[["},
         "keep_line_hyphens": True,
+        # The space the type sets before "।", which OCR drops in places, put back from the text layer.
+        "danda_space_from_layer": True,
     },
     "iea": {
         "layout": "plain",
@@ -976,7 +983,8 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
             for line in page["body"]:
                 band = [w.text for w in words if abs(w.y0 - line["y"]) < 4 and "।" in w.text]
                 if band and all(text == "।" for text in band):
-                    line["text"] = re.sub(r"(?<=\S)।", " ।", line["text"])
+                    danda = r"(?<=[^\s\d(\[])।(?!\d)" if cfg["danda_space_from_layer"] == "not_by_digits" else r"(?<=\S)।"
+                    line["text"] = re.sub(danda, " ।", line["text"])
         for line in body:
             line["x1"] = max((w.x1 for w in words if abs(w.y0 - line["y"]) < 4 and w.x1 > line["x"]), default=0)
         right = max((line["x1"] for line in body), default=0)
