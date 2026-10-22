@@ -11,22 +11,24 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - ✅ **B.** IEA text and pages (PR #11);
   - ✅ **B′.** IPC §4's two stray footnotes, and five IPC footnotes that had run together (PR #12);
   - ✅ **C.** pairing (PR #13, merged);
-  - 🔄 **D.** change lines (`diff_pair.py bsa iea`).
-- **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
+  - ✅ **D.** change lines (PR #14, draft, waiting for the user's merge).
+- **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): stray punctuation in BNSS §§147, 171, 331, IPC §§99, 370A and CrPC §196 (found in stage D); the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
 
 ## In progress
 
-- **Branch:** `claude/ecstatic-archimedes-i7lbvt`, on the base after PR #13's merge (`baa9f00`).
-- **Stage D, change lines: started.** No `bsa` or `iea` rows in `content/mapping/changes.csv` yet, so the BSA and IEA cards show only the counterpart link (the user noticed: "I don't see delta").
-- **Plan:** a per-pair swap table in `scripts/diff_pair.py` for `bsa iea` (the BSA's Hindi was re-translated: only 4 of 170 sections come out WORDING-ONLY without it), gated by `diff_pair.py bns ipc` printing the same before and after; then the lines in BSA order, about 30 per WIP commit; then the `/about/` bullets, docs and a draft PR.
+- **Branch:** `claude/ecstatic-archimedes-i7lbvt`, from the base after PR #13's merge (`baa9f00`).
+- **PR #14:** stage D, "BSA ↔ IEA change lines" (draft), waiting for the user's merge. With it the Evidence Acts are done: both texts, the pairing and the change lines.
+- **Stage D: done.** 170 `bsa` and 5 `iea` rows in `content/mapping/changes.csv`; `diff_pair.py`'s `SWAPS` table for `bsa iea`; five BSA OCR slips fixed (§§17, 52, 58, 86, 132); `/about/` bullets. Checks: rows against `chapters.json` and the unpaired IEA sections, every number by script and by hand, steps 3–5 for the other five Acts unchanged, `pair_sections.py bsa iea` still "open flags: none", `dist/` differs from the base only in bsa/iea pages and `/about/`, browser checks at three widths in both themes.
 
 ## Next
 
-1. **Stage D:** `python3 scripts/diff_pair.py bsa iea <range>`. Append `bsa,<n>` rows for all 170 BSA sections in `chapters.json` order, and `iea,<n>` rows for 2, 82, 88, 113, 166. Find the last BSA section with a row (`grep -c '^bsa,' content/mapping/changes.csv`) and go on from the next one.
-2. **Before the PR:** the checks in [ADDING-AN-ACT.md](ADDING-AN-ACT.md) §4: rows, no "-" lines in `changes.csv`, 25+ lines re-read, a dist diff against the base (only bsa/iea pages and `/about/`), browser checks with 1920 px screenshots.
-3. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
+1. **Wait for PR #14's merge.** Then restart the branch from the base: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B <branch> origin/claude/upbeat-tesla-rm4vy8`.
+2. **The user's calls** (⚠️ in STATUS): each fix in its own PR, only when the user says so.
+3. **What's left on the checklist** (STATUS): the BSA Schedule on the site (a component change), the IEA's source URL, newer IEA/CrPC copies, the CPC, the MV Act, the First Schedule offence links, the AI assistant backend, the Part headings. Ask the user which comes next.
+4. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
    - gate: steps 3–5 for the existing Acts, then `git status --porcelain content extracted` must be empty;
-   - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`.
+   - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`;
+   - change lines: append rows from a TSV (act, section, line), refusing duplicates and unknown sections.
    - Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
 
 ## Gotchas
@@ -78,6 +80,10 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Indented blocks hide paragraph breaks.** Where clauses or illustrations are set as a block indented from the margin, a new paragraph is indented from the block, not from the margin (IEA `relative_indent`).
 - **Decisions don't reach chapter titles, sub-headings or footnotes.** Fix those through the Act's `word_fixes`.
 - **IPC "***" omission marks can come out as "कक कक".** Search for it in any Act read with `--erase-markers`.
+- **A re-translated Act needs a swap table for `diff_pair.py`.** The BSA's Hindi swaps hundreds of words (पेश → प्रस्तुत); count the 1–2 word replacements across all pairs, put the pure-wording ones in `SWAPS` for that pair only, and check `diff_pair.py bns ipc` prints the same before and after.
+- **Scan for punctuation slips** in every new Act: paragraphs that start with punctuation (a section number's "." left behind: BSA §17, BNSS §§147, 171, 331) and doubled marks (",.", ",,", "। ।"). An amendment bracket "]" can be read as "।" (IPC §370A).
+- **"मैं" can come out as "में"** in illustrations that quote a speaker (BSA §132). Search "में … हूं".
+- **A clause label OCR garbles doesn't start a paragraph** (BSA §58 "ही)" for (ii)). A decision can't put the break back: use the Act's `line_fixes`, which apply before the split.
 
 ## Session log
 
@@ -96,4 +102,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers; crops and a trial run shown before each fix | #12 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage C: BSA ↔ IEA pairing (180 pairs, 13 decisions), cross-checked against known pairs written down first | #13 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Stage D begins: BSA ↔ IEA change lines | |
+| 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Stage D: BSA ↔ IEA change lines (170 + 5), `diff_pair.py` swap table, five BSA OCR slips; existing-record slips reported (BNSS, IPC, CrPC punctuation) | #14 |
