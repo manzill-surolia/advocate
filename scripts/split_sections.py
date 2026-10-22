@@ -132,6 +132,8 @@ ACTS = {
         "line_fixes": [(35, "[क, 111 कुछ अपराधों", "[111क. कुछ अपराधों"),
                        (15, "ने ने ने ने", "* * * * *"),
                        (44, "के जह जह जह जह जह जह", "* * * * *")],
+        # §18's bold heading is "स्वीकृति—कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा": it ends at its second dash.
+        "title_dashes": {"18": 2},
         # Its type's ह्य (ग्राह्य, ग्राह्यता, अग्राह्य) is read as ह्म by both OCR models: all 31 checked.
         "word_fixes": {"ग्राह्म": "ग्राह्य"},
     },
@@ -1053,6 +1055,12 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
         if not sep and (bracket := re.match(r"\[[^\]]{1,80}\]", first)):
             # A repealed section printed without the dash: "478. [व्यापार चिह्न ।] व्यापार और … निरसित ।"
             head, sep = bracket[0], " "
+        # A bold heading that holds a dash of its own runs to a later dash (read by eye).
+        for _ in range(cfg.get("title_dashes", {}).get(s["number"], 1) - 1):
+            rest = first[len(head) + len(sep):]
+            more = HEAD_DASH.split(rest, 1)
+            if len(more) > 1:
+                head, sep = head + sep + more[0], rest[len(more[0]):][:1]
         if not sep:
             problems.append(f"धारा {s['number']}: no heading found")
         # A run of repealed sections has no heading of its own: "से 165क तक".
