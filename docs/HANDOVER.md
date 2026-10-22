@@ -4,32 +4,28 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-22)
 
-- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, change lines for all four, and now the BSA 2023's and the IEA 1872's texts (PRs #1–#12, all merged; #9 added [ADDING-AN-ACT.md](ADDING-AN-ACT.md), the rules this work follows). The Act switcher groups the Acts into "नया" and "पुराना".
+- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, change lines for all four, and the BSA 2023's and the IEA 1872's texts, paired (PRs #1–#13, all merged; #9 added [ADDING-AN-ACT.md](ADDING-AN-ACT.md), the rules this work follows). The Act switcher groups the Acts into "नया" and "पुराना".
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
 - **Under way:** the Evidence Acts in stages, one draft PR each; the user merges each before the next starts:
   - ✅ **A.** BSA text and pages (PR #10);
   - ✅ **B.** IEA text and pages (PR #11);
   - ✅ **B′.** IPC §4's two stray footnotes, and five IPC footnotes that had run together (PR #12);
-  - ✅ **C.** pairing (PR #13, draft, waiting for the user's merge);
-  - ⬜ **D.** change lines (`diff_pair.py bsa iea`).
+  - ✅ **C.** pairing (PR #13, merged);
+  - 🔄 **D.** change lines (`diff_pair.py bsa iea`).
 - **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
 
 ## In progress
 
-- **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #12's merge.
-- **PR #13:** stage C, "BSA ↔ IEA pairing" (draft), waiting for the user's merge.
-- **Stage C: done.** `python3 scripts/pair_sections.py bsa iea` → `content/mapping/bsa-iea.csv` (180 pairs), 13 decisions in `extracted/mapping/bsa-iea-decisions.csv`, "open flags: none"; run twice → same file. The known-pairs list (`extracted/mapping/bsa-iea-known.csv`) was committed before the first run. `/about/` has an `isPaired('bsa')` sentence.
+- **Branch:** `claude/ecstatic-archimedes-i7lbvt`, on the base after PR #13's merge (`baa9f00`).
+- **Stage D, change lines: started.** No `bsa` or `iea` rows in `content/mapping/changes.csv` yet, so the BSA and IEA cards show only the counterpart link (the user noticed: "I don't see delta").
+- **Plan:** a per-pair swap table in `scripts/diff_pair.py` for `bsa iea` (the BSA's Hindi was re-translated: only 4 of 170 sections come out WORDING-ONLY without it), gated by `diff_pair.py bns ipc` printing the same before and after; then the lines in BSA order, about 30 per WIP commit; then the `/about/` bullets, docs and a draft PR.
 
 ## Next
 
-1. **Wait for PR #13's merge.** Then restart the branch: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B claude/sharp-franklin-vzij1t origin/claude/upbeat-tesla-rm4vy8 && git push --force-with-lease -u origin claude/sharp-franklin-vzij1t`.
-2. **Stage D, change lines:** `python3 scripts/diff_pair.py bsa iea <range>`; append `bsa,<n>` rows for all 170 BSA sections and `iea,<n>` rows for the IEA sections with no BSA pair.
+1. **Stage D:** `python3 scripts/diff_pair.py bsa iea <range>`. Append `bsa,<n>` rows for all 170 BSA sections in `chapters.json` order, and `iea,<n>` rows for 2, 82, 88, 113, 166. Find the last BSA section with a row (`grep -c '^bsa,' content/mapping/changes.csv`) and go on from the next one.
+2. **Before the PR:** the checks in [ADDING-AN-ACT.md](ADDING-AN-ACT.md) §4: rows, no "-" lines in `changes.csv`, 25+ lines re-read, a dist diff against the base (only bsa/iea pages and `/about/`), browser checks with 1920 px screenshots.
 3. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
    - gate: steps 3–5 for the existing Acts, then `git status --porcelain content extracted` must be empty;
-   - title sheets: crop each title beside its text. If a crop shows the neighbour's heading, look at the whole page;
-   - words in no other Act: tokens absent from the other Acts' text, cropped line by line;
-   - footnote count: the layer's footnote numbers per page against the footnotes `plain_footnotes()` places;
-   - lost lines: every text-layer row must have an OCR line within a few points;
    - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`.
    - Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
 
@@ -99,4 +95,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A, the BSA read, reviewed, checked and on the site; existing-record slips reported (ग्राह्य, line-end hyphens, (ञ), IPC §4 footnotes) | #10 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers; crops and a trial run shown before each fix | #12 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage C: BSA ↔ IEA pairing (180 pairs, 13 decisions), cross-checked against known pairs written down first | #13 |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage C: BSA ↔ IEA pairing (180 pairs, 13 decisions), cross-checked against known pairs written down first | #13 (merged) |
+| 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Stage D begins: BSA ↔ IEA change lines | |
