@@ -135,7 +135,8 @@ ACTS = {
         # §18's bold heading is "स्वीकृति—कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा": it ends at its second dash.
         "title_dashes": {"18": 2},
         # Its type's ह्य (ग्राह्य, ग्राह्यता, अग्राह्य) is read as ह्म by both OCR models: all 31 checked.
-        "word_fixes": {"ग्राह्म": "ग्राह्य"},
+        # The sub-heading above §74 "लोक दस्तावेजें" is read "दस्तायेजें" (headings take no decisions).
+        "word_fixes": {"ग्राह्म": "ग्राह्य", "दस्तायेजें": "दस्तावेजें"},
     },
 }
 
