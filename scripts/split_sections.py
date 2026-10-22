@@ -78,6 +78,9 @@ ACTS = {
         "faint_titles": {"16": "कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा स्वीकृति"},
         # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop.
         "word_fixes": {"ग्राहय": "ग्राह्य"},
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Page 26: §58's clause label "(ii)" read as "ही)", which joined the clause to (i).
+        "line_fixes": [(26, "ही) मूल से", "(ii) मूल से")],
         "keep_line_hyphens": True,
     },
     "crpc": {
