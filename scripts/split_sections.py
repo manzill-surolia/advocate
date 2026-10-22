@@ -124,6 +124,7 @@ ACTS = {
         "divisions": True,
         "any_subheading": True,
         "keep_line_hyphens": True,
+        "relative_indent": True,
         # The Act's title carries a footnote (its extent) whose marker is set in the title's size:
         # on the first page, a footnote with no marker found goes to the first section, not the last.
         "title_notes_to_first": True,
@@ -144,7 +145,11 @@ ACTS = {
         # The sub-heading above §74 "लोक दस्तावेजें" is read "दस्तायेजें", and three words in footnotes
         # (§§3, 45, 25) are misread: headings and footnotes take no decisions.
         "word_fixes": {"ग्राह्म": "ग्राह्य", "दस्तायेजें": "दस्तावेजें",
-                       "स्थिरी करण": "स्थिरीकरण", "चिह्ननों": "चिह्नों", "अन्वेष्ण": "अन्वेषण"},
+                       "स्थिरी करण": "स्थिरीकरण", "चिह्ननों": "चिह्नों", "अन्वेष्ण": "अन्वेषण",
+                       # The text layer's "1" put back before the dash with a space (§§8, 14, 54, 62, 91, 117).
+                       "स्पष्टीकरण 1 —": "स्पष्टीकरण 1—",
+                       # Page 1's footnotes 1 and 7: the layer's "1" put back beside the comma OCR read for it.
+                       "अनुसूची 1, ,": "अनुसूची 1,"},
     },
 }
 
@@ -420,7 +425,8 @@ def standalone(line: dict, left: float) -> bool:
     return text == "* * * * *" or (line["x"] > left + 100 and bool(HEADING.match(text)))
 
 
-def paragraphs(lines: list[dict], left: float, hanging: bool = True, keep_hyphen: bool = False) -> list[str]:
+def paragraphs(lines: list[dict], left: float, hanging: bool = True, keep_hyphen: bool = False,
+               relative_indent: bool = False) -> list[str]:
     """Join wrapped lines into paragraphs.
 
     A paragraph starts at a sub-section, clause or proviso marker; at a line that is
@@ -432,7 +438,10 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True, keep_hyphen
     wraps only when it is full: "(ख) जनजाति क्षेत्रों को," then "लागू नहीं होंगे, …").
     A marker right after a line ending "उपधारा", "खंड" … is the number that line cites.
     With keep_hyphen (ACTS[act]["keep_line_hyphens"]), a compound broken at its hyphen keeps it
-    ("एक-" / "दूसरे" → "एक-दूसरे"): these Word-made texts never hyphenate a word at a line end."""
+    ("एक-" / "दूसरे" → "एक-दूसरे"): these Word-made texts never hyphenate a word at a line end.
+    With relative_indent (ACTS[act]["relative_indent"]), a line indented past the current paragraph's
+    own continuation lines after a sentence end starts a new paragraph, also inside an indented block
+    (the IEA sets §32's clauses and illustrations at 108pt, each paragraph's first line at 144)."""
     out: list[list[str]] = []
     cont_x = first_x = None
     prev_line: dict = {}
@@ -452,6 +461,7 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True, keep_hyphen
             # A one-line clause, then text back at the left edge (more than one indent step).
             or (cont_x is None and first_x is not None and x < first_x - 30 and (hanging or prev.endswith(END_PUNCT)))
             or (x > left + 12 and prev.rstrip("]").endswith(END_PUNCT) and (cont_x is None or cont_x < left + 8))
+            or (relative_indent and cont_x is not None and x > cont_x + 12 and prev.rstrip("]").endswith(END_PUNCT))
             # A heading or an asterisk row stands alone: glued to what follows, its indented next line
             # would set the paragraph's margin, and the line after it split the sentence.
             or standalone(line, left) or standalone(prev_line, left)
@@ -1087,7 +1097,8 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
             consumed = max(0, consumed - take - 1)
         lines = [l for l in lines if l["text"]]
         s["text_hi"], s["tables"] = place_tables(paragraphs(lines, 72, hanging=False,
-                                                           keep_hyphen=cfg.get("keep_line_hyphens", False)), tables)
+                                                           keep_hyphen=cfg.get("keep_line_hyphens", False),
+                                                           relative_indent=cfg.get("relative_indent", False)), tables)
         # Superscript footnote markers OCR'd as stray marks before "[": "' [परंतु", "*[(3)" → "[".
         s["text_hi"] = [re.sub(r"(^|\s)[!'’‘|*]\s*\[", r"\1[", p) for p in s["text_hi"]]
     for c in chapters:
