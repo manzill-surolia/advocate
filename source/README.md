@@ -9,7 +9,7 @@ Put the **original, official** files here. Never edit them. The site's text in `
 | `mapping/` | BNSS ↔ CrPC correspondence table | BPRD "Comparison summary BNSS to CrPC" PDF (bprd.nic.in), or the MHA/NCRB tables |
 | `bns/` | Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), Hindi text | BPRD |
 | `ipc/` | Indian Penal Code, 1860 (Act 45 of 1860), **Hindi** text, latest amended version | India Code, or Legislative Department Hindi publications |
-| `bsa/` | Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), Hindi text. Kept for later (BSA ↔ Evidence Act). | BPRD |
+| `bsa/` | Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), Hindi text | BPRD |
 
 ## Rules
 
@@ -25,7 +25,7 @@ Put the **original, official** files here. Never edit them. The site's text in `
 |---|---|---|---|---|
 | `bnss/H2023-46.pdf` | भारतीय नागरिक सुरक्षा संहिता, 2023 (319 pages, Gazette pp. 155–473) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Needs OCR, see [docs/OCR-TEST.md](../docs/OCR-TEST.md) |
 | `bns/H2023-45.pdf` | भारतीय न्याय संहिता, 2023 (145 pages, Gazette pp. 9–153) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Read with OCR, as the BNSS |
-| `bsa/H2023-47.pdf` | भारतीय साक्ष्य अधिनियम, 2023 (61 pages) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Needs OCR |
+| `bsa/H2023-47.pdf` | भारतीय साक्ष्य अधिनियम, 2023 (61 pages, Gazette pp. 475–535; pages 60–61 the Schedule) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Read with OCR, as the BNS (`--columns 128 491`) |
 | `ipc/ipc-1860-hindi.pdf` | भारतीय दंड संहिता, 1860 (100 pages, made from Word, Aug 2023). A copy of `Indian Laws/भारतीय दंड संहिता, 1860.pdf`, uploaded by the user | https://www.indiacode.nic.in/handle/123456789/4219 (the Act's India Code page; this environment can't reach it) | 2026-10-21 | Present but damaged (see below). Read with OCR |
 | `crpc/crpc_1973_in_hindi.pdf` | दण्ड प्रक्रिया संहिता, 1973 (207 pages, made from Word, Jan 2017) | https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf | 2026-10-20 | Present but damaged (see below). Needs OCR |
 | `mapping/Comparison summary BNSS to CrPC.pdf` | BNSS ↔ CrPC correspondence table, English (38 pages, June 2024; A. K. Yadav, IPS, CAPT Bhopal) | https://bprd.nic.in/uploads/pdf/Comparison%20summary%20BNSS%20to%20CrPC.pdf | 2026-10-20 | Clean. Parsed by `scripts/parse_mapping.py` |
