@@ -83,7 +83,7 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 | Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings |
 | Words flagged by the two readings | 770 | 874 | 573 | 810 |
 | Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) |
-| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) | 259 decisions (142 corrections), 27 of them titles | 181 decisions (100 corrections) |
+| Checked by eye against the PDF | 364 decisions (205 corrections) | 232 decisions (119 corrections) | 281 decisions (164 corrections), 27 of them titles | 184 decisions (103 corrections) |
 | Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted |
 | Section numbers repaired | 11 | 6 | 14 | — (the layer has them) |
 | Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — |
@@ -96,12 +96,29 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 - **Look-alike items need their own crop.** A "मिलता-जुलता" row has no position, so `review_sheets.py make` crops the first line with the word *or the suggestion*, which can be another line. Four calls made from such crops were wrong and were redone.
 - **Slips both readings share** are fixed in `clean()`: "दुष्प्ररेण" for दुष्प्रेरण (100 places, 28 of them flagged).
 - **Found while pairing:** in §2, "(42) “सरकार"" for (12) “सरकार”, and a straight quote for ” in clauses (20) and (32). Checked against the PDF and corrected through `decisions.csv`.
+- **Found while writing the change lines** (each checked against the PDF, corrected through `decisions.csv`): 16 sections.
+  - Section references with a "1" read as "4" or lost:
+    - §42 "धारा 4" for 41;
+    - §155 "453" for 153;
+    - §199 "424, 443, 444" for 124, 143, 144;
+    - §212 "340" for 310;
+    - §249 "405, 37, 342" for 105, 311, 312;
+    - §2(24)(ख) "उपधारा (), धारा 24" for (1), 211.
+  - Other slips:
+    - §§30, 182, 319: "(3", "(0", "(॥)" for (3), (1), (1);
+    - §356: "अपवाद —" and "अपवाद 0" for अपवाद 1 and 10, and मैं/में swapped twice;
+    - §335: ",100,000" for 1,00,000;
+    - §61 "शामित्र", §186 "ह्ए", §217 "ल्ली", §283 "श्रष्ट", §294 "मर्दे" and "आकति".
+  - Two checks found most of them, and should be run on any new Act:
+    - every "धारा N" with N above the Act's last section;
+    - every reference with a 4 in it, where the old counterpart cites a section that maps to the same number with a 1.
 
 **The IPC** (read in October 2026):
 - **Its section list was checked:** every number 1–511 is there (162–165 inside the 161–165क entry), lettered sections run without gaps, and the 63 lettered ones match the Code's list. That is how §489ङ was found: OCR read its "ङ." as "ड:.", and it had been joined to §489घ.
 - **Its 26 chapter titles, 19 sub-headings and every title word found in no Act's text** were checked in the PDF: 8 slips fixed in `clean()` ("हृत्या" for हत्या, "व्यपह्मत" for व्यपहृत, "ख्रोत" for स्रोत …).
 - **Spot checks against the PDF:** §§1, 4, 13, 75, 161, 300, 376कख, 498क, 511.
 - **Slips both readings share** are fixed in `clean()`, which runs its word list again after removing stray halants ("जु्मनि" became "जुमनि" only after the first pass; this also corrected CrPC §344).
+- **Omission marks read as letters**, found while writing the BNS change lines: in §§124, 222 and 225 the PDF's "***" came out as "कक कक" or "***ु". Corrected through `decisions.csv`.
 
 Every BNSS section number cited in the mapping exists in the text. Every CrPC section in the mapping exists too. The only CrPC sections with no BNSS counterpart are the 10 the new law dropped.
 
@@ -141,6 +158,18 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
   - the IPC's "by night" house-breaking sections, folded into BNS 331's after-sunset clauses (455, 456, 458).
 - **Nobody has checked the pairing yet.** `/about/` says so.
 
+## Change lines for the BNS
+
+`content/mapping/changes.csv` has a line for each of the 358 BNS sections, and for each of the 30 IPC sections the BNS dropped. The lines follow the BNSS ones: what changed, in a line or two, or "कोई सारभूत बदलाव नहीं।" (179 sections).
+
+- **How they were written.** `python3 scripts/diff_pair.py bns ipc 303` (or a range, `100-125`) prints a word diff of each BNS section against its IPC pairs. Wording the BNS changes everywhere is hidden:
+  - future → present tense ("करेगा" → "करता है");
+  - हर → प्रत्येक, न → नहीं;
+  - small words, punctuation, (1)/(क) labels.
+  
+  Every number word stays visible. Every line was written from the diff and checked against both texts. Merged sections are named ("धाराएं 378 और 379 एक धारा में मिलीं"); every change in imprisonment, fine or age is given with both numbers.
+- **Nobody has checked the lines yet.** The chip "बदलाव का सार अभी जांचा नहीं" shows on every card.
+
 ## Not done yet
 
 - **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. For a section, list it in `extracted/<act>/verified.csv` then (see README, "Marking sections as proofread"). OCR misreadings that both models made the same way, in words that are not rare, can still be there.
@@ -153,6 +182,10 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
   - CrPC: "अजमातीय" (PDF page 147), "मृत्य" (pages 146, 150), "यो दोनों" (148), "लो सेवक" (143), "पांज हजार" (157).
   - BNSS: "दोनो" (6 places), "आंतकवादी", "परिणास्वरूप", and "कारगार" in form 16.
 - The IPC keeps its own as printed: "असम्यक्त" (§171ग's title), "प्रतिषेघ" (§263क's title), "प्रत्यार्वतन" (§378), and in §300's illustrations "गाली चलाता" (for गोली) and "प्रदीप्त आदेश" (for आवेश).
+- Three slips of meaning in the printed Hindi, kept as printed and named in the change lines:
+  - BNS §48's main sentence is printed like §47's (abetting *in* India an act *outside* India), while its title and illustration describe the reverse;
+  - BNS §105's second part reads "इस आशय के साथ" where the IPC has "इस ज्ञान के साथ", and the same sentence goes on "किसी आशय के बिना";
+  - the IPC PDF marks §376(2)'s omitted clause with asterisks under (क)(i) but still prints (झ), the clause the 2018 Act omitted.
 - The BNS keeps its own as printed: "रूपए" beside "रुपए", "पुरूष" (§§2, 75), "विरूद्ध" in places, "स्टांम्प" (§178), "समूदाय" (§196), "दंड़नीय" (§341), "उक्तच" (§358), "भिन्नें" (§6's title), and "मे" for में in §§179 and 342's titles.
 - Typesetting artifacts are corrected:
   - The CrPC PDF doubles the व of "वक्ता" ("अधिववक्ता", in its text layer too).

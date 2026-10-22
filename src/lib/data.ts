@@ -280,9 +280,9 @@ function csvRows(csv: string): string[][] {
   return rows;
 }
 
-// content/mapping/changes.csv: what changed, in a line or two, for each BNSS section (from its CrPC
-// counterparts), and for each CrPC section the BNSS dropped, why. Written by comparing the two
-// texts; nobody has checked them yet (see /about/#changes).
+// content/mapping/changes.csv: what changed, in a line or two, for each section of a new Act (BNSS,
+// BNS) from its old counterparts, and for each old section the new Act dropped, why. Written by
+// comparing the two texts (scripts/diff_pair.py); nobody has checked them yet (see /about/#changes).
 const changes = new Map(
   csvRows(changesCsv)
     .slice(1)
@@ -290,7 +290,7 @@ const changes = new Map(
 );
 
 /**
- * What changed: a BNSS section's line, or a dropped CrPC section's. A CrPC section that has a BNSS
+ * What changed: a new section's line, or a dropped old section's. An old section that has a new
  * counterpart has no line of its own: use the counterpart's.
  */
 export const changeOf = (id: ActId, number: string): string | undefined => changes.get(`${id}/${number}`) || undefined;
