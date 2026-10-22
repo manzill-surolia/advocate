@@ -18,6 +18,7 @@
 
 - Every plan, from its first draft and in every revision, ends with a "Project checklist" section: the whole of `docs/STATUS.md` as the change will leave it, with this change's items marked 🔄. When the user asks what is pending, answer from it.
 - Every PR updates `docs/STATUS.md` and `docs/HANDOVER.md`.
+- Adding an Act, its pairing or its change lines (Evidence Act → BSA next, then CPC, MV Act …): follow [docs/ADDING-AN-ACT.md](docs/ADDING-AN-ACT.md). It covers the stages, the records never to touch, how to stay consistent with the BNSS/BNS work, and the sample and sanity checks before every PR.
 - The base branch is `claude/upbeat-tesla-rm4vy8`. Merging into it deploys the site (`.github/workflows/deploy.yml`). PRs run no checks, so `npm run build` is the gate.
 
 ## Where things are
