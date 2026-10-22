@@ -106,7 +106,7 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 | Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted | — | 483 corrected, 17 inserted |
 | Section numbers repaired | 11 | 6 | 14 | — (the layer has them) | 12 | — (the layer has them) |
 | Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — | — | — |
-| Amendment footnotes | — | 190, each on the section with its marker | — | 392 | — | 137, each on the section with its marker |
+| Amendment footnotes | — | 190, each on the section with its marker | — | 395, each on the section with its marker | — | 137, each on the section with its marker |
 | Words left for review | 0 | 0 | 0 | 0 | 0 | 0 |
 
 **The CrPC, later fixes:** "कया" for क्या in §§173, 330 and 465, a slip both readings shared. The PDF prints क्या in all three; corrected through `decisions.csv` (October 2026).
@@ -162,6 +162,7 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 - **Its 26 chapter titles, 19 sub-headings and every title word found in no Act's text** were checked in the PDF: 8 slips fixed in `clean()` ("हृत्या" for हत्या, "व्यपह्मत" for व्यपहृत, "ख्रोत" for स्रोत …).
 - **Spot checks against the PDF:** §§1, 4, 13, 75, 161, 300, 376कख, 498क, 511.
 - **Slips both readings share** are fixed in `clean()`, which runs its word list again after removing stray halants ("जु्मनि" became "जुमनि" only after the first pass; this also corrected CrPC §344).
+- **Footnotes counted against the text layer, page by page** (October 2026, PR #12), with every number at the margin below the rule, whatever its size: 316 footnotes. This found five whose number is set at the markers' 5.8 pt (pp. 1, 72, 73, 74), which had run into the footnote before them; `footnote_sizes` now takes them (with `rule_gap`, as the IEA). Page 72's footnote 2 had its numbers out of place (the layer joins its words): a line fix puts back "सं० 22 की धारा 4 … “खंड (i)”". Page 1's footnote 1 (the Code's extent, on its title) is on §1 (`title_notes_to_first`), and footnote 2 (on the preamble's "[भारत]") is left out (`drop_preamble_notes`); both had been listed under §4.
 - **Omission marks read as letters**, found while writing the BNS change lines: in §§124, 222 and 225 the PDF's "***" came out as "कक कक" or "***ु". Corrected through `decisions.csv`.
 
 Every BNSS section number cited in the mapping exists in the text. Every CrPC section in the mapping exists too. The only CrPC sections with no BNSS counterpart are the 10 the new law dropped.
@@ -237,6 +238,7 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
   - in the text: "सुसगत" (§16), "विरद्ध" (§29), "व्युक्ति" and "बलात्संत" (§32), "प्रवष्टियां" (§34), "दोषसिद्धअ" and "अपमालेखीय" (§43), "प्रस्नों" (§45), "असंगतहों" (§46), "प्रतिलपि" (§63), "विभिन" (§65ख), "हस्तालेख" (§69), "प्रयोज" (§82), "प्रतिनधि" (§86), "घोडा" and "भाडे" (§92), "प्रात्याख्यान" (§101), "स्वभाविकतयः" (§108), "कूरता" (§113क), "प्रत्र" and "व्यापरी" (§114), "काई" (§128), "सुझता" (§141), "कलांकात्मक" (§151), "संव्यवहारी" (§160), "ग्रह्यता" and "शक्यधीन" (§162), "सद्भापूर्वक" (§14);
   - §3 prints "ऐसे कथन मौखिक साक्ष्य कहलाते हैं;" twice, at the end of clause (1) and again on its own line;
   - in footnotes: "धारा 2 तथा द्वारा" (§32), "009 के अधिनियम" (§47क), "(1908 5)", "बैककारा", "बैंककर" (§34), "अनुकलन" (§57), "गवर्जन" (§§78, 81), "अन्तस्थापित" (§79), "गजेट" (§37), "1872 के अधिनियम 18" without सं० (§108).
+- The IPC's preamble isn't on the site, so its footnote (page 1's footnote 2, on "[भारत]") is left out too.
 - Typesetting artifacts are corrected:
   - The CrPC PDF doubles the व of "वक्ता" ("अधिववक्ता", in its text layer too).
   - It sets षड्यंत्र and प्रथमदृष्ट्या with य़ ("षडय़ंत्र").

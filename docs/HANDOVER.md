@@ -4,12 +4,12 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-22)
 
-- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, change lines for all four, and now the BSA 2023's text (PRs #1–#10, all merged; #9 added [ADDING-AN-ACT.md](ADDING-AN-ACT.md), the rules this work follows). The Act switcher groups the Acts into "नया" and "पुराना".
+- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, change lines for all four, and now the BSA 2023's and the IEA 1872's texts (PRs #1–#11, all merged; #9 added [ADDING-AN-ACT.md](ADDING-AN-ACT.md), the rules this work follows). The Act switcher groups the Acts into "नया" and "पुराना".
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
 - **Under way:** the Evidence Acts in stages, one draft PR each; the user merges each before the next starts:
   - ✅ **A.** BSA text and pages (PR #10);
   - ✅ **B.** IEA text and pages (PR #11);
-  - 🔄 **B′.** IPC §4's two stray footnotes (the user's call: footnote 1 → §1, footnote 2 dropped), its own small PR;
+  - ✅ **B′.** IPC §4's two stray footnotes, and five IPC footnotes that had run together (PR #12, draft, waiting for the user's merge);
   - ⬜ **C.** pairing (`pair_sections.py bsa iea`);
   - ⬜ **D.** change lines (`diff_pair.py bsa iea`).
 - **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
@@ -17,14 +17,14 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 ## In progress
 
 - **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #11's merge.
-- **Stage B′, IPC footnotes** (one PR, two commits):
-  - ⬜ PDF crops of the footnotes involved, beside the current text, sent to the user. Footnote 1 and footnote 2 of PDF p. 1 (§4's two strays); and the five footnotes whose number is printed at the markers' size (p. 1 footnote 4; p. 72 footnote 2; p. 73 footnote 2; p. 74 footnotes 1 and 2).
-  - ⬜ Commit 1 (approved earlier): `ACTS["ipc"]` gets `title_notes_to_first` (footnote 1 → §1) and a new gated `drop_preamble_notes` in `plain_footnotes()` (footnote 2, whose marker is on the preamble above §1, is left out). Only `content/ipc/sections/1.json` and `4.json` may change.
-  - ⬜ Commit 2, after the user's OK on the crops: `ACTS["ipc"]["footnote_sizes"]` takes margin numbers up to 6.5 pt, with `rule_gap` 4 (as the IEA). Every changed footnote read against the crops.
+- **PR #12:** stage B′, "IPC: §4's stray footnotes, and 5 footnotes that ran together" (draft), waiting for the user's merge.
+- **Stage B′: done.** Two commits, each shown to the user first (PDF crops, then a trial run):
+  - `ACTS["ipc"]`: `title_notes_to_first` (page 1's footnote 1, the Code's extent, → §1) and `drop_preamble_notes` (footnote 2, on the preamble's "[भारत]", left out; read in `plain_footnotes()`, first page only). Changed: `content/ipc/sections/1.json`, `4.json`.
+  - `ACTS["ipc"]["footnote_sizes"]`: margin numbers up to 6.5 pt, `rule_gap` 4; a p. 72 line fix ("सं ० 22 की धारा 4 द्वारा “खंड (i)”"). Changed: IPC §§1, 376, 376AB, 376DA, 376E, 377 and `extracted/ipc/split-report.txt`. IPC footnote entries 392 → 395; every footnote number in the layer (316, whatever its size) is placed, the preamble's left out.
 
 ## Next
 
-1. **Stage B′** as above; then STATUS (both IPC lines → ✅), TEXT-PIPELINE (IPC footnotes), checks, draft PR. After its merge, restart the branch: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B claude/sharp-franklin-vzij1t origin/claude/upbeat-tesla-rm4vy8 && git push --force-with-lease -u origin claude/sharp-franklin-vzij1t`.
+1. **Wait for PR #12's merge.** Then restart the branch: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B claude/sharp-franklin-vzij1t origin/claude/upbeat-tesla-rm4vy8 && git push --force-with-lease -u origin claude/sharp-franklin-vzij1t`.
 2. **Stage C, pairing:** first write down the well-known BSA↔IEA pairs (general knowledge, not a source; kept in the PR body); then `python3 scripts/pair_sections.py bsa iea`; settle every flag in `extracted/mapping/bsa-iea-decisions.csv` until "open flags: none".
 3. **Stage D, change lines:** `python3 scripts/diff_pair.py bsa iea <range>`; append `bsa,<n>` rows for all 170 BSA sections and `iea,<n>` rows for the IEA sections with no BSA pair.
 4. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
@@ -81,6 +81,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - references with a 4 that its old counterpart cites with a 1.
 - **OCR can merge two lines and drop the second** (IEA §65ख(3): a 26-pt-tall line, confidence 12, lost "चाहे यह—"). With a text layer, match every layer row to an OCR line; list lines taller than one line of type.
 - **Footnote numbers are not always set small.** The IEA sets them 5.5 pt on most pages, 7.2 pt (the markers' size) on five: count each page's footnotes against the layer's numbers. Run-together footnotes are the symptom.
+- **Count footnotes with every margin number below the rule, whatever its size.** Counting with an Act's own size limit hides the numbers set larger, which are exactly the footnotes that run together (IEA: 7.2 pt on five pages; IPC: 5.8 pt on pp. 1, 72–74).
 - **Indented blocks hide paragraph breaks.** Where clauses or illustrations are set as a block indented from the margin, a new paragraph is indented from the block, not from the margin (IEA `relative_indent`).
 - **Decisions don't reach chapter titles, sub-headings or footnotes.** Fix those through the Act's `word_fixes`.
 - **IPC "***" omission marks can come out as "कक कक".** Search for it in any Act read with `--erase-markers`.
@@ -100,4 +101,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | `docs/ADDING-AN-ACT.md`: checklist and rules for adding the Evidence Act and later Acts | #9 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A, the BSA read, reviewed, checked and on the site; existing-record slips reported (ग्राह्य, line-end hyphens, (ञ), IPC §4 footnotes) | #10 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers | — (WIP) |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers; crops and a trial run shown before each fix | #12 |
