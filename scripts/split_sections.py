@@ -137,7 +137,9 @@ ACTS = {
         # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
         # Page 35: OCR read "[111क." as "[क," and the text layer's 111 was put in after it.
         # Pages 15 and 44: a row of asterisks marking omitted text (§§37, 155), read as letters.
+        # Page 23: OCR read §65ख(3)'s last two lines as one and dropped the second, "चाहे यह—".
         "line_fixes": [(35, "[क, 111 कुछ अपराधों", "[111क. कुछ अपराधों"),
+                       (23, "नियमित रूप से निष्पादित किया गया था,", "नियमित रूप से निष्पादित किया गया था, चाहे यह—"),
                        (15, "ने ने ने ने", "* * * * *"),
                        (44, "के जह जह जह जह जह जह", "* * * * *")],
         # §18's bold heading is "स्वीकृति—कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा": it ends at its second dash.
@@ -147,8 +149,9 @@ ACTS = {
         # (§§3, 45, 25) are misread: headings and footnotes take no decisions.
         "word_fixes": {"ग्राह्म": "ग्राह्य", "दस्तायेजें": "दस्तावेजें",
                        "स्थिरी करण": "स्थिरीकरण", "चिह्ननों": "चिह्नों", "अन्वेष्ण": "अन्वेषण",
-                       # The text layer's "1" put back before the dash with a space (§§8, 14, 54, 62, 91, 117).
-                       "स्पष्टीकरण 1 —": "स्पष्टीकरण 1—",
+                       # The text layer's "1" put back before the dash with a space (§§8, 14, 54, 62, 91, 117,
+                       # 153), and the space left between two brackets once their markers are erased (§§57, 91).
+                       "स्पष्टीकरण 1 —": "स्पष्टीकरण 1—", "अपवाद 1 —": "अपवाद 1—", "[ [": "[[",
                        # Page 1's footnotes 1 and 7: the layer's "1" put back beside the comma OCR read for it.
                        "अनुसूची 1, ,": "अनुसूची 1,"},
     },

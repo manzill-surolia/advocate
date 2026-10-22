@@ -1,4 +1,5 @@
 page 35: line read as "[क, 111 कुछ अपराधों" set to "[111क. कुछ अपराधों" (1 found)
+page 23: line read as "नियमित रूप से निष्पादित किया गया था," set to "नियमित रूप से निष्पादित किया गया था, चाहे यह—" (1 found)
 page 15: line read as "ने ने ने ने" set to "* * * * *" (1 found)
 page 44: line read as "के जह जह जह जह जह जह" set to "* * * * *" (1 found)
 page 46: text after the last section left out: अनुसूची—[अधिनियमितियां निरसित]—निरसन अधिनियम, 1938 (1938 का 
