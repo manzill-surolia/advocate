@@ -167,7 +167,7 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
   - हर → प्रत्येक, न → नहीं;
   - small words, punctuation, (1)/(क) labels.
   
-  Every number word stays visible. Every line was written from the diff and checked against both texts. Merged sections are named ("धाराएं 378 और 379 एक धारा में मिलीं"); every change in imprisonment, fine or age is given with both numbers.
+  Every number word stays visible. Every line was written from the diff and checked against both texts. Merged sections are named in the BNSS lines' words ("पुरानी धारा 378 और 379 मिलाकर एक धारा बनी"); every change in imprisonment, fine or age is given with both numbers.
 - **Nobody has checked the lines yet.** The chip "बदलाव का सार अभी जांचा नहीं" shows on every card.
 
 ## Not done yet

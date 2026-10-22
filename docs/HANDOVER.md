@@ -67,6 +67,13 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - A pair proposed from one side only (share 0.00 on the other) is usually a merge, but check it: IPC 497 → BNS 84 and 366B → 87 were wrong.
 - **`pair_sections.py` isn't part of steps 3–5,** but its scores read the text. Rerun it after a text change; it must still print "open flags: none".
 - **Change lines:**
+  - Keep the BNSS lines' wording for every Act. Use:
+    - "कोई सारभूत बदलाव नहीं।" when only wording or numbering changed;
+    - "…; बाकी प्रावधान वही।" after a change;
+    - "पुरानी धारा X और Y मिलाकर एक धारा बनी" for a merge;
+    - "नई धारा: …" for a new section;
+    - for a dropped old section, why it went.
+  - Never edit existing rows: add new ones. Check that `git diff <base> -- content/mapping/changes.csv` has no "-" lines.
   - A word diff finds what changed, but read the numbers in both texts before writing them: merged sections can line up one section's punishment against another's.
   - Name a printed slip of meaning in the line rather than "correcting" it.
 - **Section references in the Gazette type lose or misread "1"** (BNS "धारा 453" for 153, "424" for 124). Scan every new Act for:
