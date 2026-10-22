@@ -186,7 +186,7 @@ The section numbers in the First Schedule's first column rise without a break in
 
 ## Section pairing from the texts (BNS ↔ IPC)
 
-No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, and bprd.nic.in is blocked here), so the pairing is built from the two official Hindi texts: `python3 scripts/pair_sections.py bns ipc` (about 20 s) → `content/mapping/bns-ipc.csv`. The same script can pair the BSA with the Evidence Act once both texts exist.
+No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, and bprd.nic.in is blocked here), so the pairing is built from the two official Hindi texts: `python3 scripts/pair_sections.py bns ipc` (about 20 s) → `content/mapping/bns-ipc.csv`. The same script pairs the BSA with the Evidence Act (below).
 
 - **How.** Every paragraph of either Act (a title counts as one) is matched to the most alike paragraph of the other: TF-IDF over words and word pairs, with the IDF squared so the words that name an offence outweigh the shared punishment clause, plus 0.3 × the likeness of the two whole sections to break ties. Spellings are evened out first (दण्ड/दंड), and verb endings cut, because the BNS rewrote the IPC's "करेगा" as "करता है". Two sections pair when 30% of either one's words land in the other: this finds merges (IPC 378 + 379 → BNS 303), splits and the definitions gathered into BNS 2.
 - **Review.** `extracted/mapping/bns-ipc-report.tsv` flags every weak or close match, every BNS section with no IPC match and every IPC section with no BNS match. Each was settled by reading both texts, in `extracted/mapping/bns-ipc-decisions.csv` (96 decisions, each with its reason). The script applies them last, so it always reproduces the CSV. It reports "open flags: none" when nothing is left.
@@ -201,6 +201,22 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
   - short punishment sections (323 → 115, 325 → 117, 147 → 191);
   - the coin and stamp sections, which the BNS rewrote into four sections covering coin, stamp, currency and bank notes together (IPC 230–260 → BNS 178–181);
   - the IPC's "by night" house-breaking sections, folded into BNS 331's after-sunset clauses (455, 456, 458).
+- **Nobody has checked the pairing yet.** `/about/` says so.
+
+## Section pairing from the texts (BSA ↔ IEA)
+
+`python3 scripts/pair_sections.py bsa iea` (about 1 s) → `content/mapping/bsa-iea.csv`, the same way as the BNS and IPC; no change to the script. BPRD's "BSA to IEA" table isn't at hand.
+
+- **Known pairs first.** Before the script ran, the well-known pairs were written down from general knowledge (not a source): `extracted/mapping/bsa-iea-known.csv`, 174 pairs, leaving out two stretches not known from memory (IEA 88–90क, 130–132).
+- **The script's draft** had only 13 flags: 3 weak pairs, 3 BSA sections with no IEA match and 7 IEA sections with no BSA match. Each was settled by reading both texts, in `extracted/mapping/bsa-iea-decisions.csv` (13 decisions, each with its reason), until "open flags: none":
+  - added, short sections the script missed: IEA 75 → BSA 74(2) (private documents); IEA 85क → BSA 85 (electronic agreements, reworded); IEA 127 → BSA 132(3) (interpreters and clerks);
+  - removed: IEA 81क from BSA 80 (it is BSA 81, the electronic gazette), and IEA 88 (telegraphic messages) from BSA 90, which keeps only IEA 88क's electronic messages;
+  - weak but right: BSA 23 ← IEA 26, BSA 59 ← IEA 64.
+- **Cross-check.** Every difference from the known list was read in both texts. All were the list's: it missed that the BSA leaves out IEA 82, so IEA 83–87 move up one (BSA 82–89), and that IEA 127 is folded into BSA 132, so IEA 128–130 are BSA 133–135. The stretches the list left out are paired by sections with the same titles.
+- **Samples read in both texts:** all 9 merges (BSA 2 ← IEA 3, 4; 20 ← 22, 22क; 22 ← 24, 28, 29; 23 ← 25, 26, 27; 39 ← 45, 45क; 41 ← 47, 47क; 74 ← 74, 75; 132 ← 126, 127; 146 ← 141, 142, 143) and BSA 1, 26, 57, 59, 63, 85, 90, 94, 104, 119, 124, 137, 142, 168.
+- **Result.** 180 pairs; no IEA section is split.
+  - All 170 BSA sections are listed; 2 have no IEA counterpart: 61 (an electronic or digital record is admissible as such) and 170 (repeal and savings).
+  - 180 of the 185 IEA entries are paired. The other 5: 2 (repealed in 1938), 82 (documents admissible in England), 88 (telegraphic messages), 113 (cession of territory), 166 (jury or assessors).
 - **Nobody has checked the pairing yet.** `/about/` says so.
 
 ## Change lines for the BNS
