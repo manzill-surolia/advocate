@@ -46,6 +46,8 @@ ACTS = {
         "start_x": 140,
         # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop (§§70, 369).
         "word_fixes": {"ग्राहय": "ग्राह्य", "बाहय": "बाह्य"},
+        # A compound broken at its hyphen keeps it ("समय-" / "समय"): the type never breaks a word.
+        "keep_line_hyphens": True,
     },
     "bns": {
         "pages": range(1, 146),
@@ -60,6 +62,7 @@ ACTS = {
         "start_x": 156,
         # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop (§§234, 237).
         "word_fixes": {"ग्राहय": "ग्राह्य"},
+        "keep_line_hyphens": True,
     },
     "bsa": {
         # PDF pages 60-61 are the Schedule (a certificate form), not read here.
@@ -98,6 +101,8 @@ ACTS = {
         # Text-layer heights (points) of the footnote numbers: a marker in the text, a footnote's
         # own number at the margin, and the numbers inside a footnote (its year, Act, section).
         "footnote_sizes": {"mark": (6.5, 8), "number": 6.5, "row": 8},
+        # A compound broken at its hyphen keeps it: this Word-made PDF never breaks a word.
+        "keep_line_hyphens": True,
     },
     "ipc": {
         "layout": "plain",
@@ -120,6 +125,7 @@ ACTS = {
         "line_fixes": [(72, "सं ० 2018 की धारा 22 द्वारा “खंड (4)”", "सं ० 22 की धारा 4 द्वारा “खंड (i)”")],
         # Its type's ह्य is read as ह्म, as in the IEA, which is set in the same type (§§197, 200).
         "word_fixes": {"ग्राह्म": "ग्राह्य"},
+        "keep_line_hyphens": True,
     },
     "iea": {
         "layout": "plain",
