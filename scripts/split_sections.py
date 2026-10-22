@@ -21,7 +21,7 @@ model) differs from the first, for proofreading. "verified" is true only for the
 listed in extracted/<act>/verified.csv (section,checked_by,date): those a person has read
 against the PDF. The list is kept apart from content/, which this script rewrites.
 
-Usage: python3 scripts/split_sections.py bnss|bns|bsa|crpc|ipc
+Usage: python3 scripts/split_sections.py bnss|bns|bsa|crpc|ipc|iea
 """
 
 import csv
@@ -102,6 +102,27 @@ ACTS = {
         "page_offset": 0,
         # Set smaller than the CrPC's: markers 5.8pt, footnote numbers 4.5pt, footnotes 7.2pt.
         "footnote_sizes": {"mark": (5.2, 6.5), "number": 5.2, "row": 7},
+    },
+    "iea": {
+        "layout": "plain",
+        "pages": range(1, 47),
+        "pdf": "source/iea/iea-1872-hindi.pdf",
+        # No source URL yet: the user will send the page it was downloaded from.
+        "label": "भारतीय साक्ष्य अधिनियम, 1872 (1872 का 1) — हिंदी पाठ, विधायी विभाग",
+        "last": 167,
+        "page_offset": 0,
+        # The CrPC's sizes fit: markers 7.2pt, footnote numbers 5.5pt, footnotes 8.8pt.
+        "footnote_sizes": {"mark": (6.5, 8), "number": 6.5, "row": 8},
+        # Parts with titles ("भाग 2" / "सबूत के विषय में"), centred sub-headings ("स्वीकृतियां"),
+        # line-end hyphens kept, as for the BSA.
+        "divisions": True,
+        "any_subheading": True,
+        "keep_line_hyphens": True,
+        # The Act's title carries a footnote (its extent) whose marker is set in the title's size:
+        # on the first page, a footnote with no marker found goes to the first section, not the last.
+        "title_notes_to_first": True,
+        # After §167 the PDF prints the repealed Schedule in one line: not part of §167.
+        "end_at": r"^अनुसूची\s*[—–-]",
     },
 }
 
@@ -247,6 +268,14 @@ NOTE_2019 = ("यह पाठ 2019 से पहले का है, जब �
              "अधिनियम, 2019 के बाद इसका विस्तार बदल गया।")
 # The PDF prints the original section 41(2) again after section 41D (page 14): Act 5 of 2009 replaced
 # it, and the new (2) is printed in section 41. The text stays as printed, with this caution.
+# The IEA copy is from June 2018 (its last amendment footnoted is of 2013): it predates the
+# Criminal Law (Amendment) Act, 2018, which changed the rape provisions §§53A and 146 cite, and the
+# 2019 change to §1's extent.
+IEA_AMENDED_2018 = {"53A", "146"}
+NOTE_IEA_2018 = ("यह पाठ जून 2018 के संस्करण से है। दंड विधि (संशोधन) अधिनियम, 2018 ने इस धारा में परिवर्तन किया "
+                 "हो सकता है; 30 जून 2024 को प्रभावी पाठ के लिए अद्यतन आधिकारिक संस्करण देखें।")
+NOTE_IEA_2019 = ("यह पाठ 2019 से पहले का है, जब यह अधिनियम जम्मू-कश्मीर राज्य पर लागू नहीं था; जम्मू-कश्मीर "
+                 "पुनर्गठन अधिनियम, 2019 के बाद इसका विस्तार बदल गया।")
 NOTE_41D = ("इस धारा के अंत में छपी उपधारा (2) वास्तव में धारा 41 की पुरानी उपधारा (2) है, जिसे दंड प्रक्रिया "
             "संहिता (संशोधन) अधिनियम, 2008 (2009 का 5) ने बदल दिया था; नई उपधारा (2) धारा 41 में है। स्रोत PDF "
             "में यह यहीं छपी है, इसलिए यहां वैसे ही दिखाई गई है।")
@@ -801,6 +830,10 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
     current = None
     pending_chapter = None
     last_base = 0
+    cfg = ACTS[act]
+    divisions: list[dict] = []  # "भाग N" (Acts with "divisions")
+    pending_division = None  # a Part seen, its first chapter not yet
+    ended = False  # past the Act's last section ("end_at")
 
     def body_of(page: dict) -> list[dict]:
         # Below the footnote rule: footnotes. Above 52pt: the running page number.
@@ -845,6 +878,9 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
         """A centred "… के विषय में" line with a section starting on the next line (IPC: "चोरी के विषय में")."""
         body = bodies[pi]
         following = body[k + 1] if k + 1 < len(body) else next((b[0] for b in bodies[pi + 1:] if b), None)
+        if (cfg.get("any_subheading") and body[k]["x"] > 150 and loose_subheading(text)
+                and following is not None and id(following) in start_ids):
+            return True
         return (body[k]["x"] > 140 and bool(SUBHEADING.search(text)) and not MARKER.match(text)
                 and following is not None and id(following) in start_ids)
     after = {(page_no, line_id): starts[k + 1][2] if k + 1 < len(starts) else ""
@@ -875,9 +911,33 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                     current["lines"].append(slot)
                 continue
             text = line["text"].strip()
+            if ended:
+                continue
+            if cfg.get("end_at") and current is not None and re.match(cfg["end_at"], text):
+                ended = True  # current stays: the page's footnotes are still its sections'
+                problems.append(f"page {page['page']}: text after the last section left out: {text[:60]}")
+                continue
+            if cfg.get("divisions"):
+                division = DIVISION.match(text)
+                if division:
+                    # A Part: kept on the chapter after it, numbered in sequence as the chapters are.
+                    pending_division = {"number": str(len(divisions) + 1)}
+                    if division[1] and division[1] != pending_division["number"]:
+                        problems.append(f"भाग {pending_division['number']}: printed number read as \"{division[1]}\" "
+                                        f"(page {page['page']}) — fixed")
+                    divisions.append(pending_division)
+                    current = None
+                    continue
+                if pending_division is not None and not CHAPTER.match(text):
+                    # The Part's title (IEA: "सबूत के विषय में"), up to its first chapter.
+                    pending_division["title_hi"] = (pending_division.get("title_hi", "") + " " + text).strip()
+                    continue
             chap = CHAPTER.match(text)
             if chap and chap[1]:
-                pending_chapter = {"number": chap[1].replace(" ", ""), "title_hi": "", "sections": []}
+                pending_chapter = {"number": chap[1].replace(" ", ""),
+                                   **({"division": pending_division} if pending_division else {}),
+                                   "title_hi": "", "sections": []}
+                pending_division = None
                 chapters.append(pending_chapter)
                 current = None
                 continue
@@ -960,7 +1020,10 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                         current["flags"].append(f"अंक जांचें (PDF में: {', '.join(line['pdf_digits'])}): {line['text']}")
         # Footnotes: each goes to the section whose text has its marker (plain_footnotes).
         if notes and current is not None:
-            for owners_of, text in plain_footnotes(act, page["page"], notes, foot_y, owners, current):
+            fallback = current
+            if cfg.get("title_notes_to_first") and pi == 0 and owners:
+                fallback = owners[0][1]  # the Act's title footnote: on its first section
+            for owners_of, text in plain_footnotes(act, page["page"], notes, foot_y, owners, fallback):
                 for owner in owners_of:
                     owner["footnotes"].append(text)
 
@@ -988,11 +1051,14 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
             line["text"] = line["text"][take:].strip()
             consumed = max(0, consumed - take - 1)
         lines = [l for l in lines if l["text"]]
-        s["text_hi"], s["tables"] = place_tables(paragraphs(lines, 72, hanging=False), tables)
+        s["text_hi"], s["tables"] = place_tables(paragraphs(lines, 72, hanging=False,
+                                                           keep_hyphen=cfg.get("keep_line_hyphens", False)), tables)
         # Superscript footnote markers OCR'd as stray marks before "[": "' [परंतु", "*[(3)" → "[".
         s["text_hi"] = [re.sub(r"(^|\s)[!'’‘|*]\s*\[", r"\1[", p) for p in s["text_hi"]]
     for c in chapters:
         c["title_hi"] = clean(heading_title(c["title_hi"]))
+        if c.get("division", {}).get("title_hi"):
+            c["division"]["title_hi"] = clean(heading_title(c["division"]["title_hi"]))
     return sections, chapters, problems
 
 
@@ -1034,6 +1100,8 @@ def main() -> None:
                 note = NOTE_41D
             elif s["number"] in AMENDED_2018 or any(re.search(r"\b376", t) for t in text_hi):
                 note = NOTE_2018
+        elif act == "iea":
+            note = NOTE_IEA_2019 if s["number"] == "1" else NOTE_IEA_2018 if s["number"] in IEA_AMENDED_2018 else None
         record = {
             "number": s["number"],
             **({"label": s["label"]} if s.get("label") else {}),
@@ -1045,7 +1113,7 @@ def main() -> None:
                                 rows=[[table_cell(c) for c in row] for row in t["rows"]])
                            for t in s["tables"]]} if s.get("tables") else {}),
             **({"footnotes": s["footnotes"]} if s.get("footnotes") else {}),
-            "source": {"label": cfg["label"], "url": cfg["url"], "pdf_pages": s["pages"],
+            "source": {"label": cfg["label"], **({"url": cfg["url"]} if cfg.get("url") else {}), "pdf_pages": s["pages"],
                        **({"gazette_pages": gazette} if cfg["page_offset"] else {})},
             "verified": s["number"] in checked,
             "flags": s["flags"],
