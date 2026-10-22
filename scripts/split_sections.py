@@ -78,6 +78,7 @@ ACTS = {
         "faint_titles": {"16": "कार्यवाही के पक्षकार या उसके अभिकर्ता द्वारा स्वीकृति"},
         # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop.
         "word_fixes": {"ग्राहय": "ग्राह्य"},
+        "keep_line_hyphens": True,
     },
     "crpc": {
         "layout": "plain",
@@ -368,7 +369,7 @@ def standalone(line: dict, left: float) -> bool:
     return text == "* * * * *" or (line["x"] > left + 100 and bool(HEADING.match(text)))
 
 
-def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str]:
+def paragraphs(lines: list[dict], left: float, hanging: bool = True, keep_hyphen: bool = False) -> list[str]:
     """Join wrapped lines into paragraphs.
 
     A paragraph starts at a sub-section, clause or proviso marker; at a line that is
@@ -378,7 +379,9 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str
     one-line clause is new text; the CrPC wraps clauses to the margin (hanging=False), so there
     it is new text after a line that ends a clause, or after a short clause line (a clause line
     wraps only when it is full: "(ख) जनजाति क्षेत्रों को," then "लागू नहीं होंगे, …").
-    A marker right after a line ending "उपधारा", "खंड" … is the number that line cites."""
+    A marker right after a line ending "उपधारा", "खंड" … is the number that line cites.
+    With keep_hyphen (ACTS[act]["keep_line_hyphens"]), a compound broken at its hyphen keeps it
+    ("एक-" / "दूसरे" → "एक-दूसरे"): these Word-made texts never hyphenate a word at a line end."""
     out: list[list[str]] = []
     cont_x = first_x = None
     prev_line: dict = {}
@@ -421,7 +424,8 @@ def paragraphs(lines: list[dict], left: float, hanging: bool = True) -> list[str
     for para in out:
         text = ""
         for part in para:
-            text = text[:-1] + part if text.endswith("-") and not text.endswith(" -") else (text + " " + part if text else part)
+            text = (text + part if keep_hyphen else text[:-1] + part) if text.endswith("-") and not text.endswith(" -") \
+                else (text + " " + part if text else part)
         joined.append(re.sub(r"\s+", " ", text).strip())
     return [p for p in joined if p]
 
@@ -665,7 +669,7 @@ def split_gazette(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], 
     for s in sections:
         problems += fix_markers(s["lines"], s["number"])
         # The Gazette text has no square brackets: one after a number is OCR noise ("धारा 311]").
-        text_hi, s["tables"] = place_tables(paragraphs(s.pop("lines"), left), tables)
+        text_hi, s["tables"] = place_tables(paragraphs(s.pop("lines"), left, keep_hyphen=cfg.get("keep_line_hyphens", False)), tables)
         s["text_hi"] = [re.sub(r"(?<=[0-9])\]", "", t) for t in text_hi]
     for c in chapters:
         c["title_hi"] = clean(heading_title(c["title_hi"]))
