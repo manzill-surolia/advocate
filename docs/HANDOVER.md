@@ -4,27 +4,29 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-22)
 
-- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, and change lines for all four (PRs #1–#7, all merged). The Act switcher groups the Acts into "नया" and "पुराना".
+- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, and change lines for all four (PRs #1–#8, all merged). The Act switcher groups the Acts into "नया" and "पुराना".
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
-- **IPC 1860 → BNS 2023 is done** (PRs #4–#7). Left for a person: checking the pairing and the change lines; proofreading.
+- **Under way:** the Evidence Acts, the BSA 2023 (`bsa`) and the Indian Evidence Act 1872 (`iea`), in four stages, one draft PR each; the user merges each before the next starts:
+  - **A.** BSA text and pages;
+  - **B.** IEA text and pages;
+  - **B′.** IPC §4's two stray footnotes (the user's call: footnote 1 → §1, footnote 2 dropped), its own small PR;
+  - **C.** pairing (`pair_sections.py bsa iea`);
+  - **D.** change lines (`diff_pair.py bsa iea`).
+- **The user's rules for this work:** never modify existing records (the four Acts' `content/` and `extracted/`, the existing mapping files, existing rows of `changes.csv`); only add. A shared script changes only behind per-Act config, and steps 3–5 for bnss, crpc, bns and ipc must reproduce `content/` and `extracted/` byte for byte before and after. No layout changes. An error found in an existing record: stop, show the evidence, ⚠️ in STATUS, fix only when told.
 
 ## In progress
 
-- **Branch:** `claude/cool-bell-ezrjep`, restarted from the base after PR #7's merge.
-- **PR:** [#8](https://github.com/manzill-surolia/advocate/pull/8) "CrPC: क्या for the OCR slip कया" (draft).
-  - **CrPC "कया":** §§173, 330 and 465 read "कया"; the PDF prints क्या in all three (checked by cropping each line). Fixed through `extracted/crpc/decisions.csv`.
-    - Steps 3–5 for `crpc` reproduced `content/` exactly before the change; after it, exactly those three files changed, one word each.
-    - No other Act has "कया".
-  - ⬜ Merge (the user's call).
+- **Branch:** `claude/sharp-franklin-vzij1t`, restarted from the base after PR #8's merge.
+- **Stage A, the BSA:** not started past this handover.
+  - Measured while planning: the BSA's body runs 139–481 pt, its margin headings 66–118 and 502–551, so OCR with `--layout gazette --columns 128 491`. PDF page 1 is Gazette page 475 (`page_offset` 474). Pages 60–61 are the Schedule (a certificate form): OCR them with `--layout form`, keep them off the site (the user's call).
+  - The BSA prints "भाग N" above some "अध्याय N", and centred sub-headings that don't end "के विषय में" ("निकटता से संबद्ध तथ्य" above §4): both need gated handling in `split_sections.py`.
 
 ## Next
 
-1. **Evidence Act 1872 → BSA 2023:**
-   - OCR both (as for the BNS and IPC; check the Gazette gutters first);
-   - then `pair_sections.py bsa iea`;
-   - then the change lines with `diff_pair.py bsa iea`, in the BNSS lines' wording.
-2. **Link the First Schedule's offence rows** (BNSS/CrPC) to their BNS/IPC sections.
-3. **CPC 1908, MV Act 1988:** OCR, sections, pages.
+1. Stage A: OCR the BSA, split, review, titles by eye, site, checks, draft PR.
+2. Stage B: the IEA (OCR with `--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits`; the CrPC's `footnote_sizes` fit its layer). No source URL yet (the user's call): `source.url` only when the Act has one.
+3. Stage B′, then C and D.
+4. Later: link the First Schedule's offence rows to BNS/IPC sections; CPC 1908, MV Act 1988.
 
 ## Gotchas
 
@@ -77,4 +79,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-21 | https://claude.ai/code/session_01CNrwNNvm3DhxTMDNkyKqUw | The IPC read (numbers placed from the text layer), reviewed and on the site; paragraph fixes in all Acts; per-Act savings line | #5 (merged) |
 | 2026-10-21 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | Checklist imported into CLAUDE.md; BNS ↔ IPC pairing built from the two texts (`pair_sections.py`, 96 decisions); BNS §2 slips | #6 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | BNS change lines (358) and lines for the 30 dropped IPC sections; `diff_pair.py`; 16 BNS and 3 IPC OCR slips | #7 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 |
+| 2026-10-22 | https://claude.ai/code/session_01DVnrN3pFYv9zmz9PwitZy6 | CrPC "कया" → क्या in §§173, 330, 465, checked in the PDF | #8 (merged) |
+| 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Evidence Acts begin: plan in four stages; stage A (BSA) | — |

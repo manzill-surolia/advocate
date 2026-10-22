@@ -12,7 +12,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 |---|---|---|
 | भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | ✅ Both on the site, paired, with change lines |
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
-| भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ⬜ |
+| भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | 🔄 Stages A–D below |
 | सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ⬜ |
 | आयकर अधिनियम, मोटर यान अधिनियम, आदि | No change (but see Income Tax below) | ⬜ |
 
@@ -37,7 +37,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
   - CrPC §344 read "जुमनि" for जुर्माने; now corrected.
   - CrPC §218's illustration was split mid-sentence, and §437's two provisos ran together.
   - BNSS §110's clause (ग) was joined to (ख), and §334's closing words to clause (ख).
-- 🔄 CrPC: "कया" for क्या in §§173, 330 and 465 was an OCR slip both readings shared. The PDF prints क्या in all three; corrected through `extracted/crpc/decisions.csv`.
+- ✅ CrPC: "कया" for क्या in §§173, 330 and 465 was an OCR slip both readings shared. The PDF prints क्या in all three; corrected through `extracted/crpc/decisions.csv` (PR #8).
 - ⬜ Proofreading: 0 of 534 / 0 of 531 checked by a person.
 - ⬜ Checking the 541 change lines. BPRD's table misses BNSS 242 (three → five offences charged together).
 - ⬜ A newer official CrPC Hindi copy with the 2018 amendment (§154, 173(1A), 309, 374, 438(4), 439) and the 2019 §1(2) change.
@@ -55,23 +55,33 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 - ✅ IPC on the site (`/ipc/`), in the switcher under "पुराना". Its card gives BNS §358: offences committed before 1 July 2024 are still punished, investigated and tried under the IPC.
 - ✅ BNS §2's "(42) “सरकार"" is (12), and two straight quotes are ” (checked against the PDF; found while pairing).
 - ✅ OCR slips found while writing the change lines, each checked against the PDF: 16 BNS sections (mostly section references with "1" read as "4": §§42, 155, 199, 212, 249, 2) and IPC §§124, 222, 225 ("***" read as "कक कक"). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
+- ⚠️ IPC §4 lists two footnotes that belong elsewhere: PDF page 1's footnote 1 (on the Act's title "(1860 का अधिनियम संख्यांक 45)": its extent) and footnote 2 (on the preamble's "[भारत]"); §4's own markers there are 9–11. Found while planning the Evidence Acts. The user's call: footnote 1 moves to §1 and footnote 2 is dropped (the preamble isn't on the site), in its own PR after the IEA is on the site.
 - ⬜ Proofreading: BNS 0 of 358, IPC 0 of 570 checked by a person.
 - ✅ Section pairing (PR #6), built by comparing the two official Hindi texts (BPRD's table isn't available: the user doesn't have it, and bprd.nic.in is blocked here). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md), "Section pairing from the texts".
   - `scripts/pair_sections.py bns ipc` → `content/mapping/bns-ipc.csv`; hand decisions in `extracted/mapping/bns-ipc-decisions.csv` (96, each with its reason).
   - 543 pairs. All 358 BNS sections are listed, 9 of them new (48, 69, 95, 111, 112, 113, 226, 304, 358). 540 of 570 IPC entries are paired: 16 of the other 30 were repealed inside the IPC long before, and 14 the BNS doesn't keep (14, 18, 50, 53A, 153AA, 264–267, 309, 310, 311, 377, 497).
   - Every weak or missing match was settled by reading both texts, and the result was cross-checked against a list of about 480 well-known pairs.
 - ⬜ The pairing checked by a person.
-- 🔄 Change lines (`content/mapping/changes.csv`): 358 BNS lines (179 "कोई सारभूत बदलाव नहीं") and 30 lines for the IPC sections the BNS dropped, saying why. Written from word diffs of the two texts (`scripts/diff_pair.py`), every number checked in both. Printed slips of meaning are named in the lines (BNS §§48, 105).
+- ✅ Change lines (`content/mapping/changes.csv`, PR #7): 358 BNS lines (179 "कोई सारभूत बदलाव नहीं") and 30 lines for the IPC sections the BNS dropped, saying why. Written from word diffs of the two texts (`scripts/diff_pair.py`), every number checked in both. Printed slips of meaning are named in the lines (BNS §§48, 105).
 - ⬜ Checking the BNS change lines by a person.
 - ⬜ Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.
 
 ## Indian Evidence Act 1872 → BSA 2023
 
-- ✅ Both PDFs uploaded. The 1872 Act is only in `Indian Laws/`.
-- ⬜ 1872 text: damaged text layer like the CrPC PDF, so OCR.
-- ⬜ BSA text: no text layer, so OCR.
-- ⬜ Sections, site pages, proofreading.
-- ⬜ Pairing: `scripts/pair_sections.py bsa iea` once both texts exist (BPRD's "BSA to IEA" table as a checklist, if it can be had); then change lines with `scripts/diff_pair.py bsa iea`.
+Four stages, one PR each; the user merges each before the next starts.
+
+- ✅ Both PDFs uploaded.
+  - **BSA:** `source/bsa/H2023-47.pdf`, the Gazette text (61 pages, Gazette pp. 475–535), no text layer, same layout as the BNS: pages 1–59 the sections, 60–61 the Schedule.
+  - **IEA:** `Indian Laws/भारतीय सा᭯ य अिधिनयम, 1872.pdf` (46 pages, made from Word, June 2018), the Legislative Department's Hindi text with the amendment footnotes. Its text layer is damaged like the CrPC's.
+- 🔄 A. BSA text and pages: OCR with `--layout gazette --columns 128 491` (its body runs 139–481 pt); 170 sections, chapters, sub-headings and "भाग" lines; doubtful words checked against the PDF; every title checked by eye; on the site (`/bsa/`).
+- ⬜ B. IEA text and pages: copied byte for byte to `source/iea/`; OCR as the IPC (numbers from the text layer, placed by position; footnote markers erased); 185 entries (§§1–167 and 18 lettered; §2 repealed); footnotes, the Act-title one on §1; on the site (`/iea/`) with BSA §170's savings line.
+- ⬜ C. Pairing: `scripts/pair_sections.py bsa iea` → `content/mapping/bsa-iea.csv`; hand decisions in `extracted/mapping/bsa-iea-decisions.csv`, each with its reason, until "open flags: none"; cross-checked against a list of well-known pairs (general knowledge, not a source). BPRD's "BSA to IEA" table only as a checklist, if the user uploads it.
+- ⬜ D. Change lines (`scripts/diff_pair.py bsa iea`): a `bsa` line for every BSA section and an `iea` line for every IEA section the BSA dropped.
+- ⬜ BSA Schedule (the certificate under §63(4)(c), Parts क and ख) on the site: read with OCR in stage A, kept off the site until the form pages' "द्वितीय अनुसूची" label can say "अनुसूची" (a component change, the user's call).
+- ⬜ The IEA's source URL, for its "स्रोत ↗" link: none is shown until the user sends it.
+- ⬜ The IEA copy predates the Criminal Law (Amendment) Act, 2018 (§§53A, 146) and the 2019 change to §1 (Jammu and Kashmir): a newer official Hindi copy. Those sections will carry a note meanwhile.
+- ⬜ Proofreading: BSA 0 of 170, IEA 0 of 185 checked by a person.
+- ⬜ The pairing and the change lines checked by a person.
 
 ## CPC 1908: unchanged
 
@@ -108,3 +118,4 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
   - pairs are read from `content/mapping/<new>-<old>.csv`; an Act without one shows "… से मिलान जल्द";
   - Schedules and forms only where an Act has them.
 - ✅ Act switcher in two groups, "नया" and "पुराना". Acts not on the site yet are greyed, with "जल्द".
+- ⬜ Show the "भाग" (Part) headings and the chapter sub-headings on the site. They are kept in `chapters.json` (the BNS and IPC sub-headings, and the BSA's and IEA's Parts), but no page shows them yet: that needs a layout change.
