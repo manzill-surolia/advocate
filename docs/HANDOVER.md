@@ -4,29 +4,29 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-23)
 
-- **Live:** six Acts in Hindi, each new one paired with its old one, with change lines: BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA (PRs #1–#14, all merged). The Act switcher groups them into "नया" and "पुराना". Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`.
+- **Live:** six Acts in Hindi, each new one paired with its old one, with change lines: BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA (PRs #1–#15, all merged; PR #15 "Going live" merged on 2026-10-23). The Act switcher groups them into "नया" and "पुराना". Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `83623ee`: PR #15's merge (`e46cd13`) plus the user's three uploads of CPC copies to `Indian Laws/`.
 - **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages. The user verified Search Console and submitted the sitemap. See [GOING-LIVE.md](GOING-LIVE.md).
-- **Waiting for the user's word:** nothing. Every ⚠️ text slip is fixed in PR #15. The only ⚠️ left in STATUS is Income Tax.
+- **Waiting for the user's word:** two slips found in the live IEA while planning the CPC, shown with a crop, not fixed (⚠️ in STATUS): §34's footnote marker shown as a digit ("प्रविष्टियां2,"), and `/iea/`'s "आधिकारिक पाठ ↗" button, which has no link.
 
 ## In progress
 
-- **Branch:** `claude/ecstatic-archimedes-i7lbvt`, from the base after PR #14's merge (`03b6753`).
-- **PR #15:** "Going live" (draft), waiting for the user's merge:
-  - the ⚠️ text slips fixed in the live Acts;
-  - a sanity check of the whole site, and the OCR slips it found;
-  - the BSA Schedule on the site;
-  - `robots.txt`'s AI-crawler policy and GOING-LIVE.md.
+- **Branch:** `claude/zealous-bardeen-2i79h6`, from the base at `83623ee`.
+- **CPC 1908, planned and approved (2026-10-23):** three stages, one draft PR each, merged by the user before the next.
+  - **A.** Sections (§§1–158, 167 entries), and the site's support for an Act with no pair: a third switcher group "बदले नहीं", the card "यह कानून बदला नहीं है", "भाग" for its groups.
+  - **B.** The First Schedule: 57 Orders and about 720 rules, a page for each (`/cpc/order-N/`, `/cpc/order-N/rule-M/`).
+  - **C.** Appendices क–ज (about 210 forms) and the उपाबंध page.
+- **The copies** (all in `Indian Laws/`):
+  - `CPC_wipo_lex.pdf` (WIPO Lex, Word 2023, 297 pp., amended up to Act 34 of 2019) is the site's text. Its PDF page is the printed page: sections pp. 1–43, rule list 43–69, Orders 70–198, Appendices 198–294, उपाबन्ध 294–297.
+  - `सिविल प्रक्रिया संहिता, 1908.pdf` (September 2018, same edition, no 2019 change) is the second reading, OCR'd and compared word for word. Its contents list (pp. 1–7) is the sections' check list.
+  - `CPC_hindi_1.pdf` + `_2.pdf` are scans of "भारत संहिता, जिल्द 5" as on 1 July 1995: reference only.
+  - The source link (the user's choice) is India Code's Hindi PDF, https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf.
+- **The edition's main problem:** it prints the Commercial Courts Act, 2015's changes into every suit's text, though §16 of that Act limits them to commercial disputes of a specified value. §35, §35A(2), Order 5 r.1, Order 8 r.1, Order 11 and Order 20 r.1 are the commercial versions, and Order 15 is left out. Each of the 20 places gets a caution note.
 
 ## Next
 
-1. **Wait for PR #15's merge.** Then restart the branch from the base: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B <branch> origin/claude/upbeat-tesla-rm4vy8`.
-2. **A new session plans CPC 1908** by [ADDING-AN-ACT.md](ADDING-AN-ACT.md). What we know of the PDF (`Indian Laws/सिविल प्रक्रिया संहिता, 1908.pdf`):
-   - 304 pages, A4, the Legislative Department's Hindi text made from Word (September 2018), with amendment footnotes, from the same series as the IEA;
-   - the text layer is damaged the same way (Mangal font, broken matras), so it is read as the IEA was: OCR, numbers from the layer, footnote markers erased (`--erase-markers`), `danda_space_from_layer`, `keep_line_hyphens`;
-   - pp. 1–7 are the contents ("धारा का क्रम", pages i–vii); pp. 8–50 are §§1–158 (several repealed, e.g. 155, 156); the "पहली अनुसूची" (Orders and Rules) starts on p. 50; the Appendices (परिशिष्ट क–ज) follow (ख on p. 230, ज on p. 294).
-   - The Orders and Rules are most of the Code, and the site has no page type for them yet ("आदेश N, नियम M"): the plan must decide how they are split and shown.
-   - The CPC wasn't replaced: its card says "यह कानून बदला नहीं है", with no pairing or change lines.
+1. **Stage A**, on this branch. Copy `CPC_wipo_lex.pdf` to `source/cpc/cpc-1908-hindi.pdf`, then OCR the WIPO copy's pp. 1–43 and the 2018 copy's pp. 1–50. The WIPO copy's type matches the IPC copy's (markers 5.8 pt, footnotes 7.2 pt, footnote numbers 4.5 pt), so start from the IPC's settings.
+2. Then stages B and C, each after the user merges the one before.
 3. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
    - gate: steps 3–5 for all six Acts, then `git status --porcelain content extracted` must be empty. For the BNSS and CrPC, also run the forms steps in order (`split_forms.py`, `pair_forms.py`, then the forms corrections and decisions) and the First Schedule steps;
    - the sanity check (see ADDING-AN-ACT.md's scans, and TEXT-PIPELINE.md, "Fixes in the live Acts, and a sanity check");
@@ -108,4 +108,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers; crops and a trial run shown before each fix | #12 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage C: BSA ↔ IEA pairing (180 pairs, 13 decisions), cross-checked against known pairs written down first | #13 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Stage D: BSA ↔ IEA change lines (170 + 5), `diff_pair.py` swap table, five BSA OCR slips; existing-record slips reported (BNSS, IPC, CrPC punctuation) | #14 (merged) |
-| 2026-10-22/23 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Going live: all ⚠️ text slips fixed; sanity check of the whole site and the slips it found; BSA Schedule on the site; robots.txt AI-crawler policy, GOING-LIVE.md; CPC PDF surveyed | #15 |
+| 2026-10-22/23 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Going live: all ⚠️ text slips fixed; sanity check of the whole site and the slips it found; BSA Schedule on the site; robots.txt AI-crawler policy, GOING-LIVE.md; CPC PDF surveyed | #15 (merged) |
+| 2026-10-23 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | CPC plan: PDF surveyed (rule list, Orders, Appendices, amendments, the Commercial Courts problem); copies compared (WIPO 2019 chosen, 2018 as second reading, 1995 scans reference); IEA §34 and `/iea/` button slips reported | — |
