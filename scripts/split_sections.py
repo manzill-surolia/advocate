@@ -198,6 +198,73 @@ ACTS = {
                        # Page 1's footnotes 1 and 7: the layer's "1" put back beside the comma OCR read for it.
                        "अनुसूची 1, ,": "अनुसूची 1,"},
     },
+    "cpc": {
+        # The 2019 copy of the Legislative Department's Hindi text (WIPO Lex; India Code's Hindi PDF),
+        # pages 1-43 the sections. The September 2018 copy of the same edition is read too, as a
+        # second reading (scripts/compare_copies.py), not split here.
+        "layout": "plain",
+        "pages": range(1, 44),
+        "pdf": "source/cpc/cpc-1908-hindi.pdf",
+        "label": "सिविल प्रक्रिया संहिता, 1908 (1908 का 5) — हिंदी पाठ, विधायी विभाग (इंडिया कोड)",
+        "url": "https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf",
+        "last": 158,
+        "page_offset": 0,
+        # Set as the IPC copy (also a 2023 India Code file): markers 5.8pt, footnote rows 7.2pt,
+        # a footnote's own number 4.5pt at the margin.
+        "footnote_sizes": {"mark": (5.2, 6.5), "number": 6.5, "row": 7, "rule_gap": 4},
+        # No chapters: "प्रारम्भिक" (§§1-8), then Parts ("भाग 1" with its title), each a group.
+        "parts_as_chapters": "प्रारम्भिक",
+        # §§68-72 are repealed as one entry, printed "68—72. … निरसित ।".
+        "dash_ranges": True,
+        # §§66 and 110 were omitted later: the text prints only a row of asterisks where each was,
+        # its footnote saying so, and the 2018 copy's contents list them "[निरसित ।]". The row is
+        # the section: {section: (page, y of the row)}.
+        "omitted_sections": {"66": (22, 363), "110": (34, 113)},
+        # Rows of asterisks marking omitted text: OCR reads them as "न न न न न" or loses them.
+        "asterisk_rows": True,
+        "any_subheading": True,
+        "keep_line_hyphens": True,
+        "relative_indent": True,
+        "danda_space_from_layer": True,
+        # The Act's title carries a footnote (where it extends), its marker set in the title's size.
+        "title_notes_to_first": True,
+        # Page 1's footnotes start above the middle of the page, where scripts/ocr_pages.py doesn't
+        # look for them: the footnote rule's place, from the text layer (the first row is at 392).
+        "footnote_tops": {1: 389.0},
+        # Page 1's footnote cites Acts in its later lines ("(1-10-1967 से) … लक्षद्वीप पर; 1965 के
+        # अधिनियम सं० 30 …"): the layer's numbers replace a citation only when it opens the line.
+        "citation_first": True,
+        # The sections end where the First Schedule's rule list starts (page 43).
+        "end_at": r"^पहली\s+अनुसूची",
+        # The Act's date "[21 मार्च, 1908]", set at the right, must not be read as section 21.
+        "start_x_max": 160,
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Page 22: §§68-72's number. Page 35: Part 9's title, its footnote markers (set in the
+        # title's size, so not erased) read as digits and a quote.
+        "line_fixes": [(22, "68-68. 72 सिविल", "68—72. सिविल"),
+                       (35, "2 [ऐसे उच्च न्यायालयों] के सम्बन्ध में विशेष जो 4 “न्यायिक आयुक्त के न्यायालय नहीं] हैं",
+                        "[ऐसे उच्च न्यायालयों] के सम्बन्ध में विशेष जो [न्यायिक आयुक्त के न्यायालय नहीं] हैं"),
+                       (36, "का एक न्यायाधीश, “*", "का एक न्यायाधीश, ***"),
+                       # Page 34: §111क's start, read "[क 111 [फिडरल".
+                       (34, "[क 111 [फिडरल न्यायालयों को अपीलें]", "[111क. [फेडरल न्यायालयों को अपीलें]")],
+        # Lines OCR lost entirely, put back at the text layer's position: (page, y, x, text).
+        # Page 12: §35(4)'s "को,—", a short line at the margin (the 2018 copy's OCR lost it too).
+        "add_lines": [(12, 437.5, 72.0, "को,—")],
+        # This copy (2019) prints the sub-heading above §33 "निर्णय और कुर्की"; the 2018 copy of the
+        # same edition prints "निर्णय और डिक्री", §33's own title. The 2018 reading is shown.
+        "word_fixes": {"निर्णय और कुर्की": "निर्णय और डिक्री",
+                       # The same for §148क's title: this copy "केविटर", the 2018 copy and its own
+                       # text "केवियट".
+                       "केविटर दायर": "केवियट दायर",
+                       # The text layer's "1" put back before the dash with a space, as in the IEA.
+                       "स्पष्टीकरण 1 —": "स्पष्टीकरण 1—", "स्पष्टीकरण 2 —": "स्पष्टीकरण 2—",
+                       # The space left between two brackets once their markers are erased (§58).
+                       "[ [": "[[",
+                       # §60's footnote: OCR lost the "ii" of "(ii)" (footnotes take no decisions).
+                       "1948 द्वारा खण्ड () का लोप": "1948 द्वारा खण्ड (ii) का लोप",
+                       # §1's footnote: the spacing OCR leaves in "यू०पी०" and "पृ०", and "पु०" for पृ०.
+                       "यू ०पी ०": "यू०पी०", "पृ ०": "पृ०", "पु० 239": "पृ० 239"},
+    },
 }
 
 LETTERS = "कखगघङचछजझञटठ"  # 41क = 41A, 105ठ = 105L
@@ -350,6 +417,19 @@ NOTE_IEA_2018 = ("यह पाठ जून 2018 के संस्करण �
                  "हो सकता है; 30 जून 2024 को प्रभावी पाठ के लिए अद्यतन आधिकारिक संस्करण देखें।")
 NOTE_IEA_2019 = ("यह पाठ 2019 से पहले का है, जब यह अधिनियम जम्मू-कश्मीर राज्य पर लागू नहीं था; जम्मू-कश्मीर "
                  "पुनर्गठन अधिनियम, 2019 के बाद इसका विस्तार बदल गया।")
+# The CPC edition prints the Commercial Courts Act, 2015's changes into every suit's text, though
+# its §16 makes them only for suits over commercial disputes of a specified value: where the
+# general text is replaced or left out, it is printed nowhere in the edition.
+CPC_NOTES = {
+    "26": ("इस धारा की उपधारा (2) का परन्तुक वाणिज्यिक न्यायालय अधिनियम, 2015 (2016 का 4) की धारा 16 और अनुसूची से "
+           "जोड़ा गया है; वह केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों पर लागू होता है।"),
+    "35": ("इस प्रति में धारा 35 का वह पाठ छपा है जो वाणिज्यिक न्यायालय अधिनियम, 2015 (2016 का 4) की धारा 16 और अनुसूची "
+           "ने रखा। वह पाठ केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों पर लागू होता है; बाकी वादों पर इस धारा का "
+           "पहले वाला पाठ लागू है, जो इस प्रति में नहीं छपा।"),
+    "35A": ("इस प्रति में इस धारा की उपधारा (2) नहीं छपी। वाणिज्यिक न्यायालय अधिनियम, 2015 (2016 का 4) की धारा 16 और "
+            "अनुसूची ने उसका लोप केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों के लिए किया है; बाकी वादों पर वह "
+            "लागू है, पर उसका पाठ इस प्रति में नहीं है।"),
+}
 NOTE_41D = ("इस धारा के अंत में छपी उपधारा (2) वास्तव में धारा 41 की पुरानी उपधारा (2) है, जिसे दंड प्रक्रिया "
             "संहिता (संशोधन) अधिनियम, 2008 (2009 का 5) ने बदल दिया था; नई उपधारा (2) धारा 41 में है। स्रोत PDF "
             "में यह यहीं छपी है, इसलिए यहां वैसे ही दिखाई गई है।")
@@ -910,6 +990,8 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
 
 # "161 से 165क तक—…द्वारा निरसित": one entry for a run of repealed sections (IPC).
 RANGE = re.compile(r"^से\s+(\d{1,3}[क-ठ]{0,2})\s+तक\s*—")
+# The CPC prints such a run "68—72. …निरसित ।" ("dash_ranges").
+DASH_RANGE = re.compile(r"^(\W{0,3}\[?\s*)(\d{1,3})\s*[—–-]\s*(\d{1,3})\.\s+(\S.*)$")
 
 
 def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], list[str]]:
@@ -956,6 +1038,20 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
             problems.append(f"page {page['page']}: number put back from the PDF: {restored[:50]} — fixed")
             line["text"] = restored
             line["unsure"] = False
+
+    for number, (page_no, y) in cfg.get("omitted_sections", {}).items():
+        # A section omitted later, printed as a row of asterisks only: the row starts its entry.
+        page = next(page for page in pages if page["page"] == page_no)
+        row = next(line for line in body_of(page) if abs(line["y"] - y) < 4 and set(line["text"]) <= {"*", " "})
+        row["text"] = f"{number}. [निरसित ।]—{row['text']}"
+        problems.append(f"धारा {number}: printed only as a row of asterisks (page {page_no}), listed as \"[निरसित ।]\"")
+    if cfg.get("dash_ranges"):
+        # "68—72. …" is written in the IPC's form, "68. से 72 तक—…", so it is found as one entry.
+        for page in pages:
+            for line in body_of(page):
+                if m := DASH_RANGE.match(line["text"].strip()):
+                    line["text"] = f"{m[1]}{m[2]}. से {m[3]} तक—{m[4]}"
+                    problems.append(f"page {page['page']}: sections {m[2]}–{m[3]} printed as one entry")
 
     # Every line that looks like a section start, in order, so one whose number lost a digit
     # ("6." for 116) can be placed by the start after it.
@@ -1015,6 +1111,18 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                 ended = True  # current stays: the page's footnotes are still its sections'
                 problems.append(f"page {page['page']}: text after the last section left out: {text[:60]}")
                 continue
+            if cfg.get("parts_as_chapters"):
+                # No chapters (CPC): "भाग N" opens a group, and a centred "प्रारम्भिक" before the
+                # first section opens group 0.
+                division = DIVISION.match(text)
+                if division or (not chapters and text == cfg["parts_as_chapters"]):
+                    group = str(sum(c["number"] != "0" for c in chapters) + 1) if division else "0"
+                    if division and division[1] and division[1] != group:
+                        problems.append(f"भाग {group}: printed number read as \"{division[1]}\" (page {page['page']}) — fixed")
+                    pending_chapter = {"number": group, "title_hi": "" if division else text, "sections": []}
+                    chapters.append(pending_chapter)
+                    current = None
+                    continue
             if cfg.get("divisions"):
                 division = DIVISION.match(text)
                 if division:
@@ -1059,6 +1167,15 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                         base == last_base and letters and latin_id(start[1]) > previous) or (
                         last_base < base <= last_base + 15 and letters):
                     number = str(base) + letters
+            if (cfg.get("parts_as_chapters") and number is None and pending_chapter is not None
+                    and not pending_chapter["sections"]):
+                # Before a Part's first section: its title is the first line, and any line after it
+                # is a sub-heading ("निष्पादन", then "साधारण" above §36).
+                if not pending_chapter["title_hi"]:
+                    pending_chapter["title_hi"] = text
+                else:
+                    pending_chapter.setdefault("parts", []).append({"title_hi": text, "from": None})
+                continue
             part = part_title(line) if number is None else None
             if not part and number is None and subheading(pi, k, text):
                 part = text
@@ -1167,6 +1284,41 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
     return sections, chapters, problems
 
 
+def asterisk_junk(line: dict) -> bool:
+    """A line OCR made of a row of asterisks: their small glyphs read as "न न न न न", "ने ने ने ने",
+    "हि नंद न न", or as they are. Short tokens only, and no digit or bracket."""
+    tokens = line["text"].split()
+    return len(tokens) >= 2 and all(len(t) <= 3 for t in tokens) and not re.search(r"[0-9()\[\]]", line["text"])
+
+
+def asterisk_rows(act: str, pages: list[dict]) -> list[str]:
+    """Rows of asterisks that mark omitted text (three or more "*" words on one row of the text
+    layer), put back from the layer as "* * * * *", however many the row prints (as in the other
+    Acts, so it stands as a paragraph of its own): on the OCR line read in their place, or as a line
+    of their own where OCR lost them. Returns what was done, for the report."""
+    done = []
+    for page in pages:
+        rows: dict[int, list] = {}
+        for w in pdf_text_layer(Path(ACTS[act]["pdf"]), page["page"]):
+            if w.text == "*":
+                rows.setdefault(round(w.y0), []).append(w)
+        foot_y = page.get("footnote_y")
+        for y, ws in sorted(rows.items()):
+            if len(ws) < 3 or (foot_y is not None and y >= foot_y - 2):
+                continue
+            text = "* * * * *"
+            near = [line for line in page["body"] if abs(line["y"] - y) < 4 and asterisk_junk(line)]
+            if near:
+                if near[0]["text"] != text:
+                    done.append(f"page {page['page']}: row of asterisks read as \"{near[0]['text']}\" — fixed")
+                near[0]["text"] = text
+            else:
+                page["body"].append({"x": round(min(w.x0 for w in ws), 1), "y": float(y), "h": 9.0, "text": text, "conf": 100})
+                page["body"].sort(key=lambda line: line["y"])
+                done.append(f"page {page['page']}: row of asterisks OCR lost put back at y {y}")
+    return done
+
+
 def main() -> None:
     act = sys.argv[1]
     cfg = ACTS[act]
@@ -1183,6 +1335,11 @@ def main() -> None:
         body.append({"x": x, "y": y, "h": 9.0, "text": text, "conf": 100})
         body.sort(key=lambda line: line["y"])
         fixed_lines.append(f"page {page_no}: line OCR lost put back at y {y}: \"{text}\"")
+    for page in pages:
+        if page["page"] in cfg.get("footnote_tops", {}):
+            page["footnote_y"] = cfg["footnote_tops"][page["page"]]
+    if cfg.get("asterisk_rows"):
+        fixed_lines += asterisk_rows(act, pages)
     sections, chapters, problems = (split_plain if cfg.get("layout") == "plain" else split_gazette)(act, pages)
     problems = fixed_lines + problems
 
@@ -1219,6 +1376,8 @@ def main() -> None:
                 note = NOTE_2018
         elif act == "iea":
             note = NOTE_IEA_2019 if s["number"] == "1" else NOTE_IEA_2018 if s["number"] in IEA_AMENDED_2018 else None
+        elif act == "cpc":
+            note = CPC_NOTES.get(s["number"])
         record = {
             "number": s["number"],
             **({"label": s["label"]} if s.get("label") else {}),

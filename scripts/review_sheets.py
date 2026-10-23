@@ -30,8 +30,9 @@ import sys
 from pathlib import Path
 
 PDFS = {"bnss": "source/bnss/H2023-46.pdf", "bns": "source/bns/H2023-45.pdf", "crpc": "source/crpc/crpc_1973_in_hindi.pdf",
-        "ipc": "source/ipc/ipc-1860-hindi.pdf", "bsa": "source/bsa/H2023-47.pdf", "iea": "source/iea/iea-1872-hindi.pdf"}
-RIGHT = {"bnss": 483, "bns": 500, "crpc": 540, "ipc": 546, "bsa": 485, "iea": 550}   # right edge of the body text, in points
+        "ipc": "source/ipc/ipc-1860-hindi.pdf", "bsa": "source/bsa/H2023-47.pdf", "iea": "source/iea/iea-1872-hindi.pdf",
+        "cpc": "source/cpc/cpc-1908-hindi.pdf"}
+RIGHT = {"bnss": 483, "bns": 500, "crpc": 540, "ipc": 546, "bsa": 485, "iea": 550, "cpc": 548}   # right edge of the body text, in points
 PER_SHEET = 15
 OUT = Path("build/review")
 
