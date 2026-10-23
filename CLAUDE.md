@@ -32,6 +32,7 @@
 | `extracted/mapping/` | Pairing reports, and `bns-ipc-decisions.csv` (hand decisions for the pairing) |
 | `scripts/` | OCR, splitting, review (see `docs/TEXT-PIPELINE.md`) |
 | `src/` | Astro site: `layouts/Shell.astro`, `components/`, `lib/data.ts`, `styles/advocate.css` (`ccaf.css` is CCAF's, unchanged) |
+| `public/robots.txt`, `docs/GOING-LIVE.md` | Hosting (private repo, GitHub Pro, GitHub Pages), the sitemap and Search Console, which crawlers may read the site |
 
 ## Commands
 
