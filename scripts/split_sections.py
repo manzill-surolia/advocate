@@ -1237,15 +1237,6 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                 if band and all(text == "।" for text in band):
                     danda = r"(?<=[^\s\d(\[])।(?!\d)" if cfg["danda_space_from_layer"] == "not_by_digits" else r"(?<=\S)।"
                     line["text"] = re.sub(danda, " ।", line["text"])
-        if cfg.get("order_heading"):
-            # The CPC's rules: a space before ";" where the text layer sets ";" apart, none where it
-            # sets it close (the type does both, the rules added in 2016 mostly close).
-            for line in page["body"]:
-                band = [w.text for w in words if abs(w.y0 - line["y"]) < 4 and ";" in w.text]
-                if band and all(text == ";" for text in band):
-                    line["text"] = re.sub(r"(?<=[^\s(\[]);", " ;", line["text"])
-                elif band and all(text.endswith(";") and len(text) > 1 for text in band):
-                    line["text"] = re.sub(r"\s+;", ";", line["text"])
         for line in body:
             line["x1"] = max((w.x1 for w in words if abs(w.y0 - line["y"]) < 4 and w.x1 > line["x"]), default=0)
         right = max((line["x1"] for line in body), default=0)
