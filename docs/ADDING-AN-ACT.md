@@ -67,6 +67,15 @@ Read [TEXT-PIPELINE.md](TEXT-PIPELINE.md) first.
   - references with a 4 that the counterpart cites with a 1;
   - "कक कक" or "***ु" omission marks;
   - empty or broken brackets: "()", "(0", "(॥)".
+- **Scans the sanity check taught us** (PR #15), to run on every new Act:
+  - clause labels read as words: "(को", "(खो", "(गो" for (क), (ख), (ग). If the slip also joined the clause to the one before, fix it with `line_fixes`, so the paragraph break comes back;
+  - roman numerals read as letters ("(फ)", "(व)" for (ii), (iii)): check every run of (i), (ii) … and (क), (ख) … for gaps;
+  - "*" glued to a word, for an opening “; a straight " for ”; "है,”" for "है,—";
+  - in a Word-made PDF, a footnote marker read as a quote: "“[" before an amendment bracket;
+  - doubled marks (",,", ",.", "। ।", "—-"), a paragraph that starts with punctuation, "|" for "।";
+  - a line OCR read twice (two lines a few points apart).
+  
+  Crop each in the PDF before fixing: some are printed so (IPC §40 "223,,", CrPC First Schedule "। ।").
 - **Printed slips:**
   - keep them as printed;
   - list them in TEXT-PIPELINE.md, "Choices about the printed text";
