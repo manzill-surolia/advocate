@@ -284,6 +284,11 @@ ACTS = {
                            (160, "[10क वाद-मित्र", "[2क. वाद-मित्र"),
                            # Order 33 r.1's dash read "-", so its title ran on into the text.
                            (165, "सकेंगे-निम्नलिखित", "सकेंगे—निम्नलिखित"),
+                           # Order 16क r.1(ख)(i): two printed lines read as one, in the wrong order, and a
+                           # stray copy of the second.
+                           (110, "है, और () ऐसा कोई स्थान जिसे राज्य सरकार ने साधारण या विशेष आदेश द्वारा अतिरिक्त जेल घोषित किया",
+                            "(i) ऐसा कोई स्थान जिसे राज्य सरकार ने साधारण या विशेष आदेश द्वारा अतिरिक्त जेल घोषित किया है, और"),
+                           (110, "^, और$", ""),
                            # Order 37's title: its footnote marker read as a digit.
                            (176, "2***संक्षिप्त प्रक्रिया", "*** संक्षिप्त प्रक्रिया"),
                            # Brackets OCR lost or read as "(", ")", "3 शु", "ज़" or ";", found by
@@ -1498,9 +1503,12 @@ def prepare(act: str, pages: list[dict]) -> list[str]:
     cfg = ACTS[act]
     fixed_lines = []
     for page_no, wrong, right in cfg.get("line_fixes", []):
-        hits = [line for page in pages if page["page"] == page_no for line in page["body"] if wrong in line["text"]]
+        # "^…$" names a whole line ("^, और$"), where its words also stand in other lines of the page.
+        whole = wrong.startswith("^") and wrong.endswith("$")
+        hits = [line for page in pages if page["page"] == page_no for line in page["body"]
+                if (line["text"] == wrong[1:-1] if whole else wrong in line["text"])]
         for line in hits:
-            line["text"] = line["text"].replace(wrong, right)
+            line["text"] = right if whole else line["text"].replace(wrong, right)
         fixed_lines.append(f"page {page_no}: line read as \"{wrong}\" set to \"{right}\" ({len(hits)} found)")
     for page_no, y, x, text in cfg.get("add_lines", []):
         body = next(page for page in pages if page["page"] == page_no)["body"]
