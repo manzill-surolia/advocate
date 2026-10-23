@@ -4,6 +4,7 @@ page 179: line read as "वहां कुर्की-) 1 जहां" set to
 page 87: line read as "गया है-+(1)" set to "गया है—(1)" (1 found)
 page 160: line read as "[10क वाद-मित्र" set to "[2क. वाद-मित्र" (1 found)
 page 165: line read as "सकेंगे-निम्नलिखित" set to "सकेंगे—निम्नलिखित" (1 found)
+page 176: line read as "2***संक्षिप्त प्रक्रिया" set to "*** संक्षिप्त प्रक्रिया" (1 found)
 page 86: line read as "अग्राह्मता 18—" set to "अग्राह्यता ।]—" (1 found)
 page 86: line read as "3 शुलिखित कथन" set to "[लिखित कथन" (1 found)
 page 92: line read as "स्पिष्टीकरण—जहां" set to "[स्पष्टीकरण—जहां" (1 found)

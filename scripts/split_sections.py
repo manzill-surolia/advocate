@@ -262,6 +262,15 @@ ACTS = {
             # Order 15 is left out of this edition, printed only as a row of asterisks with its
             # footnote, above Order 15क: {Order: (page, y of the row)}.
             "omitted_orders": {"15": (104, 481)},
+            # Footnote markers set in an Order title's size, not the markers' (so not found as markers):
+            # {page: {footnote: [y]}}. Orders 8 and 37.
+            "extra_marks": {86: {"3": [620.8]}, 176: {"2": [184.3]}},
+            # Order 15's title, which the text doesn't print, from the edition's rule list (page 50).
+            "order_titles": {"15": "प्रथम सुनवाई में वाद का निपटारा"},
+            # Titles printed over two lines that don't end open ("…जिन पर रजामन्दी / हो गई है …").
+            "order_title_lines": {"14": 2, "27": 2},
+            # The ordinary Orders 11 and 15, which the text doesn't print: their rule titles from the list.
+            "listed_orders": ["11", "15"],
             # Rules omitted later, printed only as a row of asterisks with a footnote saying so:
             # {(page, y of the row): rule} (Order 5 r.19क, Order 6 r.5, Order 41 rr.13, 15, 18).
             "omitted_rules": {(78, 387): "19क", (81, 134): "5", (185, 654): "13", (186, 266): "15", (186, 483): "18"},
@@ -275,6 +284,8 @@ ACTS = {
                            (160, "[10क वाद-मित्र", "[2क. वाद-मित्र"),
                            # Order 33 r.1's dash read "-", so its title ran on into the text.
                            (165, "सकेंगे-निम्नलिखित", "सकेंगे—निम्नलिखित"),
+                           # Order 37's title: its footnote marker read as a digit.
+                           (176, "2***संक्षिप्त प्रक्रिया", "*** संक्षिप्त प्रक्रिया"),
                            # Brackets OCR lost or read as "(", ")", "3 शु", "ज़" or ";", found by
                            # counting "[" and "]" on each line against the text layer.
                            (86, "अग्राह्मता 18—", "अग्राह्यता ।]—"),
@@ -473,6 +484,34 @@ CPC_NOTES = {
     "35A": ("इस प्रति में इस धारा की उपधारा (2) नहीं छपी। वाणिज्यिक न्यायालय अधिनियम, 2015 (2016 का 4) की धारा 16 और "
             "अनुसूची ने उसका लोप केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों के लिए किया है; बाकी वादों पर वह "
             "लागू है, पर उसका पाठ इस प्रति में नहीं है।"),
+}
+# The First Schedule's rules and Orders that the Commercial Courts Act, 2015 changed, as their own
+# footnotes say ("2016 के अधिनियम सं० 4 की धारा 16 और अनुसूची द्वारा प्रतिस्थापित/अंतःस्थापित").
+CCA = "वाणिज्यिक न्यायालय अधिनियम, 2015 (2016 का 4) की धारा 16 और अनुसूची"
+ONLY = "केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों पर लागू होता है"
+RULE_REPLACED = (f"इस प्रति में यह नियम {CCA} के अनुसार बदला हुआ छपा है। वह बदलाव {ONLY}; बाकी वादों पर इस नियम का "
+                 "पहले वाला पाठ लागू है, जो इस प्रति में नहीं छपा।")
+RULE_ADDED = f"यह नियम {CCA} से जोड़ा गया है; यह {ONLY}।"
+RULE_PART_ADDED = f"इस नियम में {CCA} से जोड़ा गया अंश {ONLY}।"
+for rule in ("5-1", "8-1", "20-1"):
+    CPC_NOTES[rule] = RULE_REPLACED
+for rule in ("6-3A", "6-15A", "7-2A", "8-3A", "19-4", "19-5", "19-6"):
+    CPC_NOTES[rule] = RULE_ADDED
+for rule in ("8-5", "8-10", "18-2", "18-4"):
+    CPC_NOTES[rule] = RULE_PART_ADDED
+CPC_NOTES.update({
+    "order-11": (f"इस प्रति में आदेश 11 का वह पाठ छपा है जो {CCA} ने रखा; वह {ONLY}। बाकी वादों पर पहले वाला आदेश 11 "
+                 "लागू है, जिसका पाठ इस प्रति में नहीं छपा; उसके नियमों के शीर्षक नीचे इस प्रति की नियम-सूची से दिए गए हैं।"),
+    "order-13A": f"यह आदेश {CCA} से जोड़ा गया है; यह {ONLY}।",
+    "order-15": (f"{CCA} ने इस आदेश का लोप केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों के लिए किया है, पर इस प्रति में "
+                 "यह आदेश छपा ही नहीं। बाकी वादों पर यह लागू है; इसके नियमों के शीर्षक नीचे इस प्रति की नियम-सूची से दिए गए हैं।"),
+    "order-15A": f"यह आदेश {CCA} से रखा गया है; यह {ONLY}।",
+})
+# A rule of an Order the Act put in or replaced carries its Order's note, shortened.
+CPC_ORDER_RULE_NOTES = {
+    "11": f"इस प्रति में आदेश 11 का वह पाठ छपा है जो {CCA} ने रखा; वह {ONLY}। बाकी वादों पर पहले वाला आदेश 11 लागू है, जो इस प्रति में नहीं छपा।",
+    "13A": f"आदेश 13क {CCA} से जोड़ा गया है; यह {ONLY}।",
+    "15A": f"आदेश 15क {CCA} से रखा गया है; यह {ONLY}।",
 }
 NOTE_41D = ("इस धारा के अंत में छपी उपधारा (2) वास्तव में धारा 41 की पुरानी उपधारा (2) है, जिसे दंड प्रक्रिया "
             "संहिता (संशोधन) अधिनियम, 2008 (2009 का 5) ने बदल दिया था; नई उपधारा (2) धारा 41 में है। स्रोत PDF "
@@ -1298,8 +1337,11 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                     owners.append((line["y"], pending_chapter["head"]))
                 if not pending_chapter["title_hi"]:
                     pending_chapter["title_hi"] = text
-                elif "head" in pending_chapter and not pending_chapter.get("parts") and TITLE_OPEN.search(pending_chapter["title_hi"]):
+                elif "head" in pending_chapter and not pending_chapter.get("parts") and (
+                        TITLE_OPEN.search(pending_chapter["title_hi"])
+                        or pending_chapter.setdefault("title_lines", 1) < cfg.get("order_title_lines", {}).get(pending_chapter["number"], 1)):
                     pending_chapter["title_hi"] += " " + text
+                    pending_chapter["title_lines"] = pending_chapter.get("title_lines", 1) + 1
                 else:
                     pending_chapter.setdefault("parts", []).append({"title_hi": text, "from": None})
                 continue
@@ -1505,7 +1547,7 @@ def split_orders(act: str) -> None:
             problems.append(f"आदेश {r['order']} नियम {r['number']} appears twice")
             continue
         seen.add(rid)
-        note = CPC_NOTES.get(rid)
+        note = CPC_NOTES.get(rid) or CPC_ORDER_RULE_NOTES.get(r["order"])
         record = {
             "number": rid,
             "order": r["order"],
@@ -1520,6 +1562,14 @@ def split_orders(act: str) -> None:
             "flags": r["flags"],
         }
         (out / f"{rid}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # The rule titles the edition's own list gives for an Order whose ordinary rules the text doesn't
+    # print (Orders 11 and 15): scripts/check_rules.py reads the list.
+    listed: dict[str, list[str]] = {}
+    if cfg.get("listed_orders"):
+        from check_rules import read_list
+        for entry in read_list(act):
+            if entry["order"] in cfg["listed_orders"]:
+                listed.setdefault(entry["order"], []).append(clean(re.sub(r"\s*।\s*$", "", entry["title"])))
     records = []
     for o in orders:
         head = o["head"]
@@ -1532,6 +1582,7 @@ def split_orders(act: str) -> None:
             **({"text_hi": [clean(t) for t in head["text_hi"]]} if head["text_hi"] else {}),
             **({"footnotes": head["footnotes"]} if head["footnotes"] else {}),
             "rules": o["sections"],
+            **({"listed_hi": listed[o["number"]]} if o["number"] in listed else {}),
             **({"parts": [dict(part, title_hi=clean(part["title_hi"])) for part in o["parts"]]} if o.get("parts") else {}),
             "source": {"label": cfg["label"], **({"url": cfg["url"]} if cfg.get("url") else {}), "pdf_pages": head["pages"]},
         })
