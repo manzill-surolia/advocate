@@ -1,3 +1,5 @@
 page 72: line read as "सं ० 2018 की धारा 22 द्वारा “खंड (4)”" set to "सं ० 22 की धारा 4 द्वारा “खंड (i)”" (1 found)
+page 8: line OCR lost put back at y 430.3: "* * * * *"
+page 72: line OCR lost put back at y 381.4: "* * * * *"
 धारा 354A: numbers put back from the PDF: (2) ऐसा कोई पुरुष, जो उपधारा (1) के खंड (i) या खंड (ii) या ख — fixed
 धारा 492: clause marker "(निरसन)" not understood: (निरसन) अधिनियम, 1925 (1925 का 3) की धारा 2 और अनु

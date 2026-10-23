@@ -13,7 +13,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 | भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | ✅ Both on the site, paired, with change lines |
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ✅ Both on the site, paired, with change lines |
-| सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ⬜ |
+| सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ⬜ Next: planned in a new session |
 | आयकर अधिनियम, मोटर यान अधिनियम, आदि | No change (but see Income Tax below) | ⬜ |
 
 ## CrPC 1973 → BNSS 2023: on the site
@@ -38,13 +38,19 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
   - CrPC §218's illustration was split mid-sentence, and §437's two provisos ran together.
   - BNSS §110's clause (ग) was joined to (ख), and §334's closing words to clause (ख).
 - ✅ CrPC: "कया" for क्या in §§173, 330 and 465 was an OCR slip both readings shared. The PDF prints क्या in all three; corrected through `extracted/crpc/decisions.csv` (PR #8).
-- ⚠️ BNSS §70 shows "ग्राहय" and §369 "बाहय": the Gazette prints ग्राह्य and बाह्य, its ह्य with a visible halant, which OCR dropped (found while reading the BSA, which prints it the same way; the same slip in BNS §§234, 237). Not fixed: the user's call, in its own PR.
-- ⚠️ A hyphenated compound broken at a line end loses its hyphen: BNSS §63 "समयसमय", §§148–149 "तितरबितर" and 13 more places; CrPC §22 "समयसमय" and 7 more (the splitter joins "समय-" / "समय" without it; these Word-made PDFs never hyphenate a word at a line end). The same in the BNS and IPC, below. Found while reading the BSA, whose text keeps them. Not fixed: the user's call, in its own PR.
-- ⚠️ BNSS §§2, 243, 286 and 507 show the clause letter "(ज)" where the Gazette prints (ञ), the letter after (झ) (found while reading the BSA; the same in BNS §§2, 303, 335). Not fixed: the user's call, in its own PR.
-- ⚠️ BNSS §§147, 171 and 331 begin with a stray "." ("147.." read for the PDF's "147."); CrPC §196 shows "पूर्व,.]" where the PDF prints "पूर्व,]". OCR slips, found while writing the BSA lines (crops shown). Not fixed: the user's call, in its own PR.
+- ✅ ह्य that OCR dropped (PR #15): BNSS §70 "ग्राहय", §369 "बाहय" and First Schedule p. 243 now ग्राह्य, बाह्य (the Gazette prints ह्य with a visible halant); the same in BNS §§234, 237.
+- ✅ Compounds broken at a line end keep their hyphen (PR #15, `keep_line_hyphens`): BNSS 15 places (§63 "समय-समय", §§148–149 "तितर-बितर" …), CrPC 8, and the BNS and IPC below. Forms and the First Schedules are split by their own scripts and keep theirs as before.
+- ✅ Clause letter (ञ) shown as (ज) after (झ) (PR #15): BNSS §§2, 243, 286, 507, and BNS §§2, 303, 335.
+- ✅ Stray punctuation (PR #15): BNSS §§147, 171, 331's leading "."; CrPC §196's "पूर्व,.]".
+- ✅ Found by the sanity check (PR #15), each checked against a crop of the PDF:
+  - clause labels: BNSS §110 "(गो" → (ग), §94 "(को" → (क), First Schedule p. 247 "(को" → (क); roman numerals read as letters in BNSS §§2, 84, 152, 215 ("(फ)", "(व)"); CrPC §39 "[(४क)" → [(vक), "(४0" → (ix); BNSS §§158, 374 "(खो" → (ख), which had also joined the clause to the one before;
+  - CrPC §330: one printed line read twice, garbled;
+  - quotes: BNSS §§2, 51, 298, 183, 497 and form 33;
+  - CrPC: 32 footnote markers read as quotes ("“[" → "["), §326's "[न्यायाधीश या मजिस्ट्रेट]" three times, §228's marker read as ”.
 - ⬜ Proofreading: 0 of 534 / 0 of 531 checked by a person.
 - ⬜ Checking the 541 change lines. BPRD's table misses BNSS 242 (three → five offences charged together).
 - ⬜ A newer official CrPC Hindi copy with the 2018 amendment (§154, 173(1A), 309, 374, 438(4), 439) and the 2019 §1(2) change.
+- ✅ The space before "।" (PR #15): CrPC 215 places put back from the text layer (a "।" beside a digit is left: OCR reads the digit 1 as "।" there).
 
 ## IPC 1860 → BNS 2023
 
@@ -59,15 +65,16 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 - ✅ IPC on the site (`/ipc/`), in the switcher under "पुराना". Its card gives BNS §358: offences committed before 1 July 2024 are still punished, investigated and tried under the IPC.
 - ✅ BNS §2's "(42) “सरकार"" is (12), and two straight quotes are ” (checked against the PDF; found while pairing).
 - ✅ OCR slips found while writing the change lines, each checked against the PDF: 16 BNS sections (mostly section references with "1" read as "4": §§42, 155, 199, 212, 249, 2) and IPC §§124, 222, 225 ("***" read as "कक कक"). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
-- ⚠️ Line-end hyphens lost in compounds (see the CrPC/BNSS line above): BNS §3 "छोटीछोटी", "बारीबारी", §330 "गृहअतिचार" and 7 more places; IPC §37 "संरक्षणभार", §445 "गृहभेदन". Not fixed: the user's call, in its own PR.
-- ⚠️ BNS §§2, 303 and 335 show "(ज)" for the clause letter (ञ) (see the BNSS line above). Not fixed: the user's call, in its own PR.
-- ⚠️ BNS §234 shows "ग्राहय" and §237 "अग्राहय": the Gazette prints ग्राह्य and अग्राह्य (see the same slip under the BNSS above). Not fixed: the user's call, in its own PR.
+- ✅ Line-end hyphens (PR #15): BNS §3 "छोटी-छोटी", "बारी-बारी", §330 "गृह-अतिचार" and 7 more places; IPC §37 "संरक्षण-भार", §445 "गृह-भेदन".
+- ✅ BNS §§2, 303 and 335: (ञ) (PR #15).
+- ✅ BNS §§234, 237: ग्राह्य, अग्राह्य (PR #15).
 - ✅ IPC §4 listed two footnotes that belong elsewhere (fixed in PR #12): PDF page 1's footnote 1 (on the Act's title "(1860 का अधिनियम संख्यांक 45)": its extent) and footnote 2 (on the preamble's "[भारत]"); §4's own markers there are 9–11. Found while planning the Evidence Acts. As the user decided, footnote 1 is now on §1 and footnote 2 is dropped (the preamble isn't on the site).
 - ✅ Five IPC footnotes whose number is printed at the markers' size (5.8 pt, not 4.5) ran into the footnote before them: on §1 the 2019 J&K footnote is glued to footnote 3; on §376 two footnotes merged, one with a garbled citation ("2018 के अधिनियम सं० 2018 की धारा 22"); one more on PDF p. 74 (§§376–377). Found while planning stage B′, by counting every margin number below the footnote rule. Crops shown to the user, then fixed with their OK (PR #12): each is now its own footnote on the section with its marker: §1, §376 (p. 72's footnote 2 as printed, "सं० 22 की धारा 4 … “खंड (i)”"), §376कख, §376घक, §376ङ; §377 keeps only its own.
-- ⚠️ IPC §197 shows "ग्राह्म" and §200 "अग्राह्म": the PDF prints ग्राह्य and अग्राह्य (this type's ह्य, which OCR reads as ह्म; found while reading the IEA, set in the same type). Not fixed: the user's call, in its own PR.
-- ⚠️ IPC §53 and §376(2)(क) lack the row of asterisks the PDF prints for an omitted item (§53's "तीसरा", between "दूसरा" and "चौथा"; §376(2)(क)'s (i)). OCR read neither row; found by matching every text-layer row to an OCR line while reading the IEA. Not fixed: the user's call, in its own PR.
-- ⚠️ Spacing slips: IPC §§194, 195 show "[ [भारत]" for [[भारत] (the space left where a footnote marker was erased); the space before "।" that the CrPC and IPC PDFs print is lost in 221 CrPC and 135 IPC places ("है।"). The IEA puts both back from its text layer; the same could be done for these two, if the user wants it.
-- ⚠️ IPC §99 shows "किए गए,, या" where the PDF prints one comma, and §370A ends "होगा । ।" where the PDF prints "होगा ।]". OCR slips, found while writing the BSA lines (crops shown). Not fixed: the user's call, in its own PR. (§40's "223,," is printed so.)
+- ✅ IPC §§197, 200: ग्राह्य, अग्राह्य (PR #15; this type's ह्य, read ह्म as in the IEA).
+- ✅ IPC §53 and §376(2)(क) get the rows of asterisks the PDF prints for an omitted item (PR #15): OCR read neither line, so a new `add_lines` option puts a lost line back at the text layer's position.
+- ✅ Spacing (PR #15): IPC §§194, 195 "[[भारत]"; the space before "।" put back from the text layer in 119 IPC places.
+- ✅ IPC §99 "किए गए, या" and §370A "होगा ।]" (PR #15). §40's "223,," and §403's "2—-" are printed so.
+- ✅ Found by the sanity check (PR #15): BNS §59's second "(क)" read "(को" (and joined to the paragraph before); quotes in BNS §§28, 113, 169, 178, 223, 238, 335, 356 ("*" for “, " for ”, ” for —).
 - ⬜ Proofreading: BNS 0 of 358, IPC 0 of 570 checked by a person.
 - ✅ Section pairing (PR #6), built by comparing the two official Hindi texts (BPRD's table isn't available: the user doesn't have it, and bprd.nic.in is blocked here). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md), "Section pairing from the texts".
   - `scripts/pair_sections.py bns ipc` → `content/mapping/bns-ipc.csv`; hand decisions in `extracted/mapping/bns-ipc-decisions.csv` (96, each with its reason).
@@ -88,9 +95,10 @@ Four stages, one PR each; the user merges each before the next starts.
 - ✅ A. BSA text and pages (PR #10): OCR with `--layout gazette --columns 128 491` (its body runs 139–481 pt). 170 sections, 12 chapters, 4 Parts, 10 sub-headings. 255 words flagged by the two readings, 10 corrected automatically, 179 decisions by eye (105 corrections); slips both readings share found by listing the words no other Act has; all 170 titles checked by eye (18 corrected); 15 sections read against the PDF. On the site (`/bsa/`). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
 - ✅ B. IEA text and pages (PR #11): copied byte for byte to `source/iea/iea-1872-hindi.pdf`; OCR as the IPC (numbers from the text layer, placed by position; footnote markers erased). 185 entries (§§1–167 and 18 lettered; §2 repealed), 11 chapters, 3 Parts, 9 sub-headings. 234 words flagged, 92 decisions by eye (48 corrections); words no other Act has cropped (ग्राह्य read "ग्राह्म" in 31 places); all titles checked by eye; 137 footnotes, counted against the text layer page by page, each on the section with its marker (the Act-title one on §1); every layer row matched to an OCR line (one lost line put back); 15 sections read against the PDF. Edition notes on §§1, 53A, 146. On the site (`/iea/`) with BSA §170's savings line. See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
 - ✅ C. Pairing (PR #13, merged): `scripts/pair_sections.py bsa iea` → `content/mapping/bsa-iea.csv`, 180 pairs; 13 hand decisions in `extracted/mapping/bsa-iea-decisions.csv`, each with its reason; "open flags: none". All 170 BSA sections listed, 2 new (61, 170); 180 of 185 IEA entries paired, 5 not kept (2, 82, 88, 113, 166). Cross-checked against 174 well-known pairs written down first (`extracted/mapping/bsa-iea-known.csv`, general knowledge, not a source); every difference was the list's. See [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
-- ✅ D. Change lines (PR #14): 170 `bsa` lines (114 "कोई सारभूत बदलाव नहीं।", 25 more with a note) and 5 `iea` lines for the IEA sections the BSA dropped (2, 82, 88, 113, 166), written from `scripts/diff_pair.py bsa iea`, every number checked in both texts. The BSA re-translated the IEA's Hindi, so `diff_pair.py` hides a table of its wording swaps for that pair only (the bns-ipc output is unchanged). Slips of meaning in the printed Hindi are named in the lines (BSA §§118, 131; IEA §53क's "376ग"). `/about/` says how the lines were made and that the IEA copy predates the 2018 and 2019 changes. See [TEXT-PIPELINE.md](TEXT-PIPELINE.md), "Change lines for the BSA".
+- ✅ D. Change lines (PR #14, merged): 170 `bsa` lines (114 "कोई सारभूत बदलाव नहीं।", 25 more with a note) and 5 `iea` lines for the IEA sections the BSA dropped (2, 82, 88, 113, 166), written from `scripts/diff_pair.py bsa iea`, every number checked in both texts. The BSA re-translated the IEA's Hindi, so `diff_pair.py` hides a table of its wording swaps for that pair only (the bns-ipc output is unchanged). Slips of meaning in the printed Hindi are named in the lines (BSA §§118, 131; IEA §53क's "376ग"). `/about/` says how the lines were made and that the IEA copy predates the 2018 and 2019 changes. See [TEXT-PIPELINE.md](TEXT-PIPELINE.md), "Change lines for the BSA".
 - ✅ Five BSA OCR slips found while writing the lines, each checked against a crop of the Gazette page (PR #14): §17's stray ".", §52's stray "।", §58's "(ii)" read "ही)" (which joined it to (i)), §86's "कि,.—", §132's "में" for मैं.
-- ⬜ BSA Schedule (the certificate under §63(4)(c), Parts क and ख) on the site: read with OCR in stage A, kept off the site until the form pages' "द्वितीय अनुसूची" label can say "अनुसूची" (a component change, the user's call).
+- ✅ BSA §95: the opening “ OCR lost in an illustration (PR #15, the sanity check).
+- ✅ BSA Schedule on the site (PR #15): the certificate under §63(4)(ग), Parts क and ख, as one form page, `/bsa/forms/1/`. `split_forms.py` has a "single" option for a Schedule that is one form; the checkboxes OCR garbled are the empty boxes the PDF prints (☐). The site names an Act's forms through `formsSchedule`/`formsHeading`/`formSerial` in `src/lib/data.ts`: "अनुसूची — प्रमाणपत्र" for the BSA, "द्वितीय अनुसूची — प्ररूप" as before for the BNSS and CrPC.
 - ⬜ The IEA's source URL, for its "स्रोत ↗" link: none is shown until the user sends it.
 - ⬜ The IEA copy predates the Criminal Law (Amendment) Act, 2018 (§§53A, 146) and the 2019 change to §1 (Jammu and Kashmir): a newer official Hindi copy. Those sections will carry a note meanwhile.
 - ⬜ Proofreading: BSA 0 of 170, IEA 0 of 185 checked by a person.
@@ -98,8 +106,9 @@ Four stages, one PR each; the user merges each before the next starts.
 
 ## CPC 1908: unchanged
 
-- ✅ PDF uploaded (`Indian Laws/`).
-- ⬜ Text: damaged layer, so OCR.
+- ✅ PDF uploaded (`Indian Laws/`): the Legislative Department's Hindi text, made from Word (September 2018), 304 pages. Surveyed (PR #15): pp. 1–7 the contents, pp. 8–50 §§1–158, from p. 50 the "पहली अनुसूची" (Orders and Rules), then the Appendices (परिशिष्ट क–ज; ख on p. 230, ज on p. 294). Its text layer is damaged like the IEA's (same series), so it is read as the IEA was.
+- ⬜ A plan, in a new session, by [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
+- ⬜ Text: OCR, numbers from the text layer.
 - ⬜ Sections, plus the First Schedule (Orders and Rules), which is most of the Code.
 - ⬜ Site pages. The card says "यह कानून बदला नहीं है".
 
@@ -126,6 +135,12 @@ Four stages, one PR each; the user merges each before the next starts.
   - "not legal advice" notice;
   - privacy (DPDP Act, 2023);
   - then in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click.
+- ✅ Going live (PR #15):
+  - the repo is private, on GitHub Pro, so GitHub Pages serves it (CLAUDE.md, [GOING-LIVE.md](GOING-LIVE.md));
+  - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
+  - `robots.txt`: AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; search engines and the agents AI assistants use to answer a reader open;
+  - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
+- ✅ Sanity check of the whole site (PR #15): text scans of all six Acts (labels, quotes, brackets, marks), the mapping data, and the built site (links, sitemap ↔ pages ↔ canonical URLs, PDF page links, titles and descriptions). Every OCR slip it found is fixed; what is printed so is listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
 - ✅ Any number of Acts (`src/lib/data.ts`):
   - a catalogue of six (BNSS, BNS, BSA; CrPC, IPC, Evidence Act), each with its pair;
   - an Act is on the site once `content/<id>/chapters.json` exists;

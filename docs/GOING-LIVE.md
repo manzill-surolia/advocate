@@ -1,0 +1,33 @@
+# Going live: hosting, search engines and crawlers
+
+How the site is served, how search engines find it, and which crawlers may read it. Decided with the user on 2026-10-22/23; keep it in step with `public/robots.txt`.
+
+## Hosting
+
+- **The repo is private, on GitHub Pro.** GitHub Pages serves a private repo only on a paid plan, and the owner has GitHub Pro. Never suggest making the repo public or moving the hosting for that reason.
+- **Deploy:** a merge into `claude/upbeat-tesla-rm4vy8` runs `.github/workflows/deploy.yml`. It copies the six official PDFs into `public/pdf/`, builds with the site address GitHub Pages gives (https://advocate.manzill.com), and deploys.
+- **Custom domain:** `advocate.manzill.com`, set in the repo's Settings → Pages, with "Enforce HTTPS".
+
+## Search engines
+
+- **Sitemap:** https://advocate.manzill.com/sitemap.xml, made by `src/pages/sitemap.xml.ts` on every build:
+  - every Act's overview, sections, First Schedule and forms, and `/about/`;
+  - `/bnss/` is left out, because it duplicates `/`, its canonical URL.
+  
+  New Acts and pages appear in it by themselves.
+- **Google Search Console:** verified by the user, who submitted the sitemap; nothing to keep in the code.
+- **Every page has:** a canonical URL, `lang="hi"`, a title and a description. `404.html` is `noindex`.
+
+## Crawlers (`public/robots.txt`)
+
+- **Blocked:** crawlers that collect text to train AI models: GPTBot (OpenAI), ClaudeBot and anthropic-ai (Anthropic), CCBot (Common Crawl, which many models train on), Google-Extended (Gemini's training; it doesn't affect Google Search or AI Overviews), Applebot-Extended, Bytespider (ByteDance), meta-externalagent (Meta).
+- **Open:** search engines (Googlebot, Bingbot), and the agents AI assistants use to search and fetch a page while answering a reader: OAI-SearchBot and ChatGPT-User, Claude-SearchBot and Claude-User, PerplexityBot. So assistants can still find the site, quote it and link to it.
+- **robots.txt is a request.** The big AI companies' crawlers honour it; a scraper script need not.
+
+## What isn't done, and why
+
+- **Blocking scripts that ignore robots.txt.** GitHub Pages runs no code of ours and has no rate limits. It would need Cloudflare in front of the domain (Bot Fight Mode, its AI-crawler blocking, a rate-limit rule), which means moving manzill.com's nameservers to Cloudflare. Not chosen for now.
+- **Detecting crawlers ourselves.** GitHub Pages gives no access logs, so nothing can watch requests. Two options were considered, and not chosen for now:
+  - a monthly check that searches the web for distinctive sentences of our own change lines;
+  - a trap page forbidden in robots.txt, with an analytics beacon.
+- **A copyright notice.** None: the user doesn't want a footer notice.

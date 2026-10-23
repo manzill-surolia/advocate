@@ -1,3 +1,5 @@
+page 66: line read as "(खो किसी विशेषज्ञ" set to "(ख) किसी विशेषज्ञ" (1 found)
+page 165: line read as "(खो सौंपा गया" set to "(ख) सौंपा गया" (1 found)
 धारा 1: printed number read as ".", placed by the next section (page 1) — fixed
 धारा 11: printed number read as ".", placed by the next section (page 7) — fixed
 धारा 111: printed number read as ".", placed by the next section (page 45) — fixed

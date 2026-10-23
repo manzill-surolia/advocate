@@ -4,7 +4,7 @@ import Counterpart from '../../../components/Counterpart.astro';
 import FormText from '../../../components/FormText.astro';
 import SectionMeta from '../../../components/SectionMeta.astro';
 import Shell from '../../../layouts/Shell.astro';
-import { formLabel, formPages, formPath, labelOf, overviewPath, sectionPath, type FormPage } from '../../../lib/data';
+import { formLabel, formPages, formPath, formSerial, formsHeading, formsSchedule, labelOf, overviewPath, sectionPath, type FormPage } from '../../../lib/data';
 import { SITE_NAME } from '../../../lib/site.mjs';
 import { href } from '../../../lib/url';
 
@@ -16,7 +16,9 @@ export function getStaticPaths() {
 }
 
 const { act, form, index, prev, next } = Astro.props as FormPage;
-const label = formLabel(form);
+const serial = formSerial(act.id, form);
+// "द्वितीय अनुसूची, प्ररूप 2"; a Schedule that is one form is named once.
+const where = serial === formsSchedule(act.id) ? serial : `${formsSchedule(act.id)}, ${serial}`;
 const overview = overviewPath(act.id);
 const formsHref = `${href(overview)}#schedule-2`;
 const url = (path: string) => new URL(path, Astro.site).href;
@@ -24,16 +26,16 @@ const breadcrumbs = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { name: act.name_hi, item: url(href(overview)) },
-    { name: 'द्वितीय अनुसूची — प्ररूप', item: url(formsHref) },
-    { name: `प्ररूप ${label} — ${form.title_hi}`, item: url(href(formPath(act.id, form.number))) },
+    { name: formsHeading(act.id), item: url(formsHref) },
+    { name: `${serial} — ${form.title_hi}`, item: url(href(formPath(act.id, form.number))) },
   ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 };
 const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
 ---
 
 <Shell
-  title={`प्ररूप ${label} ${act.short_hi} — ${form.title_hi} | ${SITE_NAME}`}
-  description={`${act.name_hi}, द्वितीय अनुसूची, प्ररूप ${label}: ${firstLine}…`}
+  title={`${serial} ${act.short_hi} — ${form.title_hi} | ${SITE_NAME}`}
+  description={`${act.name_hi}, ${where}: ${firstLine}…`}
   jsonLd={[breadcrumbs]}
   act={act.id}
 >
@@ -43,11 +45,11 @@ const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
     <p class="eyebrow">
       <a href={href(overview)}>{act.name_hi}</a>
       <span class="sep">/</span>
-      <a href={formsHref}>द्वितीय अनुसूची</a>
+      <a href={formsHref}>{formsSchedule(act.id)}</a>
       <span class="sep">/</span>
       {index} / {act.forms.length}
     </p>
-    <h1 class="doc-title"><span class="serial-chip">प्ररूप {label}</span>{form.title_hi}</h1>
+    <h1 class="doc-title"><span class="serial-chip">{serial}</span>{form.title_hi}</h1>
     <SectionMeta act={act.id} section={form} />
     <Counterpart act={act.id} number={form.number} kind="form" inline />
     {

@@ -7,9 +7,9 @@ import {
   changeOf,
   counterparts,
   formCounterparts,
-  formLabel,
   formOf,
   formPath,
+  formSerial,
   infoOf,
   isPaired,
   labelOf,
@@ -47,7 +47,7 @@ const items: Item[] = isForm
   ? formCounterparts(act, number)
       .map((m) => formOf(other.id, m))
       .filter((form) => form !== undefined)
-      .map((form) => ({ href: href(formPath(other.id, form.number)), serial: `प्ररूप ${formLabel(form)}`, title: form.title_hi }))
+      .map((form) => ({ href: href(formPath(other.id, form.number)), serial: formSerial(other.id, form), title: form.title_hi }))
   : counterparts(act, number).map((m) => ({
       href: href(sectionPath(other.id, m)),
       serial: `धारा ${labelOf(other.id, m)}`,

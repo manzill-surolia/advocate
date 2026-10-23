@@ -2,33 +2,35 @@
 
 The live state of the work, so the next session can pick it up. Rewrite **Now**, **In progress** and **Next** at every handover, and add a line to the session log. The rules are in [CLAUDE.md](../CLAUDE.md); the project checklist is [STATUS.md](STATUS.md).
 
-## Now (2026-10-22)
+## Now (2026-10-23)
 
-- **Live:** BNSS 2023, CrPC 1973, BNS 2023 and IPC 1860 in Hindi, the BNS paired with the IPC, change lines for all four, and the BSA 2023's and the IEA 1872's texts, paired (PRs #1–#13, all merged; #9 added [ADDING-AN-ACT.md](ADDING-AN-ACT.md), the rules this work follows). The Act switcher groups the Acts into "नया" and "पुराना".
+- **Live:** six Acts in Hindi, each new one paired with its old one, with change lines: BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA (PRs #1–#14, all merged). The Act switcher groups them into "नया" and "पुराना". Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`.
-- **Under way:** the Evidence Acts in stages, one draft PR each; the user merges each before the next starts:
-  - ✅ **A.** BSA text and pages (PR #10);
-  - ✅ **B.** IEA text and pages (PR #11);
-  - ✅ **B′.** IPC §4's two stray footnotes, and five IPC footnotes that had run together (PR #12);
-  - ✅ **C.** pairing (PR #13, merged);
-  - ✅ **D.** change lines (PR #14, draft, waiting for the user's merge).
-- **Waiting for the user's word** (⚠️ in STATUS, PDF crops shown): stray punctuation in BNSS §§147, 171, 331, IPC §§99, 370A and CrPC §196 (found in stage D); the ग्राह्य slips in BNSS/BNS and IPC §§197, 200; line-end hyphens dropped in all four Acts; (ञ) shown as (ज) in BNSS/BNS; IPC §§53 and 376(2)(क) without their asterisk rows; spacing ("[ [" in IPC §§194–195, the space before "।" in the CrPC and IPC).
+- **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages. The user verified Search Console and submitted the sitemap. See [GOING-LIVE.md](GOING-LIVE.md).
+- **Waiting for the user's word:** nothing. Every ⚠️ text slip is fixed in PR #15. The only ⚠️ left in STATUS is Income Tax.
 
 ## In progress
 
-- **Branch:** `claude/ecstatic-archimedes-i7lbvt`, from the base after PR #13's merge (`baa9f00`).
-- **PR #14:** stage D, "BSA ↔ IEA change lines" (draft), waiting for the user's merge. With it the Evidence Acts are done: both texts, the pairing and the change lines.
-- **Stage D: done.** 170 `bsa` and 5 `iea` rows in `content/mapping/changes.csv`; `diff_pair.py`'s `SWAPS` table for `bsa iea`; five BSA OCR slips fixed (§§17, 52, 58, 86, 132); `/about/` bullets. Checks: rows against `chapters.json` and the unpaired IEA sections, every number by script and by hand, steps 3–5 for the other five Acts unchanged, `pair_sections.py bsa iea` still "open flags: none", `dist/` differs from the base only in bsa/iea pages and `/about/`, browser checks at three widths in both themes.
+- **Branch:** `claude/ecstatic-archimedes-i7lbvt`, from the base after PR #14's merge (`03b6753`).
+- **PR #15:** "Going live" (draft), waiting for the user's merge:
+  - the ⚠️ text slips fixed in the live Acts;
+  - a sanity check of the whole site, and the OCR slips it found;
+  - the BSA Schedule on the site;
+  - `robots.txt`'s AI-crawler policy and GOING-LIVE.md.
 
 ## Next
 
-1. **Wait for PR #14's merge.** Then restart the branch from the base: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B <branch> origin/claude/upbeat-tesla-rm4vy8`.
-2. **The user's calls** (⚠️ in STATUS): each fix in its own PR, only when the user says so.
-3. **What's left on the checklist** (STATUS): the BSA Schedule on the site (a component change), the IEA's source URL, newer IEA/CrPC copies, the CPC, the MV Act, the First Schedule offence links, the AI assistant backend, the Part headings. Ask the user which comes next.
-4. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
-   - gate: steps 3–5 for the existing Acts, then `git status --porcelain content extracted` must be empty;
-   - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`;
-   - change lines: append rows from a TSV (act, section, line), refusing duplicates and unknown sections.
+1. **Wait for PR #15's merge.** Then restart the branch from the base: `git fetch origin claude/upbeat-tesla-rm4vy8 && git checkout -B <branch> origin/claude/upbeat-tesla-rm4vy8`.
+2. **A new session plans CPC 1908** by [ADDING-AN-ACT.md](ADDING-AN-ACT.md). What we know of the PDF (`Indian Laws/सिविल प्रक्रिया संहिता, 1908.pdf`):
+   - 304 pages, A4, the Legislative Department's Hindi text made from Word (September 2018), with amendment footnotes, from the same series as the IEA;
+   - the text layer is damaged the same way (Mangal font, broken matras), so it is read as the IEA was: OCR, numbers from the layer, footnote markers erased (`--erase-markers`), `danda_space_from_layer`, `keep_line_hyphens`;
+   - pp. 1–7 are the contents ("धारा का क्रम", pages i–vii); pp. 8–50 are §§1–158 (several repealed, e.g. 155, 156); the "पहली अनुसूची" (Orders and Rules) starts on p. 50; the Appendices (परिशिष्ट क–ज) follow (ख on p. 230, ज on p. 294).
+   - The Orders and Rules are most of the Code, and the site has no page type for them yet ("आदेश N, नियम M"): the plan must decide how they are split and shown.
+   - The CPC wasn't replaced: its card says "यह कानून बदला नहीं है", with no pairing or change lines.
+3. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
+   - gate: steps 3–5 for all six Acts, then `git status --porcelain content extracted` must be empty. For the BNSS and CrPC, also run the forms steps in order (`split_forms.py`, `pair_forms.py`, then the forms corrections and decisions) and the First Schedule steps;
+   - the sanity check (see ADDING-AN-ACT.md's scans, and TEXT-PIPELINE.md, "Fixes in the live Acts, and a sanity check");
+   - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`.
    - Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
 
 ## Gotchas
@@ -80,6 +82,9 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Indented blocks hide paragraph breaks.** Where clauses or illustrations are set as a block indented from the margin, a new paragraph is indented from the block, not from the margin (IEA `relative_indent`).
 - **Decisions don't reach chapter titles, sub-headings or footnotes.** Fix those through the Act's `word_fixes`.
 - **IPC "***" omission marks can come out as "कक कक".** Search for it in any Act read with `--erase-markers`.
+- **The forms steps have an order:** `split_forms.py`, then `pair_forms.py` (it repairs the forms' section numbers from the pairs), then the forms corrections and decisions. Run the decisions before `pair_forms.py`, and the forms' section numbers come out wrong ("14" for 141).
+- **`review_sheets.py make` needs `build/review/`,** which a fresh container lacks: `mkdir -p build/review`.
+- **A decision's word must still match after a splitter change.** Turning on the danda spacing changed "[।" to "[ ।" in a CrPC line, and its decision stopped matching. After a splitter change, diff every word that changed, not just the count.
 - **A re-translated Act needs a swap table for `diff_pair.py`.** The BSA's Hindi swaps hundreds of words (पेश → प्रस्तुत); count the 1–2 word replacements across all pairs, put the pure-wording ones in `SWAPS` for that pair only, and check `diff_pair.py bns ipc` prints the same before and after.
 - **Scan for punctuation slips** in every new Act: paragraphs that start with punctuation (a section number's "." left behind: BSA §17, BNSS §§147, 171, 331) and doubled marks (",.", ",,", "। ।"). An amendment bracket "]" can be read as "।" (IPC §370A).
 - **"मैं" can come out as "में"** in illustrations that quote a speaker (BSA §132). Search "में … हूं".
@@ -102,4 +107,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B, the IEA read, reviewed, checked (titles, footnotes against the layer, lost lines, 15 samples) and on the site; existing-record slips reported (IPC ग्राह्य, asterisk rows, spacing) | #11 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage B′: IPC §4's stray footnotes, and five run-together IPC footnotes found by counting margin numbers; crops and a trial run shown before each fix | #12 (merged) |
 | 2026-10-22 | https://claude.ai/code/session_01WU1e4oY5r8ZRv1vvXf4QsJ | Stage C: BSA ↔ IEA pairing (180 pairs, 13 decisions), cross-checked against known pairs written down first | #13 (merged) |
-| 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Stage D: BSA ↔ IEA change lines (170 + 5), `diff_pair.py` swap table, five BSA OCR slips; existing-record slips reported (BNSS, IPC, CrPC punctuation) | #14 |
+| 2026-10-22 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Stage D: BSA ↔ IEA change lines (170 + 5), `diff_pair.py` swap table, five BSA OCR slips; existing-record slips reported (BNSS, IPC, CrPC punctuation) | #14 (merged) |
+| 2026-10-22/23 | https://claude.ai/code/session_01RYSShFssqBmq8EPS9pDEbs | Going live: all ⚠️ text slips fixed; sanity check of the whole site and the slips it found; BSA Schedule on the site; robots.txt AI-crawler policy, GOING-LIVE.md; CPC PDF surveyed | #15 |

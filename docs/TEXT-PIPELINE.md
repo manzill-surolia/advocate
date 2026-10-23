@@ -102,7 +102,7 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 | Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings | 170 / 12, 4 Parts and 10 sub-headings | 185 / 11 (§§1–167 and 18 lettered; §2 repealed), 3 Parts and 9 sub-headings |
 | Words flagged by the two readings | 770 | 874 | 573 | 810 | 255 | 234 |
 | Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) | 10 words (17 places) | 1 word (1 place) |
-| Checked by eye against the PDF | 364 decisions (205 corrections) | 235 decisions (122 corrections) | 281 decisions (164 corrections), 27 of them titles | 184 decisions (103 corrections) | 183 decisions (109 corrections), 16 of them titles | 92 decisions (48 corrections), 6 of them in titles |
+| Checked by eye against the PDF | 387 decisions (228 corrections) | 242 decisions (125 corrections) | 292 decisions (175 corrections), 27 of them titles | 186 decisions (105 corrections) | 184 decisions (110 corrections), 16 of them titles | 92 decisions (48 corrections), 6 of them in titles |
 | Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted | — | 483 corrected, 17 inserted |
 | Section numbers repaired | 11 | 6 | 14 | — (the layer has them) | 12 | — (the layer has them) |
 | Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — | — | — |
@@ -264,6 +264,46 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
 - **Every number** in a line was checked against the BSA section and its IEA pairs by a script; the ones it could not find were each checked by hand: merged sections' numbers, the 2018 sections, dates, cross-references.
 - **Nobody has checked the lines yet.** The chip shows on every BSA and IEA card.
 
+## Fixes in the live Acts, and a sanity check (October 2026, PR #15)
+
+The slips reported while reading the Evidence Acts, fixed with the user's OK, each checked against a crop of its PDF:
+- **ह्य:** per-Act `word_fixes`, "ग्राहय" → ग्राह्य and "बाहय" → बाह्य (BNSS, BNS), "ग्राह्म" → ग्राह्य (IPC). Every occurrence was counted first; BNSS First Schedule p. 243 by a schedule decision.
+- **Line-end hyphens:** `keep_line_hyphens` for all six Acts: 38 compounds in 33 sections (समय-समय, तितर-बितर …), each also printed hyphenated mid-line elsewhere. `split_forms.py` and `split_schedule.py` don't use the option.
+- **(ञ) shown as (ज):** decisions in BNSS §§2, 243, 286, 507 and BNS §§2, 303, 335.
+- **Asterisk rows OCR lost** (IPC §53, §376(2)(क)): a new `add_lines` option, (page, y, x, text), puts a line OCR didn't read at all back at the text layer's position, before the split. (`line_fixes` can only change a line OCR read.)
+- **The space before "।"** (CrPC 215 places, IPC 119): `danda_space_from_layer`, as for the IEA. In the CrPC, OCR also reads the digit 1 as "।" ("(।872 का ।)"), which the layer's numbers and the decisions put right later. There the option is "not_by_digits": a "।" beside a digit or after "(" or "[" is left as read. The IEA keeps its rule and reproduces byte for byte.
+- **Stray punctuation:** BNSS §§147, 171, 331; IPC §§99, 370A; CrPC §196; IPC §§194–195's "[ [".
+
+Then a **sanity check of the whole site**, by a script:
+- **Text of all six Acts:** paragraphs starting with punctuation, doubled marks, broken labels, clause letters and roman numerals out of sequence, unbalanced quotes and brackets, marks glued to words, empty and repeated paragraphs, missing section numbers.
+- **The mapping data:** every pair and change line names a real section; each new section has one line, and each dropped old section its own.
+- **The built site:** every internal link resolves; every sitemap URL has its page, whose canonical URL equals it; every page is in the sitemap; PDF `#page=N` links are in range; every page has a title and description.
+
+The data and the built site were clean. The text scans found:
+- **Clause labels:**
+  - "(को", "(खो", "(गो" for (क), (ख), (ग): BNSS §§94, 110, 158, 374, BNSS First Schedule p. 247, BNS §59. In §§158, 374 and 59 the slip had also joined the clause to the one before, so `line_fixes` put the break back.
+  - Roman numerals read as letters, "(फ)", "(व)": BNSS §§2, 84, 152, 215.
+  - CrPC §39 "[(४क)", "(४0" for [(vक), (ix).
+- **Quotes:**
+  - an opening “ read as "*" (BNSS §51; BNS §§113, 178, 335, 356) or lost (BSA §95);
+  - a closing ” read as a straight quote (BNSS §§2, 298; BNS §169);
+  - "है,—" read as "है,”" (BNSS §497; BNS §§28, 223, 238);
+  - BNSS §183 "|" for ।; BNSS form 33 ":—-".
+- **CrPC footnote markers read as quotes:** "“[" and '"[' before an amendment bracket (32 places, a CrPC `word_fixes`); §326's three "[न्यायाधीश या मजिस्ट्रेट]"; §228's "है”".
+- **CrPC §330:** one printed line read twice and garbled.
+
+Steps 3–5, the forms and the First Schedules reproduce byte for byte after all of this, and the pairings are unchanged ("open flags: none").
+
+## The BSA's Schedule
+
+The certificate under §63(4)(ग) (PDF pp. 60–61) is one form, `/bsa/forms/1/`, holding Part क (filled by the party) and Part ख (filled by the expert).
+- **Splitting:** `split_forms.py` has a "single" option for a Schedule that is one form with no "प्ररूप सं०" heading: its centred title, "प्रमाणपत्र", starts it, and the Schedule's "[धारा 63(4)(ग) देखिए]" is its own. "end_at" stops before the Gazette's signature and the printer's lines.
+- **Decisions** (`extracted/bsa/forms-decisions.csv`):
+  - the checkbox rows OCR garbled ("[7]", "[ए]", "[3].") are the empty boxes the PDF prints (☐);
+  - "एसएचए।" → एसएचए1, "एमडी" → एमडी5;
+  - the six words the two readings differ on, confirmed.
+- **On the site:** `src/lib/data.ts` names an Act's forms through `formsSchedule`, `formsHeading` and `formSerial`, from the catalogue's `forms_hi`. The BSA reads "अनुसूची — प्रमाणपत्र"; the BNSS and CrPC keep "द्वितीय अनुसूची — प्ररूप", and their pages are byte-identical.
+
 ## Not done yet
 
 - **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. For a section, list it in `extracted/<act>/verified.csv` then (see README, "Marking sections as proofread"). OCR misreadings that both models made the same way, in words that are not rare, can still be there.
@@ -290,6 +330,7 @@ No official BNS–IPC correspondence table is at hand (BPRD's isn't uploaded, an
   - in the text: "सुसगत" (§16), "विरद्ध" (§29), "व्युक्ति" and "बलात्संत" (§32), "प्रवष्टियां" (§34), "दोषसिद्धअ" and "अपमालेखीय" (§43), "प्रस्नों" (§45), "असंगतहों" (§46), "प्रतिलपि" (§63), "विभिन" (§65ख), "हस्तालेख" (§69), "प्रयोज" (§82), "प्रतिनधि" (§86), "घोडा" and "भाडे" (§92), "प्रात्याख्यान" (§101), "स्वभाविकतयः" (§108), "कूरता" (§113क), "प्रत्र" and "व्यापरी" (§114), "काई" (§128), "सुझता" (§141), "कलांकात्मक" (§151), "संव्यवहारी" (§160), "ग्रह्यता" and "शक्यधीन" (§162), "सद्भापूर्वक" (§14), "परिवर्तन" for प्रवर्तन (§41), "क, ग और घ" for ख, ग और घ in §136's illustration (घ);
   - §3 prints "ऐसे कथन मौखिक साक्ष्य कहलाते हैं;" twice, at the end of clause (1) and again on its own line;
   - in footnotes: "धारा 2 तथा द्वारा" (§32), "009 के अधिनियम" (§47क), "(1908 5)", "बैककारा", "बैंककर" (§34), "अनुकलन" (§57), "गवर्जन" (§§78, 81), "अन्तस्थापित" (§79), "गजेट" (§37), "1872 के अधिनियम 18" without सं० (§108).
+- Found by the sanity check, printed so and kept: CrPC §293 "उप-(निदेशक", the CrPC First Schedule's "सेशन न्यायालय । ।" (pp. 160–161), BNS §335's clause "(अ)", BNS §§304 and 308's straight quotes ("झपटमारी", "उद्दापन"), IPC §40's "223,," and §403's "स्पष्टीकरण 2—-", IEA §114's "दृष्टांत (ज)" twice (the second is (झ)).
 - The IPC's preamble isn't on the site, so its footnote (page 1's footnote 2, on "[भारत]") is left out too.
 - Typesetting artifacts are corrected:
   - The CrPC PDF doubles the व of "वक्ता" ("अधिववक्ता", in its text layer too).

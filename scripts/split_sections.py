@@ -44,6 +44,13 @@ ACTS = {
         "page_offset": 154,
         # A section's first line is indented past this (points); its other lines start at 128.
         "start_x": 140,
+        # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop (§§70, 369).
+        "word_fixes": {"ग्राहय": "ग्राह्य", "बाहय": "बाह्य"},
+        # A compound broken at its hyphen keeps it ("समय-" / "समय"): the type never breaks a word.
+        "keep_line_hyphens": True,
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Pages 66 and 165: §§158 and 374's clause label "(ख)" read as "(खो", which joined it to (क).
+        "line_fixes": [(66, "(खो किसी विशेषज्ञ", "(ख) किसी विशेषज्ञ"), (165, "(खो सौंपा गया", "(ख) सौंपा गया")],
     },
     "bns": {
         "pages": range(1, 146),
@@ -56,6 +63,12 @@ ACTS = {
         # Set wider than the BNSS (scripts/ocr_pages.py --columns 134 508): lines start at 144,
         # a section's first line at 168.
         "start_x": 156,
+        # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop (§§234, 237).
+        "word_fixes": {"ग्राहय": "ग्राह्य"},
+        "keep_line_hyphens": True,
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Page 29: §59's second "(क)" read as "(को", which joined that clause to the paragraph before.
+        "line_fixes": [(29, "(को यदि ऐसा अपराध", "(क) यदि ऐसा अपराध")],
     },
     "bsa": {
         # PDF pages 60-61 are the Schedule (a certificate form), not read here.
@@ -94,6 +107,15 @@ ACTS = {
         # Text-layer heights (points) of the footnote numbers: a marker in the text, a footnote's
         # own number at the margin, and the numbers inside a footnote (its year, Act, section).
         "footnote_sizes": {"mark": (6.5, 8), "number": 6.5, "row": 8},
+        # A compound broken at its hyphen keeps it: this Word-made PDF never breaks a word.
+        "keep_line_hyphens": True,
+        # The space the type sets before "।", which OCR drops in places, put back from the text layer.
+        # Not beside a digit or after "(" or "[": OCR also reads the digit 1 as "।" ("(।872 का ।)",
+        # "धारा ।6।"), which the layer's numbers and the decisions put right later.
+        "danda_space_from_layer": "not_by_digits",
+        # A footnote marker before an amendment bracket, read as a quote: "जब किसी “[कार्यपालक
+        # मजिस्ट्रेट]" (32 places, none a real quotation; "“”[" first, in §173).
+        "word_fixes": {"“”[": "[", "“[": "[", '"[': "["},
     },
     "ipc": {
         "layout": "plain",
@@ -114,6 +136,15 @@ ACTS = {
         # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
         # Page 72's footnote 2: the layer joins its words, and its numbers were put back out of place.
         "line_fixes": [(72, "सं ० 2018 की धारा 22 द्वारा “खंड (4)”", "सं ० 22 की धारा 4 द्वारा “खंड (i)”")],
+        # Lines OCR lost entirely, put back at the text layer's position: (page, y, x, text).
+        # Rows of asterisks marking an omitted item: §53's "तीसरा" (p. 8) and §376(2)(क)'s (i) (p. 72).
+        "add_lines": [(8, 430.3, 123.3, "* * * * *"), (72, 381.4, 183.3, "* * * * *")],
+        # Its type's ह्य is read as ह्म, as in the IEA, which is set in the same type (§§197, 200).
+        # And the space left between two brackets once their markers are erased (§§194, 195).
+        "word_fixes": {"ग्राह्म": "ग्राह्य", "[ [": "[["},
+        "keep_line_hyphens": True,
+        # The space the type sets before "।", which OCR drops in places, put back from the text layer.
+        "danda_space_from_layer": True,
     },
     "iea": {
         "layout": "plain",
@@ -961,7 +992,8 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
             for line in page["body"]:
                 band = [w.text for w in words if abs(w.y0 - line["y"]) < 4 and "।" in w.text]
                 if band and all(text == "।" for text in band):
-                    line["text"] = re.sub(r"(?<=\S)।", " ।", line["text"])
+                    danda = r"(?<=[^\s\d(\[])।(?!\d)" if cfg["danda_space_from_layer"] == "not_by_digits" else r"(?<=\S)।"
+                    line["text"] = re.sub(danda, " ।", line["text"])
         for line in body:
             line["x1"] = max((w.x1 for w in words if abs(w.y0 - line["y"]) < 4 and w.x1 > line["x"]), default=0)
         right = max((line["x1"] for line in body), default=0)
@@ -1146,6 +1178,11 @@ def main() -> None:
         for line in hits:
             line["text"] = line["text"].replace(wrong, right)
         fixed_lines.append(f"page {page_no}: line read as \"{wrong}\" set to \"{right}\" ({len(hits)} found)")
+    for page_no, y, x, text in cfg.get("add_lines", []):
+        body = next(page for page in pages if page["page"] == page_no)["body"]
+        body.append({"x": x, "y": y, "h": 9.0, "text": text, "conf": 100})
+        body.sort(key=lambda line: line["y"])
+        fixed_lines.append(f"page {page_no}: line OCR lost put back at y {y}: \"{text}\"")
     sections, chapters, problems = (split_plain if cfg.get("layout") == "plain" else split_gazette)(act, pages)
     problems = fixed_lines + problems
 

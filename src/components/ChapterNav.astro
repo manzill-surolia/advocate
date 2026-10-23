@@ -1,7 +1,7 @@
 ---
 // Compliance's ControlNav (CCAF's index rail): one group per chapter. Only the current chapter's
 // sections are rendered into the page; the others load from /data/<act>.json when opened or searched.
-import { actOf, formLabel, formPath, labelOf, listedCount, schedulePath, sectionPath, type ActId } from '../lib/data';
+import { actOf, formPath, formSerial, formsHeading, labelOf, listedCount, schedulePath, sectionPath, type ActId } from '../lib/data';
 import { href } from '../lib/url';
 
 interface Props {
@@ -92,15 +92,15 @@ const total = listedCount(act);
   act.forms.length > 0 && (
     <details class="nav-group" open={Boolean(currentForm)} data-chapter="forms">
       <summary class="nav-group-title">
-        <span>द्वितीय अनुसूची — प्ररूप</span>
+        <span>{formsHeading(actId)}</span>
         <span class="nav-group-count">{act.forms.length}</span>
       </summary>
       <ul class="nav-list" data-chapter-list data-loaded={currentForm ? '' : undefined}>
         {currentForm ? (
           act.forms.map((form) => (
-            <li data-section={`f${form.number}`} data-label={`प्ररूप ${formLabel(form)}`}>
+            <li data-section={`f${form.number}`} data-label={formSerial(actId, form)}>
               <a class:list={['nav-link', form.number === currentForm && 'is-current']} href={href(formPath(actId, form.number))} aria-current={form.number === currentForm ? 'page' : undefined}>
-                <span class="nav-serial">प्ररूप {formLabel(form)}</span>
+                <span class="nav-serial">{formSerial(actId, form)}</span>
                 <span class="nav-title">{form.title_hi}</span>
               </a>
             </li>
