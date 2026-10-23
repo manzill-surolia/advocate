@@ -4,10 +4,11 @@ import { LANDING_ACT } from './site.mjs';
 
 /**
  * Every Act the site covers or will cover, in the order the Act switcher lists them: the new laws,
- * then the old ones, each paired with the law it replaced. An Act is on the site ("live") once its
- * text is in content/<id>/; until then the switcher shows it greyed. `savings` is the new law's
- * repeal and savings section, which keeps some matters under the old law, and `savings_hi` says
- * which, in a line for the old law's pages.
+ * then the old ones, each paired with the law it replaced, then the laws the 2023 codes left
+ * unchanged, which have no pair. An Act is on the site ("live") once its text is in content/<id>/;
+ * until then the switcher shows it greyed. `savings` is the new law's repeal and savings section,
+ * which keeps some matters under the old law, and `savings_hi` says which, in a line for the old
+ * law's pages.
  */
 const CATALOG = [
   { id: 'bnss', name_hi: 'भारतीय नागरिक सुरक्षा संहिता, 2023', short_hi: 'बीएनएसएस', era: 'new', pair: 'crpc' },
@@ -28,6 +29,10 @@ const CATALOG = [
     id: 'iea', name_hi: 'भारतीय साक्ष्य अधिनियम, 1872', short_hi: 'आईईए', era: 'old', pair: 'bsa', savings: '170',
     savings_hi: '1 जुलाई 2024 से ठीक पहले लंबित आवेदन, विचारण, जांच, अन्वेषण, कार्यवाही या अपील इसी पुराने अधिनियम के अनुसार निपटाए जाते हैं',
   },
+  {
+    id: 'cpc', name_hi: 'सिविल प्रक्रिया संहिता, 1908', short_hi: 'सीपीसी', era: 'unchanged', unit_hi: 'भाग',
+    unchanged_hi: '2023 के नए आपराधिक कानूनों ने इसे नहीं बदला। यह 1 जनवरी 1909 से लागू है, समय-समय पर हुए संशोधनों के साथ।',
+  },
 ] as const;
 
 export type ActId = (typeof CATALOG)[number]['id'];
@@ -36,23 +41,30 @@ export interface ActInfo {
   id: ActId;
   name_hi: string;
   short_hi: string;
-  era: 'new' | 'old';
-  /** The Act this one replaced, or was replaced by. */
-  pair: ActId;
+  era: 'new' | 'old' | 'unchanged';
+  /** The Act this one replaced, or was replaced by; none for an Act the 2023 codes left unchanged. */
+  pair?: ActId;
   /** An old law's section in its new law that keeps some matters under it, and which matters. */
   savings?: string;
   savings_hi?: string;
   /** Where its Schedule of forms is not the Second Schedule of numbered "प्ररूप": the BSA's
    * "अनुसूची" is one form, a "प्रमाणपत्र". */
   forms_hi?: { schedule: string; form: string };
+  /** What its sections are grouped in, where not chapters ("अध्याय"): the CPC's Parts, "भाग". */
+  unit_hi?: string;
+  /** An unchanged Act's line for its card ("यह कानून बदला नहीं है"). */
+  unchanged_hi?: string;
 }
 
 export const catalog: readonly ActInfo[] = CATALOG;
 
 export const infoOf = (id: ActId): ActInfo => catalog.find((info) => info.id === id)!;
 
-/** The other Act of an Act's pair, live or not. */
-export const pairOf = (id: ActId): ActInfo => infoOf(infoOf(id).pair);
+/** The other Act of an Act's pair, live or not; undefined for an Act with no pair (the CPC). */
+export const pairOf = (id: ActId): ActInfo | undefined => {
+  const pair = infoOf(id).pair;
+  return pair && infoOf(pair);
+};
 
 export interface Source {
   label: string;
@@ -251,6 +263,7 @@ export const isPaired = (id: ActId): boolean => pairTables.some((rows) => rows.s
 
 const matches = (rows: PairRow[], id: ActId, number: string): string[] => {
   const other = infoOf(id).pair;
+  if (!other) return [];
   return rows.filter((row) => row[id] === number && row[other]).map((row) => row[other]!);
 };
 
@@ -326,6 +339,20 @@ export const schedulePath = (act: ActId) => `/${act}/schedule-1/`;
 
 /** An act's overview: "/" for the landing act (BNSS), whose own page duplicates the landing page. */
 export const overviewPath = (act: ActId) => (act === LANDING_ACT ? '/' : `/${act}/`);
+
+/** What an Act's sections are grouped in: "अध्याय", or the CPC's "भाग". */
+export const unitOf = (id: ActId) => infoOf(id).unit_hi ?? 'अध्याय';
+
+/** How many chapters (or Parts) an Act has: a group numbered 0 ("प्रारम्भिक") is none. */
+export const unitCount = (act: Act) => act.chapters.filter((c) => c.number !== '0').length;
+
+/** A group's name: "अध्याय 3", "भाग 2", or a group numbered 0 by its title alone (the CPC's "प्रारम्भिक"). */
+export const chapterName = (id: ActId, chapter: Chapter) =>
+  chapter.number === '0' ? chapter.title_hi : `${unitOf(id)} ${chapter.number}`;
+
+/** A group's heading: "अध्याय 3 — शीर्षक", or "प्रारम्भिक". */
+export const chapterHeading = (id: ActId, chapter: Chapter) =>
+  chapter.number === '0' ? chapter.title_hi : `${unitOf(id)} ${chapter.number} — ${chapter.title_hi}`;
 
 /** Sections listed in chapters.json, uploaded or not. */
 export const listedCount = (act: Act) => act.chapters.reduce((n, c) => n + c.sections.length, 0);

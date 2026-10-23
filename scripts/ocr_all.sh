@@ -1,5 +1,5 @@
 #!/bin/sh
-# OCR every page of the BNSS, BNS, BSA, CrPC, IPC and IEA PDFs into extracted/<act>/pages/page-NNN.json,
+# OCR every page of the BNSS, BNS, BSA, CrPC, IPC, IEA and CPC PDFs into extracted/<act>/pages/page-NNN.json,
 # 4 pages at a time. Pages already done are skipped, so the run can be resumed.
 #
 #   sh scripts/ocr_all.sh            (from the repository root)
@@ -22,6 +22,8 @@ BSA=source/bsa/H2023-47.pdf
 CRPC=source/crpc/crpc_1973_in_hindi.pdf
 IPC=source/ipc/ipc-1860-hindi.pdf
 IEA=source/iea/iea-1872-hindi.pdf
+CPC=source/cpc/cpc-1908-hindi.pdf
+CPC18=source/cpc/cpc-1908-hindi-2018.pdf
 
 # One job per 8 pages: "pdf out_dir first last extra-options"
 jobs() {
@@ -44,6 +46,10 @@ jobs() {
   chunk "$CRPC" extracted/crpc/pages 179 207 "--layout form --top 50 --digits-from-layer"
   chunk "$IPC" extracted/ipc/pages 1 100 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers --place-digits"
   chunk "$IEA" extracted/iea/pages 1 46 "--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits"
+  # The CPC: the 2019 copy (the site's text; markers 5.8pt, as the IPC) and the September 2018 copy of the
+  # same edition (the second reading and the contents list; markers 7.2pt, as the IEA).
+  chunk "$CPC" extracted/cpc/pages 1 43 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers --place-digits"
+  chunk "$CPC18" extracted/cpc/pages-2018 1 50 "--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits"
 }
 
 export OMP_THREAD_LIMIT=1 BEST MODEL_B

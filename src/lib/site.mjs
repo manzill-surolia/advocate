@@ -11,4 +11,5 @@ export const OFFICIAL_SOURCES = {
   bsa: 'https://bprd.mha.gov.in/page/new_criminal_laws',
   crpc: 'https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf',
   ipc: 'https://www.indiacode.nic.in/handle/123456789/4219',
+  cpc: 'https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf',
 };

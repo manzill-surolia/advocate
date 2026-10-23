@@ -1,7 +1,21 @@
 ---
 // Compliance's ControlNav (CCAF's index rail): one group per chapter. Only the current chapter's
 // sections are rendered into the page; the others load from /data/<act>.json when opened or searched.
-import { actOf, formPath, formSerial, formsHeading, labelOf, listedCount, schedulePath, sectionPath, type ActId } from '../lib/data';
+import {
+  actOf,
+  chapterHeading,
+  chapterName,
+  formPath,
+  formSerial,
+  formsHeading,
+  labelOf,
+  listedCount,
+  schedulePath,
+  sectionPath,
+  unitCount,
+  unitOf,
+  type ActId,
+} from '../lib/data';
 import { href } from '../lib/url';
 
 interface Props {
@@ -25,7 +39,7 @@ const total = listedCount(act);
   <input type="search" data-nav-filter placeholder={`${total} धाराओं में खोजें…`} autocomplete="off" />
 </label>
 <div class="rail-head" data-nav-root data-act={actId} data-base={href('')} data-src={href(`/data/${actId}.json`)}>
-  <span>{total} धाराएं · {act.chapters.length} अध्याय</span>
+  <span>{total} धाराएं · {unitCount(act)} {unitOf(actId)}</span>
 </div>
 {
   act.chapters.map((chapter) => {
@@ -33,9 +47,7 @@ const total = listedCount(act);
     return (
       <details class="nav-group" open={open} data-chapter={chapter.number}>
         <summary class="nav-group-title">
-          <span>
-            अध्याय {chapter.number} — {chapter.title_hi}
-          </span>
+          <span>{chapterHeading(actId, chapter)}</span>
           <span class="nav-group-count">{chapter.sections.length}</span>
         </summary>
         <ul class="nav-list" data-chapter-list data-loaded={open ? '' : undefined}>
@@ -60,7 +72,7 @@ const total = listedCount(act);
               );
             })
           ) : (
-            <li class="nav-empty">अध्याय {chapter.number} खोलें</li>
+            <li class="nav-empty">{chapterName(actId, chapter)} खोलें</li>
           )}
         </ul>
       </details>

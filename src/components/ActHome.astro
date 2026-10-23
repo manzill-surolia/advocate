@@ -4,6 +4,7 @@
 import Shell from '../layouts/Shell.astro';
 import {
   actOf,
+  chapterHeading,
   counterparts,
   formCounterparts,
   formLabel,
@@ -19,6 +20,8 @@ import {
   readingOrder,
   schedulePath,
   sectionPath,
+  unitCount,
+  unitOf,
   type ActId,
 } from '../lib/data';
 import { LANDING_ACT, OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
@@ -47,7 +50,9 @@ const scheduleRows = partRows.reduce((a, b) => a + b, 0);
 const siteLede = 'भारतीय नागरिक सुरक्षा संहिता, 2023 की हर धारा का आधिकारिक हिंदी पाठ, दंड प्रक्रिया संहिता, 1973 की समकक्ष धारा के लिंक और बदलाव के सार के साथ।';
 const lede = landing
   ? siteLede
-  : paired
+  : !other
+    ? `${act.name_hi} की हर धारा का आधिकारिक हिंदी पाठ। यह कानून बदला नहीं है।`
+    : paired
     ? `${act.name_hi} की हर धारा का हिंदी पाठ, ${other.name_hi} की समकक्ष धारा के साथ।`
     : `${act.name_hi} की हर धारा का आधिकारिक हिंदी पाठ। ${other.name_hi} से इसकी धाराओं का मिलान जल्द।`;
 // The landing page names the site in search results.
@@ -63,7 +68,7 @@ const website = {
 
 <Shell
   title={`${act.name_hi} — हिंदी में सभी धाराएं | ${SITE_NAME}`}
-  description={`${lede} ${total} धाराएं, ${act.chapters.length} अध्याय।`}
+  description={`${lede} ${total} धाराएं, ${unitCount(act)} ${unitOf(actId)}।`}
   canonical={overviewPath(actId)}
   jsonLd={landing ? [website] : []}
   act={actId}
@@ -88,14 +93,14 @@ const website = {
       act.chapters.map((chapter) => (
         <section class="group" id={`chapter-${chapter.number}`}>
           <h2 class="group-title">
-            अध्याय {chapter.number} — {chapter.title_hi}
+            {chapterHeading(actId, chapter)}
             <span class="group-count">{chapter.sections.length}</span>
           </h2>
           <div class="card-grid">
             {chapter.sections.map((number) => {
               const section = act.sections.get(number);
               const matches = counterparts(actId, number);
-              const meta = matches.length ? `${other.short_hi} ${matches.map((m) => labelOf(other.id, m)).join(', ')}` : '';
+              const meta = matches.length ? `${other!.short_hi} ${matches.map((m) => labelOf(other!.id, m)).join(', ')}` : '';
               return section ? (
                 <a class="card" href={href(sectionPath(actId, number))}>
                   <span class="card-serial">धारा {labelOf(actId, number)}</span>
@@ -142,8 +147,8 @@ const website = {
           </h2>
           <div class="card-grid">
             {act.forms.map((form) => {
-              const matches = formCounterparts(actId, form.number).map((m) => formOf(other.id, m)).filter((f) => f !== undefined);
-              const meta = matches.length ? `${other.short_hi} प्ररूप ${matches.map(formLabel).join(', ')}` : act.era === 'new' ? 'नया प्ररूप' : '—';
+              const matches = formCounterparts(actId, form.number).map((m) => formOf(other!.id, m)).filter((f) => f !== undefined);
+              const meta = matches.length ? `${other!.short_hi} प्ररूप ${matches.map(formLabel).join(', ')}` : act.era === 'new' ? 'नया प्ररूप' : '—';
               return (
                 <a class="card" href={href(formPath(actId, form.number))}>
                   <span class="card-serial">{formSerial(actId, form)}</span>
