@@ -29,18 +29,24 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Next
 
-1. **Stage B, the Orders and Rules,** on this branch (the plan's steps B1–B6):
-   - OCR the WIPO copy's pp. 44–198 and the 2018 copy's pp. 51–205 with the same options as stage A (add chunk lines to `scripts/ocr_all.sh`);
-   - an `orders` setting in the `cpc` entry of `split_sections.py`, running the plain path over WIPO pp. 70–198: "आदेश N" starts an Order, numbering restarts in each, the split ends at "परिशिष्ट क"; Order 5's heading is printed "अध्याय 5" (p. 75), and the asterisk row and footnote on p. 104 belong to Order 15;
-   - `content/cpc/orders.json` and `content/cpc/rules/<order>-<rule>.json`; `--part rules` in the review scripts, decisions in `extracted/cpc/rules-decisions.csv`; `compare_copies.py` over the rules;
-   - check every rule against the rule list (WIPO pp. 43–69; it prints Order 34 as "आदेश 35", lists the ordinary Order 11 and Order 15, and not Orders 13क and 15क);
-   - the site: Order and rule pages, the rail, `/data/cpc.json`, the home page's Order cards, the sitemap, the business-court notes.
-   - The CPC's sections are now an existing record: the gate covers them too.
-2. Then stage C, after the user merges B.
-3. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
-   - gate: steps 3–5 for all six Acts, then `git status --porcelain content extracted` must be empty. For the BNSS and CrPC, also run the forms steps in order (`split_forms.py`, `pair_forms.py`, then the forms corrections and decisions) and the First Schedule steps. Run the CPC's steps 3–5 and `compare_copies.py cpc` too: they must leave no diff;
+1. **Stage B, the Orders and Rules,** on this branch. Done so far (WIP commits):
+   - OCR of both copies: WIPO pp. 1–198 in `extracted/cpc/pages/`, the 2018 copy's pp. 1–205 in `extracted/cpc/pages-2018/`;
+   - `split_sections.py cpc` also splits the Orders (`ACTS["cpc"]["orders"]`, `split_orders()`): 700 rules in 57 Orders → `content/cpc/orders.json`, `content/cpc/rules/<order>-<rule>.json`, `extracted/cpc/rules-report.txt`;
+   - `scripts/check_rules.py cpc` reads the edition's rule list (WIPO pp. 43–69) into `extracted/cpc/rule-list.tsv` and compares: every rule is found; the only differences are the edition's own (Order 13 r.2 not printed; the commercial-court rules the list lacks; Orders 11 and 15). Its 140 title differences are mostly the list's own spellings and OCR; the rules' slips among them went through the review;
+   - review: `--part rules` in both review scripts; 236 items decided (`extracted/cpc/rules-decisions.csv`), 11 automatic corrections (`rules-corrections.csv`, still to crop);
+   - site: `data.ts` (`Order`, `Rule`, `orderPath`, `rulePath`, `rulePages`, `filterPlaceholder` …), `src/pages/[act]/order-[order]/index.astro` and `rule-[rule].astro`, the rail's Order groups, `/data/cpc.json`, `nav.ts` (`f`: "आदेश 21 नियम 58 21/58"), the home page's Order cards, stats, sitemap. The build works (about 3370 pages).
+2. **Still to do in stage B, in this order:**
+   - `compare_copies.py cpc --part rules` (a `COPIES` entry for the 2018 Order pages, 77–205), and decide every difference;
+   - the business-court notes on the rules and Orders (`CPC_NOTES` keyed "5-1", "order-11" …), and `listed_hi` for Orders 11 and 15 from `rule-list.tsv`; Order 15's title from the list;
+   - checks: footnotes against the layer (397 at 4.5 pt and 11 at 5.8 pt), lost rows, brackets per line, Order titles and sub-headings by eye, words in no Act, the scans (e.g. "46ड" for 46ङ), 20 rules against the PDF;
+   - docs (STATUS, HANDOVER, TEXT-PIPELINE, ADDING-AN-ACT, CLAUDE.md), the build and dist diff, browser checks, the draft PR.
+   - The CPC's steps 3–5 are now: `split_sections.py cpc && review_words.py cpc --apply && review_sheets.py apply cpc && review_words.py cpc --apply --part rules && review_sheets.py apply cpc --part rules`.
+   - The CPC's sections are an existing record: the gate covers them too.
+3. Then stage C, after the user merges B.
+4. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
+   - gate: steps 3–5 for all seven Acts, then `git status --porcelain` on their content and extracted files must be empty. For the BNSS and CrPC, also run the forms steps in order (`split_forms.py`, `pair_forms.py`, then the forms corrections and decisions) and the First Schedule steps. `compare_copies.py cpc` must leave no diff too;
    - the sanity check (see ADDING-AN-ACT.md's scans, and TEXT-PIPELINE.md, "Fixes in the live Acts, and a sanity check");
-   - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`.
+   - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`. In stage B, `nav.ts` changes, so every page's script link changes too.
    - Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
 
 ## Gotchas

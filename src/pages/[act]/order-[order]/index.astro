@@ -1,0 +1,126 @@
+---
+import ChapterNav from '../../../components/ChapterNav.astro';
+import Counterpart from '../../../components/Counterpart.astro';
+import LawText from '../../../components/LawText.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { orderName, orderPages, orderPath, overviewPath, ruleLabel, rulePath, rulesOf, type OrderPage } from '../../../lib/data';
+import { SITE_NAME } from '../../../lib/site.mjs';
+import { href } from '../../../lib/url';
+
+// An Order of the CPC's First Schedule: its title, anything printed for the Order itself, and its
+// rules under its sub-headings.
+export function getStaticPaths() {
+  return orderPages().map((page) => ({
+    params: { act: page.act.id, order: page.order.number },
+    props: page,
+  }));
+}
+
+const { act, order, index } = Astro.props as OrderPage;
+const name = orderName(order);
+const rules = rulesOf(act, order);
+const overview = overviewPath(act.id);
+const scheduleHref = `${href(overview)}#schedule-orders`;
+const prev = act.orders[index - 2];
+const next = act.orders[index];
+// The rules in runs, each under the sub-heading printed above its first rule.
+const runs: { title?: string; rules: typeof rules }[] = [{ rules: [] }];
+for (const rule of rules) {
+  const part = order.parts?.find((p) => p.from === rule.rule);
+  if (part) runs.push({ title: part.title_hi, rules: [] });
+  runs[runs.length - 1]!.rules.push(rule);
+}
+const pdfPage = order.source?.pdf_pages?.[0];
+const url = (path: string) => new URL(path, Astro.site).href;
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: act.name_hi, item: url(href(overview)) },
+    { name: 'पहली अनुसूची', item: url(scheduleHref) },
+    { name: `${name} — ${order.title_hi}`, item: url(href(orderPath(act.id, order.number))) },
+  ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+};
+---
+
+<Shell
+  title={`${name} ${act.short_hi} — ${order.title_hi} | ${SITE_NAME}`}
+  description={`${act.name_hi}, पहली अनुसूची, ${name}: ${order.title_hi}। ${rules.length ? `${rules.length} नियम।` : 'इस प्रति में नहीं छपा।'}`}
+  jsonLd={[breadcrumbs]}
+  act={act.id}
+>
+  <ChapterNav slot="left" act={act.id} currentOrder={order.number} />
+
+  <article class="doc">
+    <p class="eyebrow">
+      <a href={href(overview)}>{act.name_hi}</a>
+      <span class="sep">/</span>
+      <a href={scheduleHref}>पहली अनुसूची</a>
+      <span class="sep">/</span>
+      {index} / {act.orders.length}
+    </p>
+    <h1 class="doc-title"><span class="serial-chip">{name}</span>{order.title_hi}</h1>
+    <p class="source">
+      {pdfPage && <a href={`${href(`/pdf/${act.id}.pdf`)}#page=${pdfPage}`} target="_blank" rel="noopener">आधिकारिक PDF, PDF पृष्ठ {pdfPage}</a>}
+      {order.source?.url && <a href={order.source.url} target="_blank" rel="noopener noreferrer">स्रोत <span aria-hidden="true">↗</span></a>}
+    </p>
+    {order.note_hi && <p class="banner warn">{order.note_hi}</p>}
+    <Counterpart act={act.id} number={order.number} kind="rule" inline />
+    {(order.text_hi?.length || order.footnotes?.length) && <LawText section={{ text_hi: order.text_hi ?? [], footnotes: order.footnotes }} />}
+    {
+      runs.map((run) =>
+        run.rules.length > 0 && (
+          <section class="group">
+            {run.title && <h2 class="group-title">{run.title}</h2>}
+            <div class="card-grid">
+              {run.rules.map((rule) => (
+                <a class="card" href={href(rulePath(act.id, order.number, rule.rule))}>
+                  <span class="card-serial">नियम {ruleLabel(rule)}</span>
+                  <span class="card-title">{rule.title_hi}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        ),
+      )
+    }
+    {
+      order.listed_hi && (
+        <section class="group">
+          <h2 class="group-title">इस आदेश के नियम, जो इस प्रति में नहीं छपे</h2>
+          <p class="hint">केवल शीर्षक, इस प्रति में दी गई नियमों की सूची से; इनका पाठ इस प्रति में नहीं छपा।</p>
+          <ol class="listed-titles">
+            {order.listed_hi.map((title) => <li>{title}</li>)}
+          </ol>
+        </section>
+      )
+    }
+
+    <nav class="pager" aria-label="पिछला और अगला आदेश">
+      {
+        prev && (
+          <a class="pager-link prev" href={href(orderPath(act.id, prev.number))} rel="prev">
+            <span class="pager-dir">← पिछला आदेश</span>
+            <span class="pager-name">
+              {orderName(prev)} · {prev.title_hi}
+            </span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="pager-link next" href={href(orderPath(act.id, next.number))} rel="next">
+            <span class="pager-dir">अगला आदेश →</span>
+            <span class="pager-name">
+              {orderName(next)} · {next.title_hi}
+            </span>
+          </a>
+        )
+      }
+    </nav>
+    <p class="hint disclaimer">
+      यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
+    </p>
+  </article>
+
+  <Counterpart slot="right" act={act.id} number={order.number} kind="rule" />
+</Shell>

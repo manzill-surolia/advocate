@@ -21,11 +21,12 @@ extracted/<act>/corrections.csv. What is left goes to extracted/<act>/review.csv
 
 With --part forms or --part schedule, the same is done for the Second Schedule's forms
 (content/<act>/forms/) or the First Schedule's pages (content/<act>/schedule/, their tables
-included), into extracted/<act>/<part>-corrections.csv and <part>-review.csv. Words are still
+included), and with --part rules for the CPC's rules (content/cpc/rules/), into
+extracted/<act>/<part>-corrections.csv and <part>-review.csv. Words are still
 counted in the whole Act, sections included: a Schedule alone is too small to tell a rare word
 from a slip.
 
-Usage: python3 scripts/review_words.py bnss|bns|bsa|crpc|ipc|iea [--apply] [--part sections|forms|schedule]
+Usage: python3 scripts/review_words.py bnss|bns|bsa|crpc|ipc|iea|cpc [--apply] [--part sections|forms|schedule|rules]
 """
 
 import csv
@@ -193,7 +194,8 @@ def main() -> None:
                 if near:
                     best = max(near, key=counts.__getitem__)
                     rows.append([s["number"], "मिलता-जुलता", w, best, str(counts[w]), str(counts[best]), ""])
-    rows.sort(key=lambda r: (int(re.match(r"\d+", r[0])[0]), r[0], r[1]))
+    # By number: a rule's id ("21-11A") by its Order, then its rule.
+    rows.sort(key=lambda r: (tuple(int(n) for n in re.findall(r"\d+", r[0])), r[0], r[1]))
     out = Path(f"extracted/{act}/{tag}review.csv")
     with out.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")

@@ -1,15 +1,23 @@
 ---
-// Compliance's ControlNav (CCAF's index rail): one group per chapter. Only the current chapter's
-// sections are rendered into the page; the others load from /data/<act>.json when opened or searched.
+// Compliance's ControlNav (CCAF's index rail): one group per chapter, and in the CPC one per Order of
+// its First Schedule. Only the current group's entries are rendered into the page; the others load
+// from /data/<act>.json when opened or searched.
 import {
   actOf,
   chapterHeading,
   chapterName,
+  filterPlaceholder,
   formPath,
   formSerial,
   formsHeading,
   labelOf,
   listedCount,
+  orderName,
+  orderPath,
+  rulePath,
+  rulesOf,
+  ruleName,
+  ruleSerial,
   schedulePath,
   sectionPath,
   unitCount,
@@ -26,9 +34,12 @@ interface Props {
   currentForm?: string;
   /** The First Schedule's page. */
   currentSchedule?: boolean;
+  /** An Order's page, or one of its rules' (the CPC): its group is open, the rule marked. */
+  currentOrder?: string;
+  currentRule?: string;
 }
 
-const { act: actId, currentChapter, currentSection, currentForm, currentSchedule } = Astro.props;
+const { act: actId, currentChapter, currentSection, currentForm, currentSchedule, currentOrder, currentRule } = Astro.props;
 const act = actOf(actId);
 const schedule = act.schedule;
 const total = listedCount(act);
@@ -36,14 +47,14 @@ const total = listedCount(act);
 
 <label class="rail-search">
   <span class="visually-hidden">धारा खोजें</span>
-  <input type="search" data-nav-filter placeholder={`${total} धाराओं में खोजें…`} autocomplete="off" />
+  <input type="search" data-nav-filter placeholder={filterPlaceholder(act)} autocomplete="off" />
 </label>
 <div class="rail-head" data-nav-root data-act={actId} data-base={href('')} data-src={href(`/data/${actId}.json`)}>
-  <span>{total} धाराएं · {unitCount(act)} {unitOf(actId)}</span>
+  <span>{total} धाराएं · {unitCount(act)} {unitOf(actId)}{act.orders.length > 0 && ` · ${act.orders.length} आदेश`}</span>
 </div>
 {
   act.chapters.map((chapter) => {
-    const open = chapter.number === currentChapter || (!currentChapter && act.chapters.length === 1);
+    const open = chapter.number === currentChapter || (!currentChapter && !currentOrder && act.chapters.length === 1);
     return (
       <details class="nav-group" open={open} data-chapter={chapter.number}>
         <summary class="nav-group-title">
@@ -73,6 +84,47 @@ const total = listedCount(act);
             })
           ) : (
             <li class="nav-empty">{chapterName(actId, chapter)} खोलें</li>
+          )}
+        </ul>
+      </details>
+    );
+  })
+}
+{/* The CPC's First Schedule: one group per Order, its rules loaded like a chapter's sections. */}
+{
+  act.orders.map((order) => {
+    const open = order.number === currentOrder;
+    return (
+      <details class="nav-group" open={open} data-chapter={`order-${order.number}`}>
+        <summary class="nav-group-title">
+          <span>
+            {orderName(order)} — {order.title_hi}
+          </span>
+          <span class="nav-group-count">{order.rules.length}</span>
+        </summary>
+        <ul class="nav-list" data-chapter-list data-loaded={open ? '' : undefined}>
+          {open ? (
+            rulesOf(act, order).map((rule) => {
+              const current = rule.rule === currentRule;
+              return (
+                <li data-section={`r${rule.number}`} data-label="" data-find={`${ruleName(act, rule)} ${order.label ?? order.number}/${rule.label ?? rule.rule}`}>
+                  <a class:list={['nav-link', current && 'is-current']} href={href(rulePath(actId, order.number, rule.rule))} aria-current={current ? 'page' : undefined}>
+                    <span class="nav-serial">{ruleSerial(rule)}</span>
+                    <span class="nav-title">{rule.title_hi}</span>
+                  </a>
+                </li>
+              );
+            })
+          ) : (
+            <li class="nav-empty">{orderName(order)} खोलें</li>
+          )}
+          {open && order.rules.length === 0 && (
+            <li>
+              <a class="nav-link is-current" href={href(orderPath(actId, order.number))}>
+                <span class="nav-serial">{orderName(order)}</span>
+                <span class="nav-title">इस प्रति में नहीं छपा</span>
+              </a>
+            </li>
           )}
         </ul>
       </details>

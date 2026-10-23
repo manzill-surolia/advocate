@@ -1,0 +1,63 @@
+page 75: line read as "अध्याय 5" set to "आदेश 5" (1 found)
+page 119: line read as "डिक्री-ममालिक" set to "डिक्री—मालिक" (1 found)
+page 179: line read as "वहां कुर्की-) 1 जहां" set to "वहां कुर्की—(1) जहां" (1 found)
+page 87: line read as "गया है-+(1)" set to "गया है—(1)" (1 found)
+page 160: line read as "[10क वाद-मित्र" set to "[2क. वाद-मित्र" (1 found)
+page 78: row of asterisks read as "न न न न न" — fixed
+page 81: row of asterisks read as "न न न न न" — fixed
+page 98: row of asterisks read as "न नंद न न न" — fixed
+page 104: row of asterisks OCR lost put back at y 481
+page 112: row of asterisks read as "न न न न न" — fixed
+page 156: row of asterisks read as "न न न न" — fixed
+page 173: row of asterisks OCR lost put back at y 292
+page 180: row of asterisks read as "ने न न न न" — fixed
+page 185: row of asterisks read as "न न न न न" — fixed
+page 186: row of asterisks read as "न नंद न न न" — fixed
+page 186: row of asterisks read as "नि न न न न" — fixed
+page 187: row of asterisks read as "नि न न न न" — fixed
+page 190: row of asterisks read as "न न न न" — fixed
+page 190: row of asterisks read as "न न न न" — fixed
+page 190: row of asterisks read as "न न न न" — fixed
+page 190: row of asterisks read as "न न न न" — fixed
+page 191: row of asterisks read as "हि नंद न न" — fixed
+page 191: row of asterisks read as "न न न न" — fixed
+page 191: row of asterisks read as "न न न न" — fixed
+page 191: row of asterisks read as "नि न न न" — fixed
+page 193: row of asterisks read as "न नंद न न" — fixed
+page 194: row of asterisks read as "ने न न न न" — fixed
+page 78: rule 19क printed only as a row of asterisks, listed as "[निरसित ।]"
+page 81: rule 5 printed only as a row of asterisks, listed as "[निरसित ।]"
+page 185: rule 13 printed only as a row of asterisks, listed as "[निरसित ।]"
+page 186: rule 15 printed only as a row of asterisks, listed as "[निरसित ।]"
+page 186: rule 18 printed only as a row of asterisks, listed as "[निरसित ।]"
+page 80: rule number read as "[उक 3 वाणिज्", read as 3क
+page 87: rule number read as "[क 1 प्रतिवा", read as 1क
+page 87: rule number read as "[उक 3 उच्च न", read as 3क
+page 92: rule number read as "1 ख सुलह मंच", read as 1ख
+page 92: rule number read as "1 ।ग सुलह के", read as 1ग
+page 106: rule number read as "[क 1 समन के ", read as 1क
+page 123: rule number read as "[क 11 गिरफ्त", read as 11क
+page 148: rule number read as "[क 1 प्रतिवा", read as 1क
+page 148: rule number read as "3 उख प्रतिनि", read as 3ख
+page 156: rule number read as "[क 1 उन वादो", read as 1क
+page 165: rule number read as "[क 1 निर्धन ", read as 1क
+page 167: rule number read as "[क 11 निर्धन", read as 11क
+page 180: rule number read as "[क 11 कुर्की", read as 11क
+page 181: rule number read as "[उक 3 व्यादे", read as 3क
+page 185: rule number read as "[क 11 समय जि", read as 11क
+page 191: rule number read as "[क 1 डिक्रिय", read as 1क
+आदेश 15: printed only as a row of asterisks (page 104); its heading put in
+आदेश 11 नियम 1: numbers put back from the PDF: उपरोक्त उपनियम (7)(iii)(ग) में उपवर्णित हैं, ऐसे सभी दस्तावे — fixed
+आदेश 13 नियम 2 not found (before page 99)
+आदेश 16A नियम 1: numbers put back from the PDF: है, और (i) ऐसा कोई स्थान जिसे राज्य सरकार ने साधारण या विशेष — fixed
+आदेश 19 नियम 6: numbers put back from the PDF: (ङ) (i) शपथ-पत्र के पृष्ठों को पृथक् दस्तावेज के रूप में (या — fixed
+आदेश 21 नियम 60 not found (before page 138)
+आदेश 21 नियम 61 not found (before page 138)
+आदेश 21 नियम 62 not found (before page 138)
+आदेश 21 नियम 63 not found (before page 138)
+आदेश 32A नियम 6: numbers put back from the PDF: (क) (i) एक साथ रहने वाले पुरुष और उसकी पत्नी ; — fixed
+आदेश 34 नियम 4: numbers put back from the PDF: डिक्री पारित करेगा जो नियम 2 के उपनियम (1) के खण्ड (क), खण्ड — fixed
+page 198: text after the last section left out: परिशिष्ट क
+आदेश 18 नियम 2: clause marker "(उख)" read as (4) — fixed
+आदेश 18 नियम 2: clause marker "(उच)" read as (5) — fixed
+आदेश 32A नियम 6: clause marker "(ड)" read as (ङ) — fixed

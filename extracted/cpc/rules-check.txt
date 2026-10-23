@@ -1,0 +1,150 @@
+आदेश 13A: in the text, not in the list (known: commercial suits only: not in the list)
+आदेश 15A: in the text, not in the list (known: commercial suits only: not in the list)
+आदेश 13 नियम 2: in the list (p. 50), not found in the text: [निरसित ।]
+आदेश 19 नियम 4: in the text, not in the list: न्यायालय साक्ष्य नियंत्रित कर सकेगा
+आदेश 19 नियम 5: in the text, not in the list: साक्ष्य का संशोधन या खारिज किया जाना
+आदेश 19 नियम 6: in the text, not in the list: साक्ष्य के शपथ-पत्र का रूपविधान और मार्गदर्शक सिद्धान्त
+आदेश 6 नियम 15A: in the text, not in the list: वाणिज्यिक विवाद में अभिवचनों का सत्यापन
+आदेश 6 नियम 3A: in the text, not in the list: वाणिज्यिक न्यायालयों में अभिवचन के प्ररूप
+आदेश 7 नियम 2A: in the text, not in the list: जहां वाद में ब्याज ईप्सित है
+आदेश 8 नियम 3A: in the text, not in the list: उच्च न्यायालय के वाणिज्यिक प्रभाग का वाणिज्यिक न्यायालय के समक्ष वादों में प्रतिवादी द्वारा प्रत्याख्यान
+आदेश 1 नियम 3A: title differs (text | list, p. 43): विलम्ब | विलंब
+आदेश 1 नियम 10A: title differs (text | list, p. 44): संबोधित | सम्बोधित
+आदेश 2 नियम 2: title differs (text | list, p. 44): संपूर्ण | सम्पूर्ण
+आदेश 4 नियम 1: title differs (text | list, p. 44): प्रारम्भ | प्रारंभ
+आदेश 5 नियम 4: title differs (text | list, p. 45): किन्हीं | किन््हीं
+आदेश 5 नियम 5: title differs (text | list, p. 45): अंतिम | अन्तिम
+आदेश 5 नियम 9: title differs (text | list, p. 45): समय | समन
+आदेश 5 नियम 16: title differs (text | list, p. 45): अभिस्वीकृति | अभिस्वी कृति
+आदेश 5 नियम 19: title differs (text | list, p. 45): परीक्षा | परी क्षा
+आदेश 5 नियम 20A: title differs (text | list, p. 45): डाक द्वारा समन की तामील | निरसित
+आदेश 5 नियम 27: title differs (text | list, p. 46): कंपनी | कम्पनी
+आदेश 5 नियम 28: title differs (text | list, p. 46): नौसैनिकों | नौसेनिकों
+आदेश 6 नियम 2: title differs (text | list, p. 46): तात्त्विक | तात््विक
+आदेश 7 नियम 1: title differs (text | list, p. 46): विशिष्टियां | विशिष्थियां
+आदेश 7 नियम 3: title differs (text | list, p. 46): विषय-वस्तु | विषयवस्तु
+आदेश 7 नियम 15: title differs (text | list, p. 47): दस्तावेजें वादी के कब्जे या शक्ति में न होने की दशा में कथन | निरसित
+आदेश 7 नियम 18: title differs (text | list, p. 47): वादपत्र फाइल करते समय न पेश की गई दस्तावेज की अग्राह्मता 18 | निरसित
+आदेश 8 नियम 3: title differs (text | list, p. 47): विनिर्दिष्टतः | विनिर्दिष्टत:
+आदेश 8 नियम 8A: title differs (text | list, p. 48): प्रतिवादी का उन दस्तावेजों को पेश करने का कर्तव्य जिनके आधार पर उनसे अनुतोष का दावा किया है | निरसित
+आदेश 9 नियम 5: title differs (text | list, p. 48): लौटाने | लौटने
+आदेश 10 नियम 2: title differs (text | list, p. 48): परीक्षा | परी क्षा
+आदेश 10 नियम 4: title differs (text | list, p. 48): इन्कार | इंकार
+आदेश 12 नियम 5: title differs (text | list, p. 49): स्वीकृतियों | स्वीकृतियां
+आदेश 13 नियम 3: title differs (text | list, p. 50): अग्राही | आग्राह्य
+आदेश 13 नियम 6: title differs (text | list, p. 50): अग्राह्य | आग्राह्म
+आदेश 13 नियम 11: title differs (text | list, p. 50): सम्बन्धित | संबंधित
+आदेश 14 नियम 2: title differs (text | list, p. 50): का | पर
+आदेश 16 नियम 11: title differs (text | list, p. 51): प्रत्याहृत | प्रत्याह्नत
+आदेश 16 नियम 14: title differs (text | list, p. 51): पर व्यक्ति | परव्यक्ति
+आदेश 16 नियम 17: title differs (text | list, p. 51): लायू | लागू
+आदेश 16A नियम 4: title differs (text | list, p. 51): के | में; को | की
+आदेश 18 नियम 1: title differs (text | list, p. 52): आरंभ | आरम्भ
+आदेश 18 नियम 4: title differs (text | list, p. 52): अभिलेख | अभिलेखन
+आदेश 18 नियम 5: title differs (text | list, p. 52): कैसे | कैसा
+आदेश 18 नियम 8: title differs (text | list, p. 52): स्वयं | ∅
+आदेश 18 नियम 14: title differs (text | list, p. 52): ऐसा ज्ञापन बनाने में असमर्थ न्यायाधीश अपनी असमर्थता के कारण अभिलिखित करेगा | निरसित
+आदेश 18 नियम 17A: title differs (text | list, p. 52): ऐसे साक्ष्य का पेश किया जाना जिसकी सम्यक् तत्परता के होते हुए भी पहले जानकारी नहीं थी या जो पेश नहीं किया जा सका था | निरसित
+आदेश 19 नियम 2: title differs (text | list, p. 52): प्रतिपरीक्षा | प्रतिपरी क्षा
+आदेश 20 नियम 5A: title differs (text | list, p. 53): दिया जाना | देना
+आदेश 20 नियम 6B: title differs (text | list, p. 53): कराई | करवाई
+आदेश 20 नियम 9: title differs (text | list, p. 53): प्रत्युद्धण | प्रत्युद्धरण
+आदेश 20 नियम 14: title differs (text | list, p. 53): दावे | वाद
+आदेश 20 नियम 17: title differs (text | list, p. 53): सम्बन्ध | संबंध
+आदेश 20 नियम 18: title differs (text | list, p. 53): पृथक् | पृथकू
+आदेश 20 नियम 19: title differs (text | list, p. 53): प्रतीदावा | प्रतिदावा
+आदेश 20 नियम 20: title differs (text | list, p. 53): प्रणाणित | प्रमाणित
+आदेश 21 नियम 8: title differs (text | list, p. 54): निष्दापन | निष्पादन
+आदेश 21 नियम 11A: title differs (text | list, p. 54): ∅ | .
+आदेश 21 नियम 12: title differs (text | list, p. 54): निर्णीतऋणी | निर्णीति-ऋणी
+आदेश 21 नियम 14: title differs (text | list, p. 54): ∅ | ....; की | को; अपेक्षा | अपेक्षित
+आदेश 21 नियम 15: title differs (text | list, p. 54): ∅ | ....
+आदेश 21 नियम 18: title differs (text | list, p. 54): ∅ | ....
+आदेश 21 नियम 22A: title differs (text | list, p. 54): निर्णीतऋणी | निर्णीत-ऋणी
+आदेश 21 नियम 23: title differs (text | list, p. 54): ∅ | ....
+आदेश 21 नियम 24: title differs (text | list, p. 54): ∅ | ....
+आदेश 21 नियम 27: title differs (text | list, p. 55): निर्णीतऋणी | निर्णीत ऋणी
+आदेश 21 नियम 29: title differs (text | list, p. 55): निर्णीतऋणी | निर्णीत-ऋणी
+आदेश 21 नियम 31: title differs (text | list, p. 55): ∅ | ....; सम्पत्ति | संपत्ति
+आदेश 21 नियम 32: title differs (text | list, p. 55): ∅ | ....
+आदेश 21 नियम 37: title differs (text | list, p. 55): निर्णीतऋणी | निर्णीत-ऋणी
+आदेश 21 नियम 38: title differs (text | list, p. 55): निर्णीतऋणी | निर्णीत-ऋणी
+आदेश 21 नियम 40: title differs (text | list, p. 55): निर्णीतऋणी | निर्णीत-ऋणी
+आदेश 21 नियम 41: title differs (text | list, p. 55): निर्णीतऋणी | निर्णीत-ऋणी; परीक्षा | परी क्षा
+आदेश 21 नियम 42: title differs (text | list, p. 55): अन्तःकालीन | अन्त:कालीन; बाद | वाद
+आदेश 21 नियम 43: title differs (text | list, p. 55): निर्णीतऋणी | .... निर्णीत-ऋणी
+आदेश 21 नियम 45: title differs (text | list, p. 55): ∅ | ....
+आदेश 21 नियम 46: title differs (text | list, p. 55): निर्णीतऋणी | निर्णीत-ऋणी; हैं | है
+आदेश 21 नियम 46A: title differs (text | list, p. 55): गारिनिशी | गारनिशी
+आदेश 21 नियम 46C: title differs (text | list, p. 55): विवादग्रस्त | विवादयग्रस्त
+आदेश 21 नियम 46F: title differs (text | list, p. 55): गारनिशी | गारशिनी
+आदेश 21 नियम 46I: title differs (text | list, p. 56): लायू | लागू
+आदेश 21 नियम 56: title differs (text | list, p. 56): करेन्सी | करेंसी
+आदेश 21 नियम 57: title differs (text | list, p. 56): पर्यावसान | पर्यवसान
+आदेश 21 नियम 58: title differs (text | list, p. 56): संपत्ति | सम्पत्ति; संपत्ति | सम्पत्ति
+आदेश 21 नियम 64: title differs (text | list, p. 56): संपत्ति | सम्पत्ति
+आदेश 21 नियम 65: title differs (text | list, p. 56): ∅ | ....; किए | दिए
+आदेश 21 नियम 70: title differs (text | list, p. 56): कुछ विक्रयों की व्यावृत्ति) | निरसित
+आदेश 21 नियम 73: title differs (text | list, p. 56): ∅ | ....
+आदेश 21 नियम 78: title differs (text | list, p. 57): ∅ | ....
+आदेश 21 नियम 79: title differs (text | list, p. 57): संपत्ति, | सम्पत्ति,
+आदेश 21 नियम 83: title differs (text | list, p. 57): निर्णीतऋणी | निर्णीत-ऋणी
+आदेश 21 नियम 84: title differs (text | list, p. 57): ∅ | ....
+आदेश 21 नियम 85: title differs (text | list, p. 57): क्रयधन | क्रय धन
+आदेश 21 नियम 91: title differs (text | list, p. 57): निर्णीतऋणी | निर्णीति-ऋणी
+आदेश 21 नियम 93: title differs (text | list, p. 57): ∅ | ....; क्रयधन | क्रय धन
+आदेश 21 नियम 94: title differs (text | list, p. 57): ∅ | ....; प्रमाणपत्र | प्रमाण-पत्र
+आदेश 21 नियम 95: title differs (text | list, p. 57): निर्णीतऋणी | .... निर्णीत-ऋणी
+आदेश 21 नियम 102: title differs (text | list, p. 57): ∅ | .; अंतरिती | अन्तरिती
+आदेश 21 नियम 103: title differs (text | list, p. 57): ∅ | .
+आदेश 21 नियम 104: title differs (text | list, p. 57): ∅ | .
+आदेश 21 नियम 105: title differs (text | list, p. 57): ∅ | .
+आदेश 21 नियम 106: title differs (text | list, p. 57): ∅ | .
+आदेश 22 नियम 4A: title differs (text | list, p. 58): ∅ | ...; प्रतिनिधिक | प्रतिनिधि
+आदेश 22 नियम 5: title differs (text | list, p. 58): प्रश्न | प्रश्त
+आदेश 24 नियम 4: title differs (text | list, p. 58): भागतः | भागत:
+आदेश 25 नियम 1: title differs (text | list, p. 59): से | के
+आदेश 25 नियम 2: title differs (text | list, p. 59): देने | ∅
+आदेश 26 नियम 5: title differs (text | list, p. 59): अनुरोधपत्र | अनुरोध-पत्र
+आदेश 27 नियम 8A: title differs (text | list, p. 60): में) 9 | में
+आदेश 27A नियम 2A: title differs (text | list, p. 60): सम्बन्धी | संबंधी
+आदेश 27A नियम 4: title differs (text | list, p. 60): लायू | लागू
+आदेश 28 नियम 3: title differs (text | list, p. 61): उसके | इसके
+आदेश 33 नियम 1: title differs (text | list, p. 62): व्यक्ति | व्यक्तियों; सकेंगे-निम्नलिखित उपबन्धों के अधीन रहते हुए कोई भी वाद निर्धन व्यक्तियों द्वारा संस्थित किया जा सकेगा । स्पष्टीकरण 1 | सकेंगे
+आदेश 33 नियम 1A: title differs (text | list, p. 62): के | से
+आदेश 33 नियम 2: title differs (text | list, p. 62): विषयवस्तु | विषय-वस्तु
+आदेश 33 नियम 12: title differs (text | list, p. 62): सकेगी | सकेगा
+आदेश 33 नियम 15: title differs (text | list, p. 63): आवेदक | आवेदन
+आदेश 34 नियम 10A: title differs (text | list, p. 63): अन्तःकालीन | अन्त:कालीन
+आदेश 34 नियम 15: title differs (text | list, p. 63): बंधक | बन्धक
+आदेश 37 नियम 1: title differs (text | list, p. 64): लायू | लागू
+आदेश 37 नियम 6: title differs (text | list, p. 64): वचन-पत्र | वचनपत्र
+आदेश 38 नियम 4: title differs (text | list, p. 64): ∅ | नई
+आदेश 38 नियम 9: title differs (text | list, p. 64): ∅ | कर
+आदेश 38 नियम 10: title differs (text | list, p. 64): पर व्यक्तियों | पर-व्यक्तियों
+आदेश 38 नियम 11: title differs (text | list, p. 64): पुनः | पुन:
+आदेश 38 नियम 11A: title differs (text | list, p. 64): उपबन्ध | उपबंध
+आदेश 39 नियम 7: title differs (text | list, p. 65): निरीक्षण | निरीक्षण,
+आदेश 41 नियम 3A: title differs (text | list, p. 65): विलम्ब | विलंब
+आदेश 41 नियम 7: title differs (text | list, p. 66): कुछ मामलों में सरकार से या लोक अधिकारी से कोई प्रतिभूति अपेक्षित न की जाए | निरसित
+आदेश 41 नियम 10: title differs (text | list, p. 66): ∅ | जहां अपीलार्थी भारत के बाहर निवास करता है
+आदेश 41 नियम 13: title differs (text | list, p. 66): निरसित | अपील न्यायालय उस न्यायालय को सूचना देगा जिसको डिक्री की अपील की गई है
+आदेश 41 नियम 15: title differs (text | list, p. 66): निरसित | सूचना की अन्तर्वस्तु
+आदेश 41 नियम 18: title differs (text | list, p. 66): निरसित | जहां खर्चों का निक्षेप करने में अपीलार्थी के असफल रहने के परिणामस्वरूप सूचना की तामील नहीं हुई है वहां अपील का खारिज किया जाना
+आदेश 41 नियम 19: title differs (text | list, p. 66): पुनः | पुन:
+आदेश 41 नियम 20: title differs (text | list, p. 66): निर्दिष्ट | निदिष्ट
+आदेश 41 नियम 21: title differs (text | list, p. 66): पुनः | पुन:
+आदेश 41 नियम 26: title differs (text | list, p. 66): । निष्कर्ष पर आक्षेप | ∅
+आदेश 42 नियम 3: title differs (text | list, p. 67): लायू | लागू
+आदेश 45 नियम 4: title differs (text | list, p. 67): वादों का समेकन | निरसित
+आदेश 45 नियम 5: title differs (text | list, p. 68): प्रथम बार के न्यायालय को विवाद का पुनः भेजा जाना | निरसित
+आदेश 45 नियम 7: title differs (text | list, p. 68): निक्षेप | निशक्षेप
+आदेश 45 नियम 16: title differs (text | list, p. 68): सम्बन्धी | संबंधी
+आदेश 45 नियम 17: title differs (text | list, p. 68): फेडरल न्यायालय में अपील | निरसित
+आदेश 46 नियम 3: title differs (text | list, p. 68): तद्नुसार | तदनुसार
+आदेश 46 नियम 6: title differs (text | list, p. 68): सम्बन्धी | संबंधी
+आदेश 46 नियम 7: title differs (text | list, p. 68): सम्बन्धी | संबंधी
+आदेश 47 नियम 1: title differs (text | list, p. 68): के | में
+आदेश 47 नियम 2: title differs (text | list, p. 68): पुनर्विलोकन के लिए आवेदन किसको किए जाएंगे | निरसित
+आदेश 49 नियम 2: title differs (text | list, p. 69): न्यायालयों | न्यायालय
+आदेश 51 नियम 1: title differs (text | list, p. 69): प्रसिडेन्सी | प्रेसिडेन्सी

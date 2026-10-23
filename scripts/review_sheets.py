@@ -13,12 +13,12 @@ the decisions.
          and the matching flags are dropped. Re-run after scripts/split_sections.py and scripts/review_words.py --apply.
 
 With --part forms or --part schedule, the same is done for the Second Schedule's forms or the
-First Schedule's pages: extracted/<act>/<part>-review.csv, <part>-decisions.csv and
+First Schedule's pages, and with --part rules for the CPC's rules ("21-11A"): extracted/<act>/<part>-review.csv, <part>-decisions.csv and
 content/<act>/<part>/ (scripts/review_words.py --part …). A schedule item names its column too
 ("@page:y:column"), and its crop is that one cell's line.
 
-Usage: python3 scripts/review_sheets.py make|apply bnss|bns|bsa|crpc|ipc|iea [--part forms|schedule]
-       python3 scripts/review_sheets.py decide bnss|bns|bsa|crpc|ipc|iea [--part forms|schedule] ID=ok ID=WORD ID:WRONG=RIGHT ...
+Usage: python3 scripts/review_sheets.py make|apply bnss|bns|bsa|crpc|ipc|iea|cpc [--part forms|schedule|rules]
+       python3 scripts/review_sheets.py decide bnss|bns|bsa|crpc|ipc|iea|cpc [--part forms|schedule|rules] ID=ok ID=WORD ID:WRONG=RIGHT ...
 """
 
 import base64
@@ -130,7 +130,7 @@ def make(act: str, part: str = "sections") -> None:
                       "suggestion": row["suggestion"], "page": page, "y": line["y"]})
         image = crop(act, page, line, f"{act}-{tag}crop-{i}", cell=part == "schedule")
         label = row["word"] if row["kind"] == "अंक" else f"OCR: <b>{row['word']}</b> &nbsp;|&nbsp; दूसरा: <b>{row['suggestion'] or '∅'}</b>"
-        unit = {"sections": "धारा", "forms": "प्ररूप", "schedule": "पृष्ठ"}[part]
+        unit = {"sections": "धारा", "forms": "प्ररूप", "schedule": "पृष्ठ", "rules": "नियम"}[part]
         cards.append(f'<div class="c"><div class="h">#{i} · {unit} {row["section"]} · p{page}</div>'
                      f'<img src="data:image/png;base64,{image}"><div class="l">{label}</div></div>')
     sheets = [cards[k:k + PER_SHEET] for k in range(0, len(cards), PER_SHEET)]

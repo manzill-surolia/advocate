@@ -6,7 +6,7 @@ import '../styles/ccaf.css';
 import '../styles/advocate.css';
 import ActSwitcher from '../components/ActSwitcher.astro';
 import AssistantPanel from '../components/AssistantPanel.astro';
-import { actOf, hasSample, listedCount, type ActId } from '../lib/data';
+import { actOf, filterPlaceholder, hasSample, type ActId } from '../lib/data';
 import { SITE_NAME } from '../lib/site.mjs';
 import { THEME_SCRIPT } from '../lib/theme-script.mjs';
 import { href } from '../lib/url';
@@ -86,7 +86,7 @@ const ld = (data: Record<string, unknown>) =>
         act && (
           <label class="search-wrap">
             <span class="visually-hidden">धारा खोजें</span>
-            <input id="navFilter" data-nav-filter type="search" placeholder={`${listedCount(actOf(act))} धाराओं में खोजें…`} autocomplete="off" />
+            <input id="navFilter" data-nav-filter type="search" placeholder={filterPlaceholder(actOf(act))} autocomplete="off" />
           </label>
         )
       }

@@ -258,11 +258,21 @@ ACTS = {
             "order_heading": r"^\W{0,3}\[?\s*आदेश\s+(\d{1,2}\s?[क-ह]?)\s*\]?$",
             # The Orders end where Appendix क starts (page 198).
             "end_at": r"^\W{0,3}परिशिष्ट",
-            # Page 75: Order 5's heading is printed "अध्याय 5" (both copies).
-            "line_fixes": [(75, "अध्याय 5", "आदेश 5")],
+            # Page 75: Order 5's heading is printed "अध्याय 5" (both copies): see line_fixes.
             # Order 15 is left out of this edition, printed only as a row of asterisks with its
             # footnote, above Order 15क: {Order: (page, y of the row)}.
             "omitted_orders": {"15": (104, 481)},
+            # Rules omitted later, printed only as a row of asterisks with a footnote saying so:
+            # {(page, y of the row): rule} (Order 5 r.19क, Order 6 r.5, Order 41 rr.13, 15, 18).
+            "omitted_rules": {(78, 387): "19क", (81, 134): "5", (185, 654): "13", (186, 266): "15", (186, 483): "18"},
+            # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+            # Order 20 r.16's dash read "-म", Order 38 r.6's "—(1)" read "-) 1" and Order 8 r.1क's
+            # "—(1)" read "-+(1)", so none was found as a rule; Order 32 r.2क's number read "10क".
+            "line_fixes": [(75, "अध्याय 5", "आदेश 5"),
+                           (119, "डिक्री-ममालिक", "डिक्री—मालिक"),
+                           (179, "वहां कुर्की-) 1 जहां", "वहां कुर्की—(1) जहां"),
+                           (87, "गया है-+(1)", "गया है—(1)"),
+                           (160, "[10क वाद-मित्र", "[2क. वाद-मित्र")],
         },
         # This copy (2019) prints the sub-heading above §33 "निर्णय और कुर्की"; the 2018 copy of the
         # same edition prints "निर्णय और डिक्री", §33's own title. The 2018 reading is shown.
@@ -1002,6 +1012,12 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
     return [(owners_of, text) for _number, owners_of, text in page_notes if owners_of]
 
 
+# A lettered rule's number as OCR reads it (CPC): the layer's digits, then the letter apart, after a
+# stray "उ" (the 3 read again) or "।" ("3 उख", "1 ।ग"); or the letter first, after an amendment
+# bracket ("[क 11", "[उक 3").
+LETTERED_START = re.compile(r"^(?P<pre>\W{0,3}\[?\s*)(?P<n>\d{1,3})\s+[\[।]?\s*उ?(?P<l>[क-ठ])\s+(?P<rest>\S.*)$")
+LETTER_FIRST = re.compile(r"^(?P<pre>\W{0,2}\[)\s*उ?(?P<l>[क-ठ])\s+(?P<n>\d{1,3})\.?\s+(?P<rest>\S.*)$")
+
 # An Order's title left open at a line's end ("…वादों में दस्तावेजों का प्रकटन,") goes on with the next line.
 TITLE_OPEN = re.compile(r"(,|—|-|\s(और|या|तथा|के|की|का|में|से|द्वारा))$")
 
@@ -1072,6 +1088,28 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
         row = next(line for line in body_of(page) if abs(line["y"] - y) < 4 and set(line["text"]) <= {"*", " "})
         row["text"] = f"{number}. [निरसित ।]—{row['text']}"
         problems.append(f"धारा {number}: printed only as a row of asterisks (page {page_no}), listed as \"[निरसित ।]\"")
+    for (page_no, y), number in cfg.get("omitted_rules", {}).items():
+        # A rule omitted later, printed only as a row of asterisks (CPC Order 5 r.19क): the row
+        # starts its entry, listed "[निरसित ।]" as the edition's rule list lists such rules.
+        page = next(page for page in pages if page["page"] == page_no)
+        row = next(line for line in body_of(page) if abs(line["y"] - y) < 4 and set(line["text"]) <= {"*", " "})
+        row["text"] = f"{number}. [निरसित ।]—{row['text']}"
+        problems.append(f"page {page_no}: rule {number} printed only as a row of asterisks, listed as \"[निरसित ।]\"")
+    if cfg.get("order_heading"):
+        # A lettered rule's number as OCR reads it beside the layer's digits: "3 उख …" (3ख, the 3
+        # read again as उ), "1 ।ग …", or "[क 11 …" (11क, its letter before its number).
+        for page in pages:
+            body = body_of(page)
+            for k, line in enumerate(body):
+                m = LETTERED_START.match(line["text"]) or LETTER_FIRST.match(line["text"])
+                if not m:
+                    continue
+                read = line["text"]
+                line["text"] = f"{m['pre']}{m['n']}{m['l']}. {m['rest']}"
+                if looks_like_start(body, k):
+                    problems.append(f"page {page['page']}: rule number read as \"{read[:12]}\", read as {m['n']}{m['l']}")
+                else:
+                    line["text"] = read
     for number, (page_no, y) in cfg.get("omitted_orders", {}).items():
         # An Order the edition leaves out, printed only as a row of asterisks (CPC Order 15): a
         # heading is put in above the row, so the row and its footnote are the Order's, not the rule's before.
