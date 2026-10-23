@@ -13,7 +13,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 | भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | ✅ Both on the site, paired, with change lines |
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ✅ Both on the site, paired, with change lines |
-| सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | 🔄 Sections on the site (stage A, PR #16); B Orders and Rules, C Appendices to come |
+| सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | 🔄 Sections on the site (PR #16); B Orders and Rules in progress; C Appendices to come |
 | आयकर अधिनियम, मोटर यान अधिनियम, आदि | No change (but see Income Tax below) | ⬜ |
 
 ## CrPC 1973 → BNSS 2023: on the site
@@ -112,7 +112,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - `CPC_wipo_lex.pdf` (WIPO Lex, made from Word in 2023, 297 pp.): the Legislative Department's Hindi text, amended up to the J&K Reorganisation Act, 2019 (Act 34 of 2019). **The site's text.**
     - pp. 1–43 §§1–158 (167 entries in "प्रारम्भिक" and 11 Parts);
     - pp. 43–69 the First Schedule's rule list;
-    - pp. 70–198 its text (57 Orders, about 720 rules);
+    - pp. 70–198 its text (57 Orders, about 690 rules);
     - pp. 198–294 Appendices क–ज (about 210 forms) and the repealed Second–Fifth Schedules;
     - pp. 294–297 the उपाबन्ध (1976 Amendment Act §97).
     - Its text layer is garbled, so it is read with OCR, numbers from the layer, as the IPC was (same type sizes).
@@ -137,8 +137,8 @@ Four stages, one PR each; the user merges each before the next starts.
   - printed slips kept as printed and listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md);
   - pages `/cpc/` and `/cpc/<section>/`; the PDF at `/pdf/cpc.pdf`.
 - ✅ A. The site's support for an Act with no pair (PR #16): the "बदले नहीं" group in the switcher, the card "यह कानून बदला नहीं है", "भाग" for its groups.
-- ⬜ B. The First Schedule:
-  - 57 Orders and about 720 rules, a page for each (`/cpc/order-N/`, `/cpc/order-N/rule-M/`);
+- 🔄 B. The First Schedule:
+  - 57 Orders (56 printed; Order 15 left out by the edition) and about 690 rules, a page for each (`/cpc/order-N/`, `/cpc/order-N/rule-M/`);
   - in the rail, the filter and the sitemap;
   - checked against the edition's rule list and the second copy.
 - ⬜ C. Appendices क–ज (about 210 forms, `/cpc/forms/<id>/`, linked to the rules they cite) and the उपाबंध page.
