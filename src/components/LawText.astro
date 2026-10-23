@@ -2,7 +2,8 @@
 import type { Section } from '../lib/data';
 
 interface Props {
-  section: Section;
+  /** A section, or a rule of the CPC's First Schedule (the same text, footnotes and tables). */
+  section: Pick<Section, 'text_hi' | 'tables' | 'footnotes'>;
 }
 
 const { section } = Astro.props;

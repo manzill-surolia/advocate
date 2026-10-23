@@ -13,7 +13,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 | भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | ✅ Both on the site, paired, with change lines |
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ✅ Both on the site, paired, with change lines |
-| सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | 🔄 Sections on the site (stage A, PR #16); B Orders and Rules, C Appendices to come |
+| सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | 🔄 Sections (PR #16) and Orders and Rules (PR #17) on the site; C Appendices to come |
 | आयकर अधिनियम, मोटर यान अधिनियम, आदि | No change (but see Income Tax below) | ⬜ |
 
 ## CrPC 1973 → BNSS 2023: on the site
@@ -112,7 +112,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - `CPC_wipo_lex.pdf` (WIPO Lex, made from Word in 2023, 297 pp.): the Legislative Department's Hindi text, amended up to the J&K Reorganisation Act, 2019 (Act 34 of 2019). **The site's text.**
     - pp. 1–43 §§1–158 (167 entries in "प्रारम्भिक" and 11 Parts);
     - pp. 43–69 the First Schedule's rule list;
-    - pp. 70–198 its text (57 Orders, about 720 rules);
+    - pp. 70–198 its text (57 Orders, 700 rules);
     - pp. 198–294 Appendices क–ज (about 210 forms) and the repealed Second–Fifth Schedules;
     - pp. 294–297 the उपाबन्ध (1976 Amendment Act §97).
     - Its text layer is garbled, so it is read with OCR, numbers from the layer, as the IPC was (same type sizes).
@@ -121,11 +121,11 @@ Four stages, one PR each; the user merges each before the next starts.
   - The two copies used are in `source/cpc/` (PR #16), byte for byte: `cpc-1908-hindi.pdf` (WIPO) and `cpc-1908-hindi-2018.pdf`.
 - ✅ A plan, by [ADDING-AN-ACT.md](ADDING-AN-ACT.md): three stages, one PR each, merged by the user before the next.
 - ✅ Source link, for "स्रोत ↗" and "आधिकारिक पाठ ↗" (PR #16): India Code's Hindi PDF, https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf (the user's choice). India Code is blocked here, so it isn't confirmed to be the same file as the WIPO copy.
-- 🔄 The edition prints the Commercial Courts Act's changes into every suit's text, though they apply only to commercial disputes of a specified value:
+- ✅ The edition prints the Commercial Courts Act's changes into every suit's text, though they apply only to commercial disputes of a specified value:
   - §35, §35A(2), Order 5 r.1, Order 8 r.1, Order 20 r.1;
   - Order 11 replaced, Order 15 left out.
 
-  Shown as printed, with a caution note on each of the 20 places, and the ordinary Order 11's and Order 15's rule titles from the edition's own rule list. §§26, 35 and 35A have theirs (PR #16); the Orders' come in stage B.
+  Shown as printed, with a caution note on each place, as its own footnote says: §§26, 35, 35A (PR #16); 37 rules and Orders 11, 13क, 15 and 15क (PR #17). The pages of Orders 11 and 15 list the ordinary rules' titles from the edition's own rule list.
 - ✅ Two slips the WIPO copy prints and the 2018 copy doesn't (PR #16): §33's sub-heading "निर्णय और कुर्की" for "निर्णय और डिक्री", and §148क's title "केविटर" for "केवियट". The site shows the 2018 reading; both are listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
 - ✅ A. Sections (PR #16):
   - OCR of both copies, numbers from the text layer; 910 numbers corrected and 35 put in;
@@ -137,12 +137,15 @@ Four stages, one PR each; the user merges each before the next starts.
   - printed slips kept as printed and listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md);
   - pages `/cpc/` and `/cpc/<section>/`; the PDF at `/pdf/cpc.pdf`.
 - ✅ A. The site's support for an Act with no pair (PR #16): the "बदले नहीं" group in the switcher, the card "यह कानून बदला नहीं है", "भाग" for its groups.
-- ⬜ B. The First Schedule:
-  - 57 Orders and about 720 rules, a page for each (`/cpc/order-N/`, `/cpc/order-N/rule-M/`);
-  - in the rail, the filter and the sitemap;
-  - checked against the edition's rule list and the second copy.
+- ✅ B. The First Schedule (PR #17):
+  - 57 Orders (56 printed; Order 15 left out by the edition) and 700 rules, a page for each (`/cpc/order-N/`, `/cpc/order-N/rule-M/`); in the rail (one group per Order), the filter ("आदेश 21 नियम 58", "21/58"), the home page's Order cards and the sitemap;
+  - split by `split_orders()` in `split_sections.py`; `--part rules` in the review scripts: 236 items, 285 decisions (188 corrections);
+  - checked against the edition's own rule list (`scripts/check_rules.py`): every rule found; the only differences are the edition's own (Orders 11 and 15, 13क and 15क, the commercial rules, Order 13 r.2, the list's "आदेश 35" for 34);
+  - both copies compared word for word (`compare_copies.py cpc --part rules`): 216 differences, each decided;
+  - 397 footnotes counted against the layer; brackets per line (16 fixed); lost rows; words in no other Act (599 read, ~75 cropped); the scans; 18 rules read against the PDF;
+  - printed slips kept as printed and listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md); Order 5's heading printed "अध्याय 5".
 - ⬜ C. Appendices क–ज (about 210 forms, `/cpc/forms/<id>/`, linked to the rules they cite) and the उपाबंध page.
-- ⬜ Proofreading: CPC 0 of 167 sections, 0 rules, 0 forms checked by a person.
+- ⬜ Proofreading: CPC 0 of 167 sections, 0 of 700 rules, 0 forms checked by a person.
 
 ## Special and local laws
 
@@ -160,7 +163,7 @@ Four stages, one PR each; the user merges each before the next starts.
 - ✅ Session handover: [CLAUDE.md](../CLAUDE.md), loaded at the start of every session, and [HANDOVER.md](HANDOVER.md), the live state.
 - ✅ This checklist is in every session's context: CLAUDE.md imports it (`@docs/STATUS.md`), and every plan ends with a full copy of it (PR #6).
 - ✅ Rules for adding an Act (PR #9): [ADDING-AN-ACT.md](ADDING-AN-ACT.md), linked from CLAUDE.md. It covers the stages (text, pairing, change lines), the records never to touch, consistency with the BNSS/BNS work, and the sample and sanity checks before every PR.
-- ✅ ADDING-AN-ACT has a part on an Act with no pair (no pairing or change-line stages, the card, the switcher group) and one on checking one copy against another (PR #16).
+- ✅ ADDING-AN-ACT has a part on an Act with no pair (no pairing or change-line stages, the card, the switcher group) and one on checking one copy against another (PR #16), and one on a schedule of rules (PR #17).
 - ⬜ AI assistant backend:
   - Claude API behind a Cloudflare Worker, key kept server-side;
   - answers that link to sections (the panel already renders links);
@@ -179,7 +182,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - an Act is on the site once `content/<id>/chapters.json` exists;
   - pairs are read from `content/mapping/<new>-<old>.csv`; an Act without one shows "… से मिलान जल्द";
   - Schedules and forms only where an Act has them.
-- 🔄 The catalogue takes an Act with no pair (`era: 'unchanged'`, optional `pair`, `unchanged_hi`) and its own word for its groups (`unit_hi`: "भाग"): done (PR #16). A page type for Orders and Rules: stage B.
+- ✅ The catalogue takes an Act with no pair (`era: 'unchanged'`, optional `pair`, `unchanged_hi`) and its own word for its groups (`unit_hi`: "भाग") (PR #16), and Orders and rules (`orders.json`, `rules/`, `/cpc/order-N/rule-M/`) (PR #17).
 - ✅ Act switcher in two groups, "नया" and "पुराना". Acts not on the site yet are greyed, with "जल्द".
 - ✅ A third switcher group, "बदले नहीं", for the CPC (PR #16).
-- ⬜ Show the "भाग" (Part) headings and the chapter sub-headings on the site. They are kept in `chapters.json` (the BNS and IPC sub-headings, and the BSA's and IEA's Parts), but no page shows them yet: that needs a layout change. The CPC's Parts are its groups, so they show; its 30 sub-headings don't yet.
+- ⬜ Show the "भाग" (Part) headings and the chapter sub-headings on the site. They are kept in `chapters.json` (the BNS and IPC sub-headings, and the BSA's and IEA's Parts), but no page shows them yet: that needs a layout change. The CPC's Parts are its groups, so they show; its 30 sub-headings don't yet. The Orders' 33 sub-headings show on the Order pages (PR #17).

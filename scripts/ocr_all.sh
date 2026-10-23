@@ -47,9 +47,10 @@ jobs() {
   chunk "$IPC" extracted/ipc/pages 1 100 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers --place-digits"
   chunk "$IEA" extracted/iea/pages 1 46 "--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits"
   # The CPC: the 2019 copy (the site's text; markers 5.8pt, as the IPC) and the September 2018 copy of the
-  # same edition (the second reading and the contents list; markers 7.2pt, as the IEA).
-  chunk "$CPC" extracted/cpc/pages 1 43 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers --place-digits"
-  chunk "$CPC18" extracted/cpc/pages-2018 1 50 "--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits"
+  # same edition (the second reading and the contents list; markers 7.2pt, as the IEA). Sections, the
+  # First Schedule's rule list and its Orders: 2019 pp. 1-43, 43-69, 70-198; 2018 pp. 8-50, 50-76, 77-205.
+  chunk "$CPC" extracted/cpc/pages 1 198 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers --place-digits"
+  chunk "$CPC18" extracted/cpc/pages-2018 1 205 "--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits"
 }
 
 export OMP_THREAD_LIMIT=1 BEST MODEL_B

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { actList, actOf, formPath, formSerial, labelOf, type ActId } from '../../lib/data';
+import { actList, actOf, formPath, formSerial, labelOf, orderName, orderPath, rulePath, rulesOf, ruleName, ruleSerial, type ActId } from '../../lib/data';
 
 // The left rail's chapter lists (see scripts/nav.ts): only the current chapter is in the page HTML.
 export function getStaticPaths() {
@@ -27,6 +27,25 @@ export const GET: APIRoute = ({ params }) => {
         h: formPath(act.id, form.number),
         s: formSerial(act.id, form),
       })),
+    });
+  }
+  // The CPC's Orders, one group each: a rule has its own link and label, and words to be found by
+  // ("आदेश 21 नियम 58 21/58"). An Order with no rules printed (Order 15) links its own page.
+  for (const order of act.orders) {
+    const rules = rulesOf(act, order);
+    chapters.push({
+      number: `order-${order.number}`,
+      sections: rules.length
+        ? rules.map((rule) => ({
+            n: `r${rule.number}`,
+            l: '',
+            t: rule.title_hi,
+            a: true,
+            h: rulePath(act.id, order.number, rule.rule),
+            s: ruleSerial(rule),
+            f: `${ruleName(act, rule)} ${order.label ?? order.number}/${rule.label ?? rule.rule}`,
+          }))
+        : [{ n: `o${order.number}`, l: '', t: 'इस प्रति में नहीं छपा', a: true, h: orderPath(act.id, order.number), s: orderName(order) }],
     });
   }
   return new Response(JSON.stringify(chapters), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });

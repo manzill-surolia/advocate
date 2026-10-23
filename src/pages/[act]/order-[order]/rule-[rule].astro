@@ -1,0 +1,86 @@
+---
+import ChapterNav from '../../../components/ChapterNav.astro';
+import Counterpart from '../../../components/Counterpart.astro';
+import LawText from '../../../components/LawText.astro';
+import SectionMeta from '../../../components/SectionMeta.astro';
+import Shell from '../../../layouts/Shell.astro';
+import { orderName, orderPath, overviewPath, ruleLabel, ruleName, rulePages, rulePath, type RulePage } from '../../../lib/data';
+import { SITE_NAME } from '../../../lib/site.mjs';
+import { href } from '../../../lib/url';
+
+// A rule of the CPC's First Schedule: a page like a section's, under its Order.
+export function getStaticPaths() {
+  return rulePages().map((page) => ({
+    params: { act: page.act.id, order: page.order.number, rule: page.rule.rule },
+    props: page,
+  }));
+}
+
+const { act, order, rule, index, prev, next } = Astro.props as RulePage;
+const name = ruleName(act, rule);
+const overview = overviewPath(act.id);
+const scheduleHref = `${href(overview)}#schedule-orders`;
+const url = (path: string) => new URL(path, Astro.site).href;
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: act.name_hi, item: url(href(overview)) },
+    { name: `${orderName(order)} — ${order.title_hi}`, item: url(href(orderPath(act.id, order.number))) },
+    { name: `${name} — ${rule.title_hi}`, item: url(href(rulePath(act.id, order.number, rule.rule))) },
+  ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+};
+const firstLine = rule.text_hi.join(' ').slice(0, 150);
+---
+
+<Shell
+  title={`${name} ${act.short_hi} — ${rule.title_hi} | ${SITE_NAME}`}
+  description={`${act.name_hi}, पहली अनुसूची, ${name}: ${firstLine}…`}
+  jsonLd={[breadcrumbs]}
+  act={act.id}
+>
+  <ChapterNav slot="left" act={act.id} currentOrder={order.number} currentRule={rule.rule} />
+
+  <article class="doc">
+    <p class="eyebrow">
+      <a href={href(overview)}>{act.name_hi}</a>
+      <span class="sep">/</span>
+      <a href={scheduleHref}>पहली अनुसूची</a>
+      <span class="sep">/</span>
+      <a href={href(orderPath(act.id, order.number))}>{orderName(order)}</a>
+      <span class="sep">/</span>
+      {index} / {order.rules.length}
+    </p>
+    <h1 class="doc-title"><span class="serial-chip">नियम {ruleLabel(rule)}</span>{rule.title_hi}</h1>
+    <SectionMeta act={act.id} section={rule} />
+    <Counterpart act={act.id} number={rule.number} kind="rule" inline />
+    <LawText section={rule} />
+
+    <nav class="pager" aria-label="पिछला और अगला नियम">
+      {
+        prev && (
+          <a class="pager-link prev" href={href(rulePath(act.id, prev.order, prev.rule))} rel="prev">
+            <span class="pager-dir">← पिछला नियम</span>
+            <span class="pager-name">
+              {ruleName(act, prev)} · {prev.title_hi}
+            </span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="pager-link next" href={href(rulePath(act.id, next.order, next.rule))} rel="next">
+            <span class="pager-dir">अगला नियम →</span>
+            <span class="pager-name">
+              {ruleName(act, next)} · {next.title_hi}
+            </span>
+          </a>
+        )
+      }
+    </nav>
+    <p class="hint disclaimer">
+      यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
+    </p>
+  </article>
+
+  <Counterpart slot="right" act={act.id} number={rule.number} kind="rule" />
+</Shell>

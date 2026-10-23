@@ -250,6 +250,71 @@ ACTS = {
         # Lines OCR lost entirely, put back at the text layer's position: (page, y, x, text).
         # Page 12: §35(4)'s "को,—", a short line at the margin (the 2018 copy's OCR lost it too).
         "add_lines": [(12, 437.5, 72.0, "को,—")],
+        # The First Schedule (pages 70-198): its Orders, each with its rules numbered from 1, split by
+        # split_orders() with these settings in place of the sections' own (SECTIONS_ONLY).
+        "orders": {
+            "pages": range(70, 199),
+            # "आदेश 21", or "[आदेश 11" where an Act put in or replaced the Order.
+            "order_heading": r"^\W{0,3}\[?\s*आदेश\s+(\d{1,2}\s?[क-ह]?)\s*\]?$",
+            # The Orders end where Appendix क starts (page 198).
+            "end_at": r"^\W{0,3}परिशिष्ट",
+            # Page 75: Order 5's heading is printed "अध्याय 5" (both copies): see line_fixes.
+            # Order 15 is left out of this edition, printed only as a row of asterisks with its
+            # footnote, above Order 15क: {Order: (page, y of the row)}.
+            "omitted_orders": {"15": (104, 481)},
+            # Footnote markers set in an Order title's size, not the markers' (so not found as markers):
+            # {page: {footnote: [y]}}. Orders 8 and 37.
+            "extra_marks": {86: {"3": [620.8]}, 176: {"2": [184.3]}},
+            # Order 15's title, which the text doesn't print, from the edition's rule list (page 50).
+            "order_titles": {"15": "प्रथम सुनवाई में वाद का निपटारा"},
+            # Titles printed over two lines that don't end open ("…जिन पर रजामन्दी / हो गई है …").
+            "order_title_lines": {"14": 2, "27": 2},
+            # The ordinary Orders 11 and 15, which the text doesn't print: their rule titles from the list.
+            "listed_orders": ["11", "15"],
+            # This type's ह्य, read ह्म (as in the IPC and IEA): "ग्राह्म", "अग्राह्मता" (cropped).
+            "word_fixes": {"ग्राह्म": "ग्राह्य"},
+            # Rules omitted later, printed only as a row of asterisks with a footnote saying so:
+            # {(page, y of the row): rule} (Order 5 r.19क, Order 6 r.5, Order 41 rr.13, 15, 18).
+            "omitted_rules": {(78, 387): "19क", (81, 134): "5", (185, 654): "13", (186, 266): "15", (186, 483): "18"},
+            # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+            # Order 20 r.16's dash read "-म", Order 38 r.6's "—(1)" read "-) 1" and Order 8 r.1क's
+            # "—(1)" read "-+(1)", so none was found as a rule; Order 32 r.2क's number read "10क".
+            "line_fixes": [(75, "अध्याय 5", "आदेश 5"),
+                           (119, "डिक्री-ममालिक", "डिक्री—मालिक"),
+                           (179, "वहां कुर्की-) 1 जहां", "वहां कुर्की—(1) जहां"),
+                           (87, "गया है-+(1)", "गया है—(1)"),
+                           (160, "[10क वाद-मित्र", "[2क. वाद-मित्र"),
+                           # Order 33 r.1's dash read "-", so its title ran on into the text.
+                           (165, "सकेंगे-निम्नलिखित", "सकेंगे—निम्नलिखित"),
+                           # Order 16क r.1(ख)(i): two printed lines read as one, in the wrong order, and a
+                           # stray copy of the second.
+                           (110, "है, और () ऐसा कोई स्थान जिसे राज्य सरकार ने साधारण या विशेष आदेश द्वारा अतिरिक्त जेल घोषित किया",
+                            "(i) ऐसा कोई स्थान जिसे राज्य सरकार ने साधारण या विशेष आदेश द्वारा अतिरिक्त जेल घोषित किया है, और"),
+                           (110, "^, और$", ""),
+                           # Order 27 r.8क's title: both copies print a stray "9" after "में", which
+                           # OCR read "में) 9". Kept as printed.
+                           (156, "कुछ मामलों में) 9 सरकार", "कुछ मामलों में9 सरकार"),
+                           # Order 37's title: its footnote marker read as a digit.
+                           (176, "2***संक्षिप्त प्रक्रिया", "*** संक्षिप्त प्रक्रिया"),
+                           # Brackets OCR lost or read as "(", ")", "3 शु", "ज़" or ";", found by
+                           # counting "[" and "]" on each line against the text layer.
+                           (86, "अग्राह्मता 18—", "अग्राह्यता ।]—"),
+                           (86, "3 शुलिखित कथन", "[लिखित कथन"),
+                           (92, "स्पिष्टीकरण—जहां", "[स्पष्टीकरण—जहां"),
+                           (139, "व्यावृत्ति)—", "व्यावृत्ति]—"),
+                           (147, "(3) (इण्डियन", "(3) [इण्डियन"),
+                           (162, "परन्तु न्यायालय वाद-मित्र", "[परन्तु न्यायालय वाद-मित्र"),
+                           (172, "(8क मोचन", "[8क. मोचन"),
+                           (172, "(प्रतिवादी द्वारा", "[प्रतिवादी द्वारा"),
+                           (176, "(४) प्राप्तवय", "[(iv) प्राप्तवय"),
+                           (183, "। ज़ापन के साथ", "। [ज्ञापन के साथ"),
+                           (191, "(निर्धन व्यक्तियों]", "[निर्धन व्यक्तियों]"),
+                           (192, "5. प्रथम बार", "5. [प्रथम बार"),
+                           (192, "करने, मुद्रण]", "करने, [मुद्रण]"),
+                           (194, "आदेश; द्वारा", "आदेश] द्वारा"),
+                           (196, "स्पष्टीकरण—यह तथ्य", "[स्पष्टीकरण—यह तथ्य"),
+                           (198, "विस्तार नहीं है, समरूपी", "विस्तार नहीं है,] समरूपी")],
+        },
         # This copy (2019) prints the sub-heading above §33 "निर्णय और कुर्की"; the 2018 copy of the
         # same edition prints "निर्णय और डिक्री", §33's own title. The 2018 reading is shown.
         "word_fixes": {"निर्णय और कुर्की": "निर्णय और डिक्री",
@@ -313,7 +378,7 @@ def marker_text(kind: tuple[str, int]) -> str:
     return str(kind[1]) if kind[0] == "1" else ROMANS[kind[1] - 1] if kind[0] == "i" else CLAUSE_LETTERS[kind[1] - 1]
 
 
-def fix_markers(lines: list[dict], number: str) -> list[str]:
+def fix_markers(lines: list[dict], number: str, name: str | None = None) -> list[str]:
     """Check the clause markers that start lines ("(क) (i) …" starts with two) against their
     sequence, and repair the ones the OCR misread: "(पं)" for (ii), "(ं)" for (i), "(को)" for (क),
     "(ड)" for (ङ) after (घ). A marker that is no marker is read as the one just before the next
@@ -347,11 +412,11 @@ def fix_markers(lines: list[dict], number: str) -> list[str]:
             if not guess and current and (after is None or after[0] != current or after[1] > last[current] + 1):
                 guess = [(current, last[current] + 1)]
             if not guess:
-                notes.append(f"धारा {number}: clause marker \"({token})\" not understood: {line['text'][:50]}")
+                notes.append(f"{name or f'धारा {number}'}: clause marker \"({token})\" not understood: {line['text'][:50]}")
                 continue
             kind = guess[0]
         if marker_text(kind) != token:
-            notes.append(f"धारा {number}: clause marker \"({token})\" read as ({marker_text(kind)}) — fixed")
+            notes.append(f"{name or f'धारा {number}'}: clause marker \"({token})\" read as ({marker_text(kind)}) — fixed")
         text = line["text"].strip()
         if text[a:b].strip() != f"({marker_text(kind)})":
             line["text"] = text[:a] + f"({marker_text(kind)})" + " " * (text[b - 1:b] != ")") + text[b:]
@@ -429,6 +494,34 @@ CPC_NOTES = {
     "35A": ("इस प्रति में इस धारा की उपधारा (2) नहीं छपी। वाणिज्यिक न्यायालय अधिनियम, 2015 (2016 का 4) की धारा 16 और "
             "अनुसूची ने उसका लोप केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों के लिए किया है; बाकी वादों पर वह "
             "लागू है, पर उसका पाठ इस प्रति में नहीं है।"),
+}
+# The First Schedule's rules and Orders that the Commercial Courts Act, 2015 changed, as their own
+# footnotes say ("2016 के अधिनियम सं० 4 की धारा 16 और अनुसूची द्वारा प्रतिस्थापित/अंतःस्थापित").
+CCA = "वाणिज्यिक न्यायालय अधिनियम, 2015 (2016 का 4) की धारा 16 और अनुसूची"
+ONLY = "केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों पर लागू होता है"
+RULE_REPLACED = (f"इस प्रति में यह नियम {CCA} के अनुसार बदला हुआ छपा है। वह बदलाव {ONLY}; बाकी वादों पर इस नियम का "
+                 "पहले वाला पाठ लागू है, जो इस प्रति में नहीं छपा।")
+RULE_ADDED = f"यह नियम {CCA} से जोड़ा गया है; यह {ONLY}।"
+RULE_PART_ADDED = f"इस नियम में {CCA} से जोड़ा गया अंश {ONLY}।"
+for rule in ("5-1", "8-1", "20-1"):
+    CPC_NOTES[rule] = RULE_REPLACED
+for rule in ("6-3A", "6-15A", "7-2A", "8-3A", "19-4", "19-5", "19-6"):
+    CPC_NOTES[rule] = RULE_ADDED
+for rule in ("8-5", "8-10", "18-2", "18-4"):
+    CPC_NOTES[rule] = RULE_PART_ADDED
+CPC_NOTES.update({
+    "order-11": (f"इस प्रति में आदेश 11 का वह पाठ छपा है जो {CCA} ने रखा; वह {ONLY}। बाकी वादों पर पहले वाला आदेश 11 "
+                 "लागू है, जिसका पाठ इस प्रति में नहीं छपा; उसके नियमों के शीर्षक नीचे इस प्रति की नियम-सूची से दिए गए हैं।"),
+    "order-13A": f"यह आदेश {CCA} से जोड़ा गया है; यह {ONLY}।",
+    "order-15": (f"{CCA} ने इस आदेश का लोप केवल निर्दिष्ट मूल्य के वाणिज्यिक विवादों के वादों के लिए किया है, पर इस प्रति में "
+                 "यह आदेश छपा ही नहीं। बाकी वादों पर यह लागू है; इसके नियमों के शीर्षक नीचे इस प्रति की नियम-सूची से दिए गए हैं।"),
+    "order-15A": f"यह आदेश {CCA} से रखा गया है; यह {ONLY}।",
+})
+# A rule of an Order the Act put in or replaced carries its Order's note, shortened.
+CPC_ORDER_RULE_NOTES = {
+    "11": f"इस प्रति में आदेश 11 का वह पाठ छपा है जो {CCA} ने रखा; वह {ONLY}। बाकी वादों पर पहले वाला आदेश 11 लागू है, जो इस प्रति में नहीं छपा।",
+    "13A": f"आदेश 13क {CCA} से जोड़ा गया है; यह {ONLY}।",
+    "15A": f"आदेश 15क {CCA} से रखा गया है; यह {ONLY}।",
 }
 NOTE_41D = ("इस धारा के अंत में छपी उपधारा (2) वास्तव में धारा 41 की पुरानी उपधारा (2) है, जिसे दंड प्रक्रिया "
             "संहिता (संशोधन) अधिनियम, 2008 (2009 का 5) ने बदल दिया था; नई उपधारा (2) धारा 41 में है। स्रोत PDF "
@@ -988,6 +1081,18 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
     return [(owners_of, text) for _number, owners_of, text in page_notes if owners_of]
 
 
+# A lettered rule's number as OCR reads it (CPC): the layer's digits, then the letter apart, after a
+# stray "उ" (the 3 read again) or "।" ("3 उख", "1 ।ग"); or the letter first, after an amendment
+# bracket ("[क 11", "[उक 3").
+LETTERED_START = re.compile(r"^(?P<pre>\W{0,3}\[?\s*)(?P<n>\d{1,3})\s+[\[।]?\s*उ?(?P<l>[क-ठ])\s+(?P<rest>\S.*)$")
+LETTERED_LABEL = re.compile(r"^(?P<pre>\W{0,2}\[?\()उ?(?P<l>[क-ठ])\)\s+(?P<n>\d{1,2})\s+(?P<rest>\S.*)$")
+# A sub-rule's digit placed again after its label: "(1) 1 जहां", "[(1क) 1 यदि" (CPC rules).
+REPEATED_DIGIT = re.compile(r"^(\[?\((\d+)[क-ठ]?\))\s+\2\s+(?=\S)")
+LETTER_FIRST = re.compile(r"^(?P<pre>\W{0,2}\[)\s*उ?(?P<l>[क-ठ])\s+(?P<n>\d{1,3})\.?\s+(?P<rest>\S.*)$")
+
+# An Order's title left open at a line's end ("…वादों में दस्तावेजों का प्रकटन,") goes on with the next line.
+TITLE_OPEN = re.compile(r"(,|—|-|\s(और|या|तथा|के|की|का|में|से|द्वारा))$")
+
 # "161 से 165क तक—…द्वारा निरसित": one entry for a run of repealed sections (IPC).
 RANGE = re.compile(r"^से\s+(\d{1,3}[क-ठ]{0,2})\s+तक\s*—")
 # The CPC prints such a run "68—72. …निरसित ।" ("dash_ranges").
@@ -1022,6 +1127,16 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
     tables = load_tables(act)
     placed: set[int] = set()
 
+    def who(n) -> str:
+        """A section ("धारा 12"), or in the CPC's First Schedule a rule ("आदेश 21 नियम 12")."""
+        return f"आदेश {chapters[-1]['number']} नियम {n}" if cfg.get("order_heading") and chapters else f"धारा {n}"
+
+    def name_of(entry: dict) -> str:
+        """The same for a section or rule found: "धारा 12", "आदेश 21 नियम 12", or an Order's own lines "आदेश 11"."""
+        if "order" in entry:
+            return f"आदेश {entry['order']} नियम {entry['number']}"
+        return entry["number"].replace("order-", "आदेश ") if entry["number"].startswith("order-") else f"धारा {entry['number']}"
+
     # A section start or chapter heading whose number OCR lost ("7ख रिश्वत—" for 171ख, "अध्याय ."
     # for अध्याय 1) takes it from the text layer first, so it is found as one.
     for page in pages:
@@ -1045,6 +1160,41 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
         row = next(line for line in body_of(page) if abs(line["y"] - y) < 4 and set(line["text"]) <= {"*", " "})
         row["text"] = f"{number}. [निरसित ।]—{row['text']}"
         problems.append(f"धारा {number}: printed only as a row of asterisks (page {page_no}), listed as \"[निरसित ।]\"")
+    for (page_no, y), number in cfg.get("omitted_rules", {}).items():
+        # A rule omitted later, printed only as a row of asterisks (CPC Order 5 r.19क): the row
+        # starts its entry, listed "[निरसित ।]" as the edition's rule list lists such rules.
+        page = next(page for page in pages if page["page"] == page_no)
+        row = next(line for line in body_of(page) if abs(line["y"] - y) < 4 and set(line["text"]) <= {"*", " "})
+        row["text"] = f"{number}. [निरसित ।]—{row['text']}"
+        problems.append(f"page {page_no}: rule {number} printed only as a row of asterisks, listed as \"[निरसित ।]\"")
+    if cfg.get("order_heading"):
+        # A lettered rule's number as OCR reads it beside the layer's digits: "3 उख …" (3ख, the 3
+        # read again as उ), "1 ।ग …", or "[क 11 …" (11क, its letter before its number).
+        for page in pages:
+            body = body_of(page)
+            for k, line in enumerate(body):
+                m = LETTERED_START.match(line["text"]) or LETTER_FIRST.match(line["text"])
+                if not m:
+                    continue
+                read = line["text"]
+                line["text"] = f"{m['pre']}{m['n']}{m['l']}. {m['rest']}"
+                if looks_like_start(body, k):
+                    problems.append(f"page {page['page']}: rule number read as \"{read[:12]}\", read as {m['n']}{m['l']}")
+                else:
+                    line["text"] = read
+            for line in body:
+                # A lettered sub-rule's label the same way: "(उख) 3 …" or "[(क) 1 …" for (3ख), (1क).
+                if m := LETTERED_LABEL.match(line["text"]):
+                    read = line["text"]
+                    line["text"] = f"{m['pre']}{m['n']}{m['l']}) {m['rest']}"
+                    problems.append(f"page {page['page']}: sub-rule label read as \"{read[:10]}\", read as ({m['n']}{m['l']})")
+    for number, (page_no, y) in cfg.get("omitted_orders", {}).items():
+        # An Order the edition leaves out, printed only as a row of asterisks (CPC Order 15): a
+        # heading is put in above the row, so the row and its footnote are the Order's, not the rule's before.
+        page = next(page for page in pages if page["page"] == page_no)
+        row = next(line for line in body_of(page) if abs(line["y"] - y) < 4 and set(line["text"]) <= {"*", " "})
+        page["body"].insert(page["body"].index(row), {"x": row["x"], "y": row["y"] - 0.5, "h": 9.0, "text": f"आदेश {number}", "conf": 100})
+        problems.append(f"आदेश {number}: printed only as a row of asterisks (page {page_no}); its heading put in")
     if cfg.get("dash_ranges"):
         # "68—72. …" is written in the IPC's form, "68. से 72 तक—…", so it is found as one entry.
         for page in pages:
@@ -1111,6 +1261,17 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                 ended = True  # current stays: the page's footnotes are still its sections'
                 problems.append(f"page {page['page']}: text after the last section left out: {text[:60]}")
                 continue
+            if cfg.get("order_heading") and (order := re.match(cfg["order_heading"], text)):
+                # The CPC's First Schedule: "आदेश N" opens an Order, and its rules are numbered from 1.
+                # The heading and its title lines own the Order's own footnotes ("[आदेश 11").
+                printed = order[1].replace(" ", "")
+                head = {"number": f"order-{latin_id(printed)}", "lines": [], "pages": [page["page"]], "flags": [], "footnotes": []}
+                pending_chapter = {"number": latin_id(printed), **({"label": printed} if latin_id(printed) != printed else {}),
+                                   "title_hi": "", "sections": [], "head": head}
+                chapters.append(pending_chapter)
+                owners.append((line["y"], head))
+                current, last_base = head, 0
+                continue
             if cfg.get("parts_as_chapters"):
                 # No chapters (CPC): "भाग N" opens a group, and a centred "प्रारम्भिक" before the
                 # first section opens group 0.
@@ -1157,22 +1318,31 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                 if not letters and base == last_base and len(previous_letter) == 1 and previous_letter in LETTERS[:-1]:
                     # "105." after 105झ: the letter (ञ) was lost.
                     number = f"{base}{LETTERS[LETTERS.index(previous_letter) + 1]}"
-                    problems.append(f"धारा {number}: printed number read as \"{start[1]}\", placed by the section "
+                    problems.append(f"{who(number)}: printed number read as \"{start[1]}\", placed by the section "
                                     f"before it (page {page['page']}) — fixed")
                 elif after.get((page["page"], id(line))) == str(last_base + 2) and start[1] != str(last_base + 1):
                     number = str(last_base + 1)  # the next start is two on: this one's number was misread
-                    problems.append(f"धारा {number}: printed number read as \"{start[1]}\", placed by the next "
+                    problems.append(f"{who(number)}: printed number read as \"{start[1]}\", placed by the next "
                                     f"section (page {page['page']}) — fixed")
                 elif (last_base < base <= last_base + 15 and not letters) or (
                         base == last_base and letters and latin_id(start[1]) > previous) or (
                         last_base < base <= last_base + 15 and letters):
                     number = str(base) + letters
-            if (cfg.get("parts_as_chapters") and number is None and pending_chapter is not None
-                    and not pending_chapter["sections"]):
+            if ((cfg.get("parts_as_chapters") or cfg.get("order_heading")) and number is None
+                    and pending_chapter is not None and not pending_chapter["sections"]
+                    and not (cfg.get("order_heading") and set(text) <= {"*", " "})):
                 # Before a Part's first section: its title is the first line, and any line after it
-                # is a sub-heading ("निष्पादन", then "साधारण" above §36).
+                # is a sub-heading ("निष्पादन", then "साधारण" above §36). An Order's title can run
+                # over two lines: a line that leaves it open ("…प्रकटन,") goes on with the next.
+                if "head" in pending_chapter:
+                    owners.append((line["y"], pending_chapter["head"]))
                 if not pending_chapter["title_hi"]:
                     pending_chapter["title_hi"] = text
+                elif "head" in pending_chapter and not pending_chapter.get("parts") and (
+                        TITLE_OPEN.search(pending_chapter["title_hi"])
+                        or pending_chapter.setdefault("title_lines", 1) < cfg.get("order_title_lines", {}).get(pending_chapter["number"], 1)):
+                    pending_chapter["title_hi"] += " " + text
+                    pending_chapter["title_lines"] = pending_chapter.get("title_lines", 1) + 1
                 else:
                     pending_chapter.setdefault("parts", []).append({"title_hi": text, "from": None})
                 continue
@@ -1186,7 +1356,7 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                 # It starts at the next section found ("489A" after the IPC's currency-notes heading).
                 chapters[-1].setdefault("parts", []).append({"title_hi": part, "from": None})
                 continue
-            if number is None and pending_chapter is not None and not pending_chapter["sections"]:
+            if number is None and pending_chapter is not None and not pending_chapter["sections"] and not cfg.get("order_heading"):
                 # A chapter's title is centred; a line set at the text's edge after it is a
                 # preamble (the IPC's "उद्देशिका—…", after "अध्याय 1 प्रस्तावना"), not shown.
                 if pending_chapter["title_hi"] and line["x"] < 150:
@@ -1198,12 +1368,13 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
             if number is not None:
                 base = int(re.match(r"\d+", number)[0])
                 for missing in range(last_base + 1, base):
-                    problems.append(f"धारा {missing} not found (before page {page['page']})")
+                    problems.append(f"{who(missing)} not found (before page {page['page']})")
                 last_base = base
                 if span:
                     # The run's last section is covered too: "161 से 165क तक" ends at 165.
                     last_base = int(re.match(r"\d+", span[1])[0])
                 current = {
+                    **({"order": chapters[-1]["number"]} if cfg.get("order_heading") else {}),
                     "number": latin_id(number),
                     "label": f"{number}–{span[1]}" if span else number if latin_id(number) != number else None,
                     "chapter": chapters[-1]["number"] if chapters else "",
@@ -1229,7 +1400,7 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                 if line.get("unsure"):
                     restored = restore_digits(line["text"], line["pdf_digits"])
                     if restored:
-                        problems.append(f"धारा {current['number']}: numbers put back from the PDF: {restored[:60]} — fixed")
+                        problems.append(f"{name_of(current)}: numbers put back from the PDF: {restored[:60]} — fixed")
                         line["text"] = restored
                     else:
                         current["flags"].append(f"अंक जांचें (PDF में: {', '.join(line['pdf_digits'])}): {line['text']}")
@@ -1248,7 +1419,7 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
         lines = s.pop("lines")
         for line in lines:
             line["text"] = LEAD_MARK.sub("", line["text"].strip())
-        problems += fix_markers(lines, s["number"])
+        problems += fix_markers(lines, s["number"], name_of(s))
         # The heading runs from "N." to the em dash, sometimes over two lines.
         first = " ".join(l["text"] for l in lines[:3])
         parts = HEAD_DASH.split(first, 1)
@@ -1263,7 +1434,7 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
             if len(more) > 1:
                 head, sep = head + sep + more[0], rest[len(more[0]):][:1]
         if not sep:
-            problems.append(f"धारा {s['number']}: no heading found")
+            problems.append(f"{name_of(s)}: no heading found")
         # A run of repealed sections has no heading of its own: "से 165क तक".
         s["title_hi"] = "निरसित" if RANGE.match(first) else head.strip()
         consumed = len(head) + len(sep)
@@ -1278,6 +1449,9 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
         # Superscript footnote markers OCR'd as stray marks before "[": "' [परंतु", "*[(3)" → "[".
         s["text_hi"] = [re.sub(r"(^|\s)[!'’‘|*]\s*\[", r"\1[", p) for p in s["text_hi"]]
     for c in chapters:
+        if "head" in c:
+            lines = [dict(l, text=LEAD_MARK.sub("", l["text"].strip())) for l in c["head"].pop("lines")]
+            c["head"]["text_hi"] = paragraphs(lines, 72, hanging=False) if lines else []
         c["title_hi"] = clean(heading_title(c["title_hi"]))
         if c.get("division", {}).get("title_hi"):
             c["division"]["title_hi"] = clean(heading_title(c["division"]["title_hi"]))
@@ -1319,16 +1493,18 @@ def asterisk_rows(act: str, pages: list[dict]) -> list[str]:
     return done
 
 
-def main() -> None:
-    act = sys.argv[1]
+def prepare(act: str, pages: list[dict]) -> list[str]:
+    """The fixes OCR's lines need before the split (ACTS[act]): lines a step garbled, lines it lost,
+    a footnote rule's place, rows of asterisks. Returns what was done, for the report."""
     cfg = ACTS[act]
-    ACT_FIXES.update(cfg.get("word_fixes", {}))
-    pages = load_pages(act)
     fixed_lines = []
     for page_no, wrong, right in cfg.get("line_fixes", []):
-        hits = [line for page in pages if page["page"] == page_no for line in page["body"] if wrong in line["text"]]
+        # "^…$" names a whole line ("^, और$"), where its words also stand in other lines of the page.
+        whole = wrong.startswith("^") and wrong.endswith("$")
+        hits = [line for page in pages if page["page"] == page_no for line in page["body"]
+                if (line["text"] == wrong[1:-1] if whole else wrong in line["text"])]
         for line in hits:
-            line["text"] = line["text"].replace(wrong, right)
+            line["text"] = right if whole else line["text"].replace(wrong, right)
         fixed_lines.append(f"page {page_no}: line read as \"{wrong}\" set to \"{right}\" ({len(hits)} found)")
     for page_no, y, x, text in cfg.get("add_lines", []):
         body = next(page for page in pages if page["page"] == page_no)["body"]
@@ -1340,6 +1516,100 @@ def main() -> None:
             page["footnote_y"] = cfg["footnote_tops"][page["page"]]
     if cfg.get("asterisk_rows"):
         fixed_lines += asterisk_rows(act, pages)
+    return fixed_lines
+
+
+# The CPC's settings that are the sections' only: the First Schedule's Orders have their own ("orders").
+SECTIONS_ONLY = {"pages", "orders", "parts_as_chapters", "dash_ranges", "omitted_sections", "line_fixes", "add_lines",
+                 "footnote_tops", "title_notes_to_first", "end_at", "last"}
+
+
+def split_orders(act: str) -> None:
+    """The CPC's First Schedule (ACTS[act]["orders"]): its Orders, each a group of rules numbered
+    from 1, split as the sections are, into content/<act>/orders.json and
+    content/<act>/rules/<order>-<rule>.json ("21-11A"). Reports: extracted/<act>/rules-report.txt
+    and rules-flags.csv."""
+    global REFERENCE_END
+    key = f"{act}-rules"
+    cfg = ACTS[key] = {**{k: v for k, v in ACTS[act].items() if k not in SECTIONS_ONLY}, **ACTS[act]["orders"], "last": 0}
+    pages = [json.loads(path.read_text(encoding="utf-8")) for page in cfg["pages"]
+             if (path := Path(f"extracted/{act}/pages/page-{page:03d}.json")).exists()]
+    ACT_FIXES.update(ACTS[act]["orders"].get("word_fixes", {}))  # the rules only: the sections are written
+    fixed_lines = prepare(key, pages)
+    # A line ending "नियम", "उपनियम" or "आदेश" goes on with the number it names ("आदेश 21 के नियम / (3)").
+    REFERENCE_END = re.compile(REFERENCE_END.pattern.replace(")$", "|(?<!अधि)नियम|आदेश)$"))
+    rules, orders, problems = split_plain(key, pages)
+    problems = fixed_lines + problems
+
+    out = Path(f"content/{act}/rules")
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.json"):
+        old.unlink()
+    seen = set()
+    for r in rules:
+        rid = f"{r['order']}-{r['number']}"
+        if rid in seen:
+            problems.append(f"आदेश {r['order']} नियम {r['number']} appears twice")
+            continue
+        seen.add(rid)
+        note = CPC_NOTES.get(rid) or CPC_ORDER_RULE_NOTES.get(r["order"])
+        record = {
+            "number": rid,
+            "order": r["order"],
+            "rule": r["number"],
+            **({"label": r["label"]} if r.get("label") else {}),
+            "title_hi": clean(r["title_hi"]),
+            **({"note_hi": note} if note else {}),
+            "text_hi": [clean(REPEATED_DIGIT.sub(r"\1 ", t)) for t in r["text_hi"]],
+            **({"footnotes": r["footnotes"]} if r.get("footnotes") else {}),
+            "source": {"label": cfg["label"], **({"url": cfg["url"]} if cfg.get("url") else {}), "pdf_pages": r["pages"]},
+            "verified": False,
+            "flags": r["flags"],
+        }
+        (out / f"{rid}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # The rule titles the edition's own list gives for an Order whose ordinary rules the text doesn't
+    # print (Orders 11 and 15): scripts/check_rules.py reads the list.
+    listed: dict[str, list[str]] = {}
+    if cfg.get("listed_orders"):
+        from check_rules import read_list
+        for entry in read_list(act):
+            if entry["order"] in cfg["listed_orders"]:
+                listed.setdefault(entry["order"], []).append(clean(re.sub(r"\s*।\s*$", "", entry["title"])))
+    records = []
+    for o in orders:
+        head = o["head"]
+        note = CPC_NOTES.get(f"order-{o['number']}")
+        records.append({
+            "number": o["number"],
+            **({"label": o["label"]} if o.get("label") else {}),
+            "title_hi": o["title_hi"] or cfg.get("order_titles", {}).get(o["number"], ""),
+            **({"note_hi": note} if note else {}),
+            **({"text_hi": [clean(t) for t in head["text_hi"]]} if head["text_hi"] else {}),
+            **({"footnotes": head["footnotes"]} if head["footnotes"] else {}),
+            "rules": o["sections"],
+            **({"listed_hi": listed[o["number"]]} if o["number"] in listed else {}),
+            **({"parts": [dict(part, title_hi=clean(part["title_hi"])) for part in o["parts"]]} if o.get("parts") else {}),
+            "source": {"label": cfg["label"], **({"url": cfg["url"]} if cfg.get("url") else {}), "pdf_pages": head["pages"]},
+        })
+    Path(f"content/{act}/orders.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with Path(f"extracted/{act}/rules-flags.csv").open("w", encoding="utf-8", newline="") as f:
+        f.write("rule,pdf_pages,flag\n")
+        for r in rules:
+            for flag in r["flags"]:
+                f.write(f"{r['order']}-{r['number']},\"{' '.join(map(str, r['pages']))}\",\"{flag.replace(chr(34), chr(39))}\"\n")
+    report = Path(f"extracted/{act}/rules-report.txt")
+    report.write_text("\n".join(problems) + "\n", encoding="utf-8")
+    flagged = sum(len(r["flags"]) for r in rules)
+    print(f"{act}: {len(rules)} rules in {len(orders)} Orders from {len(pages)} pages; "
+          f"{flagged} flagged words; {len(problems)} problems → {report}")
+
+
+def main() -> None:
+    act = sys.argv[1]
+    cfg = ACTS[act]
+    ACT_FIXES.update(cfg.get("word_fixes", {}))
+    pages = load_pages(act)
+    fixed_lines = prepare(act, pages)
     sections, chapters, problems = (split_plain if cfg.get("layout") == "plain" else split_gazette)(act, pages)
     problems = fixed_lines + problems
 
@@ -1413,6 +1683,8 @@ def main() -> None:
     flagged = sum(len(s["flags"]) for s in sections)
     print(f"{act}: {len(sections)} sections in {len(chapters)} chapters from {len(pages)} pages; "
           f"{flagged} flagged words; {len(problems)} problems → {report}")
+    if cfg.get("orders"):
+        split_orders(act)
 
 
 if __name__ == "__main__":

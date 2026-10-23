@@ -27,7 +27,7 @@
 |---|---|
 | `Indian Laws/`, `source/` | Official PDFs. Never edited. |
 | `extracted/<act>/` | OCR output, decisions (`decisions.csv`), proofread list (`verified.csv`), reports |
-| `content/<act>/` | The structured text the site is built from: written by scripts, not by hand |
+| `content/<act>/` | The structured text the site is built from: written by scripts, not by hand (the CPC also has `orders.json` and `rules/`) |
 | `content/mapping/` | `bnss-crpc.csv` and `bns-ipc.csv` (pairs), `forms.csv`, `changes.csv` (what changed, in Hindi) |
 | `extracted/mapping/` | Pairing reports, and `bns-ipc-decisions.csv` (hand decisions for the pairing) |
 | `scripts/` | OCR, splitting, review (see `docs/TEXT-PIPELINE.md`) |
@@ -45,8 +45,12 @@ python3 scripts/split_sections.py bnss && python3 scripts/review_words.py bnss -
 python3 scripts/pair_sections.py bns ipc
 # Word diff of new sections against their old pairs, for writing changes.csv lines (reads only):
 python3 scripts/diff_pair.py bns ipc 100-125
-# The CPC's second copy, compared word for word with the site's text (reads only); verdicts in extracted/cpc/copies-checked.csv:
-python3 scripts/compare_copies.py cpc
+# The CPC: steps 3-5 also split and review the First Schedule's rules (--part rules):
+python3 scripts/split_sections.py cpc && python3 scripts/review_words.py cpc --apply && python3 scripts/review_sheets.py apply cpc && python3 scripts/review_words.py cpc --apply --part rules && python3 scripts/review_sheets.py apply cpc --part rules
+# The CPC's second copy, compared word for word with the site's text (reads only); verdicts in extracted/cpc/copies-checked.csv and rules-copies-checked.csv:
+python3 scripts/compare_copies.py cpc && python3 scripts/compare_copies.py cpc --part rules
+# The CPC's rules against the edition's own rule list (reads only): extracted/cpc/rules-check.txt
+python3 scripts/check_rules.py cpc
 # Browser checks: Playwright is installed globally, with Chromium in /opt/pw-browsers
 NODE_PATH=$(npm root -g) node my-check.js
 ```

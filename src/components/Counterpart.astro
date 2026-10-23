@@ -23,7 +23,8 @@ import { href } from '../lib/url';
 interface Props {
   act: ActId;
   number: string;
-  kind: 'section' | 'form';
+  /** A rule or Order of the CPC's First Schedule has no counterpart: its Act's card says it is unchanged. */
+  kind: 'section' | 'form' | 'rule';
   inline?: boolean;
 }
 

@@ -10,9 +10,11 @@ interface NavSection {
   t: string;
   /** Text uploaded: the section has its own page. */
   a: boolean;
-  /** A form: its path and its label ("प्ररूप 2"), instead of a section's. */
+  /** A form or a rule: its path and its label ("प्ररूप 2", "नियम 58"), instead of a section's. */
   h?: string;
   s?: string;
+  /** More words that find it: a rule's full name and number ("आदेश 21 नियम 58 21/58"). */
+  f?: string;
 }
 interface NavChapter {
   number: string;
@@ -55,6 +57,7 @@ function setup(head: HTMLElement, rail: HTMLElement) {
     const li = document.createElement('li');
     li.dataset.section = s.n;
     li.dataset.label = s.l;
+    if (s.f) li.dataset.find = s.f;
     const a = document.createElement(s.a ? 'a' : 'span');
     a.className = s.a ? 'nav-link' : 'nav-link is-missing';
     if (a instanceof HTMLAnchorElement) a.href = `${base}${s.h ?? `/${act}/${s.n}/`}`;
@@ -83,7 +86,9 @@ function setup(head: HTMLElement, rail: HTMLElement) {
         // A bare number matches the section number exactly ("17" finds धारा 17, not 117 or 170;
         // "41a" and "41क" both find धारा 41क).
         const exact = /^\d+([a-z]|[\u0915-\u0920])?$/.test(q);
-        const show = !q || (exact ? li.dataset.section!.toLowerCase() === q || li.dataset.label === q : (li.textContent ?? '').toLowerCase().includes(q));
+        // A rule is also found by its full name or "21/58" (data-find).
+        const text = `${li.dataset.find ?? ''} ${li.textContent ?? ''}`.toLowerCase();
+        const show = !q || (exact ? li.dataset.section!.toLowerCase() === q || li.dataset.label === q : text.includes(q));
         li.hidden = !show;
         if (show) chapterVisible++;
       });

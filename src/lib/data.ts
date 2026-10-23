@@ -139,6 +139,35 @@ export interface Schedule {
   pages: SchedulePage[];
 }
 
+/** A rule of the CPC's First Schedule ("आदेश 21 नियम 11क"): a section's text, with its Order. */
+export interface Rule extends Omit<Section, 'chapter'> {
+  /** "21-11A": the Order's id and the rule's, as in its file name. */
+  number: string;
+  order: string;
+  /** The rule's id within its Order, used in its URL: "11A". */
+  rule: string;
+}
+
+/** An Order of the CPC's First Schedule: its title, its rules, and anything printed for the Order itself. */
+export interface Order {
+  /** Id used in URLs: "21", or "13A" for आदेश 13क. */
+  number: string;
+  label?: string;
+  title_hi: string;
+  /** A caution shown above its rules, e.g. an Order printed as the business-court Act changed it. */
+  note_hi?: string;
+  /** Text printed for the Order itself: Order 15's row of asterisks. */
+  text_hi?: string[];
+  footnotes?: string[];
+  /** Its rules' ids within the Order, in printed order: "1", "1A". */
+  rules: string[];
+  /** Sub-headings, each above the rule it starts at. */
+  parts?: { title_hi: string; from: string | null }[];
+  /** Rule titles from the edition's own list, where the text doesn't print the Order's ordinary rules. */
+  listed_hi?: string[];
+  source?: Source;
+}
+
 export interface Chapter {
   number: string;
   title_hi: string;
@@ -154,6 +183,9 @@ export interface Act extends ActInfo {
   schedule?: Schedule;
   /** The Second Schedule's forms, in order; none for an Act without forms. */
   forms: Form[];
+  /** The CPC's First Schedule: its Orders in printed order, and their rules by id ("21-11A"). */
+  orders: Order[];
+  rules: Map<string, Rule>;
 }
 
 function byNumber<T extends { number: string }>(files: Record<string, T>, order: string[]): T[] {
@@ -202,6 +234,8 @@ const schedule1Files = import.meta.glob<Omit<Schedule, 'pages'> & { pages: strin
 const schedulePageFiles = import.meta.glob<SchedulePage>('../../content/*/schedule/*.json', { eager: true, import: 'default' });
 const schedule2Files = import.meta.glob<{ forms: string[] }>('../../content/*/schedule-2.json', { eager: true, import: 'default' });
 const formFiles = import.meta.glob<Form>('../../content/*/forms/*.json', { eager: true, import: 'default' });
+const orderFiles = import.meta.glob<Order[]>('../../content/*/orders.json', { eager: true, import: 'default' });
+const ruleFiles = import.meta.glob<Rule>('../../content/*/rules/*.json', { eager: true, import: 'default' });
 const verifiedFiles = import.meta.glob<string>('../../extracted/*/verified.csv', { eager: true, query: '?raw', import: 'default' });
 
 /** The files under `dir` ("../../content/bnss/sections/"). */
@@ -220,6 +254,8 @@ function loadAct(info: ActInfo): Act | undefined {
     sections: loadSections(within(sectionFiles, `${dir}sections/`), proofread(verifiedFiles[`../../extracted/${info.id}/verified.csv`])),
     schedule: schedule1 && { ...schedule1, pages: byNumber(within(schedulePageFiles, `${dir}schedule/`), schedule1.pages) },
     forms: schedule2 ? byNumber(within(formFiles, `${dir}forms/`), schedule2.forms) : [],
+    orders: orderFiles[`${dir}orders.json`] ?? [],
+    rules: new Map(Object.values(within(ruleFiles, `${dir}rules/`)).map((rule) => [rule.number, rule])),
   };
 }
 
@@ -414,6 +450,57 @@ export const formsHeading = (id: ActId) => `${formsNames(id).schedule} — ${for
 
 /** A form's name in lists and chips: "प्ररूप 44क", or the Schedule's name where it is one form. */
 export const formSerial = (id: ActId, form: Form) => (infoOf(id).forms_hi ? formsSchedule(id) : `प्ररूप ${formLabel(form)}`);
+
+export const orderPath = (act: ActId, order: string) => `/${act}/order-${order}/`;
+export const rulePath = (act: ActId, order: string, rule: string) => `/${act}/order-${order}/rule-${rule}/`;
+
+/** "आदेश 13क". */
+export const orderName = (order: Order) => `आदेश ${order.label ?? order.number}`;
+
+/** A rule's printed number ("11क") and its name in a list ("नियम 11क"), or in full ("आदेश 21 नियम 11क"). */
+export const ruleLabel = (rule: Rule) => rule.label ?? rule.rule;
+export const ruleSerial = (rule: Rule) => `नियम ${ruleLabel(rule)}`;
+export const ruleName = (act: Act, rule: Rule) => {
+  const order = act.orders.find((o) => o.number === rule.order);
+  return `${order ? orderName(order) : `आदेश ${rule.order}`} ${ruleSerial(rule)}`;
+};
+
+/** An Order's rules, in printed order. */
+export const rulesOf = (act: Act, order: Order): Rule[] =>
+  order.rules.flatMap((id) => act.rules.get(`${order.number}-${id}`) ?? []);
+
+/** The rail's search box: "531 धाराओं में खोजें…", or with the CPC's rules too. */
+export const filterPlaceholder = (act: Act) =>
+  act.rules.size ? `${listedCount(act)} धाराओं और ${act.rules.size} नियमों में खोजें…` : `${listedCount(act)} धाराओं में खोजें…`;
+
+export interface OrderPage {
+  act: Act;
+  order: Order;
+  /** 1-based position among the act's Orders. */
+  index: number;
+}
+
+export function orderPages(): OrderPage[] {
+  return actList.flatMap((act) => act.orders.map((order, i) => ({ act, order, index: i + 1 })));
+}
+
+export interface RulePage {
+  act: Act;
+  order: Order;
+  rule: Rule;
+  /** 1-based position among the Order's rules. */
+  index: number;
+  /** The rules before and after it, running on across Orders. */
+  prev?: Rule;
+  next?: Rule;
+}
+
+export function rulePages(): RulePage[] {
+  return actList.flatMap((act) => {
+    const all = act.orders.flatMap((order) => rulesOf(act, order).map((rule, i) => ({ order, rule, index: i + 1 })));
+    return all.map(({ order, rule, index }, k) => ({ act, order, rule, index, prev: all[k - 1]?.rule, next: all[k + 1]?.rule }));
+  });
+}
 
 /** True while any section still holds placeholder text; such builds stay out of search engines. */
 export const hasSample = actList.some((act) => [...act.sections.values()].some((s) => s.sample));
