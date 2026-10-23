@@ -137,7 +137,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - printed slips kept as printed and listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md);
   - pages `/cpc/` and `/cpc/<section>/`; the PDF at `/pdf/cpc.pdf`.
 - ✅ A. The site's support for an Act with no pair (PR #16): the "बदले नहीं" group in the switcher, the card "यह कानून बदला नहीं है", "भाग" for its groups.
-- ✅ B. The First Schedule (PR #17):
+- ✅ B. The First Schedule (PR #17, merged):
   - 57 Orders (56 printed; Order 15 left out by the edition) and 700 rules, a page for each (`/cpc/order-N/`, `/cpc/order-N/rule-M/`); in the rail (one group per Order), the filter ("आदेश 21 नियम 58", "21/58"), the home page's Order cards and the sitemap;
   - split by `split_orders()` in `split_sections.py`; `--part rules` in the review scripts: 236 items, 285 decisions (188 corrections);
   - checked against the edition's own rule list (`scripts/check_rules.py`): every rule found; the only differences are the edition's own (Orders 11 and 15, 13क and 15क, the commercial rules, Order 13 r.2, the list's "आदेश 35" for 34);
