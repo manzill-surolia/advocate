@@ -271,6 +271,8 @@ ACTS = {
             "order_title_lines": {"14": 2, "27": 2},
             # The ordinary Orders 11 and 15, which the text doesn't print: their rule titles from the list.
             "listed_orders": ["11", "15"],
+            # This type's ह्य, read ह्म (as in the IPC and IEA): "ग्राह्म", "अग्राह्मता" (cropped).
+            "word_fixes": {"ग्राह्म": "ग्राह्य"},
             # Rules omitted later, printed only as a row of asterisks with a footnote saying so:
             # {(page, y of the row): rule} (Order 5 r.19क, Order 6 r.5, Order 41 rr.13, 15, 18).
             "omitted_rules": {(78, 387): "19क", (81, 134): "5", (185, 654): "13", (186, 266): "15", (186, 483): "18"},
@@ -1538,6 +1540,7 @@ def split_orders(act: str) -> None:
     cfg = ACTS[key] = {**{k: v for k, v in ACTS[act].items() if k not in SECTIONS_ONLY}, **ACTS[act]["orders"], "last": 0}
     pages = [json.loads(path.read_text(encoding="utf-8")) for page in cfg["pages"]
              if (path := Path(f"extracted/{act}/pages/page-{page:03d}.json")).exists()]
+    ACT_FIXES.update(ACTS[act]["orders"].get("word_fixes", {}))  # the rules only: the sections are written
     fixed_lines = prepare(key, pages)
     # A line ending "नियम", "उपनियम" or "आदेश" goes on with the number it names ("आदेश 21 के नियम / (3)").
     REFERENCE_END = re.compile(REFERENCE_END.pattern.replace(")$", "|(?<!अधि)नियम|आदेश)$"))
