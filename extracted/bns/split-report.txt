@@ -1,3 +1,4 @@
+page 29: line read as "(को यदि ऐसा अपराध" set to "(क) यदि ऐसा अपराध" (1 found)
 धारा 1: printed number read as ".", placed by the next section (page 1) — fixed
 धारा 11: printed number read as "4.", placed by the next section (page 13) — fixed
 धारा 91: printed number read as "9.", placed by the next section (page 41) — fixed

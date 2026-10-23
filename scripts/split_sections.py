@@ -48,6 +48,9 @@ ACTS = {
         "word_fixes": {"ग्राहय": "ग्राह्य", "बाहय": "बाह्य"},
         # A compound broken at its hyphen keeps it ("समय-" / "समय"): the type never breaks a word.
         "keep_line_hyphens": True,
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Pages 66 and 165: §§158 and 374's clause label "(ख)" read as "(खो", which joined it to (क).
+        "line_fixes": [(66, "(खो किसी विशेषज्ञ", "(ख) किसी विशेषज्ञ"), (165, "(खो सौंपा गया", "(ख) सौंपा गया")],
     },
     "bns": {
         "pages": range(1, 146),
@@ -63,6 +66,9 @@ ACTS = {
         # Its type prints ह्य with a visible halant (ग्राह्‌य), which both OCR models drop (§§234, 237).
         "word_fixes": {"ग्राहय": "ग्राह्य"},
         "keep_line_hyphens": True,
+        # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
+        # Page 29: §59's second "(क)" read as "(को", which joined that clause to the paragraph before.
+        "line_fixes": [(29, "(को यदि ऐसा अपराध", "(क) यदि ऐसा अपराध")],
     },
     "bsa": {
         # PDF pages 60-61 are the Schedule (a certificate form), not read here.
@@ -107,6 +113,9 @@ ACTS = {
         # Not beside a digit or after "(" or "[": OCR also reads the digit 1 as "।" ("(।872 का ।)",
         # "धारा ।6।"), which the layer's numbers and the decisions put right later.
         "danda_space_from_layer": "not_by_digits",
+        # A footnote marker before an amendment bracket, read as a quote: "जब किसी “[कार्यपालक
+        # मजिस्ट्रेट]" (32 places, none a real quotation; "“”[" first, in §173).
+        "word_fixes": {"“”[": "[", "“[": "[", '"[': "["},
     },
     "ipc": {
         "layout": "plain",
