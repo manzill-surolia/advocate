@@ -18,7 +18,7 @@
 
 - Every plan, from its first draft and in every revision, ends with a "Project checklist" section: the whole of `docs/STATUS.md` as the change will leave it, with this change's items marked 🔄. When the user asks what is pending, answer from it.
 - Every PR updates `docs/STATUS.md` and `docs/HANDOVER.md`.
-- Adding an Act, its pairing or its change lines (Evidence Act → BSA next, then CPC, MV Act …): follow [docs/ADDING-AN-ACT.md](docs/ADDING-AN-ACT.md). It covers the stages, the records never to touch, how to stay consistent with the BNSS/BNS work, and the sample and sanity checks before every PR.
+- Adding an Act, its pairing or its change lines (the CPC now, then the MV Act …): follow [docs/ADDING-AN-ACT.md](docs/ADDING-AN-ACT.md). It covers the stages, the records never to touch, how to stay consistent with the BNSS/BNS work, the sample and sanity checks before every PR, an Act with no pair, and checking one copy against another.
 - The base branch is `claude/upbeat-tesla-rm4vy8`. Merging into it deploys the site (`.github/workflows/deploy.yml`). PRs run no checks, so `npm run build` is the gate.
 
 ## Where things are
@@ -45,6 +45,8 @@ python3 scripts/split_sections.py bnss && python3 scripts/review_words.py bnss -
 python3 scripts/pair_sections.py bns ipc
 # Word diff of new sections against their old pairs, for writing changes.csv lines (reads only):
 python3 scripts/diff_pair.py bns ipc 100-125
+# The CPC's second copy, compared word for word with the site's text (reads only); verdicts in extracted/cpc/copies-checked.csv:
+python3 scripts/compare_copies.py cpc
 # Browser checks: Playwright is installed globally, with Chromium in /opt/pw-browsers
 NODE_PATH=$(npm root -g) node my-check.js
 ```

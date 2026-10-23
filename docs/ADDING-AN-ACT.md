@@ -36,15 +36,15 @@ Work in stages, with one draft PR each. The user merges each before the next sta
 ## 2. Do not touch existing records
 
 - **Never modify:**
-  - `content/{bnss,crpc,bns,ipc}/`;
-  - `content/mapping/{bnss-crpc,bns-ipc,forms}.csv`;
+  - `content/{bnss,crpc,bns,ipc,bsa,iea}/`;
+  - `content/mapping/{bnss-crpc,bns-ipc,bsa-iea,forms}.csv`;
   - existing rows of `content/mapping/changes.csv`;
   - existing rows of any `extracted/*/decisions.csv`;
-  - `extracted/mapping/bns-ipc-decisions.csv`.
+  - `extracted/mapping/{bns-ipc,bsa-iea}-decisions.csv`.
   
   Only add rows or files for the new Acts.
 - **If you find an error in an existing record:** stop, and show the user the evidence (a PDF crop and the current text). Add a ⚠️ line to STATUS.md. Fix it only if the user explicitly says so, in its own commit or PR.
-- **Shared scripts** (`ocr_pages.py`, `split_sections.py`, `review_*.py`, `pair_sections.py`, `diff_pair.py`): gate any change to the new Act. Steps 3–5 for `bnss`, `crpc`, `bns` and `ipc` must reproduce `content/` byte for byte (empty `git diff`), both before and after the change.
+- **Shared scripts** (`ocr_pages.py`, `split_sections.py`, `review_*.py`, `pair_sections.py`, `diff_pair.py`): gate any change to the new Act. Steps 3–5 for every Act already on the site (`bnss`, `crpc`, `bns`, `ipc`, `bsa`, `iea`) must reproduce `content/` byte for byte (empty `git diff`), both before and after the change.
 - **No layout, style or component changes** unless the user asks. On `/about/`, only add the new Acts' source, pairing and change-line bullets, in the same style as the BNS/IPC ones.
 
 ## 3. Consistency: do it the way the BNS/IPC were done
@@ -124,3 +124,37 @@ Report the results in the PR body.
   - no console errors, no sideways scroll.
   
   Send the user 1920 px screenshots.
+
+## 5. An Act with no pair (CPC, MV Act)
+
+Added on 2026-10-23 with the CPC. Some Acts on the list weren't replaced in 2023, so they have no counterpart.
+
+- **Stages:** only the text stages. There is no pairing stage, no mapping CSV and no `changes.csv` rows. A long Act is split by its own structure instead. The CPC has three stages: A sections, B Orders and Rules, C Appendices.
+- **Catalogue** (`src/lib/data.ts`):
+  - `era: 'unchanged'`, with no `pair`;
+  - `unchanged_hi`: the card's line, written for each Act;
+  - `unit_hi` if its groups aren't chapters ("भाग" for the CPC's Parts).
+  
+  `pairOf()` returns nothing for such an Act, and every caller allows for that.
+- **What the site shows:**
+  - the Act in the switcher's third group, "बदले नहीं";
+  - on every page, the card "यह कानून बदला नहीं है" with `unchanged_hi`, where a paired Act shows its counterpart. There is no change line, "बदलाव का सार" chip or savings line;
+  - on the Act's home page, no pairing line in the stats.
+- **Groups that aren't chapters:** `parts_as_chapters` in `split_sections.py`. Each "भाग N" opens group N, and its first line is the Part's title. A heading before the first Part (the CPC's "प्रारम्भिक") opens group 0, which the site names by its title alone (`chapterName`).
+- **`/about/`:** a source bullet, saying the Act has no pairing or change lines because it wasn't replaced.
+
+## 6. Two copies of one edition
+
+Added on 2026-10-23 with the CPC. When the user has two official PDFs of the same edition (the CPC's 2019 WIPO Lex copy and its September 2018 PDF), the second copy is a second reading of the whole text.
+
+- **Choose one copy as the site's text:** the newer one, or the one the official source link serves. Name the other copy's role in `source/README.md`.
+- **OCR both copies with the same options.** Set `--marker-max` from each copy's own layer, since the two can be set in different sizes. The second copy goes to `extracted/<act>/pages-<name>/`.
+- **Compare them:** `scripts/compare_copies.py <act>`. It reads only, and settings that differ for the second copy go in its `COPIES` entry. Decide every difference in `extracted/<act>/copies-checked.csv`:
+  - an OCR slip in the site's reading becomes a decision in `decisions.csv`, and the row then drops out of the list;
+  - an OCR slip in the second reading gets "second OCR slip";
+  - a real difference between the copies gets "copies differ", and goes into TEXT-PIPELINE.md;
+  - where one copy has plainly misprinted (the CPC's "कुर्की" above §33), show the other copy's reading through `word_fixes`, and list it.
+  
+  The work is done when the script reports "0 not yet checked".
+- **Its contents list**, if the second copy has one, is the check list for the sections and their titles.
+- **It doesn't replace the other checks.** Two copies set in the same font are misread in the same places (the CPC's lost "को,—" and "दौ"). So still match layer rows to OCR lines, count brackets per line, and crop the words found in no other Act.

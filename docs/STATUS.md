@@ -13,7 +13,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 | भारतीय दंड संहिता, 1860 (IPC) | भारतीय न्याय संहिता, 2023 (BNS) | ✅ Both on the site, paired, with change lines |
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ✅ Both on the site, paired, with change lines |
-| सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | 🔄 Planned in three stages: A sections, B Orders and Rules, C Appendices |
+| सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | 🔄 Sections on the site (stage A, PR #16); B Orders and Rules, C Appendices to come |
 | आयकर अधिनियम, मोटर यान अधिनियम, आदि | No change (but see Income Tax below) | ⬜ |
 
 ## CrPC 1973 → BNSS 2023: on the site
@@ -118,20 +118,25 @@ Four stages, one PR each; the user merges each before the next starts.
     - Its text layer is garbled, so it is read with OCR, numbers from the layer, as the IPC was (same type sizes).
   - `सिविल प्रक्रिया संहिता, 1908.pdf` (September 2018, 304 pp.): the same edition before the 2019 change, with a contents list. The second reading and the sections' check list.
   - `CPC_hindi_1.pdf` + `CPC_hindi_2.pdf`: scans of "भारत संहिता, जिल्द 5" as on 1 July 1995. Older; reference only.
+  - The two copies used are in `source/cpc/` (PR #16), byte for byte: `cpc-1908-hindi.pdf` (WIPO) and `cpc-1908-hindi-2018.pdf`.
 - ✅ A plan, by [ADDING-AN-ACT.md](ADDING-AN-ACT.md): three stages, one PR each, merged by the user before the next.
-- 🔄 Source link, for "स्रोत ↗" and "आधिकारिक पाठ ↗": India Code's Hindi PDF, https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf (the user's choice).
+- ✅ Source link, for "स्रोत ↗" and "आधिकारिक पाठ ↗" (PR #16): India Code's Hindi PDF, https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf (the user's choice). India Code is blocked here, so it isn't confirmed to be the same file as the WIPO copy.
 - 🔄 The edition prints the Commercial Courts Act's changes into every suit's text, though they apply only to commercial disputes of a specified value:
   - §35, §35A(2), Order 5 r.1, Order 8 r.1, Order 20 r.1;
   - Order 11 replaced, Order 15 left out.
 
-  Shown as printed, with a caution note on each of the 20 places, and the ordinary Order 11's and Order 15's rule titles from the edition's own rule list.
-- 🔄 The WIPO copy prints §33's sub-heading "निर्णय और कुर्की"; the 2018 copy has "निर्णय और डिक्री", which the site shows. The difference is listed.
-- 🔄 A. Sections:
-  - OCR with numbers from the text layer, and both copies compared word for word;
-  - 167 entries in "प्रारम्भिक" and 11 Parts;
-  - titles, footnotes and the scans checked; 15 sections read against the PDF;
-  - pages `/cpc/` and `/cpc/<section>/`.
-- 🔄 A. The site's support for an Act with no pair: the "बदले नहीं" group in the switcher, the card "यह कानून बदला नहीं है", "भाग" for its groups.
+  Shown as printed, with a caution note on each of the 20 places, and the ordinary Order 11's and Order 15's rule titles from the edition's own rule list. §§26, 35 and 35A have theirs (PR #16); the Orders' come in stage B.
+- ✅ Two slips the WIPO copy prints and the 2018 copy doesn't (PR #16): §33's sub-heading "निर्णय और कुर्की" for "निर्णय और डिक्री", and §148क's title "केविटर" for "केवियट". The site shows the 2018 reading; both are listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
+- ✅ A. Sections (PR #16):
+  - OCR of both copies, numbers from the text layer; 910 numbers corrected and 35 put in;
+  - 167 entries (§§1–158, 13 lettered, 68–72 one entry; 9 repealed, §§66 and 110 printed only as asterisk rows) in "प्रारम्भिक" and 11 Parts, with 30 sub-headings;
+  - 105 decisions by eye (72 corrections);
+  - both copies compared word for word (`scripts/compare_copies.py`): 66 differences left, each decided; 1 is real (§1(3)(क), omitted in 2019), 65 are slips in the 2018 reading;
+  - every entry and title checked against the 2018 copy's contents list; 241 footnotes counted against the layer page by page; layer rows matched to OCR lines (§35(4)'s lost "को,—" put back) and brackets counted per line; 17 asterisk rows taken from the layer;
+  - the scans, and 15 sections read against the PDF;
+  - printed slips kept as printed and listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md);
+  - pages `/cpc/` and `/cpc/<section>/`; the PDF at `/pdf/cpc.pdf`.
+- ✅ A. The site's support for an Act with no pair (PR #16): the "बदले नहीं" group in the switcher, the card "यह कानून बदला नहीं है", "भाग" for its groups.
 - ⬜ B. The First Schedule:
   - 57 Orders and about 720 rules, a page for each (`/cpc/order-N/`, `/cpc/order-N/rule-M/`);
   - in the rail, the filter and the sitemap;
@@ -155,7 +160,7 @@ Four stages, one PR each; the user merges each before the next starts.
 - ✅ Session handover: [CLAUDE.md](../CLAUDE.md), loaded at the start of every session, and [HANDOVER.md](HANDOVER.md), the live state.
 - ✅ This checklist is in every session's context: CLAUDE.md imports it (`@docs/STATUS.md`), and every plan ends with a full copy of it (PR #6).
 - ✅ Rules for adding an Act (PR #9): [ADDING-AN-ACT.md](ADDING-AN-ACT.md), linked from CLAUDE.md. It covers the stages (text, pairing, change lines), the records never to touch, consistency with the BNSS/BNS work, and the sample and sanity checks before every PR.
-- 🔄 ADDING-AN-ACT gets a part on an Act with no pair (no pairing or change-line stages, the card, the switcher group) and on checking one copy against another, in stage A.
+- ✅ ADDING-AN-ACT has a part on an Act with no pair (no pairing or change-line stages, the card, the switcher group) and one on checking one copy against another (PR #16).
 - ⬜ AI assistant backend:
   - Claude API behind a Cloudflare Worker, key kept server-side;
   - answers that link to sections (the panel already renders links);
@@ -170,11 +175,11 @@ Four stages, one PR each; the user merges each before the next starts.
   - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
 - ✅ Sanity check of the whole site (PR #15): text scans of all six Acts (labels, quotes, brackets, marks), the mapping data, and the built site (links, sitemap ↔ pages ↔ canonical URLs, PDF page links, titles and descriptions). Every OCR slip it found is fixed; what is printed so is listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
 - ✅ Any number of Acts (`src/lib/data.ts`):
-  - a catalogue of six (BNSS, BNS, BSA; CrPC, IPC, Evidence Act), each with its pair;
+  - a catalogue of seven: BNSS, BNS, BSA; CrPC, IPC, Evidence Act, each with its pair; the CPC, with none (PR #16);
   - an Act is on the site once `content/<id>/chapters.json` exists;
   - pairs are read from `content/mapping/<new>-<old>.csv`; an Act without one shows "… से मिलान जल्द";
   - Schedules and forms only where an Act has them.
-- 🔄 The catalogue takes an Act with no pair (`era: 'unchanged'`, optional `pair`), its own word for its groups (`unit_hi`: "भाग"), and a page type for Orders and Rules (stages A and B).
+- 🔄 The catalogue takes an Act with no pair (`era: 'unchanged'`, optional `pair`, `unchanged_hi`) and its own word for its groups (`unit_hi`: "भाग"): done (PR #16). A page type for Orders and Rules: stage B.
 - ✅ Act switcher in two groups, "नया" and "पुराना". Acts not on the site yet are greyed, with "जल्द".
-- 🔄 A third switcher group, "बदले नहीं", for the CPC (stage A).
-- ⬜ Show the "भाग" (Part) headings and the chapter sub-headings on the site. They are kept in `chapters.json` (the BNS and IPC sub-headings, and the BSA's and IEA's Parts), but no page shows them yet: that needs a layout change.
+- ✅ A third switcher group, "बदले नहीं", for the CPC (PR #16).
+- ⬜ Show the "भाग" (Part) headings and the chapter sub-headings on the site. They are kept in `chapters.json` (the BNS and IPC sub-headings, and the BSA's and IEA's Parts), but no page shows them yet: that needs a layout change. The CPC's Parts are its groups, so they show; its 30 sub-headings don't yet.

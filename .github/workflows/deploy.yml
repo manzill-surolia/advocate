@@ -42,6 +42,7 @@ jobs:
           cp source/crpc/crpc_1973_in_hindi.pdf public/pdf/crpc.pdf
           cp source/ipc/ipc-1860-hindi.pdf public/pdf/ipc.pdf
           cp source/iea/iea-1872-hindi.pdf public/pdf/iea.pdf
+          cp source/cpc/cpc-1908-hindi.pdf public/pdf/cpc.pdf
 
       - run: npx astro build --site "${{ steps.pages.outputs.origin }}" --base "${{ steps.pages.outputs.base_path }}/"
 
