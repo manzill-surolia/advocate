@@ -1,0 +1,25 @@
+page 22: line read as "68-68. 72 सिविल" set to "68—72. सिविल" (1 found)
+page 35: line read as "2 [ऐसे उच्च न्यायालयों] के सम्बन्ध में विशेष जो 4 “न्यायिक आयुक्त के न्यायालय नहीं] हैं" set to "[ऐसे उच्च न्यायालयों] के सम्बन्ध में विशेष जो [न्यायिक आयुक्त के न्यायालय नहीं] हैं" (1 found)
+page 36: line read as "का एक न्यायाधीश, “*" set to "का एक न्यायाधीश, ***" (1 found)
+page 34: line read as "[क 111 [फिडरल न्यायालयों को अपीलें]" set to "[111क. [फेडरल न्यायालयों को अपीलें]" (1 found)
+page 12: line OCR lost put back at y 437.5: "को,—"
+page 1: row of asterisks read as "न न न न न न न" — fixed
+page 3: row of asterisks read as "न न न न" — fixed
+page 8: row of asterisks read as "हि नंद न न" — fixed
+page 13: row of asterisks OCR lost put back at y 101
+page 16: row of asterisks read as "न न न न न" — fixed
+page 21: row of asterisks read as "न न न न न" — fixed
+page 21: row of asterisks read as "न न न न न" — fixed
+page 22: row of asterisks read as "न न न न न" — fixed
+page 25: row of asterisks read as "न न न न न न" — fixed
+page 32: row of asterisks OCR lost put back at y 676
+page 34: row of asterisks read as "न न न न न" — fixed
+page 35: row of asterisks read as "न न न न न" — fixed
+page 36: row of asterisks read as "न न न न न" — fixed
+page 36: row of asterisks read as "न न न न न" — fixed
+page 38: row of asterisks read as "न न न न न" — fixed
+धारा 66: printed only as a row of asterisks (page 22), listed as "[निरसित ।]"
+धारा 110: printed only as a row of asterisks (page 34), listed as "[निरसित ।]"
+page 22: sections 68–72 printed as one entry
+धारा 145: numbers put back from the PDF: (iii) यदि मामला खण्ड (i) और (ii) दोनों के अधीन आता है तो उन  — fixed
+page 43: text after the last section left out: पहली अनुसूची

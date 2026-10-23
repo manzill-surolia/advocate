@@ -1,6 +1,7 @@
 ---
 // Compliance's RegulationSwitcher: the act title as a dropdown of every act, the new laws ("नया")
-// above the old ones ("पुराना"). An act not on the site yet is listed greyed, as "जल्द".
+// above the old ones ("पुराना"), then the laws the 2023 codes left unchanged ("बदले नहीं"). An act
+// not on the site yet is listed greyed, as "जल्द".
 import { acts, actOf, catalog, listedCount, overviewPath, type ActId } from '../lib/data';
 import { href } from '../lib/url';
 
@@ -15,7 +16,8 @@ const act = actOf(current);
 const groups = [
   { label: 'नया', items: catalog.filter((info) => info.era === 'new') },
   { label: 'पुराना', items: catalog.filter((info) => info.era === 'old') },
-];
+  { label: 'बदले नहीं', items: catalog.filter((info) => info.era === 'unchanged') },
+].filter((group) => group.items.length > 0);
 ---
 
 <details class={`act-menu act-menu--${variant}`} data-dismissible>

@@ -11,6 +11,7 @@ Put the **original, official** files here. Never edit them. The site's text in `
 | `ipc/` | Indian Penal Code, 1860 (Act 45 of 1860), **Hindi** text, latest amended version | India Code, or Legislative Department Hindi publications |
 | `bsa/` | Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), Hindi text | BPRD |
 | `iea/` | Indian Evidence Act, 1872 (Act 1 of 1872), **Hindi** text, latest amended version | India Code, or Legislative Department Hindi publications |
+| `cpc/` | Code of Civil Procedure, 1908 (Act 5 of 1908), **Hindi** text, latest amended version | India Code, or Legislative Department Hindi publications |
 
 ## Rules
 
@@ -29,6 +30,8 @@ Put the **original, official** files here. Never edit them. The site's text in `
 | `bsa/H2023-47.pdf` | भारतीय साक्ष्य अधिनियम, 2023 (61 pages, Gazette pp. 475–535; pages 60–61 the Schedule) | https://bprd.mha.gov.in/page/new_criminal_laws | 2026-10-19 | None. Read with OCR, as the BNS (`--columns 128 491`) |
 | `ipc/ipc-1860-hindi.pdf` | भारतीय दंड संहिता, 1860 (100 pages, made from Word, Aug 2023). A copy of `Indian Laws/भारतीय दंड संहिता, 1860.pdf`, uploaded by the user | https://www.indiacode.nic.in/handle/123456789/4219 (the Act's India Code page; this environment can't reach it) | 2026-10-21 | Present but damaged (see below). Read with OCR |
 | `iea/iea-1872-hindi.pdf` | भारतीय साक्ष्य अधिनियम, 1872 (46 pages, made from Word, June 2018). A copy of `Indian Laws/भारतीय सा᭯ य अिधिनयम, 1872.pdf`, uploaded by the user | Not known yet (the user will send it) | 2026-10-21 | Present but damaged, like the CrPC's. Read with OCR, numbers from the layer |
+| `cpc/cpc-1908-hindi.pdf` | सिविल प्रक्रिया संहिता, 1908 (297 pages, made from Word in 2023, amended up to Act 34 of 2019). A copy of `Indian Laws/CPC_wipo_lex.pdf` (from WIPO Lex), uploaded by the user. **The site's text** | https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf (India Code's Hindi PDF, the user's choice; this environment can't reach it) | 2026-10-23 | Present but damaged (see below). Read with OCR, numbers from the layer |
+| `cpc/cpc-1908-hindi-2018.pdf` | The same edition, September 2018 (304 pages, a 7-page contents list first). A copy of `Indian Laws/सिविल प्रक्रिया संहिता, 1908.pdf`, uploaded by the user. **The second reading** | — | 2026-10-23 | Present but damaged. Read with OCR, only to compare |
 | `crpc/crpc_1973_in_hindi.pdf` | दण्ड प्रक्रिया संहिता, 1973 (207 pages, made from Word, Jan 2017) | https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf | 2026-10-20 | Present but damaged (see below). Needs OCR |
 | `mapping/Comparison summary BNSS to CrPC.pdf` | BNSS ↔ CrPC correspondence table, English (38 pages, June 2024; A. K. Yadav, IPS, CAPT Bhopal) | https://bprd.nic.in/uploads/pdf/Comparison%20summary%20BNSS%20to%20CrPC.pdf | 2026-10-20 | Clean. Parsed by `scripts/parse_mapping.py` |
 
@@ -62,3 +65,10 @@ Put the **original, official** files here. Never edit them. The site's text in `
 - **Text layer:** present but damaged, like the CrPC's. The font's glyphs map to the wrong letters: ह, ध, न and ख all come out as "ि" ("अहिहियम" for अधिनियम), and the reph as "त" ("कायत" for कार्य). So the text is rebuilt with OCR, and numbers come from the layer. The layer joins each line's words with ZWJ (U+200D), and its footnote markers (5.8 pt) are erased from the page image before OCR so they don't run into the next word.
 - **Not used:** the IPC PDF uploaded first under the same name, a Rajasthan Police Academy training compilation (May 2022). It is abridged ("in simple language", with §300's illustrations cut from four to two) and retyped in the Kruti Dev font. It was replaced and nothing was taken from it.
 - **Pairing:** BPRD's "COMPARISON SUMMARY BNS to IPC" (https://bprd.nic.in/uploads/pdf/COMPARISON%20SUMMARY%20BNS%20to%20IPC%20.pdf), from the same series as the BNSS ↔ CrPC table. Not uploaded yet.
+
+**About the CPC:** four copies were uploaded to `Indian Laws/`; two are used.
+- **`cpc/cpc-1908-hindi.pdf`** (`CPC_wipo_lex.pdf`), the site's text: the Legislative Department's Hindi text, its title "2019 के अधिनियम संख्या 34 तक संशोधित". §1(3)(क) is omitted, with the 2019 Jammu and Kashmir footnote. It has no contents list, so the PDF page is the printed page.
+- **`cpc/cpc-1908-hindi-2018.pdf`** (`सिविल प्रक्रिया संहिता, 1908.pdf`), the second reading: the same edition before the 2019 change. Its amendment footnotes match the WIPO copy's one for one. It is read with OCR and compared word for word (`scripts/compare_copies.py cpc`), and its contents list is the check list for the sections.
+- **Not used:** `CPC_hindi_1.pdf` and `CPC_hindi_2.pdf`, scans of the printed "भारत संहिता, जिल्द 5" as on 1 July 1995. They lack the 1999, 2002, 2012 and 2016 amendments.
+- **Text layer:** damaged in both copies. Letters are swapped ("सिसिल प्रक्रिया िंसिता"), but every number is right, so numbers come from the layer, as for the IPC.
+- **Edition:** it prints the Commercial Courts Act, 2015's changes into every suit's text, though they apply only to commercial disputes of a specified value. The pages that carry them have a caution note. See [docs/TEXT-PIPELINE.md](../docs/TEXT-PIPELINE.md).

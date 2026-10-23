@@ -4,7 +4,7 @@ import Counterpart from '../../components/Counterpart.astro';
 import LawText from '../../components/LawText.astro';
 import SectionMeta from '../../components/SectionMeta.astro';
 import Shell from '../../layouts/Shell.astro';
-import { listedCount, overviewPath, sectionPages, sectionPath, type SectionPage } from '../../lib/data';
+import { chapterHeading, chapterName, listedCount, overviewPath, sectionPages, sectionPath, type SectionPage } from '../../lib/data';
 import { SITE_NAME } from '../../lib/site.mjs';
 import { href } from '../../lib/url';
 
@@ -25,7 +25,7 @@ const breadcrumbs = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { name: act.name_hi, item: url(href(overview)) },
-    { name: `अध्याय ${chapter.number} — ${chapter.title_hi}`, item: url(chapterHref) },
+    { name: chapterHeading(act.id, chapter), item: url(chapterHref) },
     { name: `धारा ${label} — ${section.title_hi}`, item: url(href(sectionPath(act.id, section.number))) },
   ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 };
@@ -44,7 +44,7 @@ const firstLine = section.text_hi.join(' ').slice(0, 150);
     <p class="eyebrow">
       <a href={href(overview)}>{act.name_hi}</a>
       <span class="sep">/</span>
-      <a href={chapterHref}>अध्याय {chapter.number}</a>
+      <a href={chapterHref}>{chapterName(act.id, chapter)}</a>
       <span class="sep">/</span>
       {index} / {listedCount(act)}
     </p>
