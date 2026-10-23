@@ -11,6 +11,11 @@ Verdicts: "second OCR slip" (the site's text is right), "first OCR slip" (a deci
 it in extracted/<act>/decisions.csv), "copies differ" (listed in docs/TEXT-PIPELINE.md).
 
     python3 scripts/compare_copies.py cpc
+    python3 scripts/compare_copies.py cpc --part rules
+
+With --part rules, the CPC's rules (content/cpc/rules/, the First Schedule's Orders split by
+split_sections.split_orders) are compared instead, into extracted/<act>/rules-copies-diff.tsv, with
+verdicts in rules-copies-checked.csv.
 
 Reads content/<act>/sections/ (the first copy, after steps 3-5) and extracted/<act>/pages-<copy>/
 (the second copy's OCR); writes extracted/<act>/copies-diff.tsv. Changes nothing else.
@@ -41,16 +46,37 @@ COPIES = {
         "line_fixes": [(29, "68-68. 72 सिविल", "68—72. सिविल"),
                        (41, "[क 111 [फिडरल न्यायालयों को अपीलें]", "[111क. [फेडरल न्यायालयों को अपीलें]"),
                        (18, "डिक्री-न्यायालय", "डिक्री—न्यायालय")],
+        # The First Schedule's Orders (pages 77-205), in place of the first copy's "orders" settings.
+        "rules": {
+            "pages": range(77, 206),
+            "omitted_orders": {"15": (111, 479)},
+            "omitted_rules": {(85, 386): "19क", (88, 133): "5", (192, 653): "13", (193, 266): "15", (193, 482): "18"},
+            "line_fixes": [(82, "अध्याय 5", "आदेश 5"),
+                           (126, "डिक्री-मालिक", "डिक्री—मालिक"),
+                           (186, "वहां कुर्की-) 1 जहां", "वहां कुर्की—(1) जहां"),
+                           (167, "[10क वाद-मित्र", "[2क. वाद-मित्र")],
+        },
     },
 }
 
 
-def split_copy(act: str) -> dict[str, dict]:
+def split_copy(act: str, part: str = "sections") -> dict[str, dict]:
     copy = COPIES[act]
-    key = f"{act}-{copy['name']}"
-    ss.ACTS[key] = {**ss.ACTS[act], **{k: v for k, v in copy.items() if k != "name"}}
+    own = {k: v for k, v in copy.items() if k not in ("name", "rules")}
+    if part == "rules":
+        # The first copy's settings for its Orders (as split_sections.split_orders reads them), then
+        # this copy's own: its PDF, its type, and its own page numbers and garbled lines.
+        key = f"{act}-rules-{copy['name']}"
+        ss.ACTS[key] = {**{k: v for k, v in ss.ACTS[act].items() if k not in ss.SECTIONS_ONLY},
+                        **ss.ACTS[act]["orders"], "last": 0,
+                        **{k: v for k, v in own.items() if k not in ("pages", "line_fixes", "footnote_tops", "omitted_sections")},
+                        **copy["rules"]}
+        ss.REFERENCE_END = re.compile(ss.REFERENCE_END.pattern.replace(")$", "|(?<!अधि)नियम|आदेश)$"))
+    else:
+        key = f"{act}-{copy['name']}"
+        ss.ACTS[key] = {**ss.ACTS[act], **own}
     pages = []
-    for page in copy["pages"]:
+    for page in ss.ACTS[key]["pages"]:
         path = Path(f"extracted/{act}/pages-{copy['name']}/page-{page:03d}.json")
         if path.exists():
             pages.append(json.loads(path.read_text(encoding="utf-8")))
@@ -67,6 +93,8 @@ def split_copy(act: str) -> dict[str, dict]:
     if cfg.get("asterisk_rows"):
         ss.asterisk_rows(key, pages)
     sections, _chapters, _problems = ss.split_plain(key, pages)
+    if part == "rules":
+        return {f"{s['order']}-{s['number']}": s for s in sections}
     return {s["number"]: s for s in sections}
 
 
@@ -77,18 +105,20 @@ def words(title: str, paragraphs: list[str]) -> list[str]:
 
 def main() -> None:
     act = sys.argv[1]
-    second = split_copy(act)
+    part = sys.argv[sys.argv.index("--part") + 1] if "--part" in sys.argv else "sections"
+    prefix = "" if part == "sections" else f"{part}-"
+    second = split_copy(act, part)
     checked = {}
-    path = Path(f"extracted/{act}/copies-checked.csv")
+    path = Path(f"extracted/{act}/{prefix}copies-checked.csv")
     if path.exists():
         for row in csv.DictReader(path.open(encoding="utf-8")):
             checked[(row["section"], row["first"], row["second"])] = row["verdict"]
     rows, open_rows = [], 0
-    for f in sorted(Path(f"content/{act}/sections").glob("*.json"), key=lambda f: (int(re.match(r"\d+", f.stem)[0]), f.stem)):
+    for f in sorted(Path(f"content/{act}/{part}").glob("*.json"), key=lambda f: (tuple(int(n) for n in re.findall(r"\d+", f.stem)), f.stem)):
         first = json.loads(f.read_text(encoding="utf-8"))
         other = second.get(first["number"])
         if other is None:
-            rows.append((first["number"], "(section)", "(not found)", "missing"))
+            rows.append((first["number"], f"({part[:-1]})", "(not found)", "missing"))
             open_rows += 1
             continue
         a = words(first["title_hi"], first["text_hi"])
@@ -100,7 +130,7 @@ def main() -> None:
             verdict = checked.get((first["number"], one, two), "")
             open_rows += not verdict
             rows.append((first["number"], one, two, verdict))
-    out = Path(f"extracted/{act}/copies-diff.tsv")
+    out = Path(f"extracted/{act}/{prefix}copies-diff.tsv")
     with out.open("w", encoding="utf-8", newline="") as fh:
         fh.write(f"section\tfirst\t{COPIES[act]['name']}\tverdict\n")
         for row in rows:
