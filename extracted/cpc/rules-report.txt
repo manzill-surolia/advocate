@@ -6,6 +6,7 @@ page 160: line read as "[10क वाद-मित्र" set to "[2क. वा�
 page 165: line read as "सकेंगे-निम्नलिखित" set to "सकेंगे—निम्नलिखित" (1 found)
 page 110: line read as "है, और () ऐसा कोई स्थान जिसे राज्य सरकार ने साधारण या विशेष आदेश द्वारा अतिरिक्त जेल घोषित किया" set to "(i) ऐसा कोई स्थान जिसे राज्य सरकार ने साधारण या विशेष आदेश द्वारा अतिरिक्त जेल घोषित किया है, और" (1 found)
 page 110: line read as "^, और$" set to "" (1 found)
+page 156: line read as "कुछ मामलों में) 9 सरकार" set to "कुछ मामलों में9 सरकार" (1 found)
 page 176: line read as "2***संक्षिप्त प्रक्रिया" set to "*** संक्षिप्त प्रक्रिया" (1 found)
 page 86: line read as "अग्राह्मता 18—" set to "अग्राह्यता ।]—" (1 found)
 page 86: line read as "3 शुलिखित कथन" set to "[लिखित कथन" (1 found)

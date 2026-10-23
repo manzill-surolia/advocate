@@ -67,9 +67,9 @@ const breadcrumbs = {
     <Counterpart act={act.id} number={order.number} kind="rule" inline />
     {(order.text_hi?.length || order.footnotes?.length) && <LawText section={{ text_hi: order.text_hi ?? [], footnotes: order.footnotes }} />}
     {
-      runs.map((run) =>
+      runs.map((run, i) =>
         run.rules.length > 0 && (
-          <section class="group">
+          <section class="group" style={i === 0 ? 'margin-top: 32px' : undefined}>
             {run.title && <h2 class="group-title">{run.title}</h2>}
             <div class="card-grid">
               {run.rules.map((rule) => (

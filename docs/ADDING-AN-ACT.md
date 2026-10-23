@@ -158,3 +158,18 @@ Added on 2026-10-23 with the CPC. When the user has two official PDFs of the sam
   The work is done when the script reports "0 not yet checked".
 - **Its contents list**, if the second copy has one, is the check list for the sections and their titles.
 - **It doesn't replace the other checks.** Two copies set in the same font are misread in the same places (the CPC's lost "को,—" and "दौ"). So still match layer rows to OCR lines, count brackets per line, and crop the words found in no other Act.
+
+## 7. A schedule of rules (the CPC's Orders and Rules)
+
+Added on 2026-10-23 with the CPC's stage B. An Act can carry a schedule that is itself a body of law: the CPC's First Schedule has 57 Orders and 700 rules, printed like sections.
+
+- **Split it with the sections' code.** Add an `orders` block to the Act's `ACTS` entry. `split_orders()` runs `split_plain` over its pages with the sections' settings, except those in `SECTIONS_ONLY`, plus its own. "आदेश N" opens an Order, rule numbers restart in each Order, and footnotes and markers work as for sections.
+  - It writes `content/<act>/orders.json` and `content/<act>/rules/<order>-<rule>.json`.
+  - Its reports are `extracted/<act>/rules-*`.
+- **Review it as one more part:** `review_words.py <act> --apply --part rules` and `review_sheets.py … --part rules`, in steps 3–5 after the sections. Decisions go in `extracted/<act>/rules-decisions.csv`.
+- **The gate covers it too.** The Act's sections are an existing record once merged: the rules' settings must leave them byte-identical. Run the rules' review steps in the gate as well, or the gate itself leaves the rules unreviewed.
+- **Use the edition's own list as the check list.** The CPC prints a list of every Order's rule titles (`scripts/check_rules.py`). Expect differences the edition makes itself (Orders replaced or left out, rules added later that the list lacks); list them as known in the script.
+- **Compare the second copy too:** `compare_copies.py <act> --part rules`, with the second copy's own page numbers and fixes in its `COPIES` entry.
+- **Count brackets per line against the layer.** It found 16 lines in the CPC's rules where OCR lost a "[" or read it as "(" or "ज़". The second reading caught most of the same ones, but not all.
+- **Don't take spacing from the layer.** The CPC's layer sets every ";" as a word of its own, whether or not the type puts a space before it; OCR's spacing is the better reading.
+- **Site:** see `Order`, `Rule`, `orderPath`, `rulePath` and `rulePages` in `src/lib/data.ts`, the pages `src/pages/[act]/order-[order]/`, the rail's Order groups in `ChapterNav.astro`, and `f` (words to find a rule by) in `/data/<act>.json` and `nav.ts`.

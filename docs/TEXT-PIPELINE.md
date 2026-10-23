@@ -16,6 +16,15 @@ Steps 3–5 take seconds. Run them in this order whenever a script or a decision
 
 For an Act read from two copies of one edition (the CPC), a sixth step reads the second copy the same way and lists every word where the two readings differ: `python3 scripts/compare_copies.py cpc` → `extracted/cpc/copies-diff.tsv`. It changes nothing; each difference is decided in `extracted/cpc/copies-checked.csv` (see "The CPC" below).
 
+The CPC's First Schedule (its Orders and rules) is split by the same step 3 (`split_orders()`), so the CPC's steps 3–5 are:
+
+```sh
+python3 scripts/split_sections.py cpc && python3 scripts/review_words.py cpc --apply && python3 scripts/review_sheets.py apply cpc \
+  && python3 scripts/review_words.py cpc --apply --part rules && python3 scripts/review_sheets.py apply cpc --part rules
+```
+
+Then, reading only: `python3 scripts/compare_copies.py cpc --part rules` (the rules against the 2018 copy, verdicts in `extracted/cpc/rules-copies-checked.csv`) and `python3 scripts/check_rules.py cpc` (the rules against the edition's own rule list, `extracted/cpc/rules-check.txt`).
+
 ### The Schedules
 
 | Step | Command | Output |
@@ -77,6 +86,17 @@ Steps 3–6 take seconds. Step 2 needs Tesseract (see `scripts/ocr_all.sh`). Run
   - `line_fixes`: §§68–72's number, Part 9's title (its markers set in the title's size), §111क's start ("[क 111"), and an inline "***" read "“*"; `add_lines`: §35(4)'s "को,—", a short line OCR lost;
   - `word_fixes`: the two copy slips below, "[ [", "स्पष्टीकरण 1 —", and three footnote slips ("खण्ड ()", "पु०", "यू ०पी ०");
   - notes on §§26, 35 and 35A: the business-court changes (below).
+- The CPC's First Schedule, behind `ACTS["cpc"]["orders"]`, read by `split_orders()` with the sections' settings except those in `SECTIONS_ONLY`:
+  - "आदेश N" (`order_heading`) opens an Order; its title is the centred line or lines below (`TITLE_OPEN`, or `order_title_lines` for Orders 14 and 27), any other centred line a sub-heading; rule numbers restart at 1, and a rule's id is `<order>-<rule>` ("21-11A");
+  - Order 5's heading is printed "अध्याय 5" (`line_fixes`); Order 15 is printed only as a row of asterisks with its footnote (`omitted_orders`), its title taken from the rule list (`order_titles`);
+  - five rules omitted later are printed only as a row of asterisks (Order 5 r.19क, Order 6 r.5, Order 41 rr.13, 15, 18): `omitted_rules` lists them "[निरसित ।]", as the rule list lists such rules;
+  - a lettered number OCR reads apart from its letter ("3 उख", "1 ।ग", "[क 11", "[उक 3") is put together (`LETTERED_START`, `LETTER_FIRST`), and so is a lettered sub-rule's label ("(उख) 3", "[(क) 1" for (3ख), (1क): `LETTERED_LABEL`); a sub-rule's digit placed again after its label ("(1) 1 जहां") is dropped (`REPEATED_DIGIT`);
+  - "नियम", "उपनियम" and "आदेश" join `REFERENCE_END` for the rules only;
+  - the markers of Orders 8 and 37's title footnotes are set in the title's size (`extra_marks`);
+  - 25 `line_fixes` (16 of them brackets lost, found by counting "[" and "]" per line against the layer), one of them a whole line (`"^, और$"`: Order 16क r.1's lines read in the wrong order);
+  - `word_fixes`: this type's ह्य, read ह्म ("ग्राह्म" → ग्राह्य), for the rules only;
+  - `listed_orders`: the ordinary Orders 11 and 15's rule titles from the rule list (`listed_hi`, read by `scripts/check_rules.py`);
+  - the business-court notes: `CPC_NOTES` keyed by rule ("5-1") and Order ("order-11"), and `CPC_ORDER_RULE_NOTES` for every rule of Orders 11, 13क and 15क.
 - The IPC prints sections repealed together as one entry ("161 से 165क तक—…निरसित"): it becomes §161, labelled "161–165क".
 - Paragraphs: a centred "दृष्टांत" and a row of asterisks are paragraphs of their own, and a line back at the margin in mid-sentence joins the indented line before it. The IPC's lists numbered in words ("पहला—", "दूसरा—") start paragraphs.
 - Clause markers are checked against their sequence ((i), (ii), (iii)…). A misread one ("(पं)" for (ii)) is repaired.
@@ -112,17 +132,17 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 
 ## Results (October 2026)
 
-| | BNSS 2023 | CrPC 1973 | BNS 2023 | IPC 1860 | BSA 2023 | IEA 1872 | CPC 1908 |
-|---|---|---|---|---|---|---|---|
-| Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings | 170 / 12, 4 Parts and 10 sub-headings | 185 / 11 (§§1–167 and 18 lettered; §2 repealed), 3 Parts and 9 sub-headings | 167 / 12 groups ("प्रारम्भिक" and 11 Parts; §§1–158 and 13 lettered; 68–72 one entry), and 30 sub-headings |
-| Words flagged by the two readings | 770 | 874 | 573 | 810 | 255 | 234 | 234 (71 to review) |
-| Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) | 10 words (17 places) | 1 word (1 place) | — |
-| Checked by eye against the PDF | 387 decisions (228 corrections) | 242 decisions (125 corrections) | 292 decisions (175 corrections), 27 of them titles | 186 decisions (105 corrections) | 184 decisions (110 corrections), 16 of them titles | 92 decisions (48 corrections), 6 of them in titles | 105 decisions (72 corrections), 5 of them in titles; and 66 differences from the second copy |
-| Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted | — | 483 corrected, 17 inserted | 910 corrected, 35 inserted |
-| Section numbers repaired | 11 | 6 | 14 | — (the layer has them) | 12 | — (the layer has them) | — (the layer has them) |
-| Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — | — | — | — |
-| Amendment footnotes | — | 190, each on the section with its marker | — | 395, each on the section with its marker | — | 137, each on the section with its marker | 241, each on the section with its marker |
-| Words left for review | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| | BNSS 2023 | CrPC 1973 | BNS 2023 | IPC 1860 | BSA 2023 | IEA 1872 | CPC 1908 | CPC 1908: Orders and rules |
+|---|---|---|---|---|---|---|---|---|
+| Sections / chapters | 531 / 39 | 534 / 39 (lettered sections included) | 358 / 20, and 25 chapter sub-headings | 570 / 26 (§§1–511 and 63 lettered; 161–165क one entry), and 19 sub-headings | 170 / 12, 4 Parts and 10 sub-headings | 185 / 11 (§§1–167 and 18 lettered; §2 repealed), 3 Parts and 9 sub-headings | 167 / 12 groups ("प्रारम्भिक" and 11 Parts; §§1–158 and 13 lettered; 68–72 one entry), and 30 sub-headings | 700 rules (86 lettered) in 57 Orders (56 printed; Order 15 left out), and 33 sub-headings |
+| Words flagged by the two readings | 770 | 874 | 573 | 810 | 255 | 234 | 234 (71 to review) | 846 (236 to review) |
+| Corrected automatically | 29 words (144 places) | 9 words (10 places) | 25 words (76 places) | 7 words (31 places) | 10 words (17 places) | 1 word (1 place) | — | 11 words (20 places), each cropped; one reverted |
+| Checked by eye against the PDF | 387 decisions (228 corrections) | 242 decisions (125 corrections) | 292 decisions (175 corrections), 27 of them titles | 186 decisions (105 corrections) | 184 decisions (110 corrections), 16 of them titles | 92 decisions (48 corrections), 6 of them in titles | 105 decisions (72 corrections), 5 of them in titles; and 66 differences from the second copy | 285 decisions (188 corrections); 216 differences from the second copy |
+| Numbers put back from the PDF's text layer | — | 43 lines | — | 978 corrected, 41 inserted | — | 483 corrected, 17 inserted | 910 corrected, 35 inserted | from the layer, as for the sections |
+| Section numbers repaired | 11 | 6 | 14 | — (the layer has them) | 12 | — (the layer has them) | — (the layer has them) | 28 lettered numbers and labels put together |
+| Tables rebuilt | §359 (2 tables) | §320 (2 tables) | — | — | — | — | — | — |
+| Amendment footnotes | — | 190, each on the section with its marker | — | 395, each on the section with its marker | — | 137, each on the section with its marker | 241, each on the section with its marker | 397, each on the rule (or Order) with its marker |
+| Words left for review | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 **The CrPC, later fixes:** "कया" for क्या in §§173, 330 and 465, a slip both readings shared. The PDF prints क्या in all three; corrected through `decisions.csv` (October 2026).
 
@@ -197,6 +217,29 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
 - **Paragraphs:** the two readings split every section into the same number of paragraphs except §§24 and 122, where the 2018 reading is wrong.
 - **Spot checks against the PDF**, word by word: §§1, 11, 21क, 22, 33, 35, 35क, 60, 66, 68–72, 80, 83, 120, 148क, 158.
 - **The business-court changes.** This edition prints the Commercial Courts Act, 2015's changes into every suit's text, though its §16 makes them only for commercial disputes of a specified value: §35 is the commercial version and §35A(2) is omitted, so the ordinary text is printed nowhere in it. §§26, 35 and 35A carry a note saying so (`CPC_NOTES`); the Orders (stage B) carry the rest.
+
+**The CPC's First Schedule** (stage B, the Orders and rules, October 2026):
+- **Read the same way** as the sections: OCR of the 2019 copy's pp. 70–198 (and of its rule list, pp. 43–69) and of the 2018 copy's pp. 77–205.
+- **Against the edition's own rule list** (`scripts/check_rules.py`): every one of its 698 entries in 55 Orders is found, and every rule found is in it, except where the edition itself differs:
+  - the list has the ordinary Order 11 (23 rules) and Order 15 (4), which the text replaces or leaves out;
+  - it hasn't Orders 13क and 15क, nor the rules the Commercial Courts Act added to Orders 6, 7, 8 and 19;
+  - Order 13 r.2 is in the list as "[निरसित ।]" but printed nowhere in the text; Order 21 rr.60–63 are in neither;
+  - the list prints Order 34's heading "आदेश 35".
+  
+  Its title differences are mostly its own spellings ("संपूर्ण"/"सम्पूर्ण") and the list's OCR; the rules' own slips among them went through the review.
+- **The second reading:** 216 differences, each decided (`rules-copies-checked.csv`): 187 slips in the 2018 reading, and 29 that are only spacing or a colon read as a visarga. Some 50 slips in the first reading were found this way and corrected: lost "[" brackets, "लायू" for लागू, "डिग्री" for डिक्री, "मद्ध" for मद्धे, sub-rule labels. Both readings garbled the same two lines of Order 16क r.1 (same font); the text layer's row order showed it.
+- **Footnotes counted against the layer**, page by page, every margin number below the rule whatever its size: 397, all found, each on the rule with its marker; 17 on the Orders themselves.
+- **Brackets per line** against the layer: 16 lines differed, each a lost or misread bracket, fixed with `line_fixes`.
+- **Lost rows:** every layer row matched to an OCR line; the two rows of asterisks OCR lost are put back (`asterisk_rows`).
+- **Words found in no other Act** (599) read through, and about 75 cropped: ten were OCR slips, the rest printed so (below).
+- **The scans** (clause labels, (ञ), doubled marks, quotes, asterisk junk) found only Order 34 r.1's "स्पष्टीकरण—-".
+- **Paragraphs:** the two readings split every rule into the same number of paragraphs except Order 26 r.19, where the 2018 reading is wrong.
+- **Rules read against the PDF**, word by word: Order 1 r.10, 6 r.12, 7 r.11, 10 r.2, 11 r.4, 13क r.1, 15क r.1, 20 r.16, 21 r.11क, 22 r.4क, 29 r.2, 36 r.5, 37 r.3, 39 r.1, 41 r.1, 42 rr.2 and 3, 45 r.4; the two longest (Order 11 r.1, Order 21 r.1) by their paragraphs and the second reading.
+- **The business-court changes**, each from its own footnote ("2016 के अधिनियम सं० 4 की धारा 16 और अनुसूची द्वारा प्रतिस्थापित/अंतःस्थापित"):
+  - replaced (the ordinary text printed nowhere): Order 5 r.1, Order 8 r.1, Order 20 r.1, and Order 11 (the commercial Order, 7 rules); Order 15 left out;
+  - added: Order 6 rr.3क, 15क, Order 7 r.2क, Order 8 r.3क, Order 19 rr.4–6, Orders 13क and 15क; and in part, Order 8 rr.5, 10, Order 18 rr.2, 4.
+  
+  Each carries a note (`CPC_NOTES`, `CPC_ORDER_RULE_NOTES`), 37 rules and 4 Orders in all. The pages of Orders 11 and 15 list the ordinary rules' titles from the rule list (`listed_hi`).
 
 **The IPC** (read in October 2026):
 - **Its section list was checked:** every number 1–511 is there (162–165 inside the 161–165क entry), lettered sections run without gaps, and the 63 lettered ones match the Code's list. That is how §489ङ was found: OCR read its "ङ." as "ड:.", and it had been joined to §489घ.
@@ -341,7 +384,7 @@ The certificate under §63(4)(ग) (PDF pp. 60–61) is one form, `/bsa/forms/1/
 
 - **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. For a section, list it in `extracted/<act>/verified.csv` then (see README, "Marking sections as proofread"). OCR misreadings that both models made the same way, in words that are not rare, can still be there.
 - **CrPC amendments after 2016.** The CrPC copy predates the Criminal Law (Amendment) Act, 2018. The sections it may have changed carry a note on the page.
-- **The CPC's First Schedule and Appendices** (stages B and C): the Orders and Rules (pp. 70–198 of the 2019 copy) and the forms (pp. 198–294).
+- **The CPC's Appendices** (stage C): the forms (pp. 198–294 of the 2019 copy) and the उपाबन्ध (pp. 294–297).
 
 ## Choices about the printed text
 
@@ -368,6 +411,10 @@ The certificate under §63(4)(ग) (PDF pp. 60–61) is one form, `/bsa/forms/1/
   - in titles: "विर्जित" (§48);
   - in the text: "पश्चत्वर्ती" (§11, beside "पश्चात्वर्ती"), "न्यायलय" (§15), "पश्चत्", "तत्पश्चत्" (§§22, 24), "गिफ्तारी", "गिफ्तार", "सस्यक्", "उसंजात" (§55), "विल्लंगम्दार", "निर्णीतऋणी" (§73), "निवर्चन" (§2), "अधिनिर्जीत" (§95), "सारत" (§99क), "न्यायायलय" (§113), "न्यायायल", "स्थीनीय" (§125), "पक्षाकार" (§135), "पनुरीक्षण", "आपस्त" (§144), "बानाए" (§157), "सहमित" (§86), "छूट-प्राप्त है ;तथा" (§60);
   - in footnotes: "पंजाव" (§§1, 60), "पूर्वर्ती" (§112), "पनः" (§86), "अधारित" (§125).
+- The CPC's rules keep theirs as printed, each cropped:
+  - in titles: "प्रणाणित" (O.20 r.20), "प्रत्युद्धण" (O.20 r.9), "प्रतीदावा" (O.20 r.19), "निष्दापन" (O.21 r.8), "गारिनिशी" (O.21 r.46क), "प्रतिनिधिक" (O.22 r.4क), "दस्तावेजों को स्वीकृति" (O.11 r.4), "अग्राही" (O.13 r.3), "में9" (O.27 r.8क, in both copies; OCR read "में) 9");
+  - in the text: "उपंसजात" (O.1 r.12), "विशिष्टयों", "दस्तोवजें", "आपेक्ष" (O.11 r.2), "पंहुच" (O.11 r.6), "अद्याक्षरित" (O.13 r.4), "अवश्यक", "मुजूर", "विचरित" (O.13क r.4), "आवश्य" (O.13क r.5), "सागग्री", "विनिश्चिय" (O.15क r.6), "अपश्चात्" (O.15क r.1), "भद्धे" (O.16 r.4), "आसाधारण" (O.17 r.1), "दस्तावेंजों" (O.19 r.3), "परीसीमा" (O.20 r.5क), "माध्य" (O.21 r.1), "कार्यलय" (O.21 r.14), "लोगू" (O.21 r.20), "डिकी", "आज्ञानुर्वतन" (O.21 r.32), "फलस", "इट्ठी" (O.21 r.45), "प्रधिकारी" (O.21 r.48), "किय" (O.21 r.59), "स्थवार" (O.21 r.97), "वाधा" (O.21 r.98), "प्रतिक्षा" (O.22 r.3), "मुकदमें" (O.24 r.4), "उपनयिम" (O.26 r.16क), "उनसें" (O.26 r.18), "अगंशैथिल्य" (O.26 r.8), "अवस्यक" (O.32 r.3क), "जएगा" (O.32 r.4), "सहसूल" (O.33 r.11), "प्रतिपदावे" (O.33 r.17), "तुच्छा" (O.37 r.3), "यक्तियुक्त" (O.38 r.1), "खाजिर" (O.38 r.9), "यथस्थिति" (O.39 r.9), "आपन" (O.40 r.1), "स्वविकानुसार" (O.41 r.10), "करनेसे" (O.41 r.23क), "निष्पाउन" (O.41 r.5), "संक्षिप्त :" (O.41 r.1), "विनिश्यच" (O.46 r.3), "पूववर्ती" (O.47 r.4), "न्यायधीश", "सनेंगे" (O.47 r.5), "प्रसिडेन्सी" (O.51 r.1), "मसझी" (O.5 r.26), "स्वेचछा" (O.5 r.26क), "आरभिक" (O.5 r.4), "सारवान" (O.5 r.1), "होन" (O.6 r.3), "अंर्विष्ट" (O.6 r.15क), "लौआए" (O.7 r.10), "अनुपंजाति" (O.9 r.9), "नही" (O.11 r.3), "होगा ]" (O.47 r.1), "होती । ]" (O.16 r.7क);
+  - in footnotes: Order 20 r.5क's footnote 3 repeats r.1's ("नियम 1 को उपनियम 1 के रूप में पुनःसंख्यांकित … प्रतिस्थापित"), and the footnote on Order 41 r.15's row of asterisks says "नियम 13 का लोप", as both copies print them.
 - Found by the sanity check, printed so and kept: CrPC §293 "उप-(निदेशक", the CrPC First Schedule's "सेशन न्यायालय । ।" (pp. 160–161), BNS §335's clause "(अ)", BNS §§304 and 308's straight quotes ("झपटमारी", "उद्दापन"), IPC §40's "223,," and §403's "स्पष्टीकरण 2—-", IEA §114's "दृष्टांत (ज)" twice (the second is (झ)).
 - The IPC's preamble isn't on the site, so its footnote (page 1's footnote 2, on "[भारत]") is left out too.
 - Typesetting artifacts are corrected:
