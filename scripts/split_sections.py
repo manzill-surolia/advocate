@@ -272,7 +272,27 @@ ACTS = {
                            (119, "डिक्री-ममालिक", "डिक्री—मालिक"),
                            (179, "वहां कुर्की-) 1 जहां", "वहां कुर्की—(1) जहां"),
                            (87, "गया है-+(1)", "गया है—(1)"),
-                           (160, "[10क वाद-मित्र", "[2क. वाद-मित्र")],
+                           (160, "[10क वाद-मित्र", "[2क. वाद-मित्र"),
+                           # Order 33 r.1's dash read "-", so its title ran on into the text.
+                           (165, "सकेंगे-निम्नलिखित", "सकेंगे—निम्नलिखित"),
+                           # Brackets OCR lost or read as "(", ")", "3 शु", "ज़" or ";", found by
+                           # counting "[" and "]" on each line against the text layer.
+                           (86, "अग्राह्मता 18—", "अग्राह्यता ।]—"),
+                           (86, "3 शुलिखित कथन", "[लिखित कथन"),
+                           (92, "स्पिष्टीकरण—जहां", "[स्पष्टीकरण—जहां"),
+                           (139, "व्यावृत्ति)—", "व्यावृत्ति]—"),
+                           (147, "(3) (इण्डियन", "(3) [इण्डियन"),
+                           (162, "परन्तु न्यायालय वाद-मित्र", "[परन्तु न्यायालय वाद-मित्र"),
+                           (172, "(8क मोचन", "[8क. मोचन"),
+                           (172, "(प्रतिवादी द्वारा", "[प्रतिवादी द्वारा"),
+                           (176, "(४) प्राप्तवय", "[(iv) प्राप्तवय"),
+                           (183, "। ज़ापन के साथ", "। [ज्ञापन के साथ"),
+                           (191, "(निर्धन व्यक्तियों]", "[निर्धन व्यक्तियों]"),
+                           (192, "5. प्रथम बार", "5. [प्रथम बार"),
+                           (192, "करने, मुद्रण]", "करने, [मुद्रण]"),
+                           (194, "आदेश; द्वारा", "आदेश] द्वारा"),
+                           (196, "स्पष्टीकरण—यह तथ्य", "[स्पष्टीकरण—यह तथ्य"),
+                           (198, "विस्तार नहीं है, समरूपी", "विस्तार नहीं है,] समरूपी")],
         },
         # This copy (2019) prints the sub-heading above §33 "निर्णय और कुर्की"; the 2018 copy of the
         # same edition prints "निर्णय और डिक्री", §33's own title. The 2018 reading is shown.
@@ -1016,6 +1036,9 @@ def plain_footnotes(act: str, page_no: int, notes: list[dict], foot_y: float | N
 # stray "उ" (the 3 read again) or "।" ("3 उख", "1 ।ग"); or the letter first, after an amendment
 # bracket ("[क 11", "[उक 3").
 LETTERED_START = re.compile(r"^(?P<pre>\W{0,3}\[?\s*)(?P<n>\d{1,3})\s+[\[।]?\s*उ?(?P<l>[क-ठ])\s+(?P<rest>\S.*)$")
+LETTERED_LABEL = re.compile(r"^(?P<pre>\W{0,2}\[?\()उ?(?P<l>[क-ठ])\)\s+(?P<n>\d{1,2})\s+(?P<rest>\S.*)$")
+# A sub-rule's digit placed again after its label: "(1) 1 जहां", "[(1क) 1 यदि" (CPC rules).
+REPEATED_DIGIT = re.compile(r"^(\[?\((\d+)[क-ठ]?\))\s+\2\s+(?=\S)")
 LETTER_FIRST = re.compile(r"^(?P<pre>\W{0,2}\[)\s*उ?(?P<l>[क-ठ])\s+(?P<n>\d{1,3})\.?\s+(?P<rest>\S.*)$")
 
 # An Order's title left open at a line's end ("…वादों में दस्तावेजों का प्रकटन,") goes on with the next line.
@@ -1110,6 +1133,12 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                     problems.append(f"page {page['page']}: rule number read as \"{read[:12]}\", read as {m['n']}{m['l']}")
                 else:
                     line["text"] = read
+            for line in body:
+                # A lettered sub-rule's label the same way: "(उख) 3 …" or "[(क) 1 …" for (3ख), (1क).
+                if m := LETTERED_LABEL.match(line["text"]):
+                    read = line["text"]
+                    line["text"] = f"{m['pre']}{m['n']}{m['l']}) {m['rest']}"
+                    problems.append(f"page {page['page']}: sub-rule label read as \"{read[:10]}\", read as ({m['n']}{m['l']})")
     for number, (page_no, y) in cfg.get("omitted_orders", {}).items():
         # An Order the edition leaves out, printed only as a row of asterisks (CPC Order 15): a
         # heading is put in above the row, so the row and its footnote are the Order's, not the rule's before.
@@ -1162,6 +1191,15 @@ def split_plain(act: str, pages: list[dict]) -> tuple[list[dict], list[dict], li
                 if band and all(text == "।" for text in band):
                     danda = r"(?<=[^\s\d(\[])।(?!\d)" if cfg["danda_space_from_layer"] == "not_by_digits" else r"(?<=\S)।"
                     line["text"] = re.sub(danda, " ।", line["text"])
+        if cfg.get("order_heading"):
+            # The CPC's rules: a space before ";" where the text layer sets ";" apart, none where it
+            # sets it close (the type does both, the rules added in 2016 mostly close).
+            for line in page["body"]:
+                band = [w.text for w in words if abs(w.y0 - line["y"]) < 4 and ";" in w.text]
+                if band and all(text == ";" for text in band):
+                    line["text"] = re.sub(r"(?<=[^\s(\[]);", " ;", line["text"])
+                elif band and all(text.endswith(";") and len(text) > 1 for text in band):
+                    line["text"] = re.sub(r"\s+;", ";", line["text"])
         for line in body:
             line["x1"] = max((w.x1 for w in words if abs(w.y0 - line["y"]) < 4 and w.x1 > line["x"]), default=0)
         right = max((line["x1"] for line in body), default=0)
@@ -1475,7 +1513,7 @@ def split_orders(act: str) -> None:
             **({"label": r["label"]} if r.get("label") else {}),
             "title_hi": clean(r["title_hi"]),
             **({"note_hi": note} if note else {}),
-            "text_hi": [clean(t) for t in r["text_hi"]],
+            "text_hi": [clean(REPEATED_DIGIT.sub(r"\1 ", t)) for t in r["text_hi"]],
             **({"footnotes": r["footnotes"]} if r.get("footnotes") else {}),
             "source": {"label": cfg["label"], **({"url": cfg["url"]} if cfg.get("url") else {}), "pdf_pages": r["pages"]},
             "verified": False,
