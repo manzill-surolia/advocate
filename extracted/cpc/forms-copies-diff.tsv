@@ -13,6 +13,7 @@ A3-5	कुर्सियां]	कुर्सियां]।	second OCR sli
 A3-6	ता० ……को	ता०……को	spacing or sign only
 A3-6	क्रेट]	क्रेट ।	second OCR slip
 A3-6	ता० ……को	ता०……को	spacing or sign only
+A3-6	क्रेट]	क्रेट ।	second OCR slip
 A3-7	युक्तियुक्त	युक्तियुकत	second OCR slip
 A3-9	ता०……से ता०……तक	ता० ……से ता० ……तक	spacing or sign only
 A3-10	है ।	है।	spacing or sign only
@@ -32,7 +33,7 @@ A3-29	है ।	है।	spacing or sign only
 A3-29	ईंजन	ईजन	second OCR slip
 A3-30	मुड़ी	मुट्ठी	second OCR slip
 A3-31	निर्मुक्ति	निर्मक्ति	second OCR slip
-A3-31	डच	डन्च	second OCR slip
+A3-31	ङच	डन्च	second OCR slip
 A3-32	है।	है ।	spacing or sign only
 A3-32	[जैसा	[ जैसा	spacing or sign only
 A3-32		7	second OCR slip
@@ -53,10 +54,10 @@ A3-40	अन्तराभिवचन	अन्तराशभिवचन	sec
 A3-41	डच,	डनच,	second OCR slip
 A3-41	प्रकृति	मक़ति	second OCR slip
 A3-41	ङच	ड्च	second OCR slip
-A3-41	डच	डनच	second OCR slip
-A3-43	डच	ड्च	second OCR slip
+A3-41	ङच	डनच	second OCR slip
+A3-43	ङच	ड्च	second OCR slip
 A3-44	ङच	डनच	second OCR slip
-A3-44	डच	डन्च	second OCR slip
+A3-44	ङच	डन्च	second OCR slip
 A3-48	है ।	है।	spacing or sign only
 A3-49	इकट्ठे	इकट्रे	second OCR slip
 A3-49	व्युत्पन्न	व्युत्पनन	second OCR slip
@@ -73,6 +74,7 @@ A4-1	है ।	है। 4. .	second OCR slip
 A4-1	ता० ……को	ता०……को	spacing or sign only
 A4-4	भागरूप……रुपए	भागरूप……दमा	second OCR slip
 A4-12	है ।	है।	spacing or sign only
+A4-13	किया—[शर्तें]	किया—-शर्तें]	second OCR slip
 A4-13	है—[वे	है—]वे	second OCR slip
 A4-13	[दुर्व्यपदेशन]	[दुर्यपदेशन]	second OCR slip
 A4-14	चाहिएं	चाह्िएं	second OCR slip
@@ -118,9 +120,11 @@ B-14	पूर्वाह्न	पूर्वाहन	second OCR slip
 B-14	गई।	गई ।	spacing or sign only
 B-15	पूर्वाह्न	पूर्वाहन	second OCR slip
 B-19	ता० ……को……बजे	ता०……को……बजे	spacing or sign only
+C-1	ग घ च	गघच	second OCR slip
 C-3		2.	second OCR slip
 C-3	मैं……संख्यांक	में……संख्यांक	second OCR slip
 C-3	लिखिए	लिखए	second OCR slip
+C-5	कि:—	किः—	second OCR slip
 C-5	मैं	में	second OCR slip
 C-6	ता० ……को	ता०……को	spacing or sign only
 C-7	ता०……के	ता० ……के	spacing or sign only
@@ -156,6 +160,7 @@ D-5	(iii)	(7)	second OCR slip
 D-5	ता० ……को	ता०……को	spacing or sign only
 D-5A	ता०……तक	ता० ……तक	spacing or sign only
 D-6	ता० ……के	ता०……के	spacing or sign only
+D-6	उपयोजित	उयोजित	second OCR slip
 D-7	मद्धे	मद्ध	second OCR slip
 D-7	(ii)	(ऐ)	second OCR slip
 D-7	(iii)	(ii)	second OCR slip
@@ -176,7 +181,7 @@ D-7C	ता०……तक	ता० ……तक	spacing or sign only
 D-7C	मद्दे……रुपए	महे……रुपए	second OCR slip
 D-7C	मद्दे……रुपए	मदद……रुपए	second OCR slip
 D-7D	ता०……को	ता० ……को	spacing or sign only
-D-7D	और	[और	second OCR slip
+D-7D	*[और	[और	second OCR slip
 D-7E	ता० ……के	ता०……के	spacing or sign only
 D-7E	खर्चों ,	खर्चों,	spacing or sign only
 D-7F	ने या……ने,	नेया……ने,	spacing or sign only
@@ -207,6 +212,7 @@ D-10	ता०……को	ता० ……को	spacing or sign only
 D-10	ता० ……को	ता०……को	spacing or sign only
 D-10	*(सशर्त	'(सशर्त	second OCR slip
 D-10	[(i)	[(0	second OCR slip
+D-10	पुरोबन्धित	पूरोबन्धित	second OCR slip
 D-10	करेगा; ]	करेगा;]	spacing or sign only
 D-10	*[(ii)	[(i)	second OCR slip
 D-10	न्यानिर्णीत	न्यानिर्णीति	second OCR slip
@@ -231,7 +237,6 @@ D-22	चाहिएं	चाह्िएं	second OCR slip
 D-23	मद्दे,	मह्दे,	second OCR slip
 E-1	जाए।	जाए ।	spacing or sign only
 E-1	ता०……को	ता० ……को	spacing or sign only
-E-2	डिक्री दार	डिक्रीदार	spacing or sign only
 E-2	ता० ……	ता०……	spacing or sign only
 E-3	ता० ……	ता०……	spacing or sign only
 E-4	19……के	[19……के	second OCR slip
@@ -242,9 +247,10 @@ E-6	ता० ……	ता०……	spacing or sign only
 E-6	मैं	में	second OCR slip
 E-6		ही	second OCR slip
 E-6		पर	second OCR slip
+E-6	अनुदत्त	अनदत्त	second OCR slip
 E-6	अनुतोष	अनतोष	second OCR slip
 E-6	मद्धे	मद्ध	second OCR slip
-E-7		[	second OCR slip
+E-7		1	second OCR slip
 E-7	ता० ……को	ता०……को	spacing or sign only
 E-8	ता०……को	ता० ……को	spacing or sign only
 E-8	डिक्री	ड्क्री	second OCR slip
@@ -289,17 +295,18 @@ E-40	पूर्वाह्न	पूर्वाहन	second OCR slip
 E-40	है।	है ।	spacing or sign only
 E-40	गया।	गया ।	spacing or sign only
 F-4	विरुद्ध	विरूद्ध	second OCR slip
-F-8	शीर्षक……है (याजो	शीर्षक……है(याजो	spacing or sign only
-F-8	गघ	ग घ	spacing or sign only
+F-8	शीर्षक……है (या जो	शीर्षक……है(याजो	second OCR slip
 F-8	छिद्रित ईंटे	छ्िद्धित ईटे	second OCR slip
 F-9	सम्यक्	सम्यक्ू	second OCR slip
 G-1	ता० ……की……की	ता०……की……की	spacing or sign only
-G-2	है ।	है।	spacing or sign only
+G-2	लम्बित है ।	लम्म्बित है।	second OCR slip
 G-2	तद्नुसार मैं	तदतुसार में	second OCR slip
 G-3	19……के	[19……के	second OCR slip
 G-3	ता०……को	ता० ……को	spacing or sign only
 G-3	मैं	में	second OCR slip
 G-3	डिक्री	डिग्री	second OCR slip
+G-4	19……के……संख्यांक	[19……के……संख्यांक	second OCR slip
+G-4	उनके	उनक	second OCR slip
 G-6	गई	ग	second OCR slip
 G-7	पूर्वाह्न	पूर्वाहन	second OCR slip
 G-7	विनिश्चित	विनिशिचित	second OCR slip
@@ -308,12 +315,6 @@ G-9	संख्यांक……19……	संख्यांक…… 19…�
 G-9	ता० ……को	ता०……को	spacing or sign only
 G-9	आ०	आए०	second OCR slip
 G-9	रु० आ०	रु०० आए०	second OCR slip
-G-10	अर्किचन	अकिंचन	second OCR slip
-G-10	अर्किंचन	अकिंचन	second OCR slip
-G-10	अर्किचन	अकिंचन	second OCR slip
-G-11	अर्किचन	अकिंचन	second OCR slip
-G-11	अर्किचन	अकिंचन	second OCR slip
-G-11	अर्किंचन	अकिंचन	second OCR slip
 G-12	है।	है ।	spacing or sign only
 G-13	न्यायालय]	न्यायालय	second OCR slip
 H-1	विनिश्चित	विनिश्वित	second OCR slip
@@ -321,10 +322,12 @@ H-1	मैं	में	second OCR slip
 H-2	19……का	[19……का	second OCR slip
 H-2A	आहूत	आहत	second OCR slip
 H-6	बाहर	बाहार	second OCR slip
+H-8	……के च छ	……केचछ	second OCR slip
+H-8	……के ट ठ	……केटठ	second OCR slip
 H-8	चिट्ठियों	चिट्रियों	second OCR slip
 H-10	डिक्री	डिग्री	second OCR slip
 H-11A	पूर्वाह्न	पूर्वाहन	second OCR slip
-H-12	अर्किंचन	अ्किंचन	second OCR slip
+H-12	अकिंचन	अ्किंचन	second OCR slip
 H-12	है।	है ।	spacing or sign only
 H-12	हैं।	हैं ।	spacing or sign only
 H-14	हेतुक	हेतक	second OCR slip
@@ -332,5 +335,4 @@ H-14	प्रोद्भूत हुआ	प्रोदभत हआ	second O
 H-15	विशिष्टियां	विशिष्थियां	second OCR slip
 annex	(ण)	(ग)	second OCR slip
 annex	(ii)	(0)	second OCR slip
-annex	अर्किंचन	अकिंचन	second OCR slip
 annex	पहली	प्रथम	copies differ

@@ -349,6 +349,8 @@ APPENDICES = {
         # Pages printed sideways, and the band of each (y, PDF points) that is: p. 294's lower half is
         # the Second-Fifth Schedules and the उपाबंध, printed upright.
         "sideways": {293: (0, 842), 294: (0, 476)},
+        # Footnotes whose marker the text layer lacks (a renumbered form's "¹[10]"): the form they belong to.
+        "footnote_owner": {281: "F-10"},
         # Appendix क's divisions, as the First Schedule's list of its Appendices names them (p. 69).
         "divisions": {"1": "वादों के शीर्षक", "2": "विशिष्ट मामलों में पक्षकारों का वर्णन", "3": "वादपत्र", "4": "लिखित कथन"},
         # Each series of numbered forms: its last number and its lettered numbers.
@@ -384,6 +386,8 @@ APPENDICES = {
                        (228, "^जानता हूं और\tउक्त गृह गया और वहां तारीख\tलगभग ब अपरात्न में मैंने उक्त$", ""),
                        (228, "^शपथ ली ।$", "समक्ष शपथ ली । / प्रतिज्ञान किया ।"),
                        (228, "^न प्रतिज्ञान किया$", ""),
+                       # ङ 7's provision, inserted in 1976: its marker read "1", its "[" lost.
+                       (261, "किया जाए 1 (आदेश 21 का नियम 16)]", "किया जाए [(आदेश 21 का नियम 16)]"),
                        # ख 4क: its heading lines, and the "]" that closes the inserted form.
                        (225, "की ……में……के न्यायालय में 19……का वाद", "……में……के न्यायालय में 19……का वाद"),
                        (225, "भमय\tवादी", "भ म य\tवादी"), (225, "कखग\tप्रतिवादी", "क ख ग\tप्रतिवादी"),
@@ -409,10 +413,13 @@ APPENDICES = {
                        (296, "(पं) कोई वाद", "(ii) कोई वाद"), (296, "(7) किसी स्थावर", "(iii) किसी स्थावर")],
         # "ता०" (तारीख), read "ता ०" in every form; "न्यायनिर्णीत" read "न्यायनिर्णीति" (checked in a crop).
         # "पैरा 4 और 5": OCR's own "3" (or "५") for the 5 left beside the layer's 5. "(iv)" read "(४)", as
-        # in the CrPC; the costs tables' "आ०" (आने) read "आण०".
+        # in the CrPC; the costs tables' "आ०" (आने) read "आण०". Each checked in a crop: the party letters
+        # "ङच" read "डच"; "अकिंचन" read "अर्किंचन" or "अर्किचन"; "अनुसूची" read "अनूसूची".
         "word_fixes": {"ग्राह्म": "ग्राह्य", "(शीर्षीक)": "(शीर्षक)", "ता ०": "ता०", "न्यायनिर्णीति": "न्यायनिर्णीत",
                        "और 3 5 में": "और 5 में", "और ५ 5 में": "और 5 में", "(४)": "(iv)", "आण०": "आ०",
-                       "लायू": "लागू", "रु0": "रु०"},
+                       "लायू": "लागू", "रु0": "रु०",
+                       " डच ": " ङच ", "अर्किंचन": "अकिंचन", "अर्किचन": "अकिंचन", "अंकिचनता": "अकिंचनता",
+                       "अनूसूची": "अनुसूची"},
     },
 }
 
@@ -423,8 +430,9 @@ DIVISION = re.compile(r"^\(\s*(?P<number>[1-9])\s*\)\s*(?P<title>\S.*)$")
 # ("संख्यांक 11 7"); a lettered number read apart, the 3 read again as "उ" ("संख्यांक 3 उक").
 FORM_NUMBER = re.compile(r"^(?:[0-9]{1,2}\s*)?\W{0,4}(?:शु|शू|पू|पु)?\[?\s*(?:प्ररूप\s+)?संख्यांक\s*(?:[0-9]{1,2}\s+(?=\[))?"
                          r"\[?\s*(?P<number>[0-9]{0,2})\s?उ?(?P<letter>[क-ह]?)\s*\]?(?:\s+[0-9]{1,2})?\s*$")
-# In round brackets, or square ones where an Act inserted the form: "[आदेश 21 का नियम 41 (2)]".
-PROVISION = re.compile(r"[(\[]\s*(?P<inner>(?:आदेश|आदेशिका|धारा)\s[^()\[\]]*(?:\([^()]*\)[^()\[\]]*)*)[)\]]\W{0,3}$")
+# In round brackets, or square ones where an Act inserted the form: "[आदेश 21 का नियम 41 (2)]",
+# "[(आदेश 21 का नियम 16)]".
+PROVISION = re.compile(r"\[?[(\[]\s*(?P<inner>(?:आदेश|आदेशिका|धारा)\s[^()\[\]]*(?:\([^()]*\)[^()\[\]]*)*)[)\]]\W{0,3}$")
 SCHEDULES = re.compile(r"^\W{0,2}दूसरी\s+अनुसूची")
 ANNEX = re.compile(r"^\W{0,2}उपाब[न]?्?[धंन]\W{0,2}$|^\W{0,2}उपाबंध\W{0,2}$|^\W{0,2}उपाबन्ध\W{0,2}$")
 TABLE_MARK = "{{table:%d}}"
@@ -624,6 +632,9 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             if wrong not in found_fixes:
                 problems.append(f"page {page_no}: line fix {wrong!r} found nothing")
         owners: list[tuple[float, dict]] = []
+        if page_no == cfg["start"][0]:
+            # The start page's footnotes marked above the first Appendix are the Orders' (stage B's).
+            owners.append((0, {"footnotes": []}))
         placed_tables: set[int] = set()
 
         def place_table(j: int, y: float, left: float, right: float) -> None:
@@ -771,9 +782,12 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
                 place_table(j, t["bbox"][1], left, right)  # below the page's last line
         if notes and (current is not None or mode == "annex") and cfg.get("footnotes", True):
             owner = annex if mode == "annex" else current
+            fixed = cfg.get("footnote_owner", {}).get(page_no)
+            fixed = next((f for f in forms if f["id"] == fixed), None) if fixed else None
             for owners_of, text in plain_footnotes(act, page_no, notes, foot_y, owners, owner):
-                for o in owners_of:
-                    o["footnotes"].append(text)
+                for o in [fixed] if fixed else owners_of:
+                    if text not in o["footnotes"]:  # a note marked twice in one form ("*") is printed once
+                        o["footnotes"].append(text)
     # A division's page with no text of its own (its numbered forms start at once) is not kept.
     for f in [f for f in forms if f.get("intro") and not f["lines"]]:
         forms.remove(f)
