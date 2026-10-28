@@ -1,5 +1,20 @@
 import type { APIRoute } from 'astro';
-import { actList, actOf, formPath, formSerial, labelOf, orderName, orderPath, rulePath, rulesOf, ruleName, ruleSerial, type ActId } from '../../lib/data';
+import {
+  actList,
+  actOf,
+  appendixFind,
+  appendixSerial,
+  formPath,
+  formSerial,
+  labelOf,
+  orderName,
+  orderPath,
+  rulePath,
+  rulesOf,
+  ruleName,
+  ruleSerial,
+  type ActId,
+} from '../../lib/data';
 
 // The left rail's chapter lists (see scripts/nav.ts): only the current chapter is in the page HTML.
 export function getStaticPaths() {
@@ -16,7 +31,7 @@ export const GET: APIRoute = ({ params }) => {
     }),
   }));
   // The Second Schedule's forms, as one more group: each with its own link and label.
-  if (act.forms.length) {
+  if (act.forms.length && !act.appendices.length) {
     chapters.push({
       number: 'forms',
       sections: act.forms.map((form) => ({
@@ -46,6 +61,21 @@ export const GET: APIRoute = ({ params }) => {
             f: `${ruleName(act, rule)} ${order.label ?? order.number}/${rule.label ?? rule.rule}`,
           }))
         : [{ n: `o${order.number}`, l: '', t: 'इस प्रति में नहीं छपा', a: true, h: orderPath(act.id, order.number), s: orderName(order) }],
+    });
+  }
+  // The CPC's Appendices, a group each, found like rules ("परिशिष्ट ख 4क ख/4क").
+  for (const appendix of act.appendices) {
+    chapters.push({
+      number: `appendix-${appendix.number}`,
+      sections: appendix.forms.flatMap((n) => act.forms.find((f) => f.number === n) ?? []).map((form) => ({
+        n: `f${form.number}`,
+        l: '',
+        t: form.title_hi,
+        a: true,
+        h: formPath(act.id, form.number),
+        s: appendixSerial(form),
+        f: appendixFind(act, form),
+      })),
     });
   }
   return new Response(JSON.stringify(chapters), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });

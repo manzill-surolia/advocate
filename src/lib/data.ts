@@ -102,21 +102,60 @@ export interface LawTable {
   rows: string[][];
 }
 
-/** A form of the Second Schedule ("प्ररूप सं० 2"), or a Schedule that is one form (the BSA's certificate). */
+/** A form of the Second Schedule ("प्ररूप सं० 2"), or a Schedule that is one form (the BSA's certificate),
+ * or a form in an Appendix of the CPC's First Schedule ("परिशिष्ट ख, संख्यांक 4क"). */
 export interface Form {
-  /** Id used in URLs and the pairing: "2", or "44A" for the CrPC's form 44क. */
+  /** Id used in URLs and the pairing: "2", or "44A" for the CrPC's form 44क; in the CPC the
+   * Appendix's letter and the number, "B-4A", in Appendix क its division's too, "A3-12" (वादपत्र 12),
+   * and "A1", "A2", "A4" for the divisions' own pages. */
   number: string;
   label?: string;
   title_hi: string;
-  /** The sections it is made under, from "(धारा 63 देखिए)". */
+  /** The sections it is made under, from "(धारा 63 देखिए)" or the CPC's "(धारा 34)". */
   sections: string[];
   /** One paragraph per entry. Tabs set a line out as printed: "\tX" at the right, "\tX\t" in the
-   * centre, "A\tB" at the left and the right (a seal and a signature). "……" is a blank to fill in. */
+   * centre, "A\tB" at the left and the right (a seal and a signature). "……" is a blank to fill in.
+   * "{{table:N}}" stands where `tables[N]` is printed. */
+  text_hi: string[];
+  footnotes?: string[];
+  /** The CPC's: its Appendix ("B"), the rules it is made under ("5-1", Order and rule ids), and the
+   * provision as printed under its title ("(आदेश 5 के नियम 1 और 5)"). */
+  appendix?: string;
+  rules?: string[];
+  provision_hi?: string;
+  tables?: FormTable[];
+  source?: Source;
+  verified: boolean;
+  flags?: string[];
+}
+
+/** A table printed in a CPC form, cell by cell as ruled: a cell spans `c` columns and `r` rows; "\n"
+ * breaks a line in a cell as printed, and "\t" sets its words apart ("डिक्री में अधिनिर्णीत\t47 10 4"). */
+export interface FormTable {
+  rows: { t: string; c?: number; r?: number }[][];
+}
+
+/** An Appendix of the CPC's First Schedule ("परिशिष्ट ख — आदेशिका"): its forms in printed order. */
+export interface Appendix {
+  /** "B": the Latin letter used in URLs; `label` is the printed one, "ख". */
+  number: string;
+  label: string;
+  title_hi: string;
+  /** Appendix क's four divisions: "(3) वादपत्र". */
+  divisions: { number: string; title_hi: string }[];
+  forms: string[];
+  source?: Source;
+}
+
+/** The उपाबंध printed at the end of the CPC: a section of the Act that amended it, in the section shape. */
+export interface Annex {
+  title_hi: string;
+  /** The lines printed above its text: the Act's name and number, its chapter. */
+  heading_hi: string[];
   text_hi: string[];
   footnotes?: string[];
   source?: Source;
   verified: boolean;
-  flags?: string[];
 }
 
 /** A page of the First Schedule: its rows, as a table per part, and on the first page the notes. */
@@ -181,8 +220,11 @@ export interface Act extends ActInfo {
   sections: Map<string, Section>;
   /** The First Schedule: the classification of offences (BNSS, CrPC). */
   schedule?: Schedule;
-  /** The Second Schedule's forms, in order; none for an Act without forms. */
+  /** The Second Schedule's forms, in order, or the CPC's Appendices' forms; none for an Act without forms. */
   forms: Form[];
+  /** The CPC's Appendices, and the उपाबंध printed after them. */
+  appendices: Appendix[];
+  annex?: Annex;
   /** The CPC's First Schedule: its Orders in printed order, and their rules by id ("21-11A"). */
   orders: Order[];
   rules: Map<string, Rule>;
@@ -236,6 +278,8 @@ const schedule2Files = import.meta.glob<{ forms: string[] }>('../../content/*/sc
 const formFiles = import.meta.glob<Form>('../../content/*/forms/*.json', { eager: true, import: 'default' });
 const orderFiles = import.meta.glob<Order[]>('../../content/*/orders.json', { eager: true, import: 'default' });
 const ruleFiles = import.meta.glob<Rule>('../../content/*/rules/*.json', { eager: true, import: 'default' });
+const appendixFiles = import.meta.glob<Appendix[]>('../../content/*/appendices.json', { eager: true, import: 'default' });
+const annexFiles = import.meta.glob<Annex>('../../content/*/annex.json', { eager: true, import: 'default' });
 const verifiedFiles = import.meta.glob<string>('../../extracted/*/verified.csv', { eager: true, query: '?raw', import: 'default' });
 
 /** The files under `dir` ("../../content/bnss/sections/"). */
@@ -248,12 +292,15 @@ function loadAct(info: ActInfo): Act | undefined {
   if (!chapters) return undefined;
   const schedule1 = schedule1Files[`${dir}schedule-1.json`];
   const schedule2 = schedule2Files[`${dir}schedule-2.json`];
+  const appendices = appendixFiles[`${dir}appendices.json`] ?? [];
   return {
     ...info,
     chapters,
     sections: loadSections(within(sectionFiles, `${dir}sections/`), proofread(verifiedFiles[`../../extracted/${info.id}/verified.csv`])),
     schedule: schedule1 && { ...schedule1, pages: byNumber(within(schedulePageFiles, `${dir}schedule/`), schedule1.pages) },
-    forms: schedule2 ? byNumber(within(formFiles, `${dir}forms/`), schedule2.forms) : [],
+    forms: byNumber(within(formFiles, `${dir}forms/`), schedule2?.forms ?? appendices.flatMap((appendix) => appendix.forms)),
+    appendices,
+    annex: annexFiles[`${dir}annex.json`],
     orders: orderFiles[`${dir}orders.json`] ?? [],
     rules: new Map(Object.values(within(ruleFiles, `${dir}rules/`)).map((rule) => [rule.number, rule])),
   };
@@ -358,6 +405,18 @@ export function formsCiting(id: ActId, section: string): Form[] {
   return acts[id]?.forms.filter((form) => form.sections.includes(section)) ?? [];
 }
 
+/** The CPC's forms made under a rule ("21-11"). None on a rule of an Order printed in another version
+ * than the one its forms were made for (Order 11): those forms are listed on the Order's page. */
+export function formsUnder(id: ActId, rule: string): Form[] {
+  const act = acts[id];
+  if (!act || act.orders.find((o) => o.number === rule.split('-')[0])?.listed_hi) return [];
+  return act.forms.filter((form) => form.rules?.includes(rule));
+}
+
+/** The CPC's forms made under any rule of an Order. */
+export const formsOfOrder = (act: Act, order: Order): Form[] =>
+  act.forms.filter((form) => form.rules?.some((rule) => rule.split('-')[0] === order.number));
+
 export const formOf = (id: ActId, number: string) => acts[id]?.forms.find((form) => form.number === number);
 
 // Reading order follows chapters.json, skipping sections not yet uploaded.
@@ -448,8 +507,65 @@ export const formsSchedule = (id: ActId) => formsNames(id).schedule;
 /** The heading over an Act's forms: "द्वितीय अनुसूची — प्ररूप", or "अनुसूची — प्रमाणपत्र". */
 export const formsHeading = (id: ActId) => `${formsNames(id).schedule} — ${formsNames(id).form}`;
 
-/** A form's name in lists and chips: "प्ररूप 44क", or the Schedule's name where it is one form. */
-export const formSerial = (id: ActId, form: Form) => (infoOf(id).forms_hi ? formsSchedule(id) : `प्ररूप ${formLabel(form)}`);
+/** A form's name in lists and chips: "प्ररूप 44क", or the Schedule's name where it is one form, or a
+ * CPC form's within its Appendix ("संख्यांक 4क"). */
+export const formSerial = (id: ActId, form: Form) =>
+  form.appendix ? appendixSerial(form) : infoOf(id).forms_hi ? formsSchedule(id) : `प्ररूप ${formLabel(form)}`;
+
+export const appendixPath = (act: ActId, appendix: string) => `/${act}/appendix-${appendix}/`;
+export const annexPath = (act: ActId) => `/${act}/annex/`;
+
+/** "परिशिष्ट ख". */
+export const appendixName = (appendix: Appendix) => `परिशिष्ट ${appendix.label}`;
+
+/** The Appendix a CPC form is in. */
+export const appendixOf = (act: Act, form: Form) => act.appendices.find((a) => a.number === form.appendix);
+
+/** A CPC form's division of Appendix क, from its id: "3" for "A3-12", "1" for "A1". */
+const divisionOf = (form: Form) => /^A(\d)/.exec(form.number)?.[1];
+
+/** Appendix क's divisions name their forms: "वादपत्र 12", "लिखित कथन 3". */
+const DIVISION_FORMS: Record<string, string> = { '3': 'वादपत्र', '4': 'लिखित कथन' };
+
+/** A CPC form's name within its Appendix, for the rail and chips: "संख्यांक 4क", "वादपत्र 12",
+ * or a division's own page, "(1)". */
+export function appendixSerial(form: Form): string {
+  const division = divisionOf(form);
+  if (!form.label) return `(${division})`;
+  return division ? `${DIVISION_FORMS[division]} ${form.label}` : `संख्यांक ${form.label}`;
+}
+
+/** A CPC form's full name: "परिशिष्ट ख, संख्यांक 4क", "परिशिष्ट क, वादपत्र संख्यांक 12", "परिशिष्ट क (1)". */
+export function appendixFormName(act: Act, form: Form): string {
+  const appendix = appendixOf(act, form);
+  const name = appendix ? appendixName(appendix) : 'परिशिष्ट';
+  const division = divisionOf(form);
+  if (!form.label) return `${name} (${division})`;
+  return `${name}, ${division ? `${DIVISION_FORMS[division]} संख्यांक` : 'संख्यांक'} ${form.label}`;
+}
+
+/** Words the rail's filter finds a CPC form by: "परिशिष्ट ख 4क", "ख/4क", and its full name. */
+export function appendixFind(act: Act, form: Form): string {
+  const appendix = appendixOf(act, form);
+  const label = form.label ? appendixSerial(form).replace(/^संख्यांक /, '') : appendixSerial(form);
+  return appendix ? `${appendixName(appendix)} ${label} ${appendix.label}/${label} ${appendixFormName(act, form)}` : '';
+}
+
+/** A CPC form in a short list: "ख 4क", "क वादपत्र 12". */
+export const appendixFormShort = (act: Act, form: Form) => `${appendixOf(act, form)?.label ?? ''} ${appendixSerial(form)}`;
+
+/** A section the CPC prints in one entry with others ("68–72. …निरसित"): the entry's id ("68" for 72). */
+export function sectionEntry(id: ActId, number: string): string | undefined {
+  const act = acts[id];
+  if (!act) return undefined;
+  if (act.sections.has(number)) return number;
+  const n = Number(number);
+  for (const section of act.sections.values()) {
+    const run = /^(\d+)–(\d+)$/.exec(section.label ?? '');
+    if (run && Number(run[1]) <= n && n <= Number(run[2])) return section.number;
+  }
+  return undefined;
+}
 
 export const orderPath = (act: ActId, order: string) => `/${act}/order-${order}/`;
 export const rulePath = (act: ActId, order: string, rule: string) => `/${act}/order-${order}/rule-${rule}/`;
@@ -469,9 +585,13 @@ export const ruleName = (act: Act, rule: Rule) => {
 export const rulesOf = (act: Act, order: Order): Rule[] =>
   order.rules.flatMap((id) => act.rules.get(`${order.number}-${id}`) ?? []);
 
-/** The rail's search box: "531 धाराओं में खोजें…", or with the CPC's rules too. */
+/** The rail's search box: "531 धाराओं में खोजें…", or with the CPC's rules and forms too. */
 export const filterPlaceholder = (act: Act) =>
-  act.rules.size ? `${listedCount(act)} धाराओं और ${act.rules.size} नियमों में खोजें…` : `${listedCount(act)} धाराओं में खोजें…`;
+  act.appendices.length
+    ? `${listedCount(act)} धाराओं, ${act.rules.size} नियमों और ${act.forms.filter((form) => form.label).length} प्ररूपों में खोजें…`
+    : act.rules.size
+      ? `${listedCount(act)} धाराओं और ${act.rules.size} नियमों में खोजें…`
+      : `${listedCount(act)} धाराओं में खोजें…`;
 
 export interface OrderPage {
   act: Act;
@@ -482,6 +602,36 @@ export interface OrderPage {
 
 export function orderPages(): OrderPage[] {
   return actList.flatMap((act) => act.orders.map((order, i) => ({ act, order, index: i + 1 })));
+}
+
+/** Where a CPC form's rule ("21-11") is read: its page, or its Order's where the Order is printed in
+ * another version and lists its ordinary rules by title (Order 11). */
+export function ruleTarget(act: Act, rule: string): { href: string; name: string; listed: boolean } | undefined {
+  const [orderId = '', ruleId = ''] = rule.split('-');
+  const order = act.orders.find((o) => o.number === orderId);
+  if (!order) return undefined;
+  const name = `${orderName(order)} नियम ${hindiNumber(ruleId)}`;
+  if (order.listed_hi) return { href: orderPath(act.id, order.number), name, listed: true };
+  return act.rules.has(rule) ? { href: rulePath(act.id, order.number, ruleId), name, listed: false } : undefined;
+}
+
+export interface AppendixPage {
+  act: Act;
+  appendix: Appendix;
+  forms: Form[];
+  /** 1-based position among the act's Appendices. */
+  index: number;
+}
+
+export function appendixPages(): AppendixPage[] {
+  return actList.flatMap((act) =>
+    act.appendices.map((appendix, i) => ({
+      act,
+      appendix,
+      forms: appendix.forms.flatMap((n) => act.forms.find((f) => f.number === n) ?? []),
+      index: i + 1,
+    })),
+  );
 }
 
 export interface RulePage {

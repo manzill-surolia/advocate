@@ -19,11 +19,49 @@ function shape(text: string): { kind: string; cells: string[] } {
 
 // "……" is a blank to fill in: marked so it reads as a gap, not as text.
 const parts = (text: string) => text.split(/(……)/).filter(Boolean);
+
+// A CPC form's table stands where "{{table:N}}" is: its cells as ruled, a cell's lines as printed.
+const tableAt = (text: string) => {
+  const m = /^\{\{table:(\d+)\}\}$/.exec(text);
+  return m ? form.tables?.[Number(m[1])] : undefined;
+};
+const columns = (rows: { c?: number }[][]) => Math.max(...rows.map((row) => row.reduce((n, cell) => n + (cell.c ?? 1), 0)));
 ---
 
 <div class="law form">
   {
     form.text_hi.map((text) => {
+      const table = tableAt(text);
+      if (table) {
+        const cols = columns(table.rows);
+        return (
+          <div class="law-table-scroll form-table">
+            <table data-cols={cols} style={`--cols: ${cols}`}>
+              <tbody>
+                {table.rows.map((row) => (
+                  <tr>
+                    {row.map((cell) => (
+                      <td colspan={cell.c} rowspan={cell.r}>
+                        {!cell.t && '\u00a0'}
+                        {cell.t && cell.t.split('\n').map((line, i) => (
+                          <>
+                            {i > 0 && <br />}
+                            {line.split('\t').map((part, j) => (
+                              <span class:list={[j > 0 && 'cell-gap']}>
+                                {parts(part).map((bit) => (bit === '……' ? <span class="blank" aria-label="रिक्त स्थान">……</span> : bit))}
+                              </span>
+                            ))}
+                          </>
+                        ))}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
       const { kind, cells } = shape(text);
       return (
         <p class={`form-${kind}`}>

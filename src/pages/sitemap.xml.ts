@@ -1,9 +1,22 @@
 import type { APIRoute } from 'astro';
-import { actList, formPath, orderPath, overviewPath, readingOrder, rulePath, rulesOf, schedulePath, sectionPath } from '../lib/data';
+import {
+  actList,
+  annexPath,
+  appendixPath,
+  formPath,
+  orderPath,
+  overviewPath,
+  readingOrder,
+  rulePath,
+  rulesOf,
+  schedulePath,
+  sectionPath,
+} from '../lib/data';
 import { href } from '../lib/url';
 
 // One sitemap with every public page: each act's overview ("/" for BNSS) followed by its sections,
-// its First Schedule and its forms (for the Acts that have them), the CPC's Orders and rules, then /about/.
+// its First Schedule and its forms (for the Acts that have them), the CPC's Orders and rules, its
+// Appendices and the उपाबंध, then /about/.
 // /bnss/ is left out because it duplicates "/", its canonical URL. robots.txt points here.
 export const GET: APIRoute = ({ site }) => {
   const paths = [
@@ -11,11 +24,16 @@ export const GET: APIRoute = ({ site }) => {
       overviewPath(act.id),
       ...readingOrder(act.id).map((n) => sectionPath(act.id, n)),
       ...(act.schedule ? [schedulePath(act.id)] : []),
-      ...act.forms.map((form) => formPath(act.id, form.number)),
+      ...(act.appendices.length ? [] : act.forms.map((form) => formPath(act.id, form.number))),
       ...act.orders.flatMap((order) => [
         orderPath(act.id, order.number),
         ...rulesOf(act, order).map((rule) => rulePath(act.id, order.number, rule.rule)),
       ]),
+      ...act.appendices.flatMap((appendix) => [
+        appendixPath(act.id, appendix.number),
+        ...appendix.forms.map((n) => formPath(act.id, n)),
+      ]),
+      ...(act.annex ? [annexPath(act.id)] : []),
     ]),
     '/about/',
   ];

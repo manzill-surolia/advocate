@@ -1,9 +1,13 @@
 ---
 // Compliance's ControlNav (CCAF's index rail): one group per chapter, and in the CPC one per Order of
-// its First Schedule. Only the current group's entries are rendered into the page; the others load
-// from /data/<act>.json when opened or searched.
+// its First Schedule and one per Appendix. Only the current group's entries are rendered into the
+// page; the others load from /data/<act>.json when opened or searched.
 import {
   actOf,
+  annexPath,
+  appendixFind,
+  appendixName,
+  appendixSerial,
   chapterHeading,
   chapterName,
   filterPlaceholder,
@@ -37,10 +41,16 @@ interface Props {
   /** An Order's page, or one of its rules' (the CPC): its group is open, the rule marked. */
   currentOrder?: string;
   currentRule?: string;
+  /** An Appendix's page (the CPC), or the उपाबंध's. */
+  currentAppendix?: string;
+  currentAnnex?: boolean;
 }
 
-const { act: actId, currentChapter, currentSection, currentForm, currentSchedule, currentOrder, currentRule } = Astro.props;
+const { act: actId, currentChapter, currentSection, currentForm, currentSchedule, currentOrder, currentRule, currentAppendix, currentAnnex } =
+  Astro.props;
 const act = actOf(actId);
+// On a CPC form's page, its Appendix's group is open.
+const openAppendix = currentAppendix ?? act.forms.find((form) => form.number === currentForm)?.appendix;
 const schedule = act.schedule;
 const total = listedCount(act);
 ---
@@ -50,7 +60,7 @@ const total = listedCount(act);
   <input type="search" data-nav-filter placeholder={filterPlaceholder(act)} autocomplete="off" />
 </label>
 <div class="rail-head" data-nav-root data-act={actId} data-base={href('')} data-src={href(`/data/${actId}.json`)}>
-  <span>{total} धाराएं · {unitCount(act)} {unitOf(actId)}{act.orders.length > 0 && ` · ${act.orders.length} आदेश`}</span>
+  <span>{total} धाराएं · {unitCount(act)} {unitOf(actId)}{act.orders.length > 0 && ` · ${act.orders.length} आदेश`}{act.appendices.length > 0 && ` · ${act.appendices.length} परिशिष्ट`}</span>
 </div>
 {
   act.chapters.map((chapter) => {
@@ -131,6 +141,55 @@ const total = listedCount(act);
     );
   })
 }
+{/* The CPC's Appendices, a group each, their forms loaded like an Order's rules; then the उपाबंध. */}
+{
+  act.appendices.map((appendix) => {
+    const open = appendix.number === openAppendix;
+    const forms = appendix.forms.flatMap((n) => act.forms.find((f) => f.number === n) ?? []);
+    return (
+      <details class="nav-group" open={open} data-chapter={`appendix-${appendix.number}`}>
+        <summary class="nav-group-title">
+          <span>
+            {appendixName(appendix)} — {appendix.title_hi}
+          </span>
+          <span class="nav-group-count">{forms.length}</span>
+        </summary>
+        <ul class="nav-list" data-chapter-list data-loaded={open ? '' : undefined}>
+          {open ? (
+            forms.map((form) => (
+              <li data-section={`f${form.number}`} data-label="" data-find={appendixFind(act, form)}>
+                <a class:list={['nav-link', form.number === currentForm && 'is-current']} href={href(formPath(actId, form.number))} aria-current={form.number === currentForm ? 'page' : undefined}>
+                  <span class="nav-serial">{appendixSerial(form)}</span>
+                  <span class="nav-title">{form.title_hi}</span>
+                </a>
+              </li>
+            ))
+          ) : (
+            <li class="nav-empty">{appendixName(appendix)} खोलें</li>
+          )}
+        </ul>
+      </details>
+    );
+  })
+}
+{
+  act.annex && (
+    <details class="nav-group" open={currentAnnex} data-chapter="annex">
+      <summary class="nav-group-title">
+        <span>{act.annex.title_hi}</span>
+        <span class="nav-group-count">1</span>
+      </summary>
+      <ul class="nav-list" data-chapter-list data-loaded>
+        <li data-section="annex" data-label="" data-find={`${act.annex.title_hi} ${act.annex.heading_hi.join(' ')}`}>
+          <a class:list={['nav-link', currentAnnex && 'is-current']} href={href(annexPath(actId))} aria-current={currentAnnex ? 'page' : undefined}>
+            <span class="nav-serial">{act.annex.title_hi}</span>
+            <span class="nav-title">{act.annex.heading_hi[0]}</span>
+          </a>
+        </li>
+      </ul>
+    </details>
+  )
+}
 {/* The Schedules, after the chapters: the First as its parts, the Second as its forms (loaded like a chapter). */}
 {
   schedule && (
@@ -153,7 +212,7 @@ const total = listedCount(act);
   )
 }
 {
-  act.forms.length > 0 && (
+  act.forms.length > 0 && act.appendices.length === 0 && (
     <details class="nav-group" open={Boolean(currentForm)} data-chapter="forms">
       <summary class="nav-group-title">
         <span>{formsHeading(actId)}</span>

@@ -4,7 +4,24 @@ import Counterpart from '../../../components/Counterpart.astro';
 import FormText from '../../../components/FormText.astro';
 import SectionMeta from '../../../components/SectionMeta.astro';
 import Shell from '../../../layouts/Shell.astro';
-import { formLabel, formPages, formPath, formSerial, formsHeading, formsSchedule, labelOf, overviewPath, sectionPath, type FormPage } from '../../../lib/data';
+import {
+  appendixFormName,
+  appendixName,
+  appendixOf,
+  appendixPath,
+  formLabel,
+  formPages,
+  formPath,
+  formSerial,
+  formsHeading,
+  formsSchedule,
+  labelOf,
+  overviewPath,
+  ruleTarget,
+  sectionEntry,
+  sectionPath,
+  type FormPage,
+} from '../../../lib/data';
 import { SITE_NAME } from '../../../lib/site.mjs';
 import { href } from '../../../lib/url';
 
@@ -17,24 +34,38 @@ export function getStaticPaths() {
 
 const { act, form, index, prev, next } = Astro.props as FormPage;
 const serial = formSerial(act.id, form);
+// A CPC form is in an Appendix of the First Schedule: "परिशिष्ट ख, संख्यांक 4क".
+const appendix = appendixOf(act, form);
+const fullName = appendix ? appendixFormName(act, form) : serial;
 // "द्वितीय अनुसूची, प्ररूप 2"; a Schedule that is one form is named once.
-const where = serial === formsSchedule(act.id) ? serial : `${formsSchedule(act.id)}, ${serial}`;
+const where = appendix ? fullName : serial === formsSchedule(act.id) ? serial : `${formsSchedule(act.id)}, ${serial}`;
 const overview = overviewPath(act.id);
-const formsHref = `${href(overview)}#schedule-2`;
+const formsHref = appendix ? href(appendixPath(act.id, appendix.number)) : `${href(overview)}#schedule-2`;
+const pagerName = (other: typeof form) => (appendix ? appendixFormName(act, other) : formLabel(other));
+// The rules and sections it is made under, each linked where the site has its text.
+const under = appendix
+  ? [
+      ...(form.rules ?? []).map((rule) => ruleTarget(act, rule) ?? { name: rule, href: undefined, listed: false }),
+      ...form.sections.map((n) => {
+        const entry = sectionEntry(act.id, n);
+        return { name: `धारा ${labelOf(act.id, n)}`, href: entry && sectionPath(act.id, entry), listed: false };
+      }),
+    ]
+  : [];
 const url = (path: string) => new URL(path, Astro.site).href;
 const breadcrumbs = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { name: act.name_hi, item: url(href(overview)) },
-    { name: formsHeading(act.id), item: url(formsHref) },
-    { name: `${serial} — ${form.title_hi}`, item: url(href(formPath(act.id, form.number))) },
+    { name: appendix ? `${appendixName(appendix)} — ${appendix.title_hi}` : formsHeading(act.id), item: url(formsHref) },
+    { name: `${fullName} — ${form.title_hi}`, item: url(href(formPath(act.id, form.number))) },
   ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 };
 const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
 ---
 
 <Shell
-  title={`${serial} ${act.short_hi} — ${form.title_hi} | ${SITE_NAME}`}
+  title={`${fullName} ${act.short_hi} — ${form.title_hi} | ${SITE_NAME}`}
   description={`${act.name_hi}, ${where}: ${firstLine}…`}
   jsonLd={[breadcrumbs]}
   act={act.id}
@@ -45,15 +76,49 @@ const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
     <p class="eyebrow">
       <a href={href(overview)}>{act.name_hi}</a>
       <span class="sep">/</span>
-      <a href={formsHref}>{formsSchedule(act.id)}</a>
-      <span class="sep">/</span>
-      {index} / {act.forms.length}
+      {
+        appendix ? (
+          <>
+            <a href={`${href(overview)}#schedule-orders`}>पहली अनुसूची</a>
+            <span class="sep">/</span>
+            <a href={formsHref}>{appendixName(appendix)}</a>
+            <span class="sep">/</span>
+            {appendix.forms.indexOf(form.number) + 1} / {appendix.forms.length}
+          </>
+        ) : (
+          <>
+            <a href={formsHref}>{formsSchedule(act.id)}</a>
+            <span class="sep">/</span>
+            {index} / {act.forms.length}
+          </>
+        )
+      }
     </p>
     <h1 class="doc-title"><span class="serial-chip">{serial}</span>{form.title_hi}</h1>
     <SectionMeta act={act.id} section={form} />
     <Counterpart act={act.id} number={form.number} kind="form" inline />
     {
-      form.sections.length > 0 && (
+      under.length > 0 && (
+        <p class="form-see">
+          {form.provision_hi}
+          {' — '}
+          {under.map((item, i) => (
+            <>
+              {i > 0 && ', '}
+              {item.href ? (
+                <a href={href(item.href)} title={item.listed ? 'इस आदेश का सामान्य पाठ इस प्रति में नहीं छपा; आदेश के पृष्ठ पर उसके नियमों के शीर्षक हैं' : undefined}>
+                  {item.name}
+                </a>
+              ) : (
+                item.name
+              )}
+            </>
+          ))}
+        </p>
+      )
+    }
+    {
+      !appendix && form.sections.length > 0 && (
         <p class="form-see">
           ({form.sections.length > 1 ? 'धाराएं' : 'धारा'}{' '}
           {form.sections.map((n, i) => (
@@ -74,7 +139,7 @@ const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
           <a class="pager-link prev" href={href(formPath(act.id, prev.number))} rel="prev">
             <span class="pager-dir">← पिछला प्ररूप</span>
             <span class="pager-name">
-              {formLabel(prev)} · {prev.title_hi}
+              {pagerName(prev)} · {prev.title_hi}
             </span>
           </a>
         )
@@ -84,7 +149,7 @@ const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
           <a class="pager-link next" href={href(formPath(act.id, next.number))} rel="next">
             <span class="pager-dir">अगला प्ररूप →</span>
             <span class="pager-name">
-              {formLabel(next)} · {next.title_hi}
+              {pagerName(next)} · {next.title_hi}
             </span>
           </a>
         )
