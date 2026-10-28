@@ -71,7 +71,8 @@ COPIES = {
             "sideways": {300: (0, 842), 301: (0, 476)},
             "footnotes": False,
             "page_shift": 7,
-            "line_fixes": [],
+            # Appendix छ's heading: its letter lost by OCR.
+            "line_fixes": [(288, "^परिशिष्ट$", "परिशिष्ट छ")],
         },
     },
 }

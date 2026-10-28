@@ -26,7 +26,7 @@ printed). --keep-words stores the words of the listed pages with their boxes. --
 the ruled tables of pages already read, one cell at a time (each cell found by pdfplumber from
 the PDF's ruling lines, cropped and read on its own, its dotted blanks put back as "……"; on a
 --rotate page a tall narrow cell, whose text runs up the page, is turned upright first), and adds
-them to the page's JSON as "cells": [{"bbox": [x0, y0, x1, y1], "text"}, ...].
+them to the page's JSON as "cells": [{"bbox": [x0, y0, x1, y1], "text"}, ...], a cell's lines joined by "\n".
 
 Repairs applied to the body (and margins):
   * Numbers: Tesseract drops the digit "1" in these fonts ("172" → "72", "(1)" → "(|)").
@@ -681,15 +681,16 @@ def read_cells(args: argparse.Namespace, page: int) -> list[dict]:
                 return sum(w.conf for w in found) / len(found) if found else 0
 
             tall = sure(up) > sure(flat)
+        # A cell's lines are kept apart: a costs table lists its items one to a line.
         if tall:
-            text = " ".join(line["text"] for line in form_lines(up, [], log))
+            text = "\n".join(line["text"] for line in form_lines(up, [], log))
         else:
             blanks = dot_leaders(image, x0 + 1, y0 + 1, args.dpi)
             words = ocr_words(erase(image, blanks, x0 + 1, y0 + 1, args.dpi), x0 + 1, y0 + 1, args.dpi, 6, args.tessdata_dir)
             if args.place_digits:
                 words = place_layer_digits(words, [w for w in layer if x0 <= w.x0 and w.x1 <= x1 and y0 <= w.y0 and w.y1 <= y1],
                                            args.marker_max, log)
-            text = " ".join(line["text"] for line in form_lines(words, blanks, log))
+            text = "\n".join(line["text"] for line in form_lines(words, blanks, log))
         cells.append({"bbox": [round(v, 1) for v in (x0, y0, x1, y1)], "text": text.strip(), **({"tall": True} if tall else {})})
     return cells
 

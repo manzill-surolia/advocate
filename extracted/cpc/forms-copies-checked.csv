@@ -25,7 +25,6 @@ A3-31,निर्मुक्ति,निर्मक्ति,second OCR slip
 A3-31,डच,डन्च,second OCR slip
 A3-32,है।,है ।,spacing or sign only
 A3-32,[जैसा,[ जैसा,spacing or sign only
-A3-32,पैरा4,प्ैरा4,second OCR slip
 A3-33,है।,है ।,spacing or sign only
 A3-33,दर्शाने,दर्शानि,second OCR slip
 A3-34,व्यपदेशन,सावशन,second OCR slip
@@ -95,7 +94,6 @@ D-5,ता० ……को,ता०……को,spacing or sign only
 D-5,"खर्चों,","खर्चो,",second OCR slip
 D-5A,ता०……तक,ता० ……तक,spacing or sign only
 D-6,ता० ……के,ता०……के,spacing or sign only
-D-7,(7),(ऐ),second OCR slip
 D-7,अनुसूची,अनसूची,second OCR slip
 D-7A,ता०……को,ता० ……को,spacing or sign only
 D-7B,ता०……को,ता० ……को,spacing or sign only
@@ -121,264 +119,193 @@ D-10,ता० ……तक,ता०……तक,spacing or sign only
 D-10,ता०……को,ता० ……को,spacing or sign only
 D-10,ता० ……को,ता०……को,spacing or sign only
 D-10,करेगा; ],करेगा;],spacing or sign only
-D-10,"[(प)	[(प)	
-D-10	न्यानिर्णीत	न्यानिर्णीति	
-D-11	है।	है ।	
-D-11	(ए)	(77)	
-D-11	(ं)	(पं)	
-D-11	है ।]	है।]	
-D-12	है।	है ।	
-D-14	चिह्न	चिट्ठ	
-D-14	चिह्नित	चिद्ठित	
-D-14	ईंट	ईट	
-D-16	चिह्न	चिट्ठ	
-D-16	चिह्नित	चिद्धित	
-D-16	शाश्वतकाल	शाश्चत्काल	
-D-17	क्या	कया	
-D-17	तदनुसार	तद्नुसार	
-D-18	विनिर्धारित	विनिर्धौरित	
-D-18	जाए।	जाए ।	
-D-19	”……रुपए	*……रुपए	
-D-19	प्रतिवादी”……के	प्रतिवादी*……के	
-D-20	*……द्वारा	“……द्वारा	
-D-20	(ग)।	(ग)	
-D-21	चिह्न	चिट्ठ	
-D-21	चिह्नांकित	चिट्वांकित	
-D-22	चाहिएं	चाह्िएं	
-D-23	मद्दे,	मह्दे,	
-E-1	जाए।	जाए ।	
-E-1	ता०……को	ता० ……को	
-E-2	डिक्री दार	डिक्रीदार	
-E-2	ता० ……	ता०……	
-E-3	ता० ……	ता०……	
-E-4	19……के	[19……के	
-E-4	ता० ……	ता०……	
-E-5	छ		
-E-5	प्र	हा	
-E-5		छ	
-E-6	ता० ……	ता०……	
-E-6	मैं	में	
-E-6	ग	ही	
-E-6	प्र	पर	
-E-6	अनुतोष	अनतोष	
-E-6	मझे	मुझे	
-E-7		[	
-E-7	ता० ……को	ता०……को	
-E-8	ता०……को	ता० ……को	
-E-8	डिक्री	ड्क्री	
-E-8	……		
-E-8		……	
-E-8	ता०……को	ता० ……को	
-E-8	दें ।	दें।	
-E-9	डिक्री	डिग्री	
-E-10	ता० ……को	ता०……को	
-E-10	गई।	गई ।	
-E-12	ता० ……को	ता०……को	
-E-13	डिक्री	ड्क्री	
-E-13	मूल……		
-E-13	मूल	मन……	
-E-13	……	ब्याज……	
-E-13		निष्पादन के खर्चे……	
-E-13	निर्णीतऋणी ……	निर्णीतकऋणी	
-E-14	ता०……को	ता० ……को	
-E-14	निर्मुक्त	निर्मक्त	
-E-15	आप……निर्णीतऋणी	आप……निर्णतऋणी	
-E-16	ता०……को……के	ता० ……को……के	
-E-16A	मैं	में	
-E-16A	शपथ / सत्यनिष्ठ प्रतिज्ञान	'सवनिय य्तिज़त	
-E-16A	हूं ।	हूं।	
-E-16A	विछिन्न	विछ्िनन	
-E-20	ता० ……को……की	ता०……को……की	
-E-20	ता०……को	ता० ……को	
-E-22	ता० ……	ता०……	
-E-23	अभिप्राप्त	अभिषप्राप्त	
-E-24	ता०……को……के	ता० ……को……के	
-E-26	ता०……को	ता० ……को	
-E-26	ता०……को	ता० ……को	
-E-27	दें ।	दें।	
-E-28	ता० ……विक्रय	ता०……विक्रय	
-E-29	है ।	है।	
-E-29	समपहृत	समपह्नत	
-E-29	निर्णीतऋणी	निर्णतिऋणी	
-E-35	निर्णीतऋणी	निर्णतिऋणी	
-E-36	तात्तविक	तात्विक	
-E-37	विक्रय	विक्रेय	
-E-40	पूर्वाह्न	पूर्वाहन	
-E-40	है।	है ।	
-E-40	गया।	गया ।	
-F-4	विरुद्ध	विरूद्ध	
-F-8	शीर्षक……है (याजो	शीर्षक……है(याजो	
-F-8	गघ	ग घ	
-F-8	छिद्रित ईंटे	छ्िद्धित ईटे	
-F-9	सम्यक्	सम्यक्ू	
-F-10		परिशिष्ट अपील, निर्देश और पुनर्विलोकन	
-G-1	(form)	(not found)	missing
-G-2	(form)	(not found)	missing
-G-3	(form)	(not found)	missing
-G-4	(form)	(not found)	missing
-G-5	(form)	(not found)	missing
-G-6	(form)	(not found)	missing
-G-7	(form)	(not found)	missing
-G-8	(form)	(not found)	missing
-G-9	(form)	(not found)	missing
-G-10	(form)	(not found)	missing
-G-11	(form)	(not found)	missing
-G-12	(form)	(not found)	missing
-G-13	(form)	(not found)	missing
-G-14	(form)	(not found)	missing
-H-1	विनिश्चित	विनिश्वित	
-H-1	मैं	में	
-H-2	19……का	[19……का	
-H-2A	आहूत	आहत	
-H-6	बाहर	बाहार	
-H-8	चिट्ठियों	चिट्रियों	
-H-10	डिक्री	डिग्री	
-H-11A	पूर्वाह्न	पूर्वाहन	
-H-12	अर्किंचनता	अकिंचनता	
-H-12	अर्किंचन	अ्किंचन	
-H-12	है।	है ।	
-H-12	अर्किंचनता	अकिंचनता	
-H-12	हैं।	हैं ।	
-H-14	हेतुक	हेतक	
-H-14	प्रोद्भत हुआ	प्रोदभत हआ	
-H-14	विशिष्थटियां	विशिष्टियां	
-H-15	न	नाम	
-annex	(ण)	(ग)	
-annex	लायू	लागू	
-annex	(ii)	(0)	
-annex	लागू	लायू	
-annex	अर्किंचन	अकिंचन	
-annex	लायू	लागू	
-annex	पहली	प्रथम	
-",,second OCR slip
 D-7,(ii),(ऐ),second OCR slip
 D-7F,"*(यदि,","* (यदि,",spacing or sign only
-D-10,"[(प)	[(i)	
-D-10	न्यानिर्णीत	न्यानिर्णीति	
-D-11	है।	है ।	
-D-11	(ं)	(पं)	
-D-11	है ।]	है।]	
-D-12	है।	है ।	
-D-14	चिह्न	चिट्ठ	
-D-14	चिह्नित	चिद्ठित	
-D-14	ईंट	ईट	
-D-16	चिह्न	चिट्ठ	
-D-16	चिह्नित	चिद्धित	
-D-16	शाश्वतकाल	शाश्चत्काल	
-D-17	क्या	कया	
-D-17	तदनुसार	तद्नुसार	
-D-18	विनिर्धारित	विनिर्धौरित	
-D-18	जाए।	जाए ।	
-D-19	”……रुपए	*……रुपए	
-D-19	प्रतिवादी”……के	प्रतिवादी*……के	
-D-20	*……द्वारा	“……द्वारा	
-D-20	(ग)।	(ग)	
-D-21	चिह्न	चिट्ठ	
-D-21	चिह्नांकित	चिट्वांकित	
-D-22	चाहिएं	चाह्िएं	
-D-23	मद्दे,	मह्दे,	
-E-1	जाए।	जाए ।	
-E-1	ता०……को	ता० ……को	
-E-2	डिक्री दार	डिक्रीदार	
-E-2	ता० ……	ता०……	
-E-3	ता० ……	ता०……	
-E-4	19……के	[19……के	
-E-4	ता० ……	ता०……	
-E-5	छ		
-E-5	प्र	हा	
-E-5		छ	
-E-6	ता० ……	ता०……	
-E-6	मैं	में	
-E-6	ग	ही	
-E-6	प्र	पर	
-E-6	अनुतोष	अनतोष	
-E-6	मझे	मुझे	
-E-7		[	
-E-7	ता० ……को	ता०……को	
-E-8	ता०……को	ता० ……को	
-E-8	डिक्री	ड्क्री	
-E-8	……		
-E-8		……	
-E-8	ता०……को	ता० ……को	
-E-8	दें ।	दें।	
-E-9	डिक्री	डिग्री	
-E-10	ता० ……को	ता०……को	
-E-10	गई।	गई ।	
-E-12	ता० ……को	ता०……को	
-E-13	डिक्री	ड्क्री	
-E-13	मूल……		
-E-13	मूल	मन……	
-E-13	……	ब्याज……	
-E-13		निष्पादन के खर्चे……	
-E-13	निर्णीतऋणी ……	निर्णीतकऋणी	
-E-14	ता०……को	ता० ……को	
-E-14	निर्मुक्त	निर्मक्त	
-E-15	आप……निर्णीतऋणी	आप……निर्णतऋणी	
-E-16	ता०……को……के	ता० ……को……के	
-E-16A	मैं	में	
-E-16A	शपथ / सत्यनिष्ठ प्रतिज्ञान	'सवनिय य्तिज़त	
-E-16A	हूं ।	हूं।	
-E-16A	विछिन्न	विछ्िनन	
-E-20	ता० ……को……की	ता०……को……की	
-E-20	ता०……को	ता० ……को	
-E-22	ता० ……	ता०……	
-E-23	अभिप्राप्त	अभिषप्राप्त	
-E-24	ता०……को……के	ता० ……को……के	
-E-26	ता०……को	ता० ……को	
-E-26	ता०……को	ता० ……को	
-E-27	दें ।	दें।	
-E-28	ता० ……विक्रय	ता०……विक्रय	
-E-29	है ।	है।	
-E-29	समपहृत	समपह्नत	
-E-29	निर्णीतऋणी	निर्णतिऋणी	
-E-35	निर्णीतऋणी	निर्णतिऋणी	
-E-36	तात्तविक	तात्विक	
-E-37	विक्रय	विक्रेय	
-E-40	पूर्वाह्न	पूर्वाहन	
-E-40	है।	है ।	
-E-40	गया।	गया ।	
-F-4	विरुद्ध	विरूद्ध	
-F-8	शीर्षक……है (याजो	शीर्षक……है(याजो	
-F-8	गघ	ग घ	
-F-8	छिद्रित ईंटे	छ्िद्धित ईटे	
-F-9	सम्यक्	सम्यक्ू	
-F-10		परिशिष्ट अपील, निर्देश और पुनर्विलोकन	
-G-1	(form)	(not found)	missing
-G-2	(form)	(not found)	missing
-G-3	(form)	(not found)	missing
-G-4	(form)	(not found)	missing
-G-5	(form)	(not found)	missing
-G-6	(form)	(not found)	missing
-G-7	(form)	(not found)	missing
-G-8	(form)	(not found)	missing
-G-9	(form)	(not found)	missing
-G-10	(form)	(not found)	missing
-G-11	(form)	(not found)	missing
-G-12	(form)	(not found)	missing
-G-13	(form)	(not found)	missing
-G-14	(form)	(not found)	missing
-H-1	विनिश्चित	विनिश्वित	
-H-1	मैं	में	
-H-2	19……का	[19……का	
-H-2A	आहूत	आहत	
-H-6	बाहर	बाहार	
-H-8	चिट्ठियों	चिट्रियों	
-H-10	डिक्री	डिग्री	
-H-11A	पूर्वाह्न	पूर्वाहन	
-H-12	अर्किंचनता	अकिंचनता	
-H-12	अर्किंचन	अ्किंचन	
-H-12	है।	है ।	
-H-12	अर्किंचनता	अकिंचनता	
-H-12	हैं।	हैं ।	
-H-14	हेतुक	हेतक	
-H-14	प्रोद्भत हुआ	प्रोदभत हआ	
-H-14	विशिष्थटियां	विशिष्टियां	
-H-15	न	नाम	
-annex	(ण)	(ग)	
-annex	लायू	लागू	
-annex	(ii)	(0)	
-annex	लागू	लायू	
-annex	अर्किंचन	अकिंचन	
-annex	लायू	लागू	
-annex	पहली	प्रथम	
-",,second OCR slip
+A3-32,पैरा 4,प्ैरा4,second OCR slip
+D-9,*(जहां,* (जहां,spacing or sign only
+A2,या……]राज्य,या……[राज्य,second OCR slip
+A3-2,की……छड़ें……आने,की……छ्ड़ें……आने,second OCR slip
+A3-5,कुर्सियां],कुर्सियां]।,second OCR slip
+A3-6,क्रेट],क्रेट ।,second OCR slip
+A3-20,मद्धे,मद्ध,second OCR slip
+A3-29,ईंजन,ईजन,second OCR slip
+A3-30,मुड़ी,मुट्ठी,second OCR slip
+A3-32,,7,second OCR slip
+A3-40,अन्तराभिवचन,अन्तराशभिवचन,second OCR slip
+A3-41,ङच,ड्च,second OCR slip
+A3-44,ङच,डनच,second OCR slip
+A3-49,इकट्ठे,इकट्रे,second OCR slip
+A4,है),हैं),second OCR slip
+A4-1,4. /,,second OCR slip
+A4-1,/ 6.,।,second OCR slip
+A4-1,/,,second OCR slip
+A4-1,/ 3.,,second OCR slip
+A4-1,है ।,है। 4. .,second OCR slip
+A4-13,है—[वे,है—]वे,second OCR slip
+B-1,1.,1,second OCR slip
+B-2,1.,1,second OCR slip
+B-4A,,की,second OCR slip
+B-4A,19……का,[19……का,second OCR slip
+B-6,पूर्वाह्न,पूर्वाहन,second OCR slip
+B-11,:—,,second OCR slip
+B-11,19……के……,[19……के……,second OCR slip
+B-11,/,में ———:-:- ता० ……,second OCR slip
+B-11,ता०…… का,थे,second OCR slip
+B-11,/ की सूचना……पर,……पर,second OCR slip
+B-11,मैं,में,second OCR slip
+B-11,,समझ प्रतिज्ञान किया,second OCR slip
+B-13,पूर्वाह्न,पूर्वाहन,second OCR slip
+B-14,तात्त्विक,तात्विक,second OCR slip
+B-14,पूर्वाह्न,पूर्वाहन,second OCR slip
+B-15,पूर्वाह्न,पूर्वाहन,second OCR slip
+C-3,,2.,second OCR slip
+C-3,मैं……संख्यांक,में……संख्यांक,second OCR slip
+C-5,मैं,में,second OCR slip
+C-12,कार्यवृत्त……अन्तर्विष्ट है,कार्यवूतत……अन्तर्विष्ट थ,second OCR slip
+D-3,मद्धे,मद्ध,second OCR slip
+D-3,(ii),(2),second OCR slip
+D-3,(iii),(),second OCR slip
+D-5,मद्धे,मद्ध,second OCR slip
+D-5,(ii),(2),second OCR slip
+D-5,(iii),(7),second OCR slip
+D-7,मद्धे,मद्ध,second OCR slip
+D-7,(iii),(ii),second OCR slip
+D-7,(iv),(iii),second OCR slip
+D-7,(ii),(iv),second OCR slip
+D-7,(iii),(7),second OCR slip
+D-7A,मद्धे,मद्ध,second OCR slip
+D-7A,(ii),(2),second OCR slip
+D-7A,(iii),(0),second OCR slip
+D-7C,मद्दे……रुपए,मदद……रुपए,second OCR slip
+D-7D,और,[और,second OCR slip
+D-7F,*(या,(या,second OCR slip
+D-7F,*(या,“(या,second OCR slip
+D-9,*[उस,[उस,second OCR slip
+D-9,(ii),(iv),second OCR slip
+D-9,[(i),“(0,second OCR slip
+D-9,[(ii)],[(i)],second OCR slip
+D-10,है] ।,है-]।,second OCR slip
+D-10,*(सशर्त,'(सशर्त,second OCR slip
+D-10,[(i),[(0,second OCR slip
+D-11,है।,है ।,spacing or sign only
+D-11,है ।],है।],spacing or sign only
+D-12,है।,है ।,spacing or sign only
+D-14,चिह्न,चिट्ठ,second OCR slip
+D-14,चिह्नित,चिद्ठित,second OCR slip
+D-16,चिह्न,चिट्ठ,second OCR slip
+D-16,चिह्नित,चिद्धित,second OCR slip
+D-17,क्या,कया,second OCR slip
+D-18,विनिर्धारित,विनिर्धौरित,second OCR slip
+D-18,जाए।,जाए ।,spacing or sign only
+D-21,चिह्न,चिट्ठ,second OCR slip
+D-22,चाहिएं,चाह्िएं,second OCR slip
+D-23,"मद्दे,","मह्दे,",second OCR slip
+E-1,जाए।,जाए ।,spacing or sign only
+E-1,ता०……को,ता० ……को,spacing or sign only
+E-2,डिक्री दार,डिक्रीदार,spacing or sign only
+E-2,ता० ……,ता०……,spacing or sign only
+E-3,ता० ……,ता०……,spacing or sign only
+E-4,ता० ……,ता०……,spacing or sign only
+E-6,ता० ……,ता०……,spacing or sign only
+E-6,अनुतोष,अनतोष,second OCR slip
+E-7,ता० ……को,ता०……को,spacing or sign only
+E-8,ता०……को,ता० ……को,spacing or sign only
+E-8,डिक्री,ड्क्री,second OCR slip
+E-8,दें ।,दें।,spacing or sign only
+E-9,डिक्री,डिग्री,second OCR slip
+E-10,ता० ……को,ता०……को,spacing or sign only
+E-10,गई।,गई ।,spacing or sign only
+E-12,ता० ……को,ता०……को,spacing or sign only
+E-14,ता०……को,ता० ……को,spacing or sign only
+E-15,आप……निर्णीतऋणी,आप……निर्णतऋणी,second OCR slip
+E-16,ता०……को……के,ता० ……को……के,spacing or sign only
+E-16A,शपथ / सत्यनिष्ठ प्रतिज्ञान,'सवनिय य्तिज़त,second OCR slip
+E-16A,हूं ।,हूं।,spacing or sign only
+E-20,ता० ……को……की,ता०……को……की,spacing or sign only
+E-20,ता०……को,ता० ……को,spacing or sign only
+E-22,ता० ……,ता०……,spacing or sign only
+E-23,अभिप्राप्त,अभिषप्राप्त,second OCR slip
+E-24,ता०……को……के,ता० ……को……के,spacing or sign only
+E-26,ता०……को,ता० ……को,spacing or sign only
+E-27,दें ।,दें।,spacing or sign only
+E-28,ता० ……विक्रय,ता०……विक्रय,spacing or sign only
+E-29,है ।,है।,spacing or sign only
+E-29,समपहृत,समपह्नत,second OCR slip
+E-29,निर्णीतऋणी,निर्णतिऋणी,second OCR slip
+E-35,निर्णीतऋणी,निर्णतिऋणी,second OCR slip
+E-37,विक्रय,विक्रेय,second OCR slip
+E-40,है।,है ।,spacing or sign only
+E-40,गया।,गया ।,spacing or sign only
+F-8,शीर्षक……है (याजो,शीर्षक……है(याजो,spacing or sign only
+F-8,गघ,ग घ,spacing or sign only
+F-9,सम्यक्,सम्यक्ू,second OCR slip
+H-1,विनिश्चित,विनिश्वित,second OCR slip
+H-6,बाहर,बाहार,second OCR slip
+H-10,डिक्री,डिग्री,second OCR slip
+H-12,अर्किंचन,अ्किंचन,second OCR slip
+H-12,है।,है ।,spacing or sign only
+H-12,हैं।,हैं ।,spacing or sign only
+H-14,हेतुक,हेतक,second OCR slip
+annex,अर्किंचन,अकिंचन,second OCR slip
+D-11,(ii),(पं),second OCR slip
+E-5,,हा,second OCR slip
+E-8,डिक्री,ड्क्रि,second OCR slip
+E-13,डिक्री मूल……,ड्क्रि मल……,second OCR slip
+G-1,ता० ……की……की,ता०……की……की,spacing or sign only
+G-2,है ।,है।,spacing or sign only
+G-2,तद्नुसार मैं,तदतुसार में,second OCR slip
+G-3,ता०……को,ता० ……को,spacing or sign only
+G-3,डिक्री,डिग्री,second OCR slip
+G-7,विनिश्चित,विनिशिचित,second OCR slip
+G-9,संख्यांक……19……,संख्यांक…… 19……,spacing or sign only
+G-9,ता० ……को,ता०……को,spacing or sign only
+G-9,आ०,आए०,second OCR slip
+G-10,अर्किचन,अकिंचन,second OCR slip
+G-10,अर्किंचन,अकिंचन,second OCR slip
+G-11,अर्किचन,अकिंचन,second OCR slip
+G-11,अर्किंचन,अकिंचन,second OCR slip
+G-12,है।,है ।,spacing or sign only
+H-14,प्रोद्भूत हुआ,प्रोदभत हआ,second OCR slip
+H-15,विशिष्टियां,विशिष्थियां,second OCR slip
+E-13,राशि,ब्याजराशि,second OCR slip
+E-13,निर्णीतऋणी,निर्णीतकऋणी,second OCR slip
+G-9,रु० आ०,रु०० आए०,second OCR slip
+D-10,*[(ii),[(i),second OCR slip
+D-10,न्यानिर्णीत,न्यानिर्णीति,second OCR slip
+D-14,ईंट,ईट,second OCR slip
+D-16,शाश्वतकाल,शाश्चत्काल,second OCR slip
+D-20,*……द्वारा,“……द्वारा,second OCR slip
+D-20,(क),(ग),second OCR slip
+D-21,चिह्नांकित,चिट्वांकित,second OCR slip
+E-4,19……के,[19……के,second OCR slip
+E-5,,छ,second OCR slip
+E-6,मैं,में,second OCR slip
+E-6,,ही,second OCR slip
+E-6,,पर,second OCR slip
+E-6,मद्धे,मद्ध,second OCR slip
+E-7,,[,second OCR slip
+E-8,……,,second OCR slip
+E-8,,……,second OCR slip
+E-13,,मन……,second OCR slip
+E-13,,निष्पादन के खर्चे……,second OCR slip
+E-14,निर्मुक्त,निर्मक्त,second OCR slip
+E-16A,मैं,में,second OCR slip
+E-16A,विछिन्न,विछ्िनन,second OCR slip
+E-36,तात्त्विक,तात्विक,second OCR slip
+E-40,पूर्वाह्न,पूर्वाहन,second OCR slip
+F-4,विरुद्ध,विरूद्ध,second OCR slip
+F-8,छिद्रित ईंटे,छ्िद्धित ईटे,second OCR slip
+G-3,19……के,[19……के,second OCR slip
+G-3,मैं,में,second OCR slip
+G-6,गई,ग,second OCR slip
+G-7,पूर्वाह्न,पूर्वाहन,second OCR slip
+G-8,19……के……संख्यांक,[19……के……संख्यांक,second OCR slip
+G-13,न्यायालय],न्यायालय,second OCR slip
+H-1,मैं,में,second OCR slip
+H-2,19……का,[19……का,second OCR slip
+H-2A,आहूत,आहत,second OCR slip
+H-8,चिट्ठियों,चिट्रियों,second OCR slip
+H-11A,पूर्वाह्न,पूर्वाहन,second OCR slip
+annex,(ण),(ग),second OCR slip
+annex,(ii),(0),second OCR slip
+annex,पहली,प्रथम,copies differ

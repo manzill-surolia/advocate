@@ -72,5 +72,5 @@ EOF
 
 # Then the CPC's ruled tables, read again one cell at a time into the pages above ("cells").
 CELLS="--cells-only --layout form --digits-from-layer --erase-markers --place-digits --tessdata-dir $BEST"
-python3 scripts/ocr_pages.py "$CPC" extracted/cpc/appendix-pages 235 236 259 260 271 276 285 288 293 294 $CELLS --marker-max 6.5 --rotate 293 294:0:476
-python3 scripts/ocr_pages.py "$CPC18" extracted/cpc/appendix-pages-2018 242 243 266 267 278 283 292 295 300 301 $CELLS --marker-max 8 --rotate 300 301:0:476
+python3 scripts/ocr_pages.py "$CPC" extracted/cpc/appendix-pages 235 236 259 260 261 263 271 276 285 288 293 294 $CELLS --marker-max 6.5 --rotate 293 294:0:476
+python3 scripts/ocr_pages.py "$CPC18" extracted/cpc/appendix-pages-2018 242 243 266 267 268 270 278 283 292 295 300 301 $CELLS --marker-max 8 --rotate 300 301:0:476
