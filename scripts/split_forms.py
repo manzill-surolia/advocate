@@ -177,7 +177,7 @@ def layout(lines: list[dict], left: float, right: float, hanging: bool = False) 
                 or MARKER.match(text)
                 or (flow[-1].get("x1", right) < right - 40 and not runs_on)
                 # A party's line, its name at the end of a leader: "ग घ च और ज ……प्रतिवादी".
-                or (hanging and re.search(r"……\s*(?:वादी|प्रतिवादी|अपीलार्थी|प्रत्यर्थी)\W?$", flow[-1]["text"]))
+                or (hanging and len(flow) == 1 and re.search(r"……\s*(?:वादी|प्रतिवादी|अपीलार्थी|प्रत्यर्थी)\W?$", flow[-1]["text"]))
                 or (previous is not None and line["y"] - previous["y"] > 1.8 * pitch_mid)
             )
             if new:
@@ -657,6 +657,14 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
         if turned:
             groups.append(turned)
         groups.append([l for l in body if band is None or l["y"] >= band[1]])
+        # A line OCR read across a table's rule (च 1's "मूल\tयह साबित कर दिया है …"): the words in the
+        # table are its cell's, already read with it; the line is the rest, beside the table.
+        for line in groups[-1]:
+            for t in tables:
+                x0, y0, x1, y1 = t["bbox"]
+                if x0 <= line["x"] < x1 and y0 <= line["y"] <= y1 and line.get("x1", 0) > x1 + 50:
+                    line["text"] = line["text"].split("\t", 1)[-1]
+                    line["x"] = x1 + 6
         for wrong, _right in fixes:
             if wrong not in found_fixes:
                 problems.append(f"page {page_no}: line fix {wrong!r} found nothing")
@@ -868,7 +876,14 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             else:
                 by_page.append([line])
         for group in by_page:
-            paras += layout(group, group[0]["left"], group[0]["right"], hanging=True)
+            more = layout(group, group[0]["left"], group[0]["right"], hanging=True)
+            # A paragraph carried over a page goes on at the next page's margin, after no stop.
+            if paras and more and "\t" not in paras[-1][0] + more[0][0] \
+                    and more[0][1][0]["x"] < group[0]["left"] + 6 and not re.search(r"[।;:—\]]\s*$", paras[-1][0]) \
+                    and not TABLE_MARK.split("%")[0] in paras[-1][0] + more[0][0]:
+                paras[-1] = (f"{paras[-1][0]} {more[0][0]}", paras[-1][1] + more[0][1])
+                more = more[1:]
+            paras += more
         paras = roman_labels(paras)
         decided, doubts = [], []
         for text, source in paras:
@@ -878,8 +893,8 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             text, which = decide_pronouns(tidy(text))
             # A blank printed as a row of dots ("……......19 के") is a blank like any other.
             text = re.sub(r"…*\.{3,}…*", "……", text)
-            if text == "(शीर्षक)":  # set in the middle, if a little off it on some pages
-                text = "\t(शीर्षक)\t"
+            if text in ("(शीर्षक)", "बनाम"):  # set in the middle, if a little off it on some pages
+                text = f"\t{text}\t"
             decided.append(text)
             places = [l for l in source for _ in re.findall(r"(?<![ऀ-ॿ])म[ेै]ं(?![ऀ-ॿ])", l["text"])]
             doubts += [f"में ⟷ मैं @{places[k]['page']}:{places[k]['y']}" for k in which if k < len(places)]
