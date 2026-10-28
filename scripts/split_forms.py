@@ -133,9 +133,11 @@ def is_centred(x: float, x1: float, left: float, right: float, wide: bool = Fals
         and (wide or x1 - x < 0.7 * (right - left))
 
 
-def layout(lines: list[dict], left: float, right: float) -> list[tuple[str, list[dict]]]:
+def layout(lines: list[dict], left: float, right: float, hanging: bool = False) -> list[tuple[str, list[dict]]]:
     """The form's lines as paragraphs, alignment kept with tabs (see the module docstring), each
-    with the lines it was made from."""
+    with the lines it was made from. With hanging (the CPC's forms), a line starts a paragraph when
+    it is set in further than the line before it, not than the margin: a clause's first line is set
+    in, and its other lines further out (the decrees' "(i) …" at 144 pt, then 108)."""
     middle = (left + right) / 2
     paras: list[tuple[str, list[dict]]] = []
     flow: list[dict] = []   # the lines of the paragraph being built
@@ -162,7 +164,7 @@ def layout(lines: list[dict], left: float, right: float) -> list[tuple[str, list
         else:
             new = (
                 not flow
-                or x > left + 12
+                or (x > flow[-1]["x"] + 12 if hanging else x > left + 12)
                 or MARKER.match(text)
                 or flow[-1].get("x1", right) < right - 40
                 or (previous is not None and line["y"] - previous["y"] > 1.8 * pitch_mid)
@@ -392,7 +394,10 @@ APPENDICES = {
                        (296, "(गण) इस", "(ण) इस"), (296, "() उक्त धारा 72", "(i) उक्त धारा 72"),
                        (296, "(पं) कोई वाद", "(ii) कोई वाद"), (296, "(7) किसी स्थावर", "(iii) किसी स्थावर")],
         # "ता०" (तारीख), read "ता ०" in every form; "न्यायनिर्णीत" read "न्यायनिर्णीति" (checked in a crop).
-        "word_fixes": {"ग्राह्म": "ग्राह्य", "(शीर्षीक)": "(शीर्षक)", "ता ०": "ता०", "न्यायनिर्णीति": "न्यायनिर्णीत"},
+        # "पैरा 4 और 5": OCR's own "3" (or "५") for the 5 left beside the layer's 5. "(iv)" read "(४)", as
+        # in the CrPC; the costs tables' "आ०" (आने) read "आण०".
+        "word_fixes": {"ग्राह्म": "ग्राह्य", "(शीर्षीक)": "(शीर्षक)", "ता ०": "ता०", "न्यायनिर्णीति": "न्यायनिर्णीत",
+                       "और 3 5 में": "और 5 में", "और ५ 5 में": "और 5 में", "(४)": "(iv)", "आण०": "आ०"},
     },
 }
 
@@ -425,6 +430,26 @@ def parse_provision(inner: str) -> tuple[list[str], list[str]]:
         elif part.startswith("धारा"):
             sections += [latin_id(n) for n in re.findall(r"[0-9]+[क-ह]?", part)]
     return rules, sections
+
+
+# A clause label (i)-(vi) as OCR reads it in this type: "(7)", "()", "(ए)", "(॥)", "(पं)", "(0)" …
+ROMAN_READ = re.compile(r"^(\[?)\((7|77|ए|॥|पं|प|0|2|i|ii|iii|iv|v|vi|)\)(?=[\s\]])")
+ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"]
+
+
+def roman_labels(paras: list[tuple[str, list[dict]]]) -> list[tuple[str, list[dict]]]:
+    """The decrees' clauses (i), (ii) … numbered in turn within each numbered paragraph ("4. …"):
+    OCR reads hardly one of them right ("(7)", "()", "(ए)"), in both copies."""
+    out, k = [], 0
+    for text, source in paras:
+        if re.match(r"^\d{1,2}\.\s", text):
+            k = 0
+        m = ROMAN_READ.match(text)
+        if m and k < len(ROMANS):
+            text = f"{m[1]}({ROMANS[k]})" + text[m.end():]
+            k += 1
+        out.append((text, source))
+    return out
 
 
 def expected_numbers(last: int, letters: dict[str, str]) -> list[str]:
@@ -729,7 +754,7 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
         for j, t in enumerate(tables):
             if j not in placed_tables and current is not None:
                 place_table(j, t["bbox"][1], left, right)  # below the page's last line
-        if notes and (current is not None or mode == "annex"):
+        if notes and (current is not None or mode == "annex") and cfg.get("footnotes", True):
             owner = annex if mode == "annex" else current
             for owners_of, text in plain_footnotes(act, page_no, notes, foot_y, owners, owner):
                 for o in owners_of:
@@ -760,7 +785,8 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             else:
                 by_page.append([line])
         for group in by_page:
-            paras += layout(group, group[0]["left"], group[0]["right"])
+            paras += layout(group, group[0]["left"], group[0]["right"], hanging=True)
+        paras = roman_labels(paras)
         decided, doubts = [], []
         for text, source in paras:
             if re.fullmatch(r"\{\{table:\d+\}\}", text.strip("\t")):
