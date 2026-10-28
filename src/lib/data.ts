@@ -588,7 +588,7 @@ export const rulesOf = (act: Act, order: Order): Rule[] =>
 /** The rail's search box: "531 धाराओं में खोजें…", or with the CPC's rules and forms too. */
 export const filterPlaceholder = (act: Act) =>
   act.appendices.length
-    ? `${listedCount(act)} धाराओं, ${act.rules.size} नियमों और ${act.forms.filter((form) => form.label).length} प्ररूपों में खोजें…`
+    ? 'धाराओं, नियमों और प्ररूपों में खोजें…'
     : act.rules.size
       ? `${listedCount(act)} धाराओं और ${act.rules.size} नियमों में खोजें…`
       : `${listedCount(act)} धाराओं में खोजें…`;

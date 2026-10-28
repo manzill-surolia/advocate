@@ -305,7 +305,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
    column heads (27 columns: it scrolls inside its frame, the page doesn't). */
 .form .form-table { margin: 4px 0 16px; }
 .form-table table { width: 100%; min-width: calc(var(--cols) * 4.6em); border-collapse: collapse; font-size: 14px; line-height: 1.55; }
-.form-table td { padding: 6px 9px; vertical-align: top; border: 1px solid var(--border); overflow-wrap: anywhere; }
+.form-table td { padding: 6px 9px; vertical-align: top; border: 1px solid var(--border); }
 .form-table tr:first-child td { border-top: 0; }
 .form-table td:first-child { border-left: 0; }
 .form-table td:last-child { border-right: 0; }
