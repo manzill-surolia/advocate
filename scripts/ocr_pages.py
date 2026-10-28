@@ -19,6 +19,12 @@ Layouts:
            entirely. Words far apart on one line ("(न्यायालय की मुद्रा)   (हस्ताक्षर)") are
            kept apart by a tab. Needs numpy and Pillow.
 
+Pages printed sideways (the CPC's registers) are listed with --rotate: the whole page is turned a
+quarter turn clockwise before reading, its lines are in the turned page's points (its width is
+the PDF page's height), and the text layer is not used on it (its boxes are for the page as
+printed). --keep-words stores the words of the listed pages with their boxes, so a ruled table
+can be rebuilt cell by cell from the PDF's ruling lines.
+
 Repairs applied to the body (and margins):
   * Numbers: Tesseract drops the digit "1" in these fonts ("172" → "72", "(1)" → "(|)").
     Every number is re-read from tight high-resolution crops with a digits-only pass. The
@@ -35,6 +41,7 @@ A second, independent reading of the body with Tesseract's other Hindi model ("t
 For every page it writes OUT_DIR/page-NNN.json:
   {"page", "layout", "body": [line...], "left": [line...], "right": [line...],
    "b": "second reading", "fixes": ["old → new", ...]}
+  and, for --rotate, "rotated": 90; for --keep-words, "words": [[text, x0, y0, x1, y1], ...].
   where each line is {"x", "y", "h", "text", "conf"} (PDF points from the top-left; conf is
   the lowest word confidence on the line). Pages that already have a JSON file are skipped,
   so an interrupted run can be resumed.
@@ -620,12 +627,27 @@ def parse_pages(spec: list[str]) -> list[int]:
     return pages
 
 
+def render_turned(pdf: Path, page: int, dpi: int) -> Path:
+    """The whole page, turned a quarter turn clockwise: a page printed sideways, made upright."""
+    from PIL import Image
+
+    width, height = page_size(pdf, page)
+    image = render(pdf, page, dpi, "whole", 0, width, 0, height)
+    out = image.with_name(image.stem + "-turned.png")
+    Image.open(image).rotate(-90, expand=True).save(out)
+    return out
+
+
 def ocr_page(args: argparse.Namespace, page: int) -> dict:
     width, height = page_size(args.pdf, page)
     top = args.top if args.top is not None else DEFAULT_TOP[args.layout]
-    layer = pdf_text_layer(args.pdf, page)
+    turned = page in args.rotate
+    layer = [] if turned else pdf_text_layer(args.pdf, page)
     log: list[str] = []
     result: dict = {"page": page, "layout": args.layout}
+    if turned:
+        result["rotated"] = 90
+        width, height, top = height, width, 0
 
     columns = {"left": (0, args.columns[0]), "body": tuple(args.columns), "right": (args.columns[1], width)}
     if args.layout == "gazette":
@@ -634,9 +656,9 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
     else:
         x0, x1 = 0, width
         psm = 6 if args.layout in ("full", "form") else 4
-    image = render(args.pdf, page, args.dpi, "body", x0, x1, top, height)
+    image = render_turned(args.pdf, page, args.dpi) if turned else render(args.pdf, page, args.dpi, "body", x0, x1, top, height)
     blanks: list[tuple[float, float, float, float]] = []
-    if args.erase_markers:
+    if args.erase_markers and not turned:
         # The IPC's superscript markers run into the word after them: "³[विस्तार" is read
         # "शूविस्तार", its "[" lost. The text layer has each marker's box, so it is whited out
         # before reading. (Its right edge is pulled in: a "[" can start right after it.)
@@ -652,9 +674,13 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
         return form_lines(found, blanks, log) if args.layout == "form" else repaired_lines(found, log)
 
     words = ocr_words(image, x0, top, args.dpi, psm, args.tessdata_dir)
-    if args.place_digits:
+    if args.place_digits and not turned:
         words = place_layer_digits(words, layer, args.marker_max, log)
-    if args.digits_from_layer:
+    if page in args.keep_words:
+        result["words"] = [[w.text, round(w.x0, 1), round(w.y0, 1), round(w.x1, 1), round(w.y1, 1)] for w in words]
+    if turned:
+        result["body"] = page_lines(words, log)  # no layer to take numbers from: read against a crop
+    elif args.digits_from_layer:
         result["body"] = page_lines(words, log)
         transplant_digits(result["body"], layer, log, args.marker_max)
         result["footnote_y"] = footnote_top(layer, height)
@@ -700,6 +726,10 @@ def main() -> None:
                         help="put the text layer's numbers into the OCR words at their places (IPC)")
     parser.add_argument("--erase-markers", action="store_true",
                         help="white out those markers before reading, so they do not run into the next word (IPC)")
+    parser.add_argument("--rotate", type=int, nargs="*", default=[], metavar="PAGE",
+                        help="pages printed sideways: turned a quarter turn clockwise before reading (CPC)")
+    parser.add_argument("--keep-words", type=int, nargs="*", default=[], metavar="PAGE",
+                        help="pages whose words are stored with their boxes, for ruled tables (CPC)")
     parser.add_argument("--force", action="store_true", help="redo pages that already have output")
     parser.add_argument("--footnotes-only", action="store_true",
                         help="only find the footnote block again, in pages already read (CrPC)")
