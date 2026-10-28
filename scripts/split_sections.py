@@ -1465,15 +1465,16 @@ def asterisk_junk(line: dict) -> bool:
     return len(tokens) >= 2 and all(len(t) <= 3 for t in tokens) and not re.search(r"[0-9()\[\]]", line["text"])
 
 
-def asterisk_rows(act: str, pages: list[dict]) -> list[str]:
+def asterisk_rows(act: str, pages: list[dict], pdf: str | None = None) -> list[str]:
     """Rows of asterisks that mark omitted text (three or more "*" words on one row of the text
     layer), put back from the layer as "* * * * *", however many the row prints (as in the other
     Acts, so it stands as a paragraph of its own): on the OCR line read in their place, or as a line
-    of their own where OCR lost them. Returns what was done, for the report."""
+    of their own where OCR lost them. `pdf` is another copy's (the CPC's Appendices are compared
+    with the 2018 copy). Returns what was done, for the report."""
     done = []
     for page in pages:
         rows: dict[int, list] = {}
-        for w in pdf_text_layer(Path(ACTS[act]["pdf"]), page["page"]):
+        for w in pdf_text_layer(Path(pdf or ACTS[act]["pdf"]), page["page"]):
             if w.text == "*":
                 rows.setdefault(round(w.y0), []).append(w)
         foot_y = page.get("footnote_y")

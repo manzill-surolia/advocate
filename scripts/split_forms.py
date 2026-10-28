@@ -33,8 +33,8 @@ import re
 import sys
 from pathlib import Path
 
-from ocr_pages import BLANK, Word, form_lines
-from split_sections import ACTS as SECTION_ACTS, LINE_MARKER, MARKER, clean, latin_id, page_flags, plain_footnotes
+from ocr_pages import BLANK, Word, form_lines, pdf_text_layer
+from split_sections import ACTS as SECTION_ACTS, LINE_MARKER, MARKER, asterisk_rows, clean, latin_id, page_flags, plain_footnotes
 
 ACTS = {
     # The BNSS numbers are OCR'd (the number repair puts back lost 1s, but not a 1 read as 4:
@@ -53,8 +53,11 @@ HEADING = re.compile(r"^[\[('’‘*!|]{0,3}\s*(?:प्ररूप|प्र�
 # "(धारा 63 देखिए)", "[धारा 35(3) देखिए]"; amended ones carry footnote marks and brackets:
 # "' [(धारा 286, 413 और 416 देखिए)]", "[धारा 436, '[(436क)], 437, “[437क] … देखिए]".
 SEE = re.compile(r"^\W{0,4}[\[(]\s*धारा(?:एं|ओं)?\s+(?P<sections>.+?)\s*देखिए\W*$")
-# A footnote mark OCR reads before an inserted "[": "' [परंतु", "*[(3)", "“[437क]".
+# A footnote mark OCR reads before an inserted "[": "' [परंतु", "*[(3)", "“[437क]". In the CPC's
+# Appendices the markers are erased before OCR, so what is read there is the printed "*" of an
+# alternative to strike out ("*[या …]"): kept, as "*" (STARS).
 MARK = re.compile(r"(^|\s|,)[!'’‘“”|*]\s*\[")
+STARS = {"keep": False}
 FIRST_PERSON = re.compile(r"हूं|हूँ|ऊंगा|ऊँगा|ूंगा|ूँगा|ूंगी|ूँगी|ऊंगी|(?:ू|ऊ)ं(?![ऀ-ॿ])")  # also "करूं", "दूं"
 # Words after which "मैं" can begin a clause: "… के लिए मैं अपने को आबद्ध करता हूं".
 CLAUSE_START = {"कि", "और", "तथा", "इसलिए", "अतः", "अत:", "लिए", "तो", "जो", "अब", "एतद्द्वारा", "इसके", "मैं",
@@ -91,10 +94,11 @@ def parse_sections(text: str) -> list[str]:
     return [latin_id(n) for n in re.findall(r"\d+[क-ह]?", text)]
 
 
-def tidy(text: str) -> str:
+def tidy(text: str, stars: bool = True) -> str:
     """clean(), plus the slips of the form pages: stray footnote marks before "[", a lost "1"
-    the number repair put before its brackets ("4641()" for "464(1)"), and "|" for "।"."""
-    text = MARK.sub(r"\1[", clean(text)).replace("|", "।")
+    the number repair put before its brackets ("4641()" for "464(1)"), and "|" for "।". A table's
+    cells are read without the markers erased: what stands before their "[" is a marker."""
+    text = MARK.sub(r"\1*[" if STARS["keep"] and stars else r"\1[", clean(text)).replace("|", "।")
     return re.sub(r"(?<=\d)1\(\)", "(1)", text)
 
 
@@ -410,7 +414,9 @@ APPENDICES = {
                        (295, "(ड) इस अधिनियम की धारा 13", "(ङ) इस अधिनियम की धारा 13"),
                        (295, "(न) इस अधिनियम की धारा 30", "(ञ) इस अधिनियम की धारा 30"),
                        (296, "(गण) इस", "(ण) इस"), (296, "() उक्त धारा 72", "(i) उक्त धारा 72"),
-                       (296, "(पं) कोई वाद", "(ii) कोई वाद"), (296, "(7) किसी स्थावर", "(iii) किसी स्थावर")],
+                       (296, "(पं) कोई वाद", "(ii) कोई वाद"), (296, "(7) किसी स्थावर", "(iii) किसी स्थावर"),
+                       # च 1's blank, its leader read "|..."; छ 3's "संख्यांक" with dots that aren't there.
+                       (276, "|... कि……", "कि……"), (282, "संख्यांक.... वाले", "संख्यांक वाले")],
         # "ता०" (तारीख), read "ता ०" in every form; "न्यायनिर्णीत" read "न्यायनिर्णीति" (checked in a crop).
         # "पैरा 4 और 5": OCR's own "3" (or "५") for the 5 left beside the layer's 5. "(iv)" read "(४)", as
         # in the CrPC; the costs tables' "आ०" (आने) read "आण०". Each checked in a crop: the party letters
@@ -456,21 +462,29 @@ def parse_provision(inner: str) -> tuple[list[str], list[str]]:
 
 
 # A clause label (i)-(vi) as OCR reads it in this type: "(7)", "()", "(ए)", "(॥)", "(पं)", "(0)" …
-ROMAN_READ = re.compile(r"^(\[?)\((7|77|ए|॥|पं|प|0|2|i|ii|iii|iv|v|vi|)\)(?=[\s\]])")
+ROMAN_READ = re.compile(r"^(\*?\[?)\((?:(?:7|77|ए|॥|पं|प|0|2|i|ii|iii|iv|v|vi|)\)(?=[\s\]])|0(?=\s))")
 ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"]
 
 
 def roman_labels(paras: list[tuple[str, list[dict]]]) -> list[tuple[str, list[dict]]]:
-    """The decrees' clauses (i), (ii) … numbered in turn within each numbered paragraph ("4. …"):
-    OCR reads hardly one of them right ("(7)", "()", "(ए)"), in both copies."""
-    out, k = [], 0
+    """The decrees' clauses (i), (ii) … numbered in turn within each numbered paragraph ("4. …"), or
+    after a paragraph that opens a list ("… किए जाने पर,—"): OCR reads hardly one of them right ("(7)",
+    "()", "(ए)", "(0"), in both copies. A list that starts at "(1)" is the plaints' (1), (2): left as
+    read. A clause set apart as if centred is a clause."""
+    out, k, arabic = [], 0, False
     for text, source in paras:
+        if text != text.strip("\t") and re.match(r"^\*?\[?\((?:\d{1,2}|[ivx]{1,4})?\)?\s", text.strip("\t")):
+            text = text.strip("\t")
         if re.match(r"^\d{1,2}\.\s", text):
-            k = 0
+            k, arabic = 0, False
+        if re.match(r"^\*?\[?\(1\)\s", text):
+            arabic = True
         m = ROMAN_READ.match(text)
-        if m and k < len(ROMANS):
+        if m and not arabic and k < len(ROMANS):
             text = f"{m[1]}({ROMANS[k]})" + text[m.end():]
             k += 1
+        elif not re.match(r"^\*?\[?\(", text) and text.rstrip().endswith("—"):
+            k, arabic = 0, False
         out.append((text, source))
     return out
 
@@ -538,7 +552,7 @@ def table_cells(pdf, page_no: int, band: tuple[float, float] | None, read: list[
                 x0, top, x1, bottom = c
                 own = next((r["text"] for r in read if all(abs(a - b) < 0.6 for a, b in zip(r["bbox"], c))), None)
                 if own is not None:
-                    cells.append({"t": tidy(own), "col": index(xs, x0), "row": index(ys, top),
+                    cells.append({"t": tidy(own, stars=False), "col": index(xs, x0), "row": index(ys, top),
                                   "c": index(xs, x1) - index(xs, x0), "r": index(ys, bottom) - index(ys, top)})
                     continue
                 sideways_cell = band is not None and band[0] <= top and bottom <= band[1]
@@ -549,7 +563,7 @@ def table_cells(pdf, page_no: int, band: tuple[float, float] | None, read: list[
                     inside.sort(key=lambda w: (round(w[1] / 6), -w[4]))
                 else:
                     inside.sort(key=lambda w: (round(w[2] / 4), w[1]))
-                text = tidy(" ".join(w[0] for w in inside))
+                text = tidy(" ".join(w[0] for w in inside), stars=False)
                 cells.append({"t": text, "col": index(xs, x0), "row": index(ys, top),
                               "c": index(xs, x1) - index(xs, x0), "r": index(ys, bottom) - index(ys, top)})
         if band is not None and found.bbox[1] >= band[0] and found.bbox[3] <= band[1]:
@@ -569,6 +583,7 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
 
     from split_sections import ACT_FIXES
     ACT_FIXES.update(cfg.get("word_fixes", {}))
+    STARS["keep"] = True
     pdf = pdfplumber.open(cfg["pdf"])
     problems: list[str] = []
     appendices: list[dict] = []
@@ -599,6 +614,7 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             return [l for l in lines if l["text"]]
 
         page["body"] = fix_lines(page["body"])
+        asterisk_rows(act, [page], cfg["pdf"])  # the उपाबंध's rows of asterisks, which OCR loses
         flags = page_flags(page)
         foot_y = page.get("footnote_y")
         notes = [l for l in page["body"] if foot_y is not None and l["y"] >= foot_y - 2]
@@ -632,6 +648,7 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             if wrong not in found_fixes:
                 problems.append(f"page {page_no}: line fix {wrong!r} found nothing")
         owners: list[tuple[float, dict]] = []
+        headings: list[float] = []  # the y of each form number and title line on the page
         if page_no == cfg["start"][0]:
             # The start page's footnotes marked above the first Appendix are the Orders' (stage B's).
             owners.append((0, {"footnotes": []}))
@@ -738,7 +755,8 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
                     form_id = f"{series}-{latin_id(expected)}" if expected != "?" else f"{series}-?{len(done) + 1}"
                     current = {"id": form_id, "series": series, "label": expected, "title": [], "rules": [],
                                "sections": [], "lines": [], "pages": [page_no], "flags": [], "footnotes": [],
-                               "inserted": text.lstrip("0123456789 '’‘").startswith("[")}
+                               "inserted": bool(re.match(r"^[0-9\s'’‘*]*(?:\[|शु|शू|पू|पु)", text))}
+                    headings.append(line["y"])
                     forms.append(current)
                     appendix["forms"].append(form_id)
                     owners.append((line["y"], current))
@@ -756,6 +774,7 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
                 near_middle = line["x"] > left + 8 and abs((line["x"] + line.get("x1", right)) / 2 - (left + right) / 2) < 30
                 # The line right after the number is the title's first, however wide it is set.
                 if title_open and (centred or near_middle or not current["title"]):
+                    headings.append(line["y"])
                     provision = PROVISION.search(text)
                     if provision:
                         rules, sections = parse_provision(provision["inner"])
@@ -768,9 +787,9 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
                         title_open = False
                         continue
                     # The title ends at "(शीर्षक)", or, in a form made under no provision, at the
-                    # form's own first line: a blank to fill, "बनाम", "प्रेषिती".
+                    # form's own first line: a blank to fill, "बनाम", "प्रेषिती", a paragraph "1. ".
                     if text.strip("() ") == "शीर्षक" or len(current["title"]) >= 3 \
-                            or (current["title"] and re.search(r"……|^बनाम|^प्रेषिती", text)):
+                            or (current["title"] and re.search(r"……|^बनाम|^प्रेषिती|^\d{1,2}\.\s", text)):
                         title_open = False
                     else:
                         current["title"].append(text)
@@ -784,7 +803,29 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             owner = annex if mode == "annex" else current
             fixed = cfg.get("footnote_owner", {}).get(page_no)
             fixed = next((f for f in forms if f["id"] == fixed), None) if fixed else None
-            for owners_of, text in plain_footnotes(act, page_no, notes, foot_y, owners, owner):
+            # A marker on a form's number or title is set at the heading's size, larger than the text's.
+            extra = SECTION_ACTS[act].setdefault("extra_marks", {})
+            extra[page_no] = marks = {k: list(v) for k, v in extra.get(page_no, {}).items()}
+            layer = pdf_text_layer(Path(cfg["pdf"]), page_no)
+            for w in layer:
+                if re.fullmatch(r"[0-9]{1,2}", w.text) and 6.5 <= w.y1 - w.y0 < 8 \
+                        and any(abs(w.y0 - y) < 8 for y in headings):
+                    marks.setdefault(w.text, []).append(w.y0)
+            # A "*" note has no number: it is its own note, and belongs to the forms on the page with a
+            # "*" in their text, found in the text layer (OCR loses some) or in OCR's lines.
+            stars = [l for l in notes if l["text"].lstrip().startswith("*")]
+            starred: list[dict] = []
+            for w in layer:
+                above = [o for y, o in owners if y <= w.y0 + 3] if "*" in w.text and w.y0 < foot_y - 4 else []
+                if above and above[-1] not in starred:
+                    starred.append(above[-1])
+            starred += [f for f in forms if f not in starred
+                        and any(l["page"] == page_no and "*" in l["text"] for l in f["lines"])]
+            placed = plain_footnotes(act, page_no, [l for l in notes if l not in stars], foot_y, owners, owner)
+            for star in stars:
+                placed += [(starred or owners_of, text)
+                           for owners_of, text in plain_footnotes(act, page_no, [star], foot_y, owners, owner)]
+            for owners_of, text in placed:
                 for o in [fixed] if fixed else owners_of:
                     if text not in o["footnotes"]:  # a note marked twice in one form ("*") is printed once
                         o["footnotes"].append(text)
@@ -822,6 +863,8 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
                 decided.append(text.strip("\t"))
                 continue
             text, which = decide_pronouns(tidy(text))
+            # A blank printed as a row of dots ("……......19 के") is a blank like any other.
+            text = re.sub(r"…*\.{3,}…*", "……", text)
             decided.append(text)
             places = [l for l in source for _ in re.findall(r"(?<![ऀ-ॿ])म[ेै]ं(?![ऀ-ॿ])", l["text"])]
             doubts += [f"में ⟷ मैं @{places[k]['page']}:{places[k]['y']}" for k in which if k < len(places)]
@@ -831,7 +874,9 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             "number": f["id"],
             "appendix": f["series"][0],
             **({"label": f["label"]} if f["label"] else {}),
-            "title_hi": tidy(" ".join(f["title"])),
+            # A form an Act inserted or substituted opens its "[" before its number: shown before its title,
+            # as a rule's is.
+            "title_hi": ("[" if f.get("inserted") else "") + tidy(" ".join(f["title"])),
             **({"provision_hi": f["provision"]} if f.get("provision") else {}),
             "rules": f["rules"],
             "sections": f["sections"],
@@ -842,7 +887,7 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             "flags": f["flags"] + doubts,
         })
     # The उपाबंध is set as an Act's sections are: a paragraph starts at "97." or at a clause, "(1)",
-    # "(क)", "(यक)", "(iii)"; every other line goes on with the one before.
+    # "(क)", "(यक)", "(iii)", or is a row of asterisks; every other line goes on with the one before.
     annex_paras: list[str] = []
     first_x = 0.0
     for line in annex["lines"]:
@@ -852,7 +897,8 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             annex_paras.append(text)
             first_x = line["x"]
             continue
-        if not annex_paras or re.match(r"^\W{0,2}(?:\d{1,3}\.\s|\((?:\d{1,2}|[क-ह]{1,2}|[ivx]{1,4})\))", text):
+        if not annex_paras or re.match(r"^\W{0,2}(?:\d{1,3}\.\s|\((?:\d{1,2}|[क-ह]{1,2}|[ivx]{1,4})\))", text) \
+                or text == "* * * * *":
             annex_paras.append(text)
             first_x = line["x"]
         else:

@@ -1,5 +1,6 @@
 section	first	2018	verdict
 A2	या……]राज्य	या……[राज्य	second OCR slip
+A2	…… का	……का	spacing or sign only
 A2	……राज्य	……_ राज्य	spacing or sign only
 A3-1	ता०……को	ता० ……को	spacing or sign only
 A3-1	ता०……से ता०……तक	ता० ……से ता० ……तक	spacing or sign only
@@ -181,7 +182,6 @@ D-7C	ता०……तक	ता० ……तक	spacing or sign only
 D-7C	मद्दे……रुपए	महे……रुपए	second OCR slip
 D-7C	मद्दे……रुपए	मदद……रुपए	second OCR slip
 D-7D	ता०……को	ता० ……को	spacing or sign only
-D-7D	*[और	[और	second OCR slip
 D-7E	ता० ……के	ता०……के	spacing or sign only
 D-7E	खर्चों ,	खर्चों,	spacing or sign only
 D-7F	ने या……ने,	नेया……ने,	spacing or sign only
@@ -195,15 +195,17 @@ D-8	ता० ……को	ता०……को	spacing or sign only
 D-8	ता०……को	ता० ……को	spacing or sign only
 D-9	ता०……को	ता० ……को	spacing or sign only
 D-9	खर्चों,	खर्चो,	second OCR slip
+D-9	*[या	[या	second OCR slip
 D-9	ता० ……को	ता०……को	spacing or sign only
 D-9	ता० ……को	ता०……को	spacing or sign only
 D-9	शान्तिपूर्ण	शान्नतिपूर्ण	second OCR slip
+D-9	*[किसी	[किसी	second OCR slip
 D-9	*[उस	[उस	second OCR slip
 D-9	(ii)	(iv)	second OCR slip
 D-9	(iv)	(५४)	second OCR slip
-D-9	[(i)	“(0	second OCR slip
+D-9	*[(i)	“(0	second OCR slip
 D-9	करेगा; ]	करेगा;]	spacing or sign only
-D-9	[(ii)]	[(i)]	second OCR slip
+D-9	*[(ii)]	*[(i)]	second OCR slip
 D-9	करेगा; ]	करेगा;]	spacing or sign only
 D-9	*(जहां	* (जहां	spacing or sign only
 D-10	ता० ……तक	ता०……तक	spacing or sign only
@@ -211,10 +213,9 @@ D-10	है] ।	है-]।	second OCR slip
 D-10	ता०……को	ता० ……को	spacing or sign only
 D-10	ता० ……को	ता०……को	spacing or sign only
 D-10	*(सशर्त	'(सशर्त	second OCR slip
-D-10	[(i)	[(0	second OCR slip
+D-10	*[उस	[उस	second OCR slip
 D-10	पुरोबन्धित	पूरोबन्धित	second OCR slip
 D-10	करेगा; ]	करेगा;]	spacing or sign only
-D-10	*[(ii)	[(i)	second OCR slip
 D-10	न्यानिर्णीत	न्यानिर्णीति	second OCR slip
 D-11	है।	है ।	spacing or sign only
 D-11	(ii)	(पं)	second OCR slip
@@ -274,10 +275,12 @@ E-15	आप……निर्णीतऋणी	आप……निर्णत�
 E-16	ता०……को……के	ता० ……को……के	spacing or sign only
 E-16A	मैं	में	second OCR slip
 E-16A	शपथ / सत्यनिष्ठ प्रतिज्ञान	'सवनिय य्तिज़त	second OCR slip
+E-16A	मैं……में	में……में	second OCR slip
 E-16A	हूं ।	हूं।	spacing or sign only
 E-16A	विछिन्न	विछ्िनन	second OCR slip
 E-20	ता० ……को……की	ता०……को……की	spacing or sign only
 E-20	ता०……को	ता० ……को	spacing or sign only
+E-21		1	second OCR slip
 E-22	ता० ……	ता०……	spacing or sign only
 E-23	अभिप्राप्त	अभिषप्राप्त	second OCR slip
 E-24	ता०……को……के	ता० ……को……के	spacing or sign only
@@ -315,6 +318,7 @@ G-9	संख्यांक……19……	संख्यांक…… 19…�
 G-9	ता० ……को	ता०……को	spacing or sign only
 G-9	आ०	आए०	second OCR slip
 G-9	रु० आ०	रु०० आए०	second OCR slip
+G-12		1	second OCR slip
 G-12	है।	है ।	spacing or sign only
 G-13	न्यायालय]	न्यायालय	second OCR slip
 H-1	विनिश्चित	विनिश्वित	second OCR slip
