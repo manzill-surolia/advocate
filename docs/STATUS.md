@@ -99,9 +99,9 @@ Four stages, one PR each; the user merges each before the next starts.
 - ✅ Five BSA OCR slips found while writing the lines, each checked against a crop of the Gazette page (PR #14): §17's stray ".", §52's stray "।", §58's "(ii)" read "ही)" (which joined it to (i)), §86's "कि,.—", §132's "में" for मैं.
 - ✅ BSA §95: the opening “ OCR lost in an illustration (PR #15, the sanity check).
 - ✅ BSA Schedule on the site (PR #15): the certificate under §63(4)(ग), Parts क and ख, as one form page, `/bsa/forms/1/`. `split_forms.py` has a "single" option for a Schedule that is one form; the checkboxes OCR garbled are the empty boxes the PDF prints (☐). The site names an Act's forms through `formsSchedule`/`formsHeading`/`formSerial` in `src/lib/data.ts`: "अनुसूची — प्रमाणपत्र" for the BSA, "द्वितीय अनुसूची — प्ररूप" as before for the BNSS and CrPC.
-- ⚠️ IEA §34 shows the PDF's footnote marker ² as a digit, "प्रविष्टियां2," (found while planning the CPC; crop shown to the user). Fix only on the user's word.
+- ✅ IEA §34 showed the PDF's footnote marker ² as a digit, "प्रविष्टियां2,": now "प्रविष्टियां," through `extracted/iea/decisions.csv`, on the user's word (PR #19). A scan of every Act for such digits found no other (CPC Order 27 r.8क's "में9" is printed so in both copies).
 - ⬜ The IEA's source URL, for its "स्रोत ↗" link: none is shown until the user sends it.
-- ⚠️ The `/iea/` home page's "आधिकारिक पाठ ↗" button has no link (`OFFICIAL_SOURCES` has no `iea`). Proposed: hide the button when an Act has no URL. Only on the user's word.
+- ✅ The `/iea/` home page's "आधिकारिक पाठ ↗" button had no link (`OFFICIAL_SOURCES` has no `iea`): an Act's home page now shows the button only when it has a URL, on the user's word (PR #19). It comes back once the user sends the IEA's source URL.
 - ⬜ The IEA copy predates the Criminal Law (Amendment) Act, 2018 (§§53A, 146) and the 2019 change to §1 (Jammu and Kashmir): a newer official Hindi copy. Those sections will carry a note meanwhile.
 - ⬜ Proofreading: BSA 0 of 170, IEA 0 of 185 checked by a person.
 - ⬜ The pairing and the change lines checked by a person.
@@ -184,6 +184,10 @@ Four stages, one PR each; the user merges each before the next starts.
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
   - `robots.txt`: AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; search engines and the agents AI assistants use to answer a reader open;
   - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
+- ✅ Regression checks in the repo (PR #19), run by a GitHub check on every PR (`.github/workflows/checks.yml`):
+  - `scripts/gate.sh`: reruns every split and review step for all seven Acts (sections, Schedules, forms, rules, Appendices, the CPC's copy comparisons and rule list) and fails if `content/` or `extracted/` differs from what is committed;
+  - `scripts/dist_diff.py`: builds the site before and after, and lists every page that differs, grouped by Act (`--allow` fails on a page outside the expected ones);
+  - `scripts/requirements.txt`: the pipeline's Python packages, pinned.
 - ✅ Sanity check of the whole site (PR #15): text scans of all six Acts (labels, quotes, brackets, marks), the mapping data, and the built site (links, sitemap ↔ pages ↔ canonical URLs, PDF page links, titles and descriptions). Every OCR slip it found is fixed; what is printed so is listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
 - ✅ Any number of Acts (`src/lib/data.ts`):
   - a catalogue of seven: BNSS, BNS, BSA; CrPC, IPC, Evidence Act, each with its pair; the CPC, with none (PR #16);

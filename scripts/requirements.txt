@@ -1,0 +1,6 @@
+# The text pipeline's Python packages (scripts/), pinned so that a rerun reproduces content/ exactly.
+# Also needed: poppler-utils (pdftotext, pdftoppm, pdfinfo); for OCR only, Tesseract (see ocr_all.sh).
+pdfplumber==0.11.10
+pdfminer.six==20260107
+Pillow==12.3.0
+numpy==2.5.3

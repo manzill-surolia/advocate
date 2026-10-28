@@ -19,7 +19,8 @@
 - Every plan, from its first draft and in every revision, ends with a "Project checklist" section: the whole of `docs/STATUS.md` as the change will leave it, with this change's items marked 🔄. When the user asks what is pending, answer from it.
 - Every PR updates `docs/STATUS.md` and `docs/HANDOVER.md`.
 - Adding an Act, its pairing or its change lines (the CPC now, then the MV Act …): follow [docs/ADDING-AN-ACT.md](docs/ADDING-AN-ACT.md). It covers the stages, the records never to touch, how to stay consistent with the BNSS/BNS work, the sample and sanity checks before every PR, an Act with no pair, and checking one copy against another.
-- The base branch is `claude/upbeat-tesla-rm4vy8`. Merging into it deploys the site (`.github/workflows/deploy.yml`). PRs run no checks, so `npm run build` is the gate.
+- The base branch is `claude/upbeat-tesla-rm4vy8`. Merging into it deploys the site (`.github/workflows/deploy.yml`).
+- Every PR runs two checks (`.github/workflows/checks.yml`): the text gate (`scripts/gate.sh`) and the site build, with a list of the pages that differ from the base. Run both yourself before pushing; a PR goes to the user only green.
 
 ## Where things are
 
@@ -38,6 +39,10 @@
 
 ```sh
 npm ci && npm run build        # static site in dist/ (Node 22.22+)
+# The regression gate: reruns every text step for all seven Acts; content/ and extracted/ must come out as committed:
+pip install -r scripts/requirements.txt && sh scripts/gate.sh
+# Pages that differ between two builds (the base built in a worktree; see the script's docstring); --allow names the pages a change may touch:
+python3 scripts/dist_diff.py ../base/dist dist --allow '^cpc/'
 npx astro preview --port 4321  # serve dist/
 # Text pipeline steps 3–5, always together and in this order, for bnss and crpc:
 python3 scripts/split_sections.py bnss && python3 scripts/review_words.py bnss --apply && python3 scripts/review_sheets.py apply bnss

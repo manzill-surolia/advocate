@@ -1,0 +1,64 @@
+name: Checks
+
+# The regression checks, on every PR into the site's branch:
+# - text: scripts/gate.sh reruns every split and review step for all seven Acts and fails if
+#   content/ or extracted/ comes out differently from what the PR commits;
+# - site: builds the site, fails if the build fails, then builds the PR's base and lists every page
+#   that differs (scripts/dist_diff.py), in the check's summary.
+on:
+  pull_request:
+    branches: [main, claude/upbeat-tesla-rm4vy8]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  text:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+
+      - run: pip install -r scripts/requirements.txt
+
+      - run: sh scripts/gate.sh
+
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build this PR
+        run: npx astro build
+
+      - name: Build the base
+        if: github.event_name == 'pull_request'
+        run: |
+          git worktree add ../base "${{ github.event.pull_request.base.sha }}"
+          ln -s "$GITHUB_WORKSPACE/node_modules" ../base/node_modules
+          (cd ../base && npx astro build)
+
+      - name: Pages that differ from the base
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/dist_diff.py ../base/dist dist | tee -a "$GITHUB_STEP_SUMMARY"

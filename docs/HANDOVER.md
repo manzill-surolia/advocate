@@ -4,37 +4,23 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-10-28)
 
-- **Live:** six Acts in Hindi, each new one paired with its old one, with change lines: BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA (PRs #1–#15). And the CPC's 167 sections, an Act with no pair (PR #16, merged on 2026-10-23). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `2048c30`: PR #17's merge.
-- **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages. The user verified Search Console and submitted the sitemap. See [GOING-LIVE.md](GOING-LIVE.md).
-- **CPC stage B is live** (PR #17, merged on 2026-10-23): the First Schedule's 57 Orders and 700 rules, a page for each. Stage C (the Appendices' forms and the उपाबंध) is in draft PR #18.
-- **Waiting for the user's word:** two slips found in the live IEA while planning the CPC, shown with a crop, not fixed (⚠️ in STATUS): §34's footnote marker shown as a digit ("प्रविष्टियां2,"), and `/iea/`'s "आधिकारिक पाठ ↗" button, which has no link.
+- **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18, merged on 2026-10-28). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `4531aee`: PR #18's merge.
+- **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. The user verified Search Console and submitted the sitemap. See [GOING-LIVE.md](GOING-LIVE.md). Asked about a second site (advocate1.manzill.com) for the other Acts, I recommended keeping every Act on this one: the catalogue already takes any number, and a second site means a second repo, a split search and a new domain to build up in search engines.
 
 ## In progress
 
-- **Branch:** `claude/zealous-bardeen-2i79h6`, restarted from the base at `2048c30` for stage C; **draft PR #18** (CPC stage C), waiting for the user to merge.
-- **CPC 1908, planned and approved (2026-10-23):** three stages, one draft PR each, merged by the user before the next.
-  - **A. Done (PR #16, merged).** Sections, and the site's support for an Act with no pair.
-  - **B. Done (PR #17, merged).** The First Schedule: 57 Orders and 700 rules, Order and rule pages; business-court notes on 37 rules and 4 Orders.
-  - **C. Done (PR #18, draft).** The Appendices क–ज (212 forms, 12 tables) and the उपाबंध:
-    - `content/cpc/appendices.json`, `content/cpc/forms/<id>.json` (the `Form` shape plus `appendix`, `rules`, `provision_hi`, `tables`), `content/cpc/annex.json`, made by `split_forms.py cpc` (`APPENDICES["cpc"]`); reviewed with `--part forms` (225 decisions in `extracted/cpc/forms-decisions.csv`); compared with the 2018 copy (`compare_copies.py cpc --part forms`, 344 differences decided);
-    - pages `/cpc/appendix-A/` … `/cpc/appendix-H/`, `/cpc/forms/<id>/`, `/cpc/annex/`; forms listed under their rules and sections; rail groups, filter ("परिशिष्ट ख 4क", "ख/4क"), home cards, stats, sitemap, `/about/`;
-    - what was checked, and the printed slips kept, are in [TEXT-PIPELINE.md](TEXT-PIPELINE.md) ("The CPC's Appendices and the उपाबंध"); how to do it for another Act, in [ADDING-AN-ACT.md](ADDING-AN-ACT.md) §8.
-- **The copies** (in `Indian Laws/`; the two used are also in `source/cpc/`):
-  - `source/cpc/cpc-1908-hindi.pdf` (`CPC_wipo_lex.pdf`; WIPO Lex, Word 2023, 297 pp., amended up to Act 34 of 2019) is the site's text: sections pp. 1–43, rule list 43–69, Orders 70–198, Appendices 198–294, उपाबन्ध 294–297.
-  - `source/cpc/cpc-1908-hindi-2018.pdf` (September 2018, same edition, no 2019 change) is the second reading: its page is the WIPO page + 7, but take each copy's page breaks from its own PDF.
-  - The source link (the user's choice) is India Code's Hindi PDF, https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf.
+- **Branch:** `claude/zealous-bardeen-2i79h6`, restarted from `4531aee`; **PR #19**, open, for the user to merge:
+  - the two IEA items the user OK'd: §34's footnote marker shown as a digit ("प्रविष्टियां2,") fixed through `extracted/iea/decisions.csv`; the "आधिकारिक पाठ ↗" button shown only when an Act has a source URL (the IEA has none yet);
+  - the regression checks moved from the session scratchpad into the repo: `scripts/gate.sh` (every text step for all seven Acts, then `content/` and `extracted/` must come out as committed; about 1½ minutes), `scripts/dist_diff.py` (pages that differ between two builds, by Act), `scripts/requirements.txt` (pinned Python packages);
+  - `.github/workflows/checks.yml`: a "Checks" run on every PR: the gate, the build, and the list of pages that differ from the base, in the run's summary.
+  - Checked here: the gate passes; against a build of the base, only `/iea/` and `/iea/34/` differ.
 
 ## Next
 
-1. **PR #18:** answer review comments and keep it mergeable until the user merges it. After the merge, the CPC is complete; restart the branch from the new base for the next work.
-2. **Then, by STATUS:** the user's word on the two IEA ⚠️ items; the MV Act (PDF uploaded; text by OCR, check the 2019 amendments, an Act with no pair as in ADDING-AN-ACT §5); showing the Parts and sub-headings (a layout change); the AI assistant backend. Ask the user which comes first.
-3. **The gate now covers the CPC's forms:** `split_forms.py cpc`, `review_words.py cpc --apply --part forms`, `review_sheets.py apply cpc --part forms`, and `compare_copies.py cpc --part forms`, after the other Acts' steps; `git status` must then be clean for `content/cpc/forms`, `appendices.json`, `annex.json` and the `extracted/cpc/forms-*` reports too.
-4. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
-   - gate: steps 3–5 for all seven Acts (the CPC's with `--part rules` too), then `git status --porcelain` on their content and extracted files must be empty. For the BNSS and CrPC, also run the forms steps in order (`split_forms.py`, `pair_forms.py`, then the forms corrections and decisions) and the First Schedule steps. `compare_copies.py cpc` (and `--part rules`) must leave no diff;
-   - the sanity check (see ADDING-AN-ACT.md's scans, and TEXT-PIPELINE.md);
-   - dist diff: compare two `dist/` trees after removing `<details class="act-menu…">…</details>`; in stage B every page's rail-script name changed (`nav.ts`), so also compare with `/_astro/…` names masked. Build the base in a `git worktree` of the base commit, with `node_modules` linked;
-   - Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
+1. **PR #19's first "Checks" run** is the first time the workflow runs on GitHub. If it is red, look at the run: the likely causes are a pinned package that won't install there (`scripts/requirements.txt`) or a path. Fix, push, and merge only when green.
+2. **Then, by STATUS:** the MV Act (an Act with no pair, as the CPC: a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend; the IEA's source URL when the user sends it. Ask the user which comes first.
+3. **Before every push:** `sh scripts/gate.sh`, `npm run build`, and `scripts/dist_diff.py` against a build of the base with `--allow` set to the pages the change may touch. Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
 
 ## Gotchas
 
@@ -128,3 +114,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-23 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | PR #17 merged; branch restarted from `2048c30`; first look at Appendix क's layout; stopped at a breakpoint (the user's weekly usage near its limit) | — |
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | CPC stage C plan approved; C1–C4: the Appendices' 215 form pages and the उपाबंध OCR'd (both copies, sideways registers turned, table cells read one by one), split, reviewed (about 200 decisions), compared with the 2018 copy (344 differences, all decided), checked (footnotes, stars, brackets, rare words, scans, 15 forms against the PDF) | — |
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | CPC stage C, C5–C6: Appendix, form and उपाबंध pages; forms listed under their rules and sections; rail groups and filter; docs (TEXT-PIPELINE, ADDING-AN-ACT §8, CLAUDE.md); build 3624 pages, other Acts' pages unchanged; draft PR #18 | #18 |
+| 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | PR #18 merged; the two IEA ⚠️ items fixed on the user's word; the gate and the site comparison moved into the repo, run on every PR by a new "Checks" workflow; PR #19. Session closed at the user's request. | #19 |
