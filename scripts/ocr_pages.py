@@ -22,8 +22,11 @@ Layouts:
 Pages printed sideways (the CPC's registers) are listed with --rotate: the whole page is turned a
 quarter turn clockwise before reading, its lines are in the turned page's points (its width is
 the PDF page's height), and the text layer is not used on it (its boxes are for the page as
-printed). --keep-words stores the words of the listed pages with their boxes, so a ruled table
-can be rebuilt cell by cell from the PDF's ruling lines.
+printed). --keep-words stores the words of the listed pages with their boxes. --cells-only reads
+the ruled tables of pages already read, one cell at a time (each cell found by pdfplumber from
+the PDF's ruling lines, cropped and read on its own, its dotted blanks put back as "……"; on a
+--rotate page a tall narrow cell, whose text runs up the page, is turned upright first), and adds
+them to the page's JSON as "cells": [{"bbox": [x0, y0, x1, y1], "text"}, ...].
 
 Repairs applied to the body (and margins):
   * Numbers: Tesseract drops the digit "1" in these fonts ("172" → "72", "(1)" → "(|)").
@@ -627,15 +630,68 @@ def parse_pages(spec: list[str]) -> list[int]:
     return pages
 
 
-def render_turned(pdf: Path, page: int, dpi: int) -> Path:
-    """The whole page, turned a quarter turn clockwise: a page printed sideways, made upright."""
+def render_turned(pdf: Path, page: int, dpi: int, band: tuple[float, float] | None = None) -> Path:
+    """The whole page, turned a quarter turn clockwise: a page printed sideways, made upright. With
+    a band (y0, y1), only that part of the page is printed sideways: the rest is whited out first,
+    so its upright lines, on their side once turned, are not misread into the turned ones."""
     from PIL import Image
 
     width, height = page_size(pdf, page)
     image = render(pdf, page, dpi, "whole", 0, width, 0, height)
+    if band is not None:
+        image = erase(image, [(0, 0, width, band[0]), (0, band[1], width, height)], 0, 0, dpi)
     out = image.with_name(image.stem + "-turned.png")
     Image.open(image).rotate(-90, expand=True).save(out)
     return out
+
+
+def parse_rotate(spec: list[str]) -> dict[int, tuple[float, float] | None]:
+    """--rotate's pages: "293" (all of it printed sideways) or "294:0:476" (only that band)."""
+    out: dict[int, tuple[float, float] | None] = {}
+    for part in spec:
+        page, *band = part.split(":")
+        out[int(page)] = (float(band[0]), float(band[1])) if band else None
+    return out
+
+
+def read_cells(args: argparse.Namespace, page: int) -> list[dict]:
+    """The page's ruled table cells, each read on its own (see the module docstring)."""
+    import pdfplumber
+    from PIL import Image
+
+    layer = pdf_text_layer(args.pdf, page)
+    with pdfplumber.open(args.pdf) as pdf:
+        found = [c for t in pdf.pages[page - 1].find_tables() for row in t.rows for c in row.cells if c]
+    cells = []
+    for k, (x0, y0, x1, y1) in enumerate(found):
+        if x1 - x0 < 6 or y1 - y0 < 6:
+            continue
+        image = render(args.pdf, page, args.dpi, f"cell-{k:03d}", x0 + 1, x1 - 1, y0 + 1, y1 - 1)
+        log: list[str] = []
+        tall = False
+        if page in args.rotate:
+            # A sideways page mixes both ways of setting: each cell is read as printed and turned
+            # upright, and the reading Tesseract is surer of is kept.
+            turned = image.with_name(image.stem + "-turned.png")
+            Image.open(image).rotate(-90, expand=True).save(turned)
+            up = ocr_words(turned, 0, 0, args.dpi, 6, args.tessdata_dir)
+            flat = ocr_words(image, x0 + 1, y0 + 1, args.dpi, 6, args.tessdata_dir)
+
+            def sure(found: list[Word]) -> float:
+                return sum(w.conf for w in found) / len(found) if found else 0
+
+            tall = sure(up) > sure(flat)
+        if tall:
+            text = " ".join(line["text"] for line in form_lines(up, [], log))
+        else:
+            blanks = dot_leaders(image, x0 + 1, y0 + 1, args.dpi)
+            words = ocr_words(erase(image, blanks, x0 + 1, y0 + 1, args.dpi), x0 + 1, y0 + 1, args.dpi, 6, args.tessdata_dir)
+            if args.place_digits:
+                words = place_layer_digits(words, [w for w in layer if x0 <= w.x0 and w.x1 <= x1 and y0 <= w.y0 and w.y1 <= y1],
+                                           args.marker_max, log)
+            text = " ".join(line["text"] for line in form_lines(words, blanks, log))
+        cells.append({"bbox": [round(v, 1) for v in (x0, y0, x1, y1)], "text": text.strip(), **({"tall": True} if tall else {})})
+    return cells
 
 
 def ocr_page(args: argparse.Namespace, page: int) -> dict:
@@ -656,7 +712,7 @@ def ocr_page(args: argparse.Namespace, page: int) -> dict:
     else:
         x0, x1 = 0, width
         psm = 6 if args.layout in ("full", "form") else 4
-    image = render_turned(args.pdf, page, args.dpi) if turned else render(args.pdf, page, args.dpi, "body", x0, x1, top, height)
+    image = render_turned(args.pdf, page, args.dpi, args.rotate[page]) if turned else render(args.pdf, page, args.dpi, "body", x0, x1, top, height)
     blanks: list[tuple[float, float, float, float]] = []
     if args.erase_markers and not turned:
         # The IPC's superscript markers run into the word after them: "³[विस्तार" is read
@@ -726,18 +782,30 @@ def main() -> None:
                         help="put the text layer's numbers into the OCR words at their places (IPC)")
     parser.add_argument("--erase-markers", action="store_true",
                         help="white out those markers before reading, so they do not run into the next word (IPC)")
-    parser.add_argument("--rotate", type=int, nargs="*", default=[], metavar="PAGE",
-                        help="pages printed sideways: turned a quarter turn clockwise before reading (CPC)")
+    parser.add_argument("--rotate", nargs="*", default=[], metavar="PAGE[:Y0:Y1]",
+                        help="pages printed sideways (or only the band Y0-Y1 of them): turned a quarter turn "
+                             "clockwise before reading (CPC)")
     parser.add_argument("--keep-words", type=int, nargs="*", default=[], metavar="PAGE",
                         help="pages whose words are stored with their boxes, for ruled tables (CPC)")
+    parser.add_argument("--cells-only", action="store_true",
+                        help="only read the ruled tables' cells, one by one, into pages already read (CPC)")
     parser.add_argument("--force", action="store_true", help="redo pages that already have output")
     parser.add_argument("--footnotes-only", action="store_true",
                         help="only find the footnote block again, in pages already read (CrPC)")
     args = parser.parse_args()
+    args.rotate = parse_rotate(args.rotate)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     for page in parse_pages(args.pages):
         out = args.out_dir / f"page-{page:03d}.json"
+        if args.cells_only:
+            result = json.loads(out.read_text(encoding="utf-8"))
+            if "cells" in result and not args.force:
+                continue
+            result["cells"] = read_cells(args, page)
+            out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"page {page}: {len(result['cells'])} cells", flush=True)
+            continue
         if args.footnotes_only:
             result = json.loads(out.read_text(encoding="utf-8"))
             result["footnote_y"] = footnote_top(pdf_text_layer(args.pdf, page), page_size(args.pdf, page)[1])

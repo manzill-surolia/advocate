@@ -58,8 +58,8 @@ jobs() {
   CPCF="--layout form --digits-from-layer --erase-markers --place-digits"
   chunk "$CPC" extracted/cpc/appendix-pages 198 297 "$CPCF --marker-max 6.5 --keep-words 235 236 259 260 271 276 285 288 293 294"
   chunk "$CPC18" extracted/cpc/appendix-pages-2018 205 304 "$CPCF --marker-max 8 --keep-words 242 243 266 267 278 283 292 295 300 301"
-  chunk "$CPC" extracted/cpc/appendix-turned 293 294 "$CPCF --marker-max 6.5 --rotate 293 294 --keep-words 293 294"
-  chunk "$CPC18" extracted/cpc/appendix-turned-2018 300 301 "$CPCF --marker-max 8 --rotate 300 301 --keep-words 300 301"
+  chunk "$CPC" extracted/cpc/appendix-turned 293 294 "$CPCF --marker-max 6.5 --rotate 293 294:0:476 --keep-words 293 294"
+  chunk "$CPC18" extracted/cpc/appendix-turned-2018 300 301 "$CPCF --marker-max 8 --rotate 300 301:0:476 --keep-words 300 301"
 }
 
 export OMP_THREAD_LIMIT=1 BEST MODEL_B
@@ -69,3 +69,8 @@ jobs | xargs -P 4 -I {} sh -c '
 EOF
   python3 scripts/ocr_pages.py "$pdf" "$out" "$pages" $opts --tessdata-dir "$BEST" --model-b "$MODEL_B"
 '
+
+# Then the CPC's ruled tables, read again one cell at a time into the pages above ("cells").
+CELLS="--cells-only --layout form --digits-from-layer --erase-markers --place-digits --tessdata-dir $BEST"
+python3 scripts/ocr_pages.py "$CPC" extracted/cpc/appendix-pages 235 236 259 260 271 276 285 288 293 294 $CELLS --marker-max 6.5 --rotate 293 294:0:476
+python3 scripts/ocr_pages.py "$CPC18" extracted/cpc/appendix-pages-2018 242 243 266 267 278 283 292 295 300 301 $CELLS --marker-max 8 --rotate 300 301:0:476
