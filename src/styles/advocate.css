@@ -301,6 +301,19 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .form .form-split > span:last-child { text-align: right; }
 .form .blank { letter-spacing: .08em; color: var(--text-faint); }
 .form-see { margin: 0 0 14px; font-size: 13.6px; color: var(--text-soft); }
+/* A CPC form's table, ruled as printed: a costs table, an application's numbered rows, a register's
+   column heads (27 columns: it scrolls inside its frame, the page doesn't). */
+.form .form-table { margin: 4px 0 16px; }
+.form-table table { width: 100%; min-width: calc(var(--cols) * 4.6em); border-collapse: collapse; font-size: 14px; line-height: 1.55; }
+.form-table td { padding: 6px 9px; vertical-align: top; border: 1px solid var(--border); }
+.form-table tr:first-child td { border-top: 0; }
+.form-table td:first-child { border-left: 0; }
+.form-table td:last-child { border-right: 0; }
+.form-table tr:last-child td { border-bottom: 0; }
+.form-table .cell-gap { margin-left: 1.2em; }
+/* The उपाबंध's heading as printed: the amending Act's number, its chapter. */
+.annex-heading { margin: 18px 0 14px; text-align: center; }
+.annex-heading p { margin: 0 0 4px; font-weight: 600; }
 .form-see a, .forms-cited a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .forms-cited { font-size: 12.4px; color: var(--text-faint); }
 

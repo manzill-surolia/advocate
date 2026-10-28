@@ -1,8 +1,9 @@
 ---
 // The line under a section's title: whether the text has been proofread (the badge links to
 // /about/#verification, which says what that means), and the exact page of the official PDF it
-// was read from, so anyone can check it. Used for forms and the First Schedule too.
-import { formLabel, formPath, formsCiting, formsHeading, infoOf, type ActId, type Source } from '../lib/data';
+// was read from, so anyone can check it. Used for forms and the First Schedule too. A section's, or a
+// CPC rule's, forms are listed after it.
+import { acts, appendixSerial, formLabel, formPath, formsCiting, formsHeading, formsUnder, infoOf, type ActId, type Form, type Source } from '../lib/data';
 import { href } from '../lib/url';
 
 interface Props {
@@ -10,14 +11,21 @@ interface Props {
   section: { verified: boolean; source?: Source; sample?: boolean; note_hi?: string };
   /** A section's number: links the forms of the Second Schedule made under it. */
   number?: string;
+  /** A CPC rule's id ("21-11"): links the Appendices' forms made under it. */
+  rule?: string;
 }
 
-const { act, section, number } = Astro.props;
+const { act, section, number, rule } = Astro.props;
 const pdfPage = section.source?.pdf_pages?.[0];
 const gazette = section.source?.gazette_pages;
 const pages = gazette ?? section.source?.pdf_pages;
 const where = pages?.length ? `${gazette ? 'राजपत्र' : 'PDF'} पृष्ठ ${pages.length > 1 ? `${pages[0]}–${pages[pages.length - 1]}` : pages[0]}` : '';
-const forms = number ? formsCiting(act, number) : [];
+const forms = number ? formsCiting(act, number) : rule ? formsUnder(act, rule) : [];
+// The CPC's forms by Appendix: "परिशिष्ट ख — 1, 4क · परिशिष्ट ङ — 7".
+const byAppendix = new Map<string, Form[]>();
+for (const form of forms.filter((f) => f.appendix)) byAppendix.set(form.appendix!, [...(byAppendix.get(form.appendix!) ?? []), form]);
+const appendixLabel = (form: Form) => (form.label ? appendixSerial(form).replace(/^संख्यांक /, '') : appendixSerial(form));
+const letterOf = (form: Form) => acts[act]?.appendices.find((a) => a.number === form.appendix)?.label;
 // A Schedule that is one form (the BSA's certificate) is named by its heading, not by number.
 const single = Boolean(infoOf(act).forms_hi);
 ---
@@ -37,7 +45,26 @@ const single = Boolean(infoOf(act).forms_hi);
   {pdfPage && <a href={`${href(`/pdf/${act}.pdf`)}#page=${pdfPage}`} target="_blank" rel="noopener">आधिकारिक PDF, {where}</a>}
   {section.source?.url && <a href={section.source.url} target="_blank" rel="noopener noreferrer">स्रोत <span aria-hidden="true">↗</span></a>}
   {
-    forms.length > 0 && (
+    byAppendix.size > 0 && (
+      <span class="forms-cited">
+        प्ररूप:{' '}
+        {[...byAppendix.values()].map((group, k) => (
+          <>
+            {k > 0 && ' · '}
+            परिशिष्ट {letterOf(group[0]!)} —{' '}
+            {group.map((form, i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={href(formPath(act, form.number))} title={form.title_hi}>{appendixLabel(form)}</a>
+              </>
+            ))}
+          </>
+        ))}
+      </span>
+    )
+  }
+  {
+    forms.length > 0 && byAppendix.size === 0 && (
       <span class="forms-cited">
         {!single && <>प्ररूप{' '}</>}
         {forms.map((form, i) => (

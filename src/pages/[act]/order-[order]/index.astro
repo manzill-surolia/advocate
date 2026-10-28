@@ -3,7 +3,19 @@ import ChapterNav from '../../../components/ChapterNav.astro';
 import Counterpart from '../../../components/Counterpart.astro';
 import LawText from '../../../components/LawText.astro';
 import Shell from '../../../layouts/Shell.astro';
-import { orderName, orderPages, orderPath, overviewPath, ruleLabel, rulePath, rulesOf, type OrderPage } from '../../../lib/data';
+import {
+  appendixFormName,
+  formPath,
+  formsOfOrder,
+  orderName,
+  orderPages,
+  orderPath,
+  overviewPath,
+  ruleLabel,
+  rulePath,
+  rulesOf,
+  type OrderPage,
+} from '../../../lib/data';
 import { SITE_NAME } from '../../../lib/site.mjs';
 import { href } from '../../../lib/url';
 
@@ -30,6 +42,8 @@ for (const rule of rules) {
   if (part) runs.push({ title: part.title_hi, rules: [] });
   runs[runs.length - 1]!.rules.push(rule);
 }
+// The forms made under the ordinary rules of an Order this copy prints in another version (Order 11).
+const listedForms = order.listed_hi ? formsOfOrder(act, order) : [];
 const pdfPage = order.source?.pdf_pages?.[0];
 const url = (path: string) => new URL(path, Astro.site).href;
 const breadcrumbs = {
@@ -91,6 +105,22 @@ const breadcrumbs = {
           <ol class="listed-titles">
             {order.listed_hi.map((title) => <li>{title}</li>)}
           </ol>
+        </section>
+      )
+    }
+    {
+      listedForms.length > 0 && (
+        <section class="group">
+          <h2 class="group-title">इन नियमों के प्ररूप</h2>
+          <div class="card-grid">
+            {listedForms.map((form) => (
+              <a class="card" href={href(formPath(act.id, form.number))}>
+                <span class="card-serial">{appendixFormName(act, form)}</span>
+                <span class="card-title">{form.title_hi}</span>
+                <span class="card-meta">{form.provision_hi}</span>
+              </a>
+            ))}
+          </div>
         </section>
       )
     }

@@ -51,6 +51,15 @@ jobs() {
   # First Schedule's rule list and its Orders: 2019 pp. 1-43, 43-69, 70-198; 2018 pp. 8-50, 50-76, 77-205.
   chunk "$CPC" extracted/cpc/pages 1 198 "--layout plain --digits-from-layer --marker-max 6.5 --erase-markers --place-digits"
   chunk "$CPC18" extracted/cpc/pages-2018 1 205 "--layout plain --digits-from-layer --marker-max 8 --erase-markers --place-digits"
+  # The First Schedule's Appendices (forms) and the उपाबन्ध: 2019 pp. 198-297, 2018 pp. 205-304, read as forms
+  # into their own folders (p. 198 / 205 is read again: the Orders' half of it stays read as plain text). Words
+  # are kept on the pages with ruled tables. The two registers printed sideways (2019 pp. 293-294, 2018
+  # pp. 300-301) are read as printed, for their column heads, and also turned upright, for their titles.
+  CPCF="--layout form --digits-from-layer --erase-markers --place-digits"
+  chunk "$CPC" extracted/cpc/appendix-pages 198 297 "$CPCF --marker-max 6.5 --keep-words 235 236 259 260 271 276 285 288 293 294"
+  chunk "$CPC18" extracted/cpc/appendix-pages-2018 205 304 "$CPCF --marker-max 8 --keep-words 242 243 266 267 278 283 292 295 300 301"
+  chunk "$CPC" extracted/cpc/appendix-turned 293 294 "$CPCF --marker-max 6.5 --rotate 293 294:0:476 --keep-words 293 294"
+  chunk "$CPC18" extracted/cpc/appendix-turned-2018 300 301 "$CPCF --marker-max 8 --rotate 300 301:0:476 --keep-words 300 301"
 }
 
 export OMP_THREAD_LIMIT=1 BEST MODEL_B
@@ -60,3 +69,8 @@ jobs | xargs -P 4 -I {} sh -c '
 EOF
   python3 scripts/ocr_pages.py "$pdf" "$out" "$pages" $opts --tessdata-dir "$BEST" --model-b "$MODEL_B"
 '
+
+# Then the CPC's ruled tables, read again one cell at a time into the pages above ("cells").
+CELLS="--cells-only --layout form --digits-from-layer --erase-markers --place-digits --tessdata-dir $BEST"
+python3 scripts/ocr_pages.py "$CPC" extracted/cpc/appendix-pages 235 236 259 260 261 263 271 276 285 288 293 294 $CELLS --marker-max 6.5 --rotate 293 294:0:476
+python3 scripts/ocr_pages.py "$CPC18" extracted/cpc/appendix-pages-2018 242 243 266 267 268 270 278 283 292 295 300 301 $CELLS --marker-max 8 --rotate 300 301:0:476

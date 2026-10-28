@@ -4,6 +4,9 @@
 import Shell from '../layouts/Shell.astro';
 import {
   actOf,
+  annexPath,
+  appendixName,
+  appendixPath,
   chapterHeading,
   counterparts,
   formCounterparts,
@@ -53,7 +56,7 @@ const siteLede = 'भारतीय नागरिक सुरक्षा �
 const lede = landing
   ? siteLede
   : !other
-    ? `${act.name_hi} की हर धारा${act.orders.length ? ' और पहली अनुसूची के हर नियम' : ''} का आधिकारिक हिंदी पाठ। यह कानून बदला नहीं है।`
+    ? `${act.name_hi} की हर धारा${act.orders.length ? (act.appendices.length ? ', पहली अनुसूची के हर नियम और उसके परिशिष्टों के हर प्ररूप' : ' और पहली अनुसूची के हर नियम') : ''} का आधिकारिक हिंदी पाठ। यह कानून बदला नहीं है।`
     : paired
     ? `${act.name_hi} की हर धारा का हिंदी पाठ, ${other.name_hi} की समकक्ष धारा के साथ।`
     : `${act.name_hi} की हर धारा का आधिकारिक हिंदी पाठ। ${other.name_hi} से इसकी धाराओं का मिलान जल्द।`;
@@ -70,7 +73,7 @@ const website = {
 
 <Shell
   title={`${act.name_hi} — हिंदी में सभी धाराएं | ${SITE_NAME}`}
-  description={`${lede} ${total} धाराएं, ${unitCount(act)} ${unitOf(actId)}${act.orders.length ? `; ${act.orders.length} आदेश, ${act.rules.size} नियम` : ''}।`}
+  description={`${lede} ${total} धाराएं, ${unitCount(act)} ${unitOf(actId)}${act.orders.length ? `; ${act.orders.length} आदेश, ${act.rules.size} नियम` : ''}${act.appendices.length ? `; ${act.appendices.length} परिशिष्ट, ${act.forms.filter((form) => form.label).length} प्ररूप` : ''}।`}
   canonical={overviewPath(actId)}
   jsonLd={landing ? [website] : []}
   act={actId}
@@ -137,7 +140,41 @@ const website = {
               </a>
             ))}
           </div>
+          {act.appendices.length === 0 && <p class="hint">दूसरी से पांचवीं अनुसूची निरसित हैं।</p>}
+        </section>
+      )
+    }
+    {
+      act.appendices.length > 0 && (
+        <section class="group" id="schedule-appendices">
+          <h2 class="group-title">
+            पहली अनुसूची — परिशिष्ट (प्ररूप)
+            <span class="group-count">{act.appendices.length}</span>
+          </h2>
+          <div class="card-grid">
+            {act.appendices.map((appendix) => (
+              <a class="card" href={href(appendixPath(actId, appendix.number))}>
+                <span class="card-serial">{appendixName(appendix)}</span>
+                <span class="card-title">{appendix.title_hi}</span>
+                <span class="card-meta">{act.forms.filter((form) => form.appendix === appendix.number && form.label).length} प्ररूप</span>
+              </a>
+            ))}
+          </div>
           <p class="hint">दूसरी से पांचवीं अनुसूची निरसित हैं।</p>
+        </section>
+      )
+    }
+    {
+      act.annex && (
+        <section class="group" id="annex">
+          <h2 class="group-title">{act.annex.title_hi}</h2>
+          <div class="card-grid">
+            <a class="card" href={href(annexPath(actId))}>
+              <span class="card-serial">{act.annex.title_hi}</span>
+              <span class="card-title">{act.annex.heading_hi[0]}, धारा 97 — निरसन और व्यावृत्ति</span>
+              <span class="card-meta">{act.annex.heading_hi[1]}</span>
+            </a>
+          </div>
         </section>
       )
     }
@@ -161,7 +198,7 @@ const website = {
       )
     }
     {
-      act.forms.length > 0 && (
+      act.forms.length > 0 && act.appendices.length === 0 && (
         <section class="group" id="schedule-2">
           <h2 class="group-title">
             {formsHeading(actId)}

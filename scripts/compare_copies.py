@@ -15,7 +15,9 @@ it in extracted/<act>/decisions.csv), "copies differ" (listed in docs/TEXT-PIPEL
 
 With --part rules, the CPC's rules (content/cpc/rules/, the First Schedule's Orders split by
 split_sections.split_orders) are compared instead, into extracted/<act>/rules-copies-diff.tsv, with
-verdicts in rules-copies-checked.csv.
+verdicts in rules-copies-checked.csv. With --part forms, its Appendices' forms (content/cpc/forms/,
+split by split_forms.split_appendices, their tables included) and the उपाबंध (content/cpc/annex.json,
+as "annex"), into forms-copies-diff.tsv and forms-copies-checked.csv.
 
 Reads content/<act>/sections/ (the first copy, after steps 3-5) and extracted/<act>/pages-<copy>/
 (the second copy's OCR); writes extracted/<act>/copies-diff.tsv. Changes nothing else.
@@ -57,13 +59,37 @@ COPIES = {
                            (167, "[10क वाद-मित्र", "[2क. वाद-मित्र"),
                            (163, "कुछ मामलों में) 9 सरकार", "कुछ मामलों में9 सरकार")],
         },
+        # The Appendices and the उपाबंध (pages 205-304), in place of split_forms.APPENDICES' settings. The
+        # first copy's line fixes are tried on this copy's pages too (its page is the first's + 7):
+        # the same lines are garbled the same way where the type is the same.
+        "forms": {
+            "pdf": "source/cpc/cpc-1908-hindi-2018.pdf",
+            "folder": "extracted/cpc/appendix-pages-2018",
+            "turned": "extracted/cpc/appendix-turned-2018",
+            "pages": range(205, 305),
+            "start": (205, 620),
+            "sideways": {300: (0, 842), 301: (0, 476)},
+            "footnotes": False,
+            "page_shift": 7,
+            # Appendix छ's heading: its letter lost by OCR.
+            "line_fixes": [(288, "^परिशिष्ट$", "परिशिष्ट छ")],
+        },
     },
 }
 
 
 def split_copy(act: str, part: str = "sections") -> dict[str, dict]:
     copy = COPIES[act]
-    own = {k: v for k, v in copy.items() if k not in ("name", "rules")}
+    if part == "forms":
+        import split_forms as sf
+        first = sf.APPENDICES[act]
+        cfg = {**first, **{k: v for k, v in copy["forms"].items() if k not in ("page_shift", "line_fixes")}}
+        cfg["line_fixes"] = [(p + copy["forms"]["page_shift"], a, b) for p, a, b in first["line_fixes"]] + copy["forms"]["line_fixes"]
+        records, _appendices, annex, _problems = sf.split_appendices(act, cfg)
+        found = {r["number"]: r for r in records}
+        found["annex"] = {"number": "annex", "title_hi": annex["title_hi"], "text_hi": annex["text_hi"]}
+        return found
+    own = {k: v for k, v in copy.items() if k not in ("name", "rules", "forms")}
     if part == "rules":
         # The first copy's settings for its Orders (as split_sections.split_orders reads them), then
         # this copy's own: its PDF, its type, and its own page numbers and garbled lines.
@@ -99,8 +125,9 @@ def split_copy(act: str, part: str = "sections") -> dict[str, dict]:
     return {s["number"]: s for s in sections}
 
 
-def words(title: str, paragraphs: list[str]) -> list[str]:
-    text = " ".join([title] + paragraphs)
+def words(title: str, paragraphs: list[str], tables: list[dict] = ()) -> list[str]:
+    cells = [c["t"] if isinstance(c, dict) else c for t in tables for row in t["rows"] for c in row]
+    text = " ".join([title] + paragraphs + cells)
     return re.sub(r"\s+", " ", text).split()
 
 
@@ -115,15 +142,22 @@ def main() -> None:
         for row in csv.DictReader(path.open(encoding="utf-8")):
             checked[(row["section"], row["first"], row["second"])] = row["verdict"]
     rows, open_rows = [], 0
-    for f in sorted(Path(f"content/{act}/{part}").glob("*.json"), key=lambda f: (tuple(int(n) for n in re.findall(r"\d+", f.stem)), f.stem)):
+    files = sorted(Path(f"content/{act}/{part}").glob("*.json"),
+                   key=lambda f: (f.stem[0] if f.stem[:1].isalpha() else "", tuple(int(n) for n in re.findall(r"\d+", f.stem)), f.stem))
+    if part == "forms":
+        files.append(Path(f"content/{act}/annex.json"))
+    for f in files:
         first = json.loads(f.read_text(encoding="utf-8"))
+        if f.stem == "annex":
+            first = {**first, "number": "annex"}
         other = second.get(first["number"])
         if other is None:
             rows.append((first["number"], f"({part[:-1]})", "(not found)", "missing"))
             open_rows += 1
             continue
-        a = words(first["title_hi"], first["text_hi"])
-        b = words(ss.clean(other["title_hi"]), [ss.clean(t) for t in other["text_hi"]])
+        a = words(first["title_hi"], first["text_hi"], first.get("tables", []) if part == "forms" else [])
+        b = words(ss.clean(other["title_hi"]), [ss.clean(t) for t in other["text_hi"]],
+                  other.get("tables", []) if part == "forms" else [])
         for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
             if tag == "equal":
                 continue

@@ -33,7 +33,8 @@ const mapped = act.chapters.flatMap((c) => c.sections).filter((n) => counterpart
     <div class="stat ok"><span class="label">सत्यापित</span><span class="value">{verified}</span></div>
     {act.orders.length > 0 && <div class="stat"><span class="label">आदेश</span><span class="value">{act.orders.length}</span></div>}
     {act.rules.size > 0 && <div class="stat"><span class="label">नियम</span><span class="value">{act.rules.size}</span></div>}
-    {act.forms.length > 0 && <div class="stat"><span class="label">प्ररूप</span><span class="value">{act.forms.length}</span></div>}
+    {act.appendices.length > 0 && <div class="stat"><span class="label">परिशिष्ट</span><span class="value">{act.appendices.length}</span></div>}
+    {act.forms.length > 0 && <div class="stat"><span class="label">प्ररूप</span><span class="value">{act.forms.filter((form) => !form.appendix || form.label).length}</span></div>}
     {scheduleRows > 0 && <div class="stat"><span class="label">अनुसूची प्रविष्टियां</span><span class="value">{scheduleRows}</span></div>}
   </div>
   <p class="ai-note">
