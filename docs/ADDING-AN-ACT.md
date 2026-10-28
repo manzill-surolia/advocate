@@ -173,3 +173,19 @@ Added on 2026-10-23 with the CPC's stage B. An Act can carry a schedule that is 
 - **Count brackets per line against the layer.** It found 16 lines in the CPC's rules where OCR lost a "[" or read it as "(" or "ज़". The second reading caught most of the same ones, but not all.
 - **Don't take spacing from the layer.** The CPC's layer sets every ";" as a word of its own, whether or not the type puts a space before it; OCR's spacing is the better reading.
 - **Site:** see `Order`, `Rule`, `orderPath`, `rulePath` and `rulePages` in `src/lib/data.ts`, the pages `src/pages/[act]/order-[order]/`, the rail's Order groups in `ChapterNav.astro`, and `f` (words to find a rule by) in `/data/<act>.json` and `nav.ts`.
+
+## 8. Forms in Appendices, pages printed sideways, tables from ruling lines (the CPC's Appendices)
+
+Added on 2026-10-28 with the CPC's stage C. An Act's forms can be grouped in Appendices (the CPC's परिशिष्ट क–ज, 212 forms), with tables and pages set sideways, and with no list of the forms anywhere.
+
+- **Split them with `split_forms.py`'s `appendices` mode**: an `APPENDICES["<act>"]` entry with the pages, where the first Appendix starts, the Appendices' series (each one's last number and its lettered numbers, which stand in for the missing list), Appendix क's divisions, `line_fixes` and `word_fixes`. It writes `content/<act>/forms/<id>.json`, `appendices.json` and, for text printed after them, `annex.json`.
+  - Ids: the Appendix's Latin letter and the number ("B-4A"); in a divided Appendix the division too ("A3-12"), and the division's own text a page of its own ("A1").
+  - A form's provision, "(आदेश 5 के नियम 1 और 5)", gives its `rules` ("5-1", "5-5") and `sections`. Check every one exists; a rule of an Order the edition prints in another version (Order 11) links to the Order's page instead, and the report lists such cases as known.
+- **Review and compare it as one more part:** `review_words.py <act> --apply --part forms`, `review_sheets.py … --part forms`, `compare_copies.py <act> --part forms`. The pages folder is the Appendices' own.
+- **Pages printed sideways:** read them turned upright (`ocr_pages.py --rotate PAGE[:Y0:Y1]`, the band being the part printed sideways), and put the turned table's columns back in the page's order.
+- **Tables from the PDF's ruling lines:** pdfplumber's `find_tables` gives the cells; read each cell on its own (`--cells-only`), keeping its lines. Then look at every table beside the page: a rule pdfplumber misses can join two head cells, a table can run over a page, and text set beside a table can take in its words.
+- **Markers in headings are set larger.** On the CPC's form numbers and titles they are 7.2 pt, not 5.8: find them there, or their footnotes go to the wrong form. A "*" note has no number: it is its own note.
+- **Keep what the forms print for the user to strike out:** a "*" before an alternative is not a marker here, since the markers were erased before OCR.
+- **The gate covers it:** the Act's sections and rules must stay byte-identical, and the BNSS, CrPC and BSA forms (`split_forms.py`'s other modes) too.
+- **Read a sample against the PDF**, as for sections: it is what found the layout slips here (a paragraph broken at a blank or a page, a party's line run into the text, the plaints' prayers relabelled).
+- **Site:** `Appendix`, `Annex`, `FormTable` and the `appendix*` helpers in `src/lib/data.ts`; the pages `src/pages/[act]/appendix-[appendix].astro` and `annex.astro`; tables in `FormText.astro`; a rule's or section's forms in `SectionMeta.astro`; the rail's Appendix groups in `ChapterNav.astro` and `/data/<act>.json`.

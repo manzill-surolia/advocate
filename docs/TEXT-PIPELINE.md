@@ -25,6 +25,14 @@ python3 scripts/split_sections.py cpc && python3 scripts/review_words.py cpc --a
 
 Then, reading only: `python3 scripts/compare_copies.py cpc --part rules` (the rules against the 2018 copy, verdicts in `extracted/cpc/rules-copies-checked.csv`) and `python3 scripts/check_rules.py cpc` (the rules against the edition's own rule list, `extracted/cpc/rules-check.txt`).
 
+The First Schedule's Appendices (the forms) and the उपाबंध are split by `split_forms.py`, with their own review:
+
+```sh
+python3 scripts/split_forms.py cpc && python3 scripts/review_words.py cpc --apply --part forms && python3 scripts/review_sheets.py apply cpc --part forms
+```
+
+Then, reading only: `python3 scripts/compare_copies.py cpc --part forms` (the forms and the उपाबंध against the 2018 copy, verdicts in `extracted/cpc/forms-copies-checked.csv`).
+
 ### The Schedules
 
 | Step | Command | Output |
@@ -54,6 +62,10 @@ Steps 3–6 take seconds. Step 2 needs Tesseract (see `scripts/ocr_all.sh`). Run
 - CPC: two copies, each as the IPC and IEA.
   - **The 2019 copy** (the site's text; WIPO Lex, made from Word in 2023) is set like the IPC copy: markers 5.8 pt, footnote rows 7.2 pt, a footnote's own number 4.5 pt. It is read with `--marker-max 6.5`. Its text layer swaps letters ("सिसिल प्रक्रिया िंसिता") but has every number right.
   - **The September 2018 copy** (the second reading) is set like the IEA's and read with `--marker-max 8` into `extracted/cpc/pages-2018/`.
+  - **The Appendices** (2019 copy pp. 198–297, 2018 copy pp. 205–304) are read with `--layout form` and the same marker options, into `extracted/cpc/appendix-pages/` and `appendix-pages-2018/` (`ocr_all.sh`). Three options of `ocr_pages.py`, off unless asked for:
+    - `--rotate PAGE[:Y0:Y1]` turns a page printed sideways upright before reading it, whiting out what lies outside the band (the two registers, pp. 293–294); the turned reading goes to `appendix-turned/`;
+    - `--keep-words PAGE…` keeps each word's box, for placing words in tables;
+    - `--cells-only` (with `--force`) reads a page's ruled tables cell by cell: pdfplumber's `find_tables` gives the cells from the PDF's ruling lines, each cell is cropped and read on its own (a cell's lines kept, joined by "\n"), and on a turned page each cell is read both ways and the surer reading kept.
 
 **Splitting (`scripts/split_sections.py`)**
 - A section starts at an indented "173." line. A misread number ("45." for 115, "6." for 116) is placed by the section after it. Every such repair is listed in `split-report.txt`.
@@ -241,6 +253,19 @@ Grammatical endings ("प्रवृत्ति" / "प्रवृत्त")
   
   Each carries a note (`CPC_NOTES`, `CPC_ORDER_RULE_NOTES`), 37 rules and 4 Orders in all. The pages of Orders 11 and 15 list the ordinary rules' titles from the rule list (`listed_hi`).
 
+**The CPC's Appendices and the उपाबंध** (stage C, October 2026):
+- **What there is:** परिशिष्ट क–ज, 212 numbered forms (क 65: वादपत्र 1–49 and लिखित कथन 1–16, with pages for its divisions (1), (2) and (4)'s general defences; ख 20; ग 12; घ 31; ङ 43; च 10; छ 14; ज 17), and the उपाबंध (the 1976 Amendment Act's §97). There is no list of the forms in either copy, so each Appendix's numbers are checked against their own sequence (`series` in `split_forms.APPENDICES`, lettered numbers listed) and against the 2018 copy.
+- **Splitting** (`split_forms.py`'s `appendices` mode): a form starts at a centred "संख्यांक N" (numbers from the layer, a misread one placed by the sequence and reported); its title runs down to the provision it is made under, "(आदेश 5 के नियम 1 और 5)", "(धारा 34)", parsed into `rules` ("5-1") and `sections`. Every cited rule and section exists, except the known cases the report lists: Appendix ग's forms cite the ordinary Order 11, which this edition replaces (they link to Order 11's page, which lists its ordinary rules), and ङ 42 cites §72, inside the entry 68–72.
+- **Tables** (12 in 12 forms: the decrees' costs, the application for execution, the side tables of the warrants, the registers) are built from the PDF's ruling lines, each cell read on its own; a table carried over a page is one (घ 1); the costs tables' head "वादी | प्रतिवादी" is two cells (the rule between them isn't found). A text line OCR read across a side table's rule loses the table's words (च 1, ङ 8, ङ 13).
+- **The two registers** (ज 14, 15) are printed sideways: read turned, each table's columns put back in the page's order.
+- **Footnotes counted against the layer**, page by page: 45 lines below the rule, every one placed (p. 198's four are Order 51's). A marker on a form's number or title is set at the heading's size (7.2 pt), larger than the text's; a "*" note ("अनपेक्षित शब्द काट दिए जाएं") is its own note, on the forms with a "*" in the text layer. Forms an Act inserted whole open their "[" before "संख्यांक": shown before the title, as a rule's is.
+- **Printed asterisks** before an alternative to strike out ("*[या …]") are kept: the CPC's markers are erased before OCR, so what is read before a "[" there is the asterisk (`STARS` in `split_forms.py`; a table cell, read with its markers, keeps the old rule).
+- **Review** (`--part forms`): 309 words flagged by the two readings, 4 corrected automatically (11 places), 225 decisions by eye (156 corrections) in `forms-decisions.csv`, 53 line fixes and 16 word fixes in `APPENDICES["cpc"]` (the party letters "ङच" read "डच", "अकिंचन", "अनुसूची" …).
+- **The second reading:** 344 differences, each decided (`forms-copies-checked.csv`): one is real, the उपाबंध's clause (यख) prints "पहली अनुसूची" in the 2019 copy and "प्रथम अनुसूची" in the 2018 one; the others are slips in the 2018 reading or spacing. A star the 2019 reading lost (घ 4) was found this way.
+- **Layout:** a paragraph carried over a page is one; a short line ending in a blank runs on to the margin line (क 3 संख्यांक 1); a party's line ("ग घ च और ज ……प्रतिवादी") ends its paragraph; the plaints' prayers (1), (2) keep their numbers, and the decrees' clauses (i), (ii) are numbered in turn, restarting after a line that opens a list ("… किए जाने पर,—"); six written statements' titles had taken in their paragraph 1.
+- **Words found in no other Act** read through and the doubtful ones cropped; **the scans** (labels, quotes, doubled marks, brackets, मैं/में); the उपाबंध's two rows of asterisks put back from the layer (`asterisk_rows`).
+- **Read against the PDF**, word by word: A1, क वादपत्र 1, क लिखित कथन 1 and 6, ख 1, ख 4क, ग 1, घ 2, घ 7च, ङ 6, ङ 16क, च 1, च 4, छ 1, ज 14 and the उपाबंध.
+
 **The IPC** (read in October 2026):
 - **Its section list was checked:** every number 1–511 is there (162–165 inside the 161–165क entry), lettered sections run without gaps, and the 63 lettered ones match the Code's list. That is how §489ङ was found: OCR read its "ङ." as "ड:.", and it had been joined to §489घ.
 - **Its 26 chapter titles, 19 sub-headings and every title word found in no Act's text** were checked in the PDF: 8 slips fixed in `clean()` ("हृत्या" for हत्या, "व्यपह्मत" for व्यपहृत, "ख्रोत" for स्रोत …).
@@ -384,7 +409,6 @@ The certificate under §63(4)(ग) (PDF pp. 60–61) is one form, `/bsa/forms/1/
 
 - **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. For a section, list it in `extracted/<act>/verified.csv` then (see README, "Marking sections as proofread"). OCR misreadings that both models made the same way, in words that are not rare, can still be there.
 - **CrPC amendments after 2016.** The CrPC copy predates the Criminal Law (Amendment) Act, 2018. The sections it may have changed carry a note on the page.
-- **The CPC's Appendices** (stage C): the forms (pp. 198–294 of the 2019 copy) and the उपाबन्ध (pp. 294–297).
 
 ## Choices about the printed text
 
@@ -415,6 +439,7 @@ The certificate under §63(4)(ग) (PDF pp. 60–61) is one form, `/bsa/forms/1/
   - in titles: "प्रणाणित" (O.20 r.20), "प्रत्युद्धण" (O.20 r.9), "प्रतीदावा" (O.20 r.19), "निष्दापन" (O.21 r.8), "गारिनिशी" (O.21 r.46क), "प्रतिनिधिक" (O.22 r.4क), "दस्तावेजों को स्वीकृति" (O.11 r.4), "अग्राही" (O.13 r.3), "में9" (O.27 r.8क, in both copies; OCR read "में) 9");
   - in the text: "उपंसजात" (O.1 r.12), "विशिष्टयों", "दस्तोवजें", "आपेक्ष" (O.11 r.2), "पंहुच" (O.11 r.6), "अद्याक्षरित" (O.13 r.4), "अवश्यक", "मुजूर", "विचरित" (O.13क r.4), "आवश्य" (O.13क r.5), "सागग्री", "विनिश्चिय" (O.15क r.6), "अपश्चात्" (O.15क r.1), "भद्धे" (O.16 r.4), "आसाधारण" (O.17 r.1), "दस्तावेंजों" (O.19 r.3), "परीसीमा" (O.20 r.5क), "माध्य" (O.21 r.1), "कार्यलय" (O.21 r.14), "लोगू" (O.21 r.20), "डिकी", "आज्ञानुर्वतन" (O.21 r.32), "फलस", "इट्ठी" (O.21 r.45), "प्रधिकारी" (O.21 r.48), "किय" (O.21 r.59), "स्थवार" (O.21 r.97), "वाधा" (O.21 r.98), "प्रतिक्षा" (O.22 r.3), "मुकदमें" (O.24 r.4), "उपनयिम" (O.26 r.16क), "उनसें" (O.26 r.18), "अगंशैथिल्य" (O.26 r.8), "अवस्यक" (O.32 r.3क), "जएगा" (O.32 r.4), "सहसूल" (O.33 r.11), "प्रतिपदावे" (O.33 r.17), "तुच्छा" (O.37 r.3), "यक्तियुक्त" (O.38 r.1), "खाजिर" (O.38 r.9), "यथस्थिति" (O.39 r.9), "आपन" (O.40 r.1), "स्वविकानुसार" (O.41 r.10), "करनेसे" (O.41 r.23क), "निष्पाउन" (O.41 r.5), "संक्षिप्त :" (O.41 r.1), "विनिश्यच" (O.46 r.3), "पूववर्ती" (O.47 r.4), "न्यायधीश", "सनेंगे" (O.47 r.5), "प्रसिडेन्सी" (O.51 r.1), "मसझी" (O.5 r.26), "स्वेचछा" (O.5 r.26क), "आरभिक" (O.5 r.4), "सारवान" (O.5 r.1), "होन" (O.6 r.3), "अंर्विष्ट" (O.6 r.15क), "लौआए" (O.7 r.10), "अनुपंजाति" (O.9 r.9), "नही" (O.11 r.3), "होगा ]" (O.47 r.1), "होती । ]" (O.16 r.7क);
   - in footnotes: Order 20 r.5क's footnote 3 repeats r.1's ("नियम 1 को उपनियम 1 के रूप में पुनःसंख्यांकित … प्रतिस्थापित"), and the footnote on Order 41 r.15's row of asterisks says "नियम 13 का लोप", as both copies print them.
+- The CPC's forms keep theirs as printed (2019 copy), each cropped: घ 3 "आदेशिका 34" for आदेश; ङ 17's title "ओदश"; ङ 16क "मै"; ख 11 "निवित्त", "निविदत्त"; घ 7क "मूलदन", "युक्तयुक्त", "डिक्री दि जाती"; ङ 27 "नीलम"; ङ 28 "निर्णीताऋणी"; घ 10 "न्यानिर्णीत", "बारें"; घ 7ख and 7ग "मद्दे"; घ 7ख "ऐस"; क वादपत्र 34–36 "अभिकारिता"; घ 9 "निमय", "दसूरे"; घ 5क "प्रकिया"; घ 7 "अक्षेपों"; ख 13 "अपको"; ङ 10 "आपकों"; घ 17 "आपनी", "जांए", "वसीयदारों"; घ 12 "आश्य"; ङ 29 "उकत", "बेंची"; ङ 14 "कारवासित"; ज 1 "जेसी"; ङ 41 "न्यायसंगम"; ङ 12 "न्यायाल"; क वादपत्र 22 "पहुचाने"; ङ 30 "प्रतिया"; ज 9 "प्रयोजनो"; घ 15 "शाश्वत्काल"; ज 8 "चिन्हित"; च 8 "चिन्हों", "अधिकर्ताओं", "कूटरकरण", "सादृष्टया", "फादल", "आदेशक"; ङ 6 "एतदद्वारा", "स्थावार"; घ 2 "यहा", "न्यायायलय"; छ 3 "मेंवादी"; ङ 35 "लिखि"; घ 19 "ववादी"; क लिखित कथन 15 "विल्ज"; च 1 "समाधनप्रद"; ख 2 "उतर"; घ 3 "मोक"; क वादपत्र 18 "शास्तिक"; ज 6 "परीक्ष ता०"; घ 7च "बन्धकर्ता"; ख 4क's party letters "भ म य". Brackets: क (2)'s "(व्यक्ति," and the "[" of घ 3 (forms 3–11, substituted in 1929) and of ज 11 (substituted in 1976) are never closed, in the text layer either.
 - Found by the sanity check, printed so and kept: CrPC §293 "उप-(निदेशक", the CrPC First Schedule's "सेशन न्यायालय । ।" (pp. 160–161), BNS §335's clause "(अ)", BNS §§304 and 308's straight quotes ("झपटमारी", "उद्दापन"), IPC §40's "223,," and §403's "स्पष्टीकरण 2—-", IEA §114's "दृष्टांत (ज)" twice (the second is (झ)).
 - The IPC's preamble isn't on the site, so its footnote (page 1's footnote 2, on "[भारत]") is left out too.
 - Typesetting artifacts are corrected:
