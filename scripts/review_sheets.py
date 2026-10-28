@@ -44,7 +44,12 @@ NEAR = 10
 
 
 def base(number: str) -> int:
-    return int(re.match(r"\d+", number)[0])
+    return int(re.search(r"\d+", number)[0])
+
+
+def series(number: str) -> str:
+    """A CPC form's Appendix and division ("A3" in "A3-12", "B" in "B-4A"); "" for any other id."""
+    return re.match(r"[A-Z]\d?", number)[0] if number[:1].isalpha() else ""
 
 
 def files(act: str, part: str) -> tuple[str, str]:
@@ -57,9 +62,9 @@ def reach(part: str) -> int:
     return NEAR if part == "sections" else 0
 
 
-def find_line(act: str, section: dict, words: list[str]) -> tuple[int, dict] | None:
+def find_line(act: str, section: dict, words: list[str], folder: str = "pages") -> tuple[int, dict] | None:
     for page in section["source"]["pdf_pages"]:
-        data = json.loads(Path(f"extracted/{act}/pages/page-{page:03d}.json").read_text(encoding="utf-8"))
+        data = json.loads(Path(f"extracted/{act}/{folder}/page-{page:03d}.json").read_text(encoding="utf-8"))
         for line in data["body"]:
             if any(w and w in line["text"] for w in words):
                 return page, line
@@ -84,14 +89,14 @@ def make(act: str, part: str = "sections") -> None:
     folder, tag = files(act, part)
     rows = list(csv.DictReader(open(f"extracted/{act}/{tag}review.csv", encoding="utf-8")))
     decided = Path(f"extracted/{act}/{tag}decisions.csv")
-    done: dict[str, list[int]] = {}
+    done: dict[str, list[tuple[str, int]]] = {}
     confirmed: set[str] = set()  # words seen printed so in the PDF
     for r in (csv.DictReader(open(decided, encoding="utf-8")) if decided.exists() else []):
-        done.setdefault(r["review_word"], []).append(base(r["section"]))
+        done.setdefault(r["review_word"], []).append((series(r["section"]), base(r["section"])))
         confirmed.add(r["correct"])
     items, cards = [], []
     for i, row in enumerate(rows, 1):
-        if any(abs(n - base(row["section"])) <= reach(part) for n in done.get(row["word"], [])):
+        if any(s == series(row["section"]) and abs(n - base(row["section"])) <= reach(part) for s, n in done.get(row["word"], [])):
             continue  # already checked: see decisions.csv
         if row["kind"] == "दो पाठ" and all(w in confirmed for w in row["word"].split()):
             continue  # the first reading is a word already confirmed against the PDF
@@ -104,20 +109,22 @@ def make(act: str, part: str = "sections") -> None:
         else:
             words = [row["word"], row["suggestion"]]
         found = None
+        # The CPC's forms were read into their own folder (its p. 198 is read twice).
+        pages_folder = "appendix-pages" if (act, part) == ("cpc", "forms") else "pages"
         if row.get("where"):
             page_no, y, *col = row["where"].split(":")
             if part == "schedule" and col:
                 data = json.loads(Path(f"extracted/{act}/schedule/page-{int(page_no):03d}.json").read_text(encoding="utf-8"))
                 lines = [l for p in data["parts"] for l in p["lines"] if str(l["col"]) == col[0]]
             else:  # (a Schedule's notes are on the page as ocr_pages.py read it)
-                lines = json.loads(Path(f"extracted/{act}/pages/page-{int(page_no):03d}.json").read_text(encoding="utf-8"))["body"]
+                lines = json.loads(Path(f"extracted/{act}/{pages_folder}/page-{int(page_no):03d}.json").read_text(encoding="utf-8"))["body"]
             line = next((l for l in lines if abs(l["y"] - float(y)) < 0.5), None)
             if line and len(col) > 1:  # "@page:y:column:bottom": the whole cell
                 line = dict(line, h=float(col[1]) - line["y"], x1=max(l["x1"] for l in lines if l["col"] == line["col"]
                                                                        and line["y"] <= l["y"] < float(col[1])))
             found = (int(page_no), line) if line else None
         if part != "schedule":
-            found = found or find_line(act, section, words)
+            found = found or find_line(act, section, words, pages_folder)
         elif not found:
             # A near miss has no place given: the line on that page that has the word.
             data = json.loads(Path(f"extracted/{act}/schedule/page-{int(row['section']):03d}.json").read_text(encoding="utf-8"))
@@ -198,7 +205,7 @@ def apply(act: str, part: str = "sections") -> None:
 
         def has(f: Path) -> bool:
             s = json.loads(f.read_text(encoding="utf-8"))
-            cells = [c for t in s.get("tables", []) for row in t["rows"] for c in row]
+            cells = [c["t"] if isinstance(c, dict) else c for t in s.get("tables", []) for row in t["rows"] for c in row]
             return any(pattern.search(t) for t in s["text_hi"] + [s["title_hi"]] + cells)
 
         def flagged(f: Path) -> bool:
@@ -209,7 +216,8 @@ def apply(act: str, part: str = "sections") -> None:
         file = found.get(row["section"])
         if not file or not has(file):
             near = sorted((f for k, f in found.items()
-                           if abs(base(k) - base(row["section"])) <= reach(part) and has(f) and flagged(f)),
+                           if series(k) == series(row["section"]) and abs(base(k) - base(row["section"])) <= reach(part)
+                           and has(f) and flagged(f)),
                           key=lambda f: abs(base(f.stem) - base(row["section"])))
             if not near:
                 continue
@@ -228,7 +236,10 @@ def apply(act: str, part: str = "sections") -> None:
         for table in section.get("tables", []):
             for cells in table["rows"]:
                 for c, cell in enumerate(cells):
-                    cells[c], k = pattern.subn(row["correct"], cell)
+                    if isinstance(cell, dict):  # a CPC form's cell, with its spans
+                        cell["t"], k = pattern.subn(row["correct"], cell["t"])
+                    else:
+                        cells[c], k = pattern.subn(row["correct"], cell)
                     n += k
         section["flags"] = [f for f in section.get("flags", []) if row["word"] not in f]
         if n:

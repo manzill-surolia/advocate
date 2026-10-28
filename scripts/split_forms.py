@@ -356,11 +356,43 @@ APPENDICES = {
         # OCR lines a step garbled, read by eye from a crop of the PDF: (page, as read, as printed).
         # The registers' titles are read from the turned pages, which have no text layer to take
         # their numbers from: "4।" for 41, "9" for 19, and the forms' own numbers 14 and 15.
-        "line_fixes": [(236, "(आदेशिका 34 का नियम 2", "(आदेश 34 का नियम 2"),
+        "line_fixes": [(199, "थयिधास्थिति, भारत संघ या……[राज्य", "[यथास्थिति, भारत संघ या……]राज्य"),
                        (293, "^संख्यांक 4$", "संख्यांक 14"), (293, "वर्ष 9……का", "वर्ष 19……का"),
                        (294, "^संख्यांक 5$", "संख्यांक 15"), (294, "(आदेश 4। का नियम 9)", "(आदेश 41 का नियम 9)"),
-                       (294, "वर्ष 9……की", "वर्ष 19……की")],
-        "word_fixes": {"ग्राह्म": "ग्राह्य", "(शीर्षीक)": "(शीर्षक)"},
+                       (294, "वर्ष 9……की", "वर्ष 19……की"),
+                       # Form ख 11 prints its alternatives one above the other ("शपथ लेता हूं" over
+                       # "प्रतिज्ञान करता हूं"), which OCR reads as two broken lines: written "A / B".
+                       (227, "मैं…… शपथ लेता हूं\tकथन “कि", "मैं…… शपथ लेता हूं / प्रतिज्ञान करता हूं और यह कथन करता हूं कि :—"),
+                       (227, "^मैं\tग्रतिज्ञान करता हूं और यह कथन करता हूं कि :$", ""),
+                       (227, "में निकाला गया\t……", "में निकाला गया / निकाली गई ता०…… का समन / की सूचना……पर तामील के के लिए मुझे ता०……को प्राप्त हुआ था । / हुई थी ।"),
+                       (227, "^में निकाली गई ता$", ""),
+                       (227, "^जलन ……पर तामील के$", ""),
+                       (227, "^की सूचना$", ""),
+                       (227, "^के लिए मुझे ता ० ……कोप्राप्त हुआ था।$", ""),
+                       (227, "^हुई थी ।$", ""),
+                       (227, "- न की तामील उस पर तारीख", "समन / सूचना की तामील उस पर तारीख"),
+                       (227, "^सूचना$", ""),
+                       (227, "_पूर्वाहन में उसकी प्रति उसको निवित्त करके और मूल रमन पर", "पूर्वाह्न / अपराह्न में उसकी प्रति उसको निवित्त करके और मूल समन / सूचना पर"),
+                       (227, "^अपराह्न\tसूचना$", ""),
+                       (228, "उक्त - मेने की तामील पर तारीख……को लगभग…… बजे", "उक्त समन / सूचना की तामील पर तारीख……को लगभग……बजे"),
+                       (228, "^सूचना$", ""),
+                       (228, "_पूर्वाहन में उसकी एक प्रति उसको निविदत्त करके और मूल पर मन उसके", "पूर्वाह्न / अपराह्न में उसकी एक प्रति उसको निविदत्त करके और मूल पर समन / सूचना उसके"),
+                       (228, "^अपराह्न\tसूचना$", ""),
+                       (228, "जानता हूं और……में मैं उक्त\tऔर वहां तारीख……को लगभग बजे हि - एव\tथे मैने उक्त", "जानता हूं और……में मैं उक्त गृह गया और वहां तारीख……को लगभग बजे पूर्वाह्न / अपराह्न में मैंने उक्त"),
+                       (228, "^जानता हूं और\tउक्त गृह गया और वहां तारीख\tलगभग ब अपरात्न में मैंने उक्त$", ""),
+                       (228, "^शपथ ली ।$", "समक्ष शपथ ली । / प्रतिज्ञान किया ।"),
+                       (228, "^न प्रतिज्ञान किया$", ""),
+                       # ङ 16क: the same, and its list as printed ("*3. मै विवाहित हूं" prints "मै").
+                       (265, "'सवलिय फ़ज़त गा पर निम्नलिखित", "शपथ / सत्यनिष्ठ प्रतिज्ञान पर निम्नलिखित"),
+                       (265, "2.्मैं……में निवास", "2. मैं……में निवास"), (265, "3. विवाहित मै\tहूं", "*3. मै विवाहित हूं"),
+                       (265, "(च) गृह सम्पत्ति ।", "(घ) गृह सम्पत्ति ।"), (265, "(ड) अन्य संपत्ति ।", "(ङ) अन्य संपत्ति ।"),
+                       # The उपाबंध's clause letters (ङ), (ञ), (ण) and its sub-clause (iii) of (थ).
+                       (295, "(ड) इस अधिनियम की धारा 13", "(ङ) इस अधिनियम की धारा 13"),
+                       (295, "(न) इस अधिनियम की धारा 30", "(ञ) इस अधिनियम की धारा 30"),
+                       (296, "(गण) इस", "(ण) इस"), (296, "() उक्त धारा 72", "(i) उक्त धारा 72"),
+                       (296, "(पं) कोई वाद", "(ii) कोई वाद"), (296, "(7) किसी स्थावर", "(iii) किसी स्थावर")],
+        # "ता०" (तारीख), read "ता ०" in every form; "न्यायनिर्णीत" read "न्यायनिर्णीति" (checked in a crop).
+        "word_fixes": {"ग्राह्म": "ग्राह्य", "(शीर्षीक)": "(शीर्षक)", "ता ०": "ता०", "न्यायनिर्णीति": "न्यायनिर्णीत"},
     },
 }
 
@@ -372,7 +404,7 @@ DIVISION = re.compile(r"^\(\s*(?P<number>[1-9])\s*\)\s*(?P<title>\S.*)$")
 FORM_NUMBER = re.compile(r"^(?:[0-9]{1,2}\s*)?\W{0,4}(?:शु|शू|पू|पु)?\[?\s*(?:प्ररूप\s+)?संख्यांक\s*(?:[0-9]{1,2}\s+(?=\[))?"
                          r"\[?\s*(?P<number>[0-9]{0,2})\s?उ?(?P<letter>[क-ह]?)\s*\]?(?:\s+[0-9]{1,2})?\s*$")
 # In round brackets, or square ones where an Act inserted the form: "[आदेश 21 का नियम 41 (2)]".
-PROVISION = re.compile(r"[(\[]\s*(?P<inner>(?:आदेश|धारा)\s[^()\[\]]*(?:\([^()]*\)[^()\[\]]*)*)[)\]]\W{0,3}$")
+PROVISION = re.compile(r"[(\[]\s*(?P<inner>(?:आदेश|आदेशिका|धारा)\s[^()\[\]]*(?:\([^()]*\)[^()\[\]]*)*)[)\]]\W{0,3}$")
 SCHEDULES = re.compile(r"^\W{0,2}दूसरी\s+अनुसूची")
 ANNEX = re.compile(r"^\W{0,2}उपाब[न]?्?[धंन]\W{0,2}$|^\W{0,2}उपाबंध\W{0,2}$|^\W{0,2}उपाबन्ध\W{0,2}$")
 TABLE_MARK = "{{table:%d}}"
@@ -381,7 +413,8 @@ TABLE_MARK = "{{table:%d}}"
 def parse_provision(inner: str) -> tuple[list[str], list[str]]:
     """The rules and sections a form is made under: "आदेश 5 के नियम 1 और 5" → rules 5-1, 5-5;
     "आदेश 34 का नियम 4—जहां …" → 34-4; "धारा 34" → section 34. Sub-rules and clauses are left out."""
-    text = re.split(r"[—–]", inner)[0]
+    # घ 3 prints "(आदेशिका 34 का नियम 2 …)" for "आदेश 34": shown as printed, read as the Order.
+    text = re.split(r"[—–]", inner)[0].replace("आदेशिका", "आदेश")
     text = re.sub(r"(?<=[0-9क-ह])\s*\((?:[0-9]{1,2}|[क-ह]|[ivx]+)\)", "", text)
     rules: list[str] = []
     sections: list[str] = []
@@ -557,7 +590,7 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             placed_tables.add(j)
             if page_no not in current["pages"]:
                 current["pages"].append(page_no)
-            current.setdefault("tables", []).append(tables[j]["rows"])
+            current.setdefault("tables", []).append({"rows": tables[j]["rows"]})
             current["lines"].append({"x": left, "x1": right, "y": y, "h": 0,
                                      "text": "\t" + TABLE_MARK % (len(current["tables"]) - 1),
                                      "left": left, "right": right, "page": page_no})
@@ -754,12 +787,19 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             "flags": f["flags"] + doubts,
         })
     # The उपाबंध is set as an Act's sections are: a paragraph starts at "97." or at a clause, "(1)",
-    # "(क)", "(यक)"; every other line goes on with the one before.
+    # "(क)", "(यक)", "(iii)"; every other line goes on with the one before.
     annex_paras: list[str] = []
+    first_x = 0.0
     for line in annex["lines"]:
         text = line["text"].strip()
-        if not annex_paras or re.match(r"^\W{0,2}(?:\d{1,3}\.\s|\((?:\d{1,2}|[क-ह]{1,2})\))", text):
+        # A clause's closing words, after its sub-clauses, are set back further than a continuation.
+        if annex_paras and first_x - line["x"] > 50:
             annex_paras.append(text)
+            first_x = line["x"]
+            continue
+        if not annex_paras or re.match(r"^\W{0,2}(?:\d{1,3}\.\s|\((?:\d{1,2}|[क-ह]{1,2}|[ivx]{1,4})\))", text):
+            annex_paras.append(text)
+            first_x = line["x"]
         else:
             annex_paras[-1] = annex_paras[-1][:-1] + text if annex_paras[-1].endswith("-") else f"{annex_paras[-1]} {text}"
     annex_paras = [tidy(t) for t in annex_paras]

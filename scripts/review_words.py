@@ -79,6 +79,11 @@ def one_sign_inside(a: str, b: str) -> bool:
     return len(diff) == 1 and diff[0] < len(ca) - 1
 
 
+def cell_text(cell) -> str:
+    """A table cell's text: the cell itself, or a CPC form's {"t": text, "c": span, …}."""
+    return cell["t"] if isinstance(cell, dict) else cell
+
+
 def main() -> None:
     act = sys.argv[1]
     apply = "--apply" in sys.argv
@@ -92,7 +97,7 @@ def main() -> None:
     def texts(s: dict) -> list[str]:
         # A Schedule's tables are its text; the sections' tables (BNSS 359, CrPC 320) are left as
         # they have always been counted, without them.
-        cells = [c for t in s.get("tables", []) for row in t["rows"] for c in row] if part != "sections" else []
+        cells = [cell_text(c) for t in s.get("tables", []) for row in t["rows"] for c in row] if part != "sections" else []
         return s["text_hi"] + [s["title_hi"]] + cells
 
     counts = Counter(w for s in others + list(sections.values()) for t in texts(s) for w in TOKEN.findall(t))
@@ -143,7 +148,10 @@ def main() -> None:
                 for table in s.get("tables", []):
                     for cells in table["rows"]:
                         for k, cell in enumerate(cells):
-                            cells[k], n = pattern.subn(lambda m: fixes[m[1]], cell)
+                            if isinstance(cell, dict):  # a CPC form's cell, with its spans
+                                cell["t"], n = pattern.subn(lambda m: fixes[m[1]], cell["t"])
+                            else:
+                                cells[k], n = pattern.subn(lambda m: fixes[m[1]], cell)
                             changed += n
             changed += n
             settled = [f for f in s.get("flags", []) if "⟷" in f and TOKEN.findall(f.split("⟷")[0]) and all(w in fixes for w in TOKEN.findall(f.split("⟷")[0]))]
@@ -194,8 +202,9 @@ def main() -> None:
                 if near:
                     best = max(near, key=counts.__getitem__)
                     rows.append([s["number"], "मिलता-जुलता", w, best, str(counts[w]), str(counts[best]), ""])
-    # By number: a rule's id ("21-11A") by its Order, then its rule.
-    rows.sort(key=lambda r: (tuple(int(n) for n in re.findall(r"\d+", r[0])), r[0], r[1]))
+    # By number: a rule's id ("21-11A") by its Order, then its rule; a CPC form's ("B-4A") by its
+    # Appendix first.
+    rows.sort(key=lambda r: (r[0][0] if r[0][:1].isalpha() else "", tuple(int(n) for n in re.findall(r"\d+", r[0])), r[0], r[1]))
     out = Path(f"extracted/{act}/{tag}review.csv")
     with out.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
