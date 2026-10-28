@@ -27,8 +27,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Next
 
-1. **C1, OCR:** add `--rotate` to `scripts/ocr_pages.py` (pages listed turned 90° before OCR; off by default), then the chunk lines in `scripts/ocr_all.sh` for WIPO pp. 198–297 and 2018 pp. 205–304, with `--layout form` and the CPC's marker options. Run in the background; commit the pages as they land.
-2. **Then C2–C6** as in In progress.
+1. **Done:** C1 (OCR into `extracted/cpc/appendix-pages/`, `appendix-pages-2018/`, the sideways registers turned upright into `appendix-turned*/`, table cells read one by one with `ocr_pages.py --cells-only`) and most of C2: `python3 scripts/split_forms.py cpc` (its `APPENDICES` settings and `split_appendices()`) writes 215 pages (212 numbered forms and क's divisions 1, 2, 4), `content/cpc/appendices.json` and `content/cpc/annex.json`; `extracted/cpc/forms-report.txt` lists only known cases (Appendix ग's Order 11 citations: the ordinary Order's rules; E-42's §72, inside the entry 68–72).
+2. **Next:** the उपाबंध's clause letters ("(न)" for (ञ), "(गण)" for (ण), the first "(ड)" for (ङ), a "(7)" to crop); then C3 (`--part forms` for the CPC in the review scripts, `compare_copies.py cpc --part forms` with the 2018 copy's `APPENDICES`-style settings), C4 checks, C5 site, C6 docs.
 3. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
    - gate: steps 3–5 for all seven Acts (the CPC's with `--part rules` too), then `git status --porcelain` on their content and extracted files must be empty. For the BNSS and CrPC, also run the forms steps in order (`split_forms.py`, `pair_forms.py`, then the forms corrections and decisions) and the First Schedule steps. `compare_copies.py cpc` (and `--part rules`) must leave no diff;
    - the sanity check (see ADDING-AN-ACT.md's scans, and TEXT-PIPELINE.md);
