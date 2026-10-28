@@ -166,11 +166,18 @@ def layout(lines: list[dict], left: float, right: float, hanging: bool = False) 
             close()
             paras.append((text if "\t" in text else f"\t{text}\t" if centred else f"\t{text}", [line]))
         else:
+            # A short line ends its paragraph, unless (hanging) it ends in a blank and the next line
+            # is set back out at the margin, with a word: "1. ता०……को उसने प्रतिवादी को……" goes on
+            # "रुपए उधार दिए थे …" (an addressee's "……निगम के सचिव……" is followed by "……उक्त वाद में").
+            runs_on = hanging and x < flow[0]["x"] - 12 and flow[-1]["text"].endswith("……") \
+                and not text.startswith("……") if flow else False
             new = (
                 not flow
                 or (x > flow[-1]["x"] + 12 if hanging else x > left + 12)
                 or MARKER.match(text)
-                or flow[-1].get("x1", right) < right - 40
+                or (flow[-1].get("x1", right) < right - 40 and not runs_on)
+                # A party's line, its name at the end of a leader: "ग घ च और ज ……प्रतिवादी".
+                or (hanging and re.search(r"……\s*(?:वादी|प्रतिवादी|अपीलार्थी|प्रत्यर्थी)\W?$", flow[-1]["text"]))
                 or (previous is not None and line["y"] - previous["y"] > 1.8 * pitch_mid)
             )
             if new:
@@ -420,12 +427,12 @@ APPENDICES = {
         # "ता०" (तारीख), read "ता ०" in every form; "न्यायनिर्णीत" read "न्यायनिर्णीति" (checked in a crop).
         # "पैरा 4 और 5": OCR's own "3" (or "५") for the 5 left beside the layer's 5. "(iv)" read "(४)", as
         # in the CrPC; the costs tables' "आ०" (आने) read "आण०". Each checked in a crop: the party letters
-        # "ङच" read "डच"; "अकिंचन" read "अर्किंचन" or "अर्किचन"; "अनुसूची" read "अनूसूची".
+        # "ङच" read "डच"; "अकिंचन" read "अर्किंचन" or "अर्किचन"; "अनुसूची" read "अनूसूची"; ख 1 and 2's "कृपया ध्यान दें—1." read "—. 1.".
         "word_fixes": {"ग्राह्म": "ग्राह्य", "(शीर्षीक)": "(शीर्षक)", "ता ०": "ता०", "न्यायनिर्णीति": "न्यायनिर्णीत",
                        "और 3 5 में": "और 5 में", "और ५ 5 में": "और 5 में", "(४)": "(iv)", "आण०": "आ०",
                        "लायू": "लागू", "रु0": "रु०",
                        " डच ": " ङच ", "अर्किंचन": "अकिंचन", "अर्किचन": "अकिंचन", "अंकिचनता": "अकिंचनता",
-                       "अनूसूची": "अनुसूची"},
+                       "अनूसूची": "अनुसूची", "ध्यान दें—. 1.": "ध्यान दें—1."},
     },
 }
 
@@ -571,6 +578,12 @@ def table_cells(pdf, page_no: int, band: tuple[float, float] | None, read: list[
             cells = [{"t": c["t"], "col": nrows - c["row"] - c["r"], "row": c["col"], "c": c["r"], "r": c["c"]} for c in cells]
         grid: dict[int, list[dict]] = {}
         for c in sorted(cells, key=lambda c: (c["row"], c["col"])):
+            # The costs tables' head "वादी | प्रतिवादी" is one cell to pdfplumber (the rule between
+            # them is not found): two cells, half the columns each.
+            halves = c["t"].split("\t")
+            if len(halves) == 2 and c["c"] > 1 and c["c"] % 2 == 0 and c["r"] == 1:
+                grid.setdefault(c["row"], []).extend({"t": h, "c": c["c"] // 2} for h in halves)
+                continue
             grid.setdefault(c["row"], []).append({"t": c["t"], **({"c": c["c"]} if c["c"] > 1 else {}),
                                                   **({"r": c["r"]} if c["r"] > 1 else {})})
         tables.append({"bbox": found.bbox, "rows": [grid[k] for k in sorted(grid)]})
@@ -865,9 +878,25 @@ def split_appendices(act: str, cfg: dict) -> tuple[list[dict], list[dict], dict,
             text, which = decide_pronouns(tidy(text))
             # A blank printed as a row of dots ("……......19 के") is a blank like any other.
             text = re.sub(r"…*\.{3,}…*", "……", text)
+            if text == "(शीर्षक)":  # set in the middle, if a little off it on some pages
+                text = "\t(शीर्षक)\t"
             decided.append(text)
             places = [l for l in source for _ in re.findall(r"(?<![ऀ-ॿ])म[ेै]ं(?![ऀ-ॿ])", l["text"])]
             doubts += [f"में ⟷ मैं @{places[k]['page']}:{places[k]['y']}" for k in which if k < len(places)]
+        # A table carried over a page (घ 1's costs) goes on as one: its next part follows it at once,
+        # as wide.
+        tables = f.get("tables", [])
+        k = 0
+        while k + 1 < len(decided):
+            a, b = (re.fullmatch(r"\{\{table:(\d+)\}\}", t) for t in decided[k:k + 2])
+            width = lambda t: max(sum(c.get("c", 1) for c in row) for row in t["rows"])
+            if a and b and width(tables[int(a[1])]) == width(tables[int(b[1])]):
+                tables[int(a[1])]["rows"] += tables.pop(int(b[1]))["rows"]
+                del decided[k + 1]
+                decided = [TABLE_MARK % (int(m[1]) - 1) if (m := re.fullmatch(r"\{\{table:(\d+)\}\}", t)) and int(m[1]) > int(b[1])
+                           else t for t in decided]
+                continue
+            k += 1
         if not f["title"]:
             problems.append(f"{f['id']}: no title found")
         records.append({
