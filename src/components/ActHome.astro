@@ -46,6 +46,8 @@ const paired = isPaired(actId);
 const first = readingOrder(actId)[0];
 const total = listedCount(act);
 const landing = actId === LANDING_ACT;
+// The official text's link; none yet for an Act whose source the user hasn't sent (the IEA): no button then.
+const official = (OFFICIAL_SOURCES as Partial<Record<ActId, string>>)[actId];
 // The First Schedule's entries in each part (a one-cell row is a chapter heading, not an entry).
 const schedule = act.schedule;
 const partRows = (schedule?.parts ?? []).map((part) =>
@@ -87,9 +89,13 @@ const website = {
       <p class="lede">{lede}</p>
       <div class="hero-actions">
         {first && <a class="btn primary" href={href(sectionPath(actId, first))}>धारा {labelOf(actId, first)} से पढ़ें</a>}
-        <a class="btn" href={OFFICIAL_SOURCES[actId]} target="_blank" rel="noopener noreferrer">
-          आधिकारिक पाठ <span aria-hidden="true">↗</span>
-        </a>
+        {
+          official && (
+            <a class="btn" href={official} target="_blank" rel="noopener noreferrer">
+              आधिकारिक पाठ <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
       </div>
     </header>
     <ActStats act={actId} scheduleRows={scheduleRows} inline />
