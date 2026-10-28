@@ -2,7 +2,7 @@
 
 The live state of the work, so the next session can pick it up. Rewrite **Now**, **In progress** and **Next** at every handover, and add a line to the session log. The rules are in [CLAUDE.md](../CLAUDE.md); the project checklist is [STATUS.md](STATUS.md).
 
-## Now (2026-10-23)
+## Now (2026-10-28)
 
 - **Live:** six Acts in Hindi, each new one paired with its old one, with change lines: BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA (PRs #1–#15). And the CPC's 167 sections, an Act with no pair (PR #16, merged on 2026-10-23). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `2048c30`: PR #17's merge.
@@ -12,11 +12,14 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## In progress
 
-- **Branch:** `claude/zealous-bardeen-2i79h6`, restarted from the base at `2048c30` for stage C; no PR yet. Stage C has not started beyond a first look at the text layer (Next, below).
+- **Branch:** `claude/zealous-bardeen-2i79h6`, restarted from the base at `2048c30` for stage C; no PR yet.
 - **CPC 1908, planned and approved (2026-10-23):** three stages, one draft PR each, merged by the user before the next.
   - **A. Done (PR #16, merged).** Sections, and the site's support for an Act with no pair.
   - **B. Done (PR #17, merged).** The First Schedule: 57 Orders and 700 rules (`content/cpc/orders.json`, `content/cpc/rules/`), split by `split_orders()`, reviewed (`--part rules`), compared with the 2018 copy and with the edition's own rule list (`scripts/check_rules.py`); Order and rule pages, rail groups, filter, home cards, sitemap; business-court notes on 37 rules and 4 Orders.
-  - **C.** Appendices क–ज (about 210 forms) and the उपाबंध page.
+  - **C. In progress (plan approved 2026-10-28).** The Appendices क–ज (about 212 forms) and the उपाबंध. Steps: C0 docs; C1 OCR of WIPO pp. 198–297 and 2018 pp. 205–304 (`--layout form`; pp. 293–294 / 300–301 printed sideways, turned upright by `ocr_pages.py --rotate`); C2 `split_forms.py cpc` (an `appendices` mode, tables from ruling lines, `annex.json`); C3 `--part forms` review and `compare_copies.py cpc --part forms`; C4 checks; C5 site (`/cpc/appendix-A/`, `/cpc/forms/<id>/`, `/cpc/annex/`); C6 docs, PR. The plan, with the survey, is in the session's plan file; its design:
+    - ids: Appendices A–H (क–ज); forms `B-1`, `B-4A`, `D-7F`; in क the division too, `A3-12` (वादपत्र 12), `A4-3` (लिखित कथन 3), and `A1`, `A2` for its divisions (1) and (2);
+    - `content/cpc/appendices.json`, `content/cpc/forms/<id>.json` (the `Form` shape plus `appendix`, `rules`, `tables`), `content/cpc/annex.json`;
+    - survey: क pp. 198–222, ख 223–231, ग 231–235, घ 235–258, ङ 258–276, च 276–281, छ 281–287, ज 287–294; ruled tables on pp. 235, 236, 259, 260, 271, 276, 285, 288, 293, 294; about 45 footnotes, none citing Act 4 of 2016.
 - **The copies** (in `Indian Laws/`; the two used are also in `source/cpc/`):
   - `source/cpc/cpc-1908-hindi.pdf` (`CPC_wipo_lex.pdf`; WIPO Lex, Word 2023, 297 pp., amended up to Act 34 of 2019) is the site's text: sections pp. 1–43, rule list 43–69, Orders 70–198, Appendices 198–294, उपाबन्ध 294–297.
   - `source/cpc/cpc-1908-hindi-2018.pdf` (September 2018, same edition, no 2019 change) is the second reading: its page is the WIPO page + 7, but take each copy's page breaks from its own PDF.
@@ -24,10 +27,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Next
 
-1. **Plan stage C first**, as for stage B: the survey, then a plan ending with the project checklist, approved by the user before any OCR. The last session stopped here because the user's weekly usage was near its limit.
-2. **Stage C, the Appendices and the उपाबंध:** first survey the Appendices (WIPO pp. 198–294; 2018 pp. 205–301): form counts per Appendix, numbering (it restarts in each, twice inside क), ids and the rail grouping.
-   First look, from the WIPO text layer (its letters are garbled; numbers and positions are reliable): p. 198 ends the First Schedule (Orders 50 and 51, already on the site) and starts "परिशिष्ट क" at y 628, headed "अभिवचन". Under it come numbered divisions, "(1) वादों के शीर्षक", "(2) विशिष्ट मामलों में पक्षकारों का वर्णन", "(3) वादपत्र", the last with forms "संख्यांक 1, 2, 3 …" (centred, 12 pt), each with a 12 pt title and "(शीर्षक)". So form numbers restart in each division, and an id needs the division too (say `A-3-1`: Appendix क, division 3, form 1).
-   Then OCR with `--layout form --digits-from-layer` as for the CrPC forms, a `cpc` entry in `split_forms.py`, `--part forms` review, the rule citations ("आदेश N के नियम M") linked to the rule pages, and `/cpc/annex/`.
+1. **C1, OCR:** add `--rotate` to `scripts/ocr_pages.py` (pages listed turned 90° before OCR; off by default), then the chunk lines in `scripts/ocr_all.sh` for WIPO pp. 198–297 and 2018 pp. 205–304, with `--layout form` and the CPC's marker options. Run in the background; commit the pages as they land.
+2. **Then C2–C6** as in In progress.
 3. **Helper scripts are in the session's scratchpad** and go with it. Rebuild as needed:
    - gate: steps 3–5 for all seven Acts (the CPC's with `--part rules` too), then `git status --porcelain` on their content and extracted files must be empty. For the BNSS and CrPC, also run the forms steps in order (`split_forms.py`, `pair_forms.py`, then the forms corrections and decisions) and the First Schedule steps. `compare_copies.py cpc` (and `--part rules`) must leave no diff;
    - the sanity check (see ADDING-AN-ACT.md's scans, and TEXT-PIPELINE.md);
