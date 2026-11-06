@@ -5,25 +5,23 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 ## Now (2026-11-06)
 
 - **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `81c1dd4`: PR #19's merge (the IEA fixes and the regression checks, run on every PR).
-- **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md). The MCP connector is a Cloudflare Worker on the user's account (which also runs `compliance-api`); see [MCP.md](MCP.md).
+- **MCP connector, live** (PR #20, merged 2026-11-06): https://advocate-mcp.manzill-surolia.workers.dev/mcp, a Cloudflare Worker on the user's account (which also runs `compliance-api`). The first "Deploy the MCP connector" run was green (version `cdd88c4f`, startup 60 ms), and `mcp/test/smoke.mjs` passes against the live URL. See [MCP.md](MCP.md).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `360f095`: PR #20's merge.
+- **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md).
 
 ## In progress
 
-- **Branch:** `claude/optimistic-franklin-228fu5`, from `81c1dd4`; **PR #20**, a draft: the MCP connector ([MCP.md](MCP.md)), on the user's three choices: open to anyone, a Cloudflare Worker, deployed by a GitHub Action.
-  - `scripts/export_mcp.mjs` loads `src/lib/data.ts` through Vite (`runnerImport`) and writes `build/mcp/data.txt`: 3,692 items and a word index;
-  - `mcp/`: the Worker (`src/index.ts`), lookups, search and answers (`src/law.ts`), word cutting (`src/words.ts`), tests (`test/law.test.ts`, `test/smoke.mjs`);
-  - `.github/workflows/checks.yml` exports, tests and bundles it on every PR; `.github/workflows/deploy-mcp.yml` deploys it on merge.
-  - Checked here: the gate passes; no page differs from a build of the base; `mcp` tests pass with `SITE_DIST=../dist`; the bundle is 1.9 MB gzipped; over HTTP with `wrangler dev`, every tool, an older protocol version (2025-06-18) and the 429 after about 300 requests a minute.
-  - Not deployed yet: there is no Cloudflare token in this environment or in the repo.
+- **Branch:** `claude/optimistic-franklin-228fu5`, restarted from `360f095`; **PR #21**, a draft, docs only:
+  - MCP.md's deploy token as the custom token the user made, field by field (the commit was pushed just after PR #20 merged, so it is carried here);
+  - the live address in MCP.md, STATUS and here.
 
 ## Next
 
-1. **PR #20's "Checks" run** (its first with the MCP step). Fix whatever it finds; the PR goes to the user only green.
-2. **The user, once:** a Cloudflare API token and the Account ID, as repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The token is custom: Workers Scripts Edit, Account Settings Read, User Memberships and Details Read, one account, no IP filter (MCP.md, "Deploying"). The user was filling it in on 2026-11-06. Note its expiry date here when the user gives it. Then merge PR #20, which runs "Deploy the MCP connector"; the run's log prints the URL. If that run fails with an authorization error on creating the Worker, the token needs Workers Admin.
-3. **After the first deploy:** `node test/smoke.mjs https://advocate-mcp.<subdomain>.workers.dev/mcp` from `mcp/`; then the user adds the URL in claude.ai (Settings → Connectors → Add custom connector) and asks "IPC 420 अब BNS में कौन सी धारा है?" (BNS 318).
-4. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
-5. **Before every push:** `sh scripts/gate.sh`, `npm run build`, `scripts/dist_diff.py` against a build of the base with `--allow` set to the pages the change may touch, and the MCP step (`node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`). Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
+1. **The user:** add the connector in claude.ai (Settings → Connectors → Add custom connector, the URL above) and try the questions in MCP.md, "Adding it to an assistant". Tune the search on any question it answers badly (`mcp/src/law.ts`, `mcp/src/words.ts`; add the case to `mcp/test/law.test.ts`).
+2. **The token's expiry date:** note it here when the user gives it. When it passes, the deploy run fails with an authentication error: roll the token and replace the `CLOUDFLARE_API_TOKEN` secret.
+3. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
+4. **Before every push:** `sh scripts/gate.sh`, `npm run build`, `scripts/dist_diff.py` against a build of the base with `--allow` set to the pages the change may touch, and the MCP step (`node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`). Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
+5. **After a merge that changes content:** check that "Deploy the MCP connector" ran green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`.
 
 ## Gotchas
 
@@ -93,6 +91,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **The connector's search must cut words as the index did.** Both use `mcp/src/words.ts`; change it, and rerun `node scripts/export_mcp.mjs` before the tests. The IPC prints "दण्ड", "सम्बन्ध" where the BNS and readers write "दंड", "संबंध": `normalize()` folds a nasal before its own class into the anusvara, or a search for "हत्या के लिए दंड" misses IPC 302.
 - **`node --test test/` fails** ("Cannot find module …/test"): name the file, `node --test test/law.test.ts` (`npm test`).
 - **`wrangler dev` and the smoke test go through the proxy** unless told not to: `NO_PROXY=localhost node test/smoke.mjs`, `curl --noproxy '*'`.
+- **A PR can be merged while you are still pushing to it.** PR #20 was merged minutes before a docs commit reached its branch. Check the PR's state before a late push; if it is merged, restart the branch from the base and carry the commit to a new PR.
 - **A copy's own misprint can hide in a heading.** The WIPO CPC prints "निर्णय और कुर्की" above §33, and "केविटर" in §148क's title; the 2018 copy is right. A word diff of the two copies finds these; decisions can't reach sub-headings, so they go in `word_fixes`.
 
 ## Session log
@@ -122,3 +121,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | CPC stage C, C5–C6: Appendix, form and उपाबंध pages; forms listed under their rules and sections; rail groups and filter; docs (TEXT-PIPELINE, ADDING-AN-ACT §8, CLAUDE.md); build 3624 pages, other Acts' pages unchanged; draft PR #18 | #18 |
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | PR #18 merged; the two IEA ⚠️ items fixed on the user's word; the gate and the site comparison moved into the repo, run on every PR by a new "Checks" workflow; PR #19. Session closed at the user's request. | #19 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | MCP connector: planned (open, a Cloudflare Worker, a GitHub Action, the user's choices); data exported from `data.ts` through Vite; five tools, word index, tests; checked locally over HTTP; CI step and deploy workflow; docs | #20 |
+| 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | PR #20 merged by the user; first deploy green, the connector live at advocate-mcp.manzill-surolia.workers.dev; smoke test passes live; the deploy token's fields and the live URL in the docs | #21 |

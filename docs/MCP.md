@@ -7,7 +7,7 @@ An MCP server for the site, so an AI assistant (Claude, ChatGPT, any MCP client)
 
 ## What it is
 
-- **Address:** `https://advocate-mcp.<the account's workers.dev subdomain>.workers.dev/mcp`, using the Streamable HTTP transport with no sign-in. The workers.dev subdomain is shown in the Cloudflare dashboard (Workers & Pages) and in the deploy run's log. `/` on the same host is a short page saying what it is.
+- **Address:** **`https://advocate-mcp.manzill-surolia.workers.dev/mcp`**, using the Streamable HTTP transport with no sign-in. It has been live since 2026-11-06 (PR #20's merge; Worker startup 60 ms). `/` on the same host is a short page saying what it is.
 - **Code:** `mcp/`, a stateless Worker:
   - `createMcpHandler` from `agents/mcp/server`, and the MCP SDK v2 (`@modelcontextprotocol/server`);
   - `src/index.ts`: the Worker and the tools;
@@ -57,7 +57,7 @@ The server's instructions tell the assistant:
 - **claude.ai** (and the desktop and mobile apps): Settings → Connectors → Add custom connector. Give a name ("नई–पुरानी धारा") and the URL ending in `/mcp`. No OAuth fields. Then turn it on in a chat from the "+" (tools) menu.
 - **Claude Code:**
   ```bash
-  claude mcp add --transport http advocate https://advocate-mcp.<subdomain>.workers.dev/mcp
+  claude mcp add --transport http advocate https://advocate-mcp.manzill-surolia.workers.dev/mcp
   ```
 - **ChatGPT:** Settings → Apps & Connectors → Advanced → Developer mode, then create a connector with the same URL and no authentication.
 - **Try:** "IPC 420 अब BNS में कौन सी धारा है, और क्या बदला?" It should answer BNS 318 (which merged IPC 415, 417, 418 and 420), with the links.
