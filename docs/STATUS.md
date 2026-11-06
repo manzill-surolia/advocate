@@ -195,6 +195,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
   - `robots.txt`: AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; search engines and the agents AI assistants use to answer a reader open;
   - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
+- 🔄 The Pages deploy of PR #21's merge failed on GitHub's side (stuck in `syncing_files`, then "Deployment cancelled" on re-run); the live site was unaffected, as #21 changed only `docs/`. PR #22 moves `deploy.yml` to `actions/deploy-pages@v5` (Node 24); its merge deploys a new commit. Done once that run is green.
 - ✅ Regression checks in the repo (PR #19), run by a GitHub check on every PR (`.github/workflows/checks.yml`):
   - `scripts/gate.sh`: reruns every split and review step for all seven Acts (sections, Schedules, forms, rules, Appendices, the CPC's copy comparisons and rule list) and fails if `content/` or `extracted/` differs from what is committed;
   - `scripts/dist_diff.py`: builds the site before and after, and lists every page that differs, grouped by Act (`--allow` fails on a page outside the expected ones);
