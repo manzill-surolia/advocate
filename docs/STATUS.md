@@ -189,7 +189,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - ✅ the deploy token (a custom token: Workers Scripts Edit, Account Settings Read, User Memberships and Details Read, one account, no IP filter) and the Account ID are repo secrets; the first deploy ran green on PR #20's merge, and `mcp/test/smoke.mjs` passes against the live URL;
   - ⬜ the connector added in claude.ai and tried with real questions (MCP.md, "Adding it to an assistant");
   - ⬜ the token's expiry date noted in HANDOVER.md;
-  - 🔄 the Claude directory listing (PR #22; [MCP.md](MCP.md), "The Claude directory listing"):
+  - 🔄 the Claude directory listing (PR #23; [MCP.md](MCP.md), "The Claude directory listing"):
     - ✅ `/connector/` (documentation) and `/privacy/` (privacy policy), in Hindi and English, linked from `/about/` and in the sitemap;
     - ✅ the connector's own icon (`/favicon.ico`, `/favicon.svg`), and `icon-512.png` on the site;
     - ✅ tool descriptions that name no other tool, checked by the smoke test;

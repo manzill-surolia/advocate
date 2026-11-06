@@ -11,7 +11,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## In progress
 
-- **Branch:** `claude/optimistic-franklin-228fu5`, restarted from `ca776c5` (PR #21's merge); **PR #22**: what the Claude directory listing needs ([MCP.md](MCP.md), "The Claude directory listing").
+- **Branch:** `claude/optimistic-franklin-228fu5`, restarted from `ca776c5` (PR #21's merge); **PR #23**: what the Claude directory listing needs ([MCP.md](MCP.md), "The Claude directory listing").
   - `/connector/` (documentation) and `/privacy/` (privacy policy), Hindi then English, in `src/pages/`. Each page carries its own small `<style>`, because a change to `advocate.css` would change every page's stylesheet hash. Both are linked from `/about/` and in the sitemap.
   - `src/lib/site.mjs`: `MCP_URL`, and `SUPPORT_EMAIL`, empty for now (the pages say "coming soon").
   - The Worker serves its own icon (`/favicon.svg`, `/favicon.ico`, `/favicon.png`) and links the two pages. Tool descriptions name no other tool (the directory's compliance item 5), and the server's instructions are written as facts.
@@ -26,7 +26,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Next
 
-1. **PR #22 green, then merged by the user.** The merge deploys the pages (deploy.yml) and the Worker (deploy-mcp.yml). After it, check every listing URL answers:
+1. **PR #23 green, then merged by the user.** The merge deploys the pages (deploy.yml) and the Worker (deploy-mcp.yml). After it, check every listing URL answers:
    - `curl -sI https://advocate.manzill.com/connector/ https://advocate.manzill.com/privacy/ https://advocate.manzill.com/icon-512.png https://advocate-mcp.manzill-surolia.workers.dev/favicon.ico`;
    - `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`.
 2. **The support email:** the user is creating a new address (not their Gmail). Put it in `SUPPORT_EMAIL` (`src/lib/site.mjs`); that is a one-line PR. It goes on the listing's Support field too.
@@ -142,4 +142,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | PR #18 merged; the two IEA ⚠️ items fixed on the user's word; the gate and the site comparison moved into the repo, run on every PR by a new "Checks" workflow; PR #19. Session closed at the user's request. | #19 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | MCP connector: planned (open, a Cloudflare Worker, a GitHub Action, the user's choices); data exported from `data.ts` through Vite; five tools, word index, tests; checked locally over HTTP; CI step and deploy workflow; docs | #20 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | PR #20 merged by the user; first deploy green, the connector live at advocate-mcp.manzill-surolia.workers.dev; smoke test passes live; the deploy token's fields and the live URL in the docs | #21 |
-| 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The Claude directory listing: the portal's fields step by step; `/connector/` and `/privacy/` pages; the connector's own icon; tool descriptions that name no other tool; the listing text in MCP.md | #22 |
+| 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The Claude directory listing: the portal's fields step by step; `/connector/` and `/privacy/` pages; the connector's own icon; tool descriptions that name no other tool; the listing text in MCP.md | #23 |

@@ -91,7 +91,7 @@ The server's instructions tell the assistant:
 
 To list the connector publicly, submit it at https://claude.ai/directory/manage → Submit new → MCP connector. Anthropic reviews it; review can take weeks, and approval isn't guaranteed. These are the fields, as first filled in on 2026-11-06. Keep them in step with the pages they point to.
 
-- **Pages the listing needs** (this repo, PR #22):
+- **Pages the listing needs** (this repo, PR #23):
   - documentation: https://advocate.manzill.com/connector/ (`src/pages/connector.astro`);
   - privacy policy: https://advocate.manzill.com/privacy/ (`src/pages/privacy.astro`). Keep it true to the code: no cookies or analytics, Google Fonts, the theme in localStorage, the assistant chat in sessionStorage, Cloudflare's Worker logs (3 days on the Free plan, no request content).
   - Both are linked from `/about/` and listed in the sitemap.
