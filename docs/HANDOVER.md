@@ -6,22 +6,29 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 - **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
 - **MCP connector, live** (PR #20, merged 2026-11-06): https://advocate-mcp.manzill-surolia.workers.dev/mcp, a Cloudflare Worker on the user's account (which also runs `compliance-api`). The first "Deploy the MCP connector" run was green (version `cdd88c4f`, startup 60 ms), and `mcp/test/smoke.mjs` passes against the live URL. See [MCP.md](MCP.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `e36df1e`: PR #22's merge (`deploy-pages` v5). PR #21 before it was docs only (MCP.md's deploy token field by field, the connector's live address).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `43df36f`: PR #23's merge (the Claude directory listing's pages and the connector's icon). Before it, PR #22 (`actions/deploy-pages@v5`).
 - **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md).
-- **Pages deploys are green again.** PR #21's (run #35) failed on GitHub's side: Pages stayed in `syncing_files` for 10 minutes, `deploy-pages` timed out and cancelled, and the re-run reported "Deployment cancelled" at once (the deployment ID is the commit SHA). PR #22's merge deployed green (run #36) with `deploy-pages@v5`.
+- **The Pages deploy of `ca776c5` (PR #21) failed on GitHub's side** (run #35: stuck in `syncing_files`, timed out, the re-run "cancelled"). PR #22's merge deployed a new commit, and run #36 was green, so this is over.
+- **The directory listing's pages are live** (PR #23): both deploys of `43df36f` were green (Pages run #37, MCP connector run #2); `/connector/`, `/privacy/`, `/icon-512.png` and the Worker's `/favicon.ico` answer 200; `mcp/test/smoke.mjs` passes against the live URL.
 
 ## In progress
 
-- **Branch:** `claude/stoic-gates-47gnvt`, restarted from `e36df1e`; **PR #24**, a draft, docs only: the deploy item ✅ in STATUS, and these notes.
+- **Branch:** `claude/stoic-gates-47gnvt`, from `e36df1e`, with the base merged in at `43df36f` (PR #23 rewrote the same lines); **PR #24**, docs only: these notes after PRs #22 and #23, and STATUS's line that the listing's pages are live.
 
 ## Next
 
-1. **After each merge:** check that "Deploy site to GitHub Pages" ran green. If Pages stalls, wait for the run to end and push or merge another commit; don't re-run the same run (see Gotchas).
-2. **The user:** add the connector in claude.ai (Settings → Connectors → Add custom connector, the URL above) and try the questions in MCP.md, "Adding it to an assistant". Tune the search on any question it answers badly (`mcp/src/law.ts`, `mcp/src/words.ts`; add the case to `mcp/test/law.test.ts`).
-3. **The token's expiry date:** note it here when the user gives it. When it passes, the deploy run fails with an authentication error: roll the token and replace the `CLOUDFLARE_API_TOKEN` secret.
+1. **The support email:** the user is creating a new address (not their Gmail). Put it in `SUPPORT_EMAIL` (`src/lib/site.mjs`); that is a one-line PR. It goes on the listing's Support field too.
+2. **The user submits the listing** with the fields in MCP.md. Review can take weeks. If review objects to the workers.dev domain, move the Worker to `mcp.manzill.com`; that needs manzill.com's DNS on Cloudflare.
+3. **The user:** add the connector in claude.ai and try it. Tune the search on any question it answers badly. Note the token's expiry date here.
 4. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
-5. **Before every push:** `sh scripts/gate.sh`, `npm run build`, `scripts/dist_diff.py` against a build of the base with `--allow` set to the pages the change may touch, and the MCP step (`node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`). Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
-6. **After a merge that changes content:** check that "Deploy the MCP connector" ran green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`.
+5. **Before every push:**
+   - `sh scripts/gate.sh`;
+   - `npm run build`;
+   - `scripts/dist_diff.py` against a build of the base, with `--allow` set to the pages the change may touch;
+   - the MCP step: `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`.
+   
+   Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
+6. **After a merge that changes content:** check that "Deploy site to GitHub Pages" and "Deploy the MCP connector" ran green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, wait for the run to end and deploy a new commit; don't re-run the same run (see Gotchas).
 
 ## Gotchas
 
@@ -92,6 +99,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **The connector's search must cut words as the index did.** Both use `mcp/src/words.ts`; change it, and rerun `node scripts/export_mcp.mjs` before the tests. The IPC prints "दण्ड", "सम्बन्ध" where the BNS and readers write "दंड", "संबंध": `normalize()` folds a nasal before its own class into the anusvara, or a search for "हत्या के लिए दंड" misses IPC 302.
 - **`node --test test/` fails** ("Cannot find module …/test"): name the file, `node --test test/law.test.ts` (`npm test`).
 - **`wrangler dev` and the smoke test go through the proxy** unless told not to: `NO_PROXY=localhost node test/smoke.mjs`, `curl --noproxy '*'`.
+- **Astro drops the space at a line break next to a link or `{expression}`.** "नीति</a>⏎ लागू" renders "नीतिलागू". Put the next word on the same line, or add `{' '}`. Grep the built HTML for `</a>` followed by a letter.
+- **Inline `code` on `--code-bg` is unreadable.** That background is the dark code block's; inline code needs `--bg-sunken` with `--text`.
 - **A PR can be merged while you are still pushing to it.** PR #20 was merged minutes before a docs commit reached its branch. Check the PR's state before a late push; if it is merged, restart the branch from the base and carry the commit to a new PR.
 - **A copy's own misprint can hide in a heading.** The WIPO CPC prints "निर्णय और कुर्की" above §33, and "केविटर" in §148क's title; the 2018 copy is right. A word diff of the two copies finds these; decisions can't reach sub-headings, so they go in `word_fixes`.
 
@@ -124,4 +133,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | MCP connector: planned (open, a Cloudflare Worker, a GitHub Action, the user's choices); data exported from `data.ts` through Vite; five tools, word index, tests; checked locally over HTTP; CI step and deploy workflow; docs | #20 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | PR #20 merged by the user; first deploy green, the connector live at advocate-mcp.manzill-surolia.workers.dev; smoke test passes live; the deploy token's fields and the live URL in the docs | #21 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #21 merged; its Pages deploy failed on GitHub's side (stuck in `syncing_files`, timed out, the re-run "cancelled"); live site unaffected (docs-only change); `deploy-pages` v4 → v5 and notes, so the merge deploys a new commit | #22 |
-| 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #22 merged; its Pages deploy green (run #36, `deploy-pages@v5`, 25 s); branch restarted from `e36df1e`; the item ✅ | #24 |
+| 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The Claude directory listing: the portal's fields step by step; `/connector/` and `/privacy/` pages; the connector's own icon; tool descriptions that name no other tool; the listing text in MCP.md | #23 |
+| 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #22 merged; its Pages deploy green (run #36, `deploy-pages@v5`, 25 s); branch restarted from `e36df1e`; the item ✅; #23 merged meanwhile, base merged in, its deploys and listing URLs checked live | #24 |

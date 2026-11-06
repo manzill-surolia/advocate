@@ -1,0 +1,173 @@
+---
+// The MCP connector, for readers and for the Claude directory's reviewers (its "documentation" link):
+// what it is, how to add it to Claude, Claude Code or ChatGPT, its tools, its limits, and the state of
+// the text. Hindi first, then the same in English. See docs/MCP.md.
+import Shell from '../layouts/Shell.astro';
+import { actList } from '../lib/data';
+import { MCP_URL, SITE_NAME, SUPPORT_EMAIL } from '../lib/site.mjs';
+import { href } from '../lib/url';
+
+const CLAUDE_CODE = `claude mcp add --transport http --scope user advocate ${MCP_URL}`;
+---
+
+<Shell
+  title={`AI सहायकों के लिए कनेक्टर (MCP) — ${SITE_NAME}`}
+  description="नई–पुरानी धारा का MCP कनेक्टर: Claude, ChatGPT या किसी भी MCP क्लाइंट में जोड़ें और भारतीय न्याय संहिता, भारतीय नागरिक सुरक्षा संहिता, भारतीय साक्ष्य अधिनियम, IPC, CrPC, साक्ष्य अधिनियम और CPC का आधिकारिक हिंदी पाठ, जोड़ीदार धारा और बदलाव के साथ पाएं। मुफ़्त, बिना लॉग-इन।"
+>
+  <article class="doc about connector">
+    <h1 class="doc-title">AI सहायकों के लिए कनेक्टर (MCP)</h1>
+    <p class="lede">
+      इस साइट का MCP कनेक्टर Claude, ChatGPT या किसी दूसरे AI सहायक को यहां के कानूनों का आधिकारिक हिंदी पाठ पढ़ने देता है।
+      सहायक कोई धारा खोज सकता है, उसका पूरा पाठ पढ़ सकता है, और बता सकता है कि नई संहिता में उसकी जगह कौन सी धारा आई और
+      क्या बदला। हर उत्तर में इस साइट के पृष्ठ और आधिकारिक PDF के पृष्ठ का लिंक होता है।
+    </p>
+
+    <h2 class="doc-h" id="address">पता</h2>
+    <div class="code"><pre><code>{MCP_URL}</code></pre></div>
+    <div class="prose">
+      <p>कोई खाता, लॉग-इन या शुल्क नहीं। कनेक्टर केवल पढ़ता है: वह कुछ बदलता या सहेजता नहीं।</p>
+    </div>
+
+    <h2 class="doc-h" id="add">जोड़ने का तरीका</h2>
+    <div class="doc-table">
+      <table>
+        <thead><tr><th>कहां</th><th>कैसे</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Claude (claude.ai, डेस्कटॉप और मोबाइल ऐप)</td>
+            <td>
+              Settings → Connectors → <b>Add custom connector</b>। नाम <code>नई–पुरानी धारा</code>, URL ऊपर वाला पता; कोई
+              OAuth नहीं। फिर किसी चैट में "+" से इसे चालू करें।
+            </td>
+          </tr>
+          <tr>
+            <td>Claude Code</td>
+            <td>टर्मिनल में: <code>{CLAUDE_CODE}</code>, फिर <code>/mcp</code> से जांचें।</td>
+          </tr>
+          <tr>
+            <td>ChatGPT</td>
+            <td>Settings → Apps &amp; Connectors → Advanced → <b>Developer mode</b> चालू करें, फिर यही पता जोड़ें, बिना प्रमाणीकरण।</td>
+          </tr>
+          <tr>
+            <td>दूसरे MCP क्लाइंट</td>
+            <td>Streamable HTTP, ऊपर वाला पता, बिना प्रमाणीकरण।</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="doc-h" id="tools">कनेक्टर क्या कर सकता है</h2>
+    <div class="doc-table">
+      <table>
+        <thead><tr><th>टूल</th><th>काम</th></tr></thead>
+        <tbody>
+          <tr><td><code>list_acts</code></td><td>सातों अधिनियम: नया या पुराना, उसकी जोड़ी, धाराओं की संख्या, पृष्ठ।</td></tr>
+          <tr><td><code>contents</code></td><td>किसी अधिनियम की विषय-सूची: अध्याय और धाराएं; CPC के आदेश, नियम, परिशिष्ट और प्ररूप। केवल शीर्षक।</td></tr>
+          <tr><td><code>search</code></td><td>संदर्भ से ("IPC 302", "BNSS 173", "CrPC 41A", "आदेश 39 नियम 1") या हिंदी शब्दों से खोज; अधिकतम 20 परिणाम।</td></tr>
+          <tr><td><code>fetch</code></td><td>एक धारा, नियम या प्ररूप पूरा: पाठ, पाद-टिप्पणियां, जोड़ीदार धारा, क्या बदला, इस साइट और आधिकारिक PDF का लिंक।</td></tr>
+          <tr><td><code>compare</code></td><td>एक धारा और उसकी जोड़ीदार धाराएं साथ-साथ, पूरे पाठ के साथ।</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>अधिनियम: {actList.map((act) => act.name_hi).join('; ')}।</p>
+    </div>
+
+    <h2 class="doc-h" id="examples">पूछकर देखें</h2>
+    <div class="prose">
+      <ul>
+        <li>IPC 420 अब BNS में कौन सी धारा है, और क्या बदला? (भारतीय न्याय संहिता की धारा 318)</li>
+        <li>CrPC 154 की जगह BNSS में क्या है? (भारतीय नागरिक सुरक्षा संहिता की धारा 173, "जीरो FIR")</li>
+        <li>हत्या की सज़ा BNS में क्या है? (धारा 103)</li>
+        <li>Evidence Act 65B अब BSA में कहां है? (भारतीय साक्ष्य अधिनियम, 2023 की धारा 63)</li>
+        <li>CPC Order 39 Rule 1 पढ़कर बताओ।</li>
+      </ul>
+      <p>पाठ हिंदी में है, इसलिए खोज में कानून के अपने शब्द काम आते हैं: "धोखाधड़ी" नहीं, "छल"। AI सहायक प्रायः यह स्वयं कर लेता है।</p>
+    </div>
+
+    <h2 class="doc-h" id="limits">सीमाएं</h2>
+    <div class="prose">
+      <ul>
+        <li>केवल पढ़ना: एक बार में एक धारा, नियम या प्ररूप (तुलना में उसकी जोड़ीदार धाराएं भी); खोज में अधिकतम 20 परिणाम।</li>
+        <li>एक IP पते से प्रति मिनट 300 अनुरोध तक।</li>
+        <li>पाठ हिंदी में है; उत्तर AI सहायक आपकी भाषा में दे सकता है।</li>
+      </ul>
+    </div>
+
+    <h2 class="doc-h" id="status">पाठ की स्थिति</h2>
+    <div class="prose">
+      <ul>
+        <li>
+          पाठ आधिकारिक PDF से OCR द्वारा पढ़ा और स्क्रिप्ट से जांचा गया है; अभी किसी व्यक्ति ने PDF से पूरा मिलान नहीं किया
+          (<a href={href('/about/#verification')}>"अभी सत्यापित नहीं"</a>)। हर उत्तर यह बताता है और PDF के पृष्ठ का लिंक देता है।
+        </li>
+        <li>
+          "क्या बदला" की पंक्तियां इस साइट ने दोनों पाठों की तुलना करके लिखी हैं; अभी किसी व्यक्ति ने इन्हें नहीं जांचा
+          (<a href={href('/about/#changes')}>बदलाव का सार</a>)।
+        </li>
+        <li>यह कानूनी सलाह नहीं है। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।</li>
+      </ul>
+    </div>
+
+    <h2 class="doc-h" id="privacy">गोपनीयता और संपर्क</h2>
+    <div class="prose">
+      <p>
+        कनेक्टर आपकी बातचीत या प्रश्न सहेजता नहीं; विवरण <a href={href('/privacy/')}>गोपनीयता नीति</a> में है।{' '}
+        {SUPPORT_EMAIL ? <>संपर्क: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>।</> : <>संपर्क ईमेल जल्द दिया जाएगा।</>}
+      </p>
+    </div>
+
+    <h2 class="doc-h" id="english" lang="en">In English</h2>
+    <div class="prose" lang="en">
+      <p>
+        The MCP connector of {SITE_NAME} (advocate.manzill.com) lets Claude, ChatGPT or any MCP client read the official Hindi
+        text of India's new criminal laws (Bharatiya Nagarik Suraksha Sanhita, Bharatiya Nyaya Sanhita and Bharatiya Sakshya
+        Adhiniyam, 2023, in force from 1 July 2024), the laws they replaced (Code of Criminal Procedure 1973, Indian Penal Code
+        1860, Indian Evidence Act 1872), and the Code of Civil Procedure 1908. Each section is linked to its counterpart in the
+        other law, with a short summary of what changed.
+      </p>
+      <ul>
+        <li><strong>Address:</strong> <code>{MCP_URL}</code> (Streamable HTTP). Free, no account, no sign-in; read-only.</li>
+        <li>
+          <strong>Add it:</strong> in Claude, Settings → Connectors → Add custom connector, with the address above and no
+          OAuth. In Claude Code, <code>{CLAUDE_CODE}</code>. In ChatGPT, turn on Developer mode under Settings → Apps &amp;
+          Connectors → Advanced, then add the same address with no authentication.
+        </li>
+        <li>
+          <strong>Tools:</strong> <code>list_acts</code> (the Acts and their pairs), <code>contents</code> (tables of contents),
+          <code>search</code> (by reference such as "IPC 302" or "Order 39 Rule 1", or by Hindi words; up to 20 results),
+          <code>fetch</code> (one section, rule or form in full, with its counterpart, what changed, and links to this site and
+          the official PDF page), <code>compare</code> (a section beside its counterparts).
+        </li>
+        <li><strong>Try:</strong> "IPC 420 is now which BNS section, and what changed?" (BNS 318).</li>
+        <li><strong>Limits:</strong> one item per call, at most 20 search results, 300 requests a minute per IP address.</li>
+        <li>
+          <strong>Status of the text:</strong> read from the official Government of India Hindi PDFs by OCR and checked by
+          scripts, but not yet proofread by a person; the change summaries are the site's own and not yet reviewed. Not
+          legal advice: the text published in the Gazette of India prevails.
+        </li>
+        <li>
+          <strong>Privacy and contact:</strong> the connector stores no questions or conversations (see the{' '}
+          <a href={href('/privacy/')}>privacy policy</a>).{' '}
+          {SUPPORT_EMAIL ? <>Contact: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</> : <>A contact email is coming soon.</>}
+        </li>
+      </ul>
+    </div>
+  </article>
+</Shell>
+
+<style>
+  /* Tables and inline code on this page only (a change to advocate.css would change every page). */
+  .doc-table { margin: 0 0 13px; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .doc-table table { width: 100%; border-collapse: collapse; font-family: var(--hindi); font-size: 14.5px; line-height: 1.65; }
+  .doc-table th, .doc-table td { padding: 8px 11px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  .doc-table th { font-weight: 600; color: var(--text-soft); background: var(--bg-sunken); }
+  .doc-table tbody tr:last-child td { border-bottom: 0; }
+  .doc-table td + td, .doc-table th + th { border-left: 1px solid var(--border); }
+  .doc-table td:first-child { white-space: nowrap; }
+  code { font-family: var(--mono); font-size: 0.86em; padding: 1px 5px; color: var(--text); background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 5px; overflow-wrap: anywhere; }
+  .code code { padding: 0; color: inherit; background: none; border: 0; font-size: 13px; }
+  @media (max-width: 640px) {
+    .doc-table td:first-child { white-space: normal; }
+  }
+</style>

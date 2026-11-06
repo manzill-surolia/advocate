@@ -189,13 +189,21 @@ Four stages, one PR each; the user merges each before the next starts.
   - ✅ the deploy token (a custom token: Workers Scripts Edit, Account Settings Read, User Memberships and Details Read, one account, no IP filter) and the Account ID are repo secrets; the first deploy ran green on PR #20's merge, and `mcp/test/smoke.mjs` passes against the live URL;
   - ⬜ the connector added in claude.ai and tried with real questions (MCP.md, "Adding it to an assistant");
   - ⬜ the token's expiry date noted in HANDOVER.md;
-  - ⬜ later, if wanted: a custom domain (needs manzill.com's DNS on Cloudflare), and a line on `/about/` for readers.
+  - 🔄 the Claude directory listing (PR #23; [MCP.md](MCP.md), "The Claude directory listing"):
+    - ✅ `/connector/` (documentation) and `/privacy/` (privacy policy), in Hindi and English, linked from `/about/` and in the sitemap;
+    - ✅ the connector's own icon (`/favicon.ico`, `/favicon.svg`), and `icon-512.png` on the site;
+    - ✅ tool descriptions that name no other tool, checked by the smoke test;
+    - ✅ live since PR #23's merge (2026-11-06; deploy runs green): the four listing URLs answer 200, and `mcp/test/smoke.mjs` passes against the live Worker;
+    - ⬜ the support email (`SUPPORT_EMAIL` in `src/lib/site.mjs`): the user is creating a new address;
+    - ⬜ the submission itself, by the user (the fields are in MCP.md);
+    - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
+  - ⬜ later, if wanted: ChatGPT's app directory (a verified OpenAI account) and the official MCP Registry (`server.json`).
 - ✅ Going live (PR #15):
   - the repo is private, on GitHub Pro, so GitHub Pages serves it (CLAUDE.md, [GOING-LIVE.md](GOING-LIVE.md));
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
   - `robots.txt`: AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; search engines and the agents AI assistants use to answer a reader open;
   - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
-- ✅ The Pages deploy of PR #21's merge failed on GitHub's side (stuck in `syncing_files`, then "Deployment cancelled" on re-run); the live site was unaffected, as #21 changed only `docs/`. PR #22 moved `deploy.yml` to `actions/deploy-pages@v5` (Node 24); its merge deployed green (run #36, the deploy step 25 s).
+- ✅ The Pages deploy of PR #21's merge failed on GitHub's side (stuck in `syncing_files`, then "Deployment cancelled" on re-run); the live site was unaffected, as #21 changed only `docs/`. PR #22 moved `deploy.yml` to `actions/deploy-pages@v5` (Node 24), and its merge deployed green (run #36).
 - ✅ Regression checks in the repo (PR #19), run by a GitHub check on every PR (`.github/workflows/checks.yml`):
   - `scripts/gate.sh`: reruns every split and review step for all seven Acts (sections, Schedules, forms, rules, Appendices, the CPC's copy comparisons and rule list) and fails if `content/` or `extracted/` differs from what is committed;
   - `scripts/dist_diff.py`: builds the site before and after, and lists every page that differs, grouped by Act (`--allow` fails on a page outside the expected ones);
