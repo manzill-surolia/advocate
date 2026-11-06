@@ -17,6 +17,6 @@ export const OFFICIAL_SOURCES = {
 /** The MCP connector (mcp/, docs/MCP.md): the address AI assistants connect to. */
 export const MCP_URL = 'https://advocate-mcp.manzill-surolia.workers.dev/mcp';
 
-/** The public contact for readers and connector users (/connector/, /privacy/, the directory listing).
- * Empty until the user sends the address they are creating for it; the pages then say it is coming. */
-export const SUPPORT_EMAIL = '';
+/** The public contact for readers and connector users: /connector/, /privacy/, and the Claude directory
+ * listing's support contact. Not the owner's personal address. Empty, the pages say a contact is coming. */
+export const SUPPORT_EMAIL = 'support@manzill.com';

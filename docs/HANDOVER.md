@@ -6,20 +6,28 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 - **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
 - **MCP connector, live** (PR #20, merged 2026-11-06): https://advocate-mcp.manzill-surolia.workers.dev/mcp, a Cloudflare Worker on the user's account (which also runs `compliance-api`). The first "Deploy the MCP connector" run was green (version `cdd88c4f`, startup 60 ms), and `mcp/test/smoke.mjs` passes against the live URL. See [MCP.md](MCP.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `43df36f`: PR #23's merge (the Claude directory listing's pages and the connector's icon). Before it, PR #22 (`actions/deploy-pages@v5`).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `1722a66`: PR #24's merge (handover notes after #22 and #23). Before it, PR #23 (the directory listing's pages and the connector's icon) and PR #22 (`actions/deploy-pages@v5`).
 - **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md).
 - **The Pages deploy of `ca776c5` (PR #21) failed on GitHub's side** (run #35: stuck in `syncing_files`, timed out, the re-run "cancelled"). PR #22's merge deployed a new commit, and run #36 was green, so this is over.
+- **The Claude directory listing is submitted, and in review** (2026-11-06):
+  - name **Indian-Bare-Acts-in-Hindi**, by Manzill.com, slug `indian-bare-acts` (https://claude.ai/directory/manage/indian-bare-acts);
+  - public support contact `support@manzill.com`; authentication None;
+  - Anthropic emails the primary contact if it needs anything;
+  - the listing's icon shows a placeholder "I"; the user chose to leave it.
+- **The connector is added in the user's claude.ai.** A call through Claude's own connector (`search` "IPC 420") returns IPC 420, then BNS 318.
 - **The directory listing's pages are live** (PR #23): both deploys of `43df36f` were green (Pages run #37, MCP connector run #2); `/connector/`, `/privacy/`, `/icon-512.png` and the Worker's `/favicon.ico` answer 200; `mcp/test/smoke.mjs` passes against the live URL.
 
 ## In progress
 
-- **Branch:** `claude/stoic-gates-47gnvt`, from `e36df1e`, with the base merged in at `43df36f` (PR #23 rewrote the same lines); **PR #24**, docs only: these notes after PRs #22 and #23, and STATUS's line that the listing's pages are live.
+- **Branch:** `claude/optimistic-franklin-228fu5`, from `1722a66`; **PR #25**:
+  - `SUPPORT_EMAIL = 'support@manzill.com'` (`src/lib/site.mjs`), so `/connector/` and `/privacy/` show the contact in place of "coming soon";
+  - the submitted listing recorded here, in STATUS and in MCP.md.
 
 ## Next
 
-1. **The support email:** the user is creating a new address (not their Gmail). Put it in `SUPPORT_EMAIL` (`src/lib/site.mjs`); that is a one-line PR. It goes on the listing's Support field too.
-2. **The user submits the listing** with the fields in MCP.md. Review can take weeks. If review objects to the workers.dev domain, move the Worker to `mcp.manzill.com`; that needs manzill.com's DNS on Cloudflare.
-3. **The user:** add the connector in claude.ai and try it. Tune the search on any question it answers badly. Note the token's expiry date here.
+1. **After PR #25 merges:** `curl -s https://advocate.manzill.com/privacy/ | grep -c support@manzill.com` (and the same for `/connector/`). Each should be at least 2: the Hindi and English parts.
+2. **The review.** Wait for Anthropic's email to the primary contact; review can take weeks. If review objects to the workers.dev domain, move the Worker to `mcp.manzill.com`: that needs manzill.com's DNS on Cloudflare, then a custom domain in `mcp/wrangler.jsonc`. Whatever else they ask, keep `/connector/`, `/privacy/` and the listing in step (MCP.md, "The Claude directory listing").
+3. **The user:** tune the search on any question the connector answers badly (`mcp/src/law.ts`, `mcp/src/words.ts`; add the case to `mcp/test/law.test.ts`). Note the deploy token's expiry date here.
 4. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
 5. **Before every push:**
    - `sh scripts/gate.sh`;
@@ -135,3 +143,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #21 merged; its Pages deploy failed on GitHub's side (stuck in `syncing_files`, timed out, the re-run "cancelled"); live site unaffected (docs-only change); `deploy-pages` v4 → v5 and notes, so the merge deploys a new commit | #22 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The Claude directory listing: the portal's fields step by step; `/connector/` and `/privacy/` pages; the connector's own icon; tool descriptions that name no other tool; the listing text in MCP.md | #23 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #22 merged; its Pages deploy green (run #36, `deploy-pages@v5`, 25 s); branch restarted from `e36df1e`; the item ✅; #23 merged meanwhile, base merged in, its deploys and listing URLs checked live | #24 |
+| 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The listing submitted by the user as Indian-Bare-Acts-in-Hindi (slug `indian-bare-acts`), in review; live URLs and a call through Claude's connector checked; `support@manzill.com` on the two pages; the submission recorded | #25 |

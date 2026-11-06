@@ -91,6 +91,16 @@ The server's instructions tell the assistant:
 
 To list the connector publicly, submit it at https://claude.ai/directory/manage → Submit new → MCP connector. Anthropic reviews it; review can take weeks, and approval isn't guaranteed. These are the fields, as first filled in on 2026-11-06. Keep them in step with the pages they point to.
 
+**Submitted on 2026-11-06, and in review:**
+- name **Indian-Bare-Acts-in-Hindi**, MCP server by Manzill.com;
+- slug `indian-bare-acts`, permanent; its page is https://claude.ai/directory/manage/indian-bare-acts;
+- public support contact `support@manzill.com`, also on `/connector/` and `/privacy/`;
+- authentication: None.
+
+Anthropic emails the primary contact if it needs anything.
+
+The table below was the suggestion; where the submitted listing differs, the submitted values above are the real ones.
+
 - **Pages the listing needs** (this repo, PR #23):
   - documentation: https://advocate.manzill.com/connector/ (`src/pages/connector.astro`);
   - privacy policy: https://advocate.manzill.com/privacy/ (`src/pages/privacy.astro`). Keep it true to the code: no cookies or analytics, Google Fonts, the theme in localStorage, the assistant chat in sessionStorage, Cloudflare's Worker logs (3 days on the Free plan, no request content).
@@ -99,24 +109,24 @@ To list the connector publicly, submit it at https://claude.ai/directory/manage 
   - the Worker serves the site's logo at `/favicon.svg`, and a 32 px PNG at `/favicon.ico` and `/favicon.png` (`mcp/src/favicon-32.png`);
   - a 512 px PNG is at https://advocate.manzill.com/icon-512.png, for "Add custom icon URL".
   - Both PNGs were rendered from `public/favicon.svg` with Chromium; render them again if the logo changes.
-- **Support contact:** `SUPPORT_EMAIL` in `src/lib/site.mjs`. The pages print it, and say "coming soon" while it is empty.
+- **Support contact:** `support@manzill.com`, in `SUPPORT_EMAIL` (`src/lib/site.mjs`). The pages print it (they would say "coming soon" if it were empty). It must match the listing's public support contact.
 - **Compliance item 5** ("tool descriptions contain no instructions about … other tools"): no tool's description names another tool. `mcp/test/smoke.mjs` checks this, and that every tool has a title and `readOnlyHint`.
 
 | Step | Field | Value |
 |---|---|---|
 | 1 Connection | Add custom connector | name `नई–पुरानी धारा`, URL `https://advocate-mcp.manzill-surolia.workers.dev/mcp`; "Users connect to different URLs" unchecked |
-| 3 Listing | Name | `नई–पुरानी धारा · Indian Bare Acts in Hindi (BNS, BNSS, BSA, IPC, CrPC, CPC)` |
-| | Slug (permanent) | `nai-purani-dhara` |
+| 3 Listing | Name | `नई–पुरानी धारा · Indian Bare Acts in Hindi (BNS, BNSS, BSA, IPC, CrPC, CPC)` (submitted: **Indian-Bare-Acts-in-Hindi**) |
+| | Slug (permanent) | `nai-purani-dhara` (submitted: `indian-bare-acts`) |
 | | One-liner | `Official Hindi text of India's new criminal laws (BNS, BNSS, BSA) and the laws they replaced (IPC, CrPC, Evidence Act), each section linked to its counterpart, plus the CPC.` |
 | | Description | below |
 | | Categories | Legal (and Research / Education / Reference if offered) |
 | | Author, Author URL | the user's name or `manzill.com`; `https://advocate.manzill.com` |
 | | Icon | `https://advocate.manzill.com/icon-512.png` |
-| | Documentation, Support, Privacy policy | `https://advocate.manzill.com/connector/`; the support email; `https://advocate.manzill.com/privacy/` |
+| | Documentation, Support, Privacy policy | `https://advocate.manzill.com/connector/`; `support@manzill.com`; `https://advocate.manzill.com/privacy/` |
 | 4 Use cases | three, with prompts | find the new section that replaced an old one ("IPC 420 अब BNS में कौन सी धारा है, और क्या बदला?"); read a section's official Hindi text ("BNSS की धारा 173 (FIR) का पूरा पाठ दिखाओ, आधिकारिक PDF पेज के साथ।"); look up a CPC Order and rule ("CPC Order 39 Rule 1 (temporary injunction) क्या कहता है?") |
 | | Prerequisites | `None. No account, sign-in, payment or setup: the server is public and read-only. Add the URL as a custom connector and ask.` |
 | | Read/write | Read only |
-| 5 Company | name, website, contact | as the Author; the support email |
+| 5 Company | name, website, contact | Manzill.com; `https://advocate.manzill.com`; `support@manzill.com` |
 | 6 Authentication | requirement, methods | **None**; remove the OAuth box (the portal starts on "Always required" with OAuth) |
 | 7 Data handling | API ownership, health data, sponsored | **We own the API** (Cloudflare only hosts it; no other API is called); No; No |
 | 8 Test & launch | instructions | below; tick "self-tested" after running each tool in a claude.ai chat |
