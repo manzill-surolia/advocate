@@ -186,7 +186,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - ✅ its data exported from `src/lib/data.ts` by `scripts/export_mcp.mjs` (through Vite), so it matches the site: 3,692 items; a word index built ahead of time (the IPC's "दण्ड" matches "दंड"), so a search stays within the Free plan's CPU (about 4 ms at worst); 1.9 MB gzipped, under the 3 MB limit;
   - ✅ tested in every PR's checks (`mcp/test`; every item's page in the sitemap; the bundle by a dry run), and locally over HTTP (`mcp/test/smoke.mjs`, an older protocol version, the 429);
   - ✅ deployed on every merge that touches its data or code (`.github/workflows/deploy-mcp.yml`);
-  - ⬜ the user adds `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repo secrets; the first deploy; the connector added in claude.ai and tried;
+  - 🔄 the user adds `CLOUDFLARE_API_TOKEN` (a custom token: Workers Scripts Edit, Account Settings Read, User Memberships and Details Read, one account, no IP filter) and `CLOUDFLARE_ACCOUNT_ID` as repo secrets; the first deploy; the connector added in claude.ai and tried;
   - ⬜ later, if wanted: a custom domain (needs manzill.com's DNS on Cloudflare), and a line on `/about/` for readers.
 - ✅ Going live (PR #15):
   - the repo is private, on GitHub Pro, so GitHub Pages serves it (CLAUDE.md, [GOING-LIVE.md](GOING-LIVE.md));
