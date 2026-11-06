@@ -189,7 +189,14 @@ Four stages, one PR each; the user merges each before the next starts.
   - ✅ the deploy token (a custom token: Workers Scripts Edit, Account Settings Read, User Memberships and Details Read, one account, no IP filter) and the Account ID are repo secrets; the first deploy ran green on PR #20's merge, and `mcp/test/smoke.mjs` passes against the live URL;
   - ⬜ the connector added in claude.ai and tried with real questions (MCP.md, "Adding it to an assistant");
   - ⬜ the token's expiry date noted in HANDOVER.md;
-  - ⬜ later, if wanted: a custom domain (needs manzill.com's DNS on Cloudflare), and a line on `/about/` for readers.
+  - 🔄 the Claude directory listing (PR #22; [MCP.md](MCP.md), "The Claude directory listing"):
+    - ✅ `/connector/` (documentation) and `/privacy/` (privacy policy), in Hindi and English, linked from `/about/` and in the sitemap;
+    - ✅ the connector's own icon (`/favicon.ico`, `/favicon.svg`), and `icon-512.png` on the site;
+    - ✅ tool descriptions that name no other tool, checked by the smoke test;
+    - ⬜ the support email (`SUPPORT_EMAIL` in `src/lib/site.mjs`): the user is creating a new address;
+    - ⬜ the submission itself, by the user (the fields are in MCP.md);
+    - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
+  - ⬜ later, if wanted: ChatGPT's app directory (a verified OpenAI account) and the official MCP Registry (`server.json`).
 - ✅ Going live (PR #15):
   - the repo is private, on GitHub Pro, so GitHub Pages serves it (CLAUDE.md, [GOING-LIVE.md](GOING-LIVE.md));
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;

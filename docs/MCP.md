@@ -87,6 +87,68 @@ The server's instructions tell the assistant:
 - **Afterwards:** `.github/workflows/deploy-mcp.yml` deploys on every push to the site's branch that touches `content/`, `extracted/*/verified.csv`, `src/lib/`, `mcp/` or the export. A merged content fix reaches the connector a few minutes later, as it reaches the site.
 - **Every PR** (`checks.yml`, the site job) exports the data, runs `mcp/test` with the built site (every item's page must be in the sitemap), and bundles the Worker without deploying it (`npm run check`). The bundle step fails if it is over the size limit.
 
+## The Claude directory listing
+
+To list the connector publicly, submit it at https://claude.ai/directory/manage → Submit new → MCP connector. Anthropic reviews it; review can take weeks, and approval isn't guaranteed. These are the fields, as first filled in on 2026-11-06. Keep them in step with the pages they point to.
+
+- **Pages the listing needs** (this repo, PR #22):
+  - documentation: https://advocate.manzill.com/connector/ (`src/pages/connector.astro`);
+  - privacy policy: https://advocate.manzill.com/privacy/ (`src/pages/privacy.astro`). Keep it true to the code: no cookies or analytics, Google Fonts, the theme in localStorage, the assistant chat in sessionStorage, Cloudflare's Worker logs (3 days on the Free plan, no request content).
+  - Both are linked from `/about/` and listed in the sitemap.
+- **Icon:**
+  - the Worker serves the site's logo at `/favicon.svg`, and a 32 px PNG at `/favicon.ico` and `/favicon.png` (`mcp/src/favicon-32.png`);
+  - a 512 px PNG is at https://advocate.manzill.com/icon-512.png, for "Add custom icon URL".
+  - Both PNGs were rendered from `public/favicon.svg` with Chromium; render them again if the logo changes.
+- **Support contact:** `SUPPORT_EMAIL` in `src/lib/site.mjs`. The pages print it, and say "coming soon" while it is empty.
+- **Compliance item 5** ("tool descriptions contain no instructions about … other tools"): no tool's description names another tool. `mcp/test/smoke.mjs` checks this, and that every tool has a title and `readOnlyHint`.
+
+| Step | Field | Value |
+|---|---|---|
+| 1 Connection | Add custom connector | name `नई–पुरानी धारा`, URL `https://advocate-mcp.manzill-surolia.workers.dev/mcp`; "Users connect to different URLs" unchecked |
+| 3 Listing | Name | `नई–पुरानी धारा · Indian Bare Acts in Hindi (BNS, BNSS, BSA, IPC, CrPC, CPC)` |
+| | Slug (permanent) | `nai-purani-dhara` |
+| | One-liner | `Official Hindi text of India's new criminal laws (BNS, BNSS, BSA) and the laws they replaced (IPC, CrPC, Evidence Act), each section linked to its counterpart, plus the CPC.` |
+| | Description | below |
+| | Categories | Legal (and Research / Education / Reference if offered) |
+| | Author, Author URL | the user's name or `manzill.com`; `https://advocate.manzill.com` |
+| | Icon | `https://advocate.manzill.com/icon-512.png` |
+| | Documentation, Support, Privacy policy | `https://advocate.manzill.com/connector/`; the support email; `https://advocate.manzill.com/privacy/` |
+| 4 Use cases | three, with prompts | find the new section that replaced an old one ("IPC 420 अब BNS में कौन सी धारा है, और क्या बदला?"); read a section's official Hindi text ("BNSS की धारा 173 (FIR) का पूरा पाठ दिखाओ, आधिकारिक PDF पेज के साथ।"); look up a CPC Order and rule ("CPC Order 39 Rule 1 (temporary injunction) क्या कहता है?") |
+| | Prerequisites | `None. No account, sign-in, payment or setup: the server is public and read-only. Add the URL as a custom connector and ask.` |
+| | Read/write | Read only |
+| 5 Company | name, website, contact | as the Author; the support email |
+| 6 Authentication | requirement, methods | **None**; remove the OAuth box (the portal starts on "Always required" with OAuth) |
+| 7 Data handling | API ownership, health data, sponsored | **We own the API** (Cloudflare only hosts it; no other API is called); No; No |
+| 8 Test & launch | instructions | below; tick "self-tested" after running each tool in a claude.ai chat |
+| 9 Compliance | 7 acknowledgements, notes | all true for this server; notes below |
+
+**Description:**
+
+> Nai–Purani Dhara (advocate.manzill.com) gives Claude the official Hindi text of India's criminal laws, old and new, section by section, with each section linked to its counterpart.
+>
+> Covers:
+> • the new laws in force from 1 July 2024: Bharatiya Nagarik Suraksha Sanhita (BNSS), Bharatiya Nyaya Sanhita (BNS) and Bharatiya Sakshya Adhiniyam (BSA), 2023;
+> • the laws they replaced: Code of Criminal Procedure 1973 (CrPC), Indian Penal Code 1860 (IPC) and Indian Evidence Act 1872;
+> • the Code of Civil Procedure 1908 (CPC): sections, the First Schedule's Orders and rules, and the Appendices' forms.
+>
+> Each new section is paired with the old sections it replaced, and back, with a short summary in Hindi of what changed. Ask "IPC 420 is now which BNS section, and what changed?" and Claude reads both texts.
+>
+> Five read-only tools: list_acts; contents (tables of contents); search (by reference such as "IPC 302", "CrPC 41A" or "Order 39 Rule 1", or by Hindi words); fetch (one section, rule or form in full, with footnotes, counterpart, what changed, and links to the page and the official PDF page); compare (a section beside its counterparts).
+>
+> Free, no sign-in, no account. The text was read from the official Government of India Hindi PDFs by OCR and checked by scripts, but has not yet been proofread by a person, and the change summaries are the site's own and not yet reviewed; answers say so and link the official PDF page. Not legal advice.
+
+**Test setup instructions:**
+
+> No account or credentials needed: the server is public, read-only, with no authentication. Add https://advocate-mcp.manzill-surolia.workers.dev/mcp as a custom connector and ask: 1. "List the Acts" (list_acts). 2. "Show the contents of CPC Order 21" (contents, act "cpc", part "order-21"). 3. "IPC 420 is now which BNS section?" (search "IPC 420": ipc/420, then bns/318). 4. "Read IPC 302" (fetch, id "ipc/302"). 5. "Compare BNS 318 with the old sections" (compare, act "bns", section "318": IPC 415, 417, 418, 420). Every tool was also run over Streamable HTTP with an MCP client.
+
+**Additional notes:**
+
+> Hosted on our own Cloudflare Workers account. It serves our own dataset (the text of advocate.manzill.com, compiled from official Government of India Hindi PDFs), makes no outbound API calls, and stores no conversation data. The text is Hindi; answers link the page on advocate.manzill.com and the official PDF page. Rate-limited per IP; one item per call. Documentation: https://advocate.manzill.com/connector/ · Privacy: https://advocate.manzill.com/privacy/
+
+**Open question:**
+- **The domain rule.** The review criteria say "the MCP server domain should match your service". The connector is on workers.dev and the site on manzill.com.
+- **If review objects:** put the Worker on `mcp.manzill.com`. That needs manzill.com's DNS on Cloudflare (the free plan is enough), then a `routes` / custom-domain entry in `mcp/wrangler.jsonc`.
+
 ## Commands
 
 ```bash
@@ -105,5 +167,4 @@ NO_PROXY=localhost node test/smoke.mjs         # call every tool over HTTP; also
 ## Not done
 
 - **A custom domain** (`mcp.manzill.com`): it needs manzill.com's DNS on Cloudflare, which [GOING-LIVE.md](GOING-LIVE.md) left aside.
-- **A line on `/about/`** telling readers about the connector.
 - **Sign-in:** none, as the user chose. The text is public law, read one item per call.

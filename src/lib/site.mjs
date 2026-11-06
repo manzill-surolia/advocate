@@ -13,3 +13,10 @@ export const OFFICIAL_SOURCES = {
   ipc: 'https://www.indiacode.nic.in/handle/123456789/4219',
   cpc: 'https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf',
 };
+
+/** The MCP connector (mcp/, docs/MCP.md): the address AI assistants connect to. */
+export const MCP_URL = 'https://advocate-mcp.manzill-surolia.workers.dev/mcp';
+
+/** The public contact for readers and connector users (/connector/, /privacy/, the directory listing).
+ * Empty until the user sends the address they are creating for it; the pages then say it is coming. */
+export const SUPPORT_EMAIL = '';
