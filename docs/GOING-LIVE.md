@@ -24,6 +24,13 @@ How the site is served, how search engines find it, and which crawlers may read 
 - **Open:** search engines (Googlebot, Bingbot), and the agents AI assistants use to search and fetch a page while answering a reader: OAI-SearchBot and ChatGPT-User, Claude-SearchBot and Claude-User, PerplexityBot. So assistants can still find the site, quote it and link to it.
 - **robots.txt is a request.** The big AI companies' crawlers honour it; a scraper script need not.
 
+## The MCP connector
+
+An AI assistant can also read the site through its MCP connector ([MCP.md](MCP.md)), a Cloudflare Worker on workers.dev, while the site itself stays on GitHub Pages. It fits the crawler policy above:
+- it serves a reader's assistant on demand, as Claude-User and ChatGPT-User do;
+- one item per call, at most 20 search results, and a rate limit;
+- its own host answers `robots.txt` with `Disallow: /`, so search engines don't index the endpoint.
+
 ## What isn't done, and why
 
 - **Blocking scripts that ignore robots.txt.** GitHub Pages runs no code of ours and has no rate limits. It would need Cloudflare in front of the domain (Bot Fight Mode, its AI-crawler blocking, a rate-limit rule), which means moving manzill.com's nameservers to Cloudflare. Not chosen for now.

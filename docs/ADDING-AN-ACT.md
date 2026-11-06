@@ -104,6 +104,7 @@ Report the results in the PR body.
 
 - **The gate:** add the new Act's steps to `scripts/gate.sh`, and run it: every Act, the new one included, must reproduce `content/` and `extracted/` byte for byte. The PR's "Checks" run it again.
 - **The site:** `scripts/dist_diff.py` against a build of the base, with `--allow` set to the new Act's pages (and `/about/`, the sitemap): no other page may change.
+- **The MCP connector** ([MCP.md](MCP.md)): a new Act reaches it by itself, since `scripts/export_mcp.mjs` reads the catalogue in `src/lib/data.ts`. Add its counts and one or two known lookups to `mcp/test/law.test.ts`, its names to `ALIASES` in `mcp/src/law.ts` ("मोटर यान अधिनियम", "MV Act"), and run `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`.
 - **Determinism:** run the stage's scripts twice; the second run gives no diff.
 - **Samples against the PDF** (crop and look):
   - text stages: at least 15 sections, including the first, the last, the longest, one with a table, ones with illustrations, provisos and explanations, a lettered section, and 5 at random;

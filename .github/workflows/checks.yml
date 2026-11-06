@@ -4,7 +4,10 @@ name: Checks
 # - text: scripts/gate.sh reruns every split and review step for all seven Acts and fails if
 #   content/ or extracted/ comes out differently from what the PR commits;
 # - site: builds the site, fails if the build fails, then builds the PR's base and lists every page
-#   that differs (scripts/dist_diff.py), in the check's summary.
+#   that differs (scripts/dist_diff.py), in the check's summary;
+# - mcp: exports the MCP connector's data from the same build inputs, runs its tests (every page it
+#   links to must be in the site's sitemap) and bundles the Worker without deploying it, which fails
+#   if the bundle is too big. See docs/MCP.md.
 on:
   pull_request:
     branches: [main, claude/upbeat-tesla-rm4vy8]
@@ -51,6 +54,14 @@ jobs:
 
       - name: Build this PR
         run: npx astro build
+
+      - name: MCP connector
+        run: |
+          node scripts/export_mcp.mjs
+          cd mcp
+          npm ci
+          SITE_DIST=../dist npm test
+          npm run check
 
       - name: Build the base
         if: github.event_name == 'pull_request'

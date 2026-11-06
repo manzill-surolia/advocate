@@ -19,8 +19,8 @@
 - Every plan, from its first draft and in every revision, ends with a "Project checklist" section: the whole of `docs/STATUS.md` as the change will leave it, with this change's items marked 🔄. When the user asks what is pending, answer from it.
 - Every PR updates `docs/STATUS.md` and `docs/HANDOVER.md`.
 - Adding an Act, its pairing or its change lines (the CPC now, then the MV Act …): follow [docs/ADDING-AN-ACT.md](docs/ADDING-AN-ACT.md). It covers the stages, the records never to touch, how to stay consistent with the BNSS/BNS work, the sample and sanity checks before every PR, an Act with no pair, and checking one copy against another.
-- The base branch is `claude/upbeat-tesla-rm4vy8`. Merging into it deploys the site (`.github/workflows/deploy.yml`).
-- Every PR runs two checks (`.github/workflows/checks.yml`): the text gate (`scripts/gate.sh`) and the site build, with a list of the pages that differ from the base. Run both yourself before pushing; a PR goes to the user only green.
+- The base branch is `claude/upbeat-tesla-rm4vy8`. Merging into it deploys the site (`.github/workflows/deploy.yml`), and the MCP connector too (`.github/workflows/deploy-mcp.yml`, [docs/MCP.md](docs/MCP.md)).
+- Every PR runs two checks (`.github/workflows/checks.yml`): the text gate (`scripts/gate.sh`) and the site build, with a list of the pages that differ from the base and the MCP connector's tests. Run both yourself before pushing; a PR goes to the user only green.
 
 ## Where things are
 
@@ -33,6 +33,7 @@
 | `extracted/mapping/` | Pairing reports, and `bns-ipc-decisions.csv` (hand decisions for the pairing) |
 | `scripts/` | OCR, splitting, review (see `docs/TEXT-PIPELINE.md`) |
 | `src/` | Astro site: `layouts/Shell.astro`, `components/`, `lib/data.ts`, `styles/advocate.css` (`ccaf.css` is CCAF's, unchanged) |
+| `mcp/`, `scripts/export_mcp.mjs`, `docs/MCP.md` | The MCP connector: a Cloudflare Worker serving the site's data to AI assistants (search, read, compare); its data exported from `src/lib/data.ts` |
 | `public/robots.txt`, `docs/GOING-LIVE.md` | Hosting (private repo, GitHub Pro, GitHub Pages), the sitemap and Search Console, which crawlers may read the site |
 
 ## Commands
@@ -58,6 +59,10 @@ python3 scripts/split_forms.py cpc && python3 scripts/review_words.py cpc --appl
 python3 scripts/compare_copies.py cpc && python3 scripts/compare_copies.py cpc --part rules && python3 scripts/compare_copies.py cpc --part forms
 # The CPC's rules against the edition's own rule list (reads only): extracted/cpc/rules-check.txt
 python3 scripts/check_rules.py cpc
+# The MCP connector: export its data from the site's (after npm ci), test it against the built site, bundle it without deploying:
+node scripts/export_mcp.mjs && cd mcp && npm ci && SITE_DIST=../dist npm test && npm run check
+# … and serve it locally, then call every tool over HTTP:
+npx wrangler dev   # in mcp/; then: NO_PROXY=localhost node test/smoke.mjs
 # Browser checks: Playwright is installed globally, with Chromium in /opt/pw-browsers
 NODE_PATH=$(npm root -g) node my-check.js
 ```

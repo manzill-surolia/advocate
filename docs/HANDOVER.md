@@ -2,25 +2,28 @@
 
 The live state of the work, so the next session can pick it up. Rewrite **Now**, **In progress** and **Next** at every handover, and add a line to the session log. The rules are in [CLAUDE.md](../CLAUDE.md); the project checklist is [STATUS.md](STATUS.md).
 
-## Now (2026-10-28)
+## Now (2026-11-06)
 
-- **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18, merged on 2026-10-28). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `4531aee`: PR #18's merge.
-- **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. The user verified Search Console and submitted the sitemap. See [GOING-LIVE.md](GOING-LIVE.md). Asked about a second site (advocate1.manzill.com) for the other Acts, I recommended keeping every Act on this one: the catalogue already takes any number, and a second site means a second repo, a split search and a new domain to build up in search engines.
+- **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `81c1dd4`: PR #19's merge (the IEA fixes and the regression checks, run on every PR).
+- **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md). The MCP connector is a Cloudflare Worker on the user's account (which also runs `compliance-api`); see [MCP.md](MCP.md).
 
 ## In progress
 
-- **Branch:** `claude/zealous-bardeen-2i79h6`, restarted from `4531aee`; **PR #19**, open, for the user to merge:
-  - the two IEA items the user OK'd: §34's footnote marker shown as a digit ("प्रविष्टियां2,") fixed through `extracted/iea/decisions.csv`; the "आधिकारिक पाठ ↗" button shown only when an Act has a source URL (the IEA has none yet);
-  - the regression checks moved from the session scratchpad into the repo: `scripts/gate.sh` (every text step for all seven Acts, then `content/` and `extracted/` must come out as committed; about 1½ minutes), `scripts/dist_diff.py` (pages that differ between two builds, by Act), `scripts/requirements.txt` (pinned Python packages);
-  - `.github/workflows/checks.yml`: a "Checks" run on every PR: the gate, the build, and the list of pages that differ from the base, in the run's summary.
-  - Checked here: the gate passes; against a build of the base, only `/iea/` and `/iea/34/` differ.
+- **Branch:** `claude/optimistic-franklin-228fu5`, from `81c1dd4`; **PR #20**, a draft: the MCP connector ([MCP.md](MCP.md)), on the user's three choices: open to anyone, a Cloudflare Worker, deployed by a GitHub Action.
+  - `scripts/export_mcp.mjs` loads `src/lib/data.ts` through Vite (`runnerImport`) and writes `build/mcp/data.txt`: 3,692 items and a word index;
+  - `mcp/`: the Worker (`src/index.ts`), lookups, search and answers (`src/law.ts`), word cutting (`src/words.ts`), tests (`test/law.test.ts`, `test/smoke.mjs`);
+  - `.github/workflows/checks.yml` exports, tests and bundles it on every PR; `.github/workflows/deploy-mcp.yml` deploys it on merge.
+  - Checked here: the gate passes; no page differs from a build of the base; `mcp` tests pass with `SITE_DIST=../dist`; the bundle is 1.9 MB gzipped; over HTTP with `wrangler dev`, every tool, an older protocol version (2025-06-18) and the 429 after about 300 requests a minute.
+  - Not deployed yet: there is no Cloudflare token in this environment or in the repo.
 
 ## Next
 
-1. **PR #19's first "Checks" run** is the first time the workflow runs on GitHub. If it is red, look at the run: the likely causes are a pinned package that won't install there (`scripts/requirements.txt`) or a path. Fix, push, and merge only when green.
-2. **Then, by STATUS:** the MV Act (an Act with no pair, as the CPC: a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend; the IEA's source URL when the user sends it. Ask the user which comes first.
-3. **Before every push:** `sh scripts/gate.sh`, `npm run build`, and `scripts/dist_diff.py` against a build of the base with `--allow` set to the pages the change may touch. Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
+1. **PR #20's "Checks" run** (its first with the MCP step). Fix whatever it finds; the PR goes to the user only green.
+2. **The user, once:** a Cloudflare API token ("Edit Cloudflare Workers" template) and the Account ID, as repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (MCP.md, "Deploying"). Then merge PR #20, or run "Deploy the MCP connector" from the Actions tab. The run's log prints the URL.
+3. **After the first deploy:** `node test/smoke.mjs https://advocate-mcp.<subdomain>.workers.dev/mcp` from `mcp/`; then the user adds the URL in claude.ai (Settings → Connectors → Add custom connector) and asks "IPC 420 अब BNS में कौन सी धारा है?" (BNS 318).
+4. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
+5. **Before every push:** `sh scripts/gate.sh`, `npm run build`, `scripts/dist_diff.py` against a build of the base with `--allow` set to the pages the change may touch, and the MCP step (`node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`). Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
 
 ## Gotchas
 
@@ -87,6 +90,9 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Don't take spacing from this layer.** It sets every ";" as a word of its own, so it can't tell "है;" from "है ;".
 - **Shell `basename` with `xargs`:** `xargs basename .json` passes the suffix first; a decision row was written with ".json" as its section and crashed `review_sheets.py apply`.
 - **OCR reads a lettered number apart from its letter** ("3 उख" for 3ख, "[क 11" for 11क, "(उक) 3" for (3क)), the digit coming from the layer and the letter from OCR; the 3 is often read again as "उ".
+- **The connector's search must cut words as the index did.** Both use `mcp/src/words.ts`; change it, and rerun `node scripts/export_mcp.mjs` before the tests. The IPC prints "दण्ड", "सम्बन्ध" where the BNS and readers write "दंड", "संबंध": `normalize()` folds a nasal before its own class into the anusvara, or a search for "हत्या के लिए दंड" misses IPC 302.
+- **`node --test test/` fails** ("Cannot find module …/test"): name the file, `node --test test/law.test.ts` (`npm test`).
+- **`wrangler dev` and the smoke test go through the proxy** unless told not to: `NO_PROXY=localhost node test/smoke.mjs`, `curl --noproxy '*'`.
 - **A copy's own misprint can hide in a heading.** The WIPO CPC prints "निर्णय और कुर्की" above §33, and "केविटर" in §148क's title; the 2018 copy is right. A word diff of the two copies finds these; decisions can't reach sub-headings, so they go in `word_fixes`.
 
 ## Session log
@@ -115,3 +121,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | CPC stage C plan approved; C1–C4: the Appendices' 215 form pages and the उपाबंध OCR'd (both copies, sideways registers turned, table cells read one by one), split, reviewed (about 200 decisions), compared with the 2018 copy (344 differences, all decided), checked (footnotes, stars, brackets, rare words, scans, 15 forms against the PDF) | — |
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | CPC stage C, C5–C6: Appendix, form and उपाबंध pages; forms listed under their rules and sections; rail groups and filter; docs (TEXT-PIPELINE, ADDING-AN-ACT §8, CLAUDE.md); build 3624 pages, other Acts' pages unchanged; draft PR #18 | #18 |
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | PR #18 merged; the two IEA ⚠️ items fixed on the user's word; the gate and the site comparison moved into the repo, run on every PR by a new "Checks" workflow; PR #19. Session closed at the user's request. | #19 |
+| 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | MCP connector: planned (open, a Cloudflare Worker, a GitHub Action, the user's choices); data exported from `data.ts` through Vite; five tools, word index, tests; checked locally over HTTP; CI step and deploy workflow; docs | #20 |
