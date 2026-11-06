@@ -1,0 +1,16 @@
+// The MCP connector's Worker (docs/MCP.md). Deployed by .github/workflows/deploy-mcp.yml.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "advocate-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-20",
+  "compatibility_flags": ["nodejs_compat"],
+  // https://advocate-mcp.<the account's subdomain>.workers.dev/mcp; no preview URLs.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Per IP: claude.ai and ChatGPT call from their own servers, so many readers share one.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "20261106", "simple": { "limit": 300, "period": 60 } }
+  ]
+}

@@ -33,6 +33,7 @@ What is done and what is pending, for these and the other Acts: [docs/STATUS.md]
 - **Schedules:** both Acts' Schedules are on the site.
   - **First Schedule** (classification of offences): one page per Act (`/bnss/schedule-1/`), with every row of the table and a filter by section number or word. On phones each row is shown as a card.
   - **Second Schedule** (forms): one page per form (`/bnss/forms/2/`), with the matching form of the other Act on the right. A section page links the forms that cite it.
+- **MCP connector:** AI assistants (Claude, ChatGPT) can search and read the Acts through an MCP server, a Cloudflare Worker (`mcp/`). See [docs/MCP.md](docs/MCP.md).
 - See [docs/ASSESSMENT.md](docs/ASSESSMENT.md) for the competition review, effort estimate and risks. [docs/OCR-TEST.md](docs/OCR-TEST.md) has the first 5-page OCR test.
 
 ## फ़ाइलें कहाँ अपलोड करें / Where to upload files
