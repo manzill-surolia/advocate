@@ -57,5 +57,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # v5 runs on Node 24 (v4 targets Node 20, which the runners have dropped). A deployment's
+      # ID is the commit SHA: if one times out or is cancelled, re-running this job for the same
+      # commit reports "Deployment cancelled" at once. Deploy a new commit instead (HANDOVER.md).
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

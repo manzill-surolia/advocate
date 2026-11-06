@@ -6,12 +6,13 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 - **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
 - **MCP connector, live** (PR #20, merged 2026-11-06): https://advocate-mcp.manzill-surolia.workers.dev/mcp, a Cloudflare Worker on the user's account (which also runs `compliance-api`). The first "Deploy the MCP connector" run was green (version `cdd88c4f`, startup 60 ms), and `mcp/test/smoke.mjs` passes against the live URL. See [MCP.md](MCP.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `360f095`: PR #20's merge.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `e36df1e`: PR #22's merge (`actions/deploy-pages@v5`, from another session).
 - **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md).
+- **The Pages deploy of `ca776c5` (PR #21) failed on GitHub's side** (run #35: stuck in `syncing_files`, timed out, the re-run "cancelled"). PR #22's merge deployed a new commit, and run #36 was green, so this is over.
 
 ## In progress
 
-- **Branch:** `claude/optimistic-franklin-228fu5`, restarted from `ca776c5` (PR #21's merge); **PR #23**: what the Claude directory listing needs ([MCP.md](MCP.md), "The Claude directory listing").
+- **Branch:** `claude/optimistic-franklin-228fu5`, from `ca776c5`, with the base merged in at `e36df1e` (PR #22 rewrote the same HANDOVER lines); **PR #23**: what the Claude directory listing needs ([MCP.md](MCP.md), "The Claude directory listing").
   - `/connector/` (documentation) and `/privacy/` (privacy policy), Hindi then English, in `src/pages/`. Each page carries its own small `<style>`, because a change to `advocate.css` would change every page's stylesheet hash. Both are linked from `/about/` and in the sitemap.
   - `src/lib/site.mjs`: `MCP_URL`, and `SUPPORT_EMAIL`, empty for now (the pages say "coming soon").
   - The Worker serves its own icon (`/favicon.svg`, `/favicon.ico`, `/favicon.png`) and links the two pages. Tool descriptions name no other tool (the directory's compliance item 5), and the server's instructions are written as facts.
@@ -40,9 +41,11 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
    - the MCP step: `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`.
    
    Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
+7. **After a merge that changes content:** check that "Deploy site to GitHub Pages" and "Deploy the MCP connector" ran green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, wait for the run to end and deploy a new commit; don't re-run the same run (see Gotchas).
 
 ## Gotchas
 
+- **Don't re-run a failed Pages deploy for the same commit.** `deploy-pages` names the deployment by the commit SHA; once one has timed out or been cancelled, a re-run (or a manual run on that commit) reports "Deployment cancelled" within seconds. Deploy a new commit. A stall in `syncing_files` is GitHub's side, not the build: check that the build job was green and that the live site still answers.
 - **Steps 3–5 run together.** A decision that inserts a word (BNSS 530) would insert it twice if `review_sheets.py apply` ran again without step 3.
 - **`decisions.csv` corrects titles too.** Use a whole phrase as the word, so it can't match the section's text.
 - **BNSS margin headings can start at the foot of the previous page** (530). A scan of every title found no other case.
@@ -142,4 +145,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | PR #18 merged; the two IEA ⚠️ items fixed on the user's word; the gate and the site comparison moved into the repo, run on every PR by a new "Checks" workflow; PR #19. Session closed at the user's request. | #19 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | MCP connector: planned (open, a Cloudflare Worker, a GitHub Action, the user's choices); data exported from `data.ts` through Vite; five tools, word index, tests; checked locally over HTTP; CI step and deploy workflow; docs | #20 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | PR #20 merged by the user; first deploy green, the connector live at advocate-mcp.manzill-surolia.workers.dev; smoke test passes live; the deploy token's fields and the live URL in the docs | #21 |
+| 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #21 merged; its Pages deploy failed on GitHub's side (stuck in `syncing_files`, timed out, the re-run "cancelled"); live site unaffected (docs-only change); `deploy-pages` v4 → v5 and notes, so the merge deploys a new commit | #22 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The Claude directory listing: the portal's fields step by step; `/connector/` and `/privacy/` pages; the connector's own icon; tool descriptions that name no other tool; the listing text in MCP.md | #23 |
