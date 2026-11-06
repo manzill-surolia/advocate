@@ -6,25 +6,26 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 - **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
 - **MCP connector, live** (PR #20, merged 2026-11-06): https://advocate-mcp.manzill-surolia.workers.dev/mcp, a Cloudflare Worker on the user's account (which also runs `compliance-api`). The first "Deploy the MCP connector" run was green (version `cdd88c4f`, startup 60 ms), and `mcp/test/smoke.mjs` passes against the live URL. See [MCP.md](MCP.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `360f095`: PR #20's merge.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `ca776c5`: PR #21's merge (docs only: MCP.md's deploy token field by field, the connector's live address).
 - **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md).
+- **The Pages deploy of `ca776c5` failed on GitHub's side** ("Deploy site to GitHub Pages" #35): the build was green, then Pages stayed in `syncing_files` for 10 minutes, `deploy-pages` timed out and cancelled the deployment, and the user's re-run reported "Deployment cancelled" at once (the deployment ID is the commit SHA). The live site is PR #20's build, which is the same site: PR #21 changed only `docs/`.
 
 ## In progress
 
-- **Branch:** `claude/optimistic-franklin-228fu5`, restarted from `360f095`; **PR #21**, a draft, docs only:
-  - MCP.md's deploy token as the custom token the user made, field by field (the commit was pushed just after PR #20 merged, so it is carried here);
-  - the live address in MCP.md, STATUS and here.
+- **Branch:** `claude/stoic-gates-47gnvt`, from `ca776c5`; **PR #22**, a draft: `deploy.yml` moves to `actions/deploy-pages@v5` (Node 24), and these notes. Its merge is a new commit, so it deploys afresh and turns the Pages run green.
 
 ## Next
 
-1. **The user:** add the connector in claude.ai (Settings → Connectors → Add custom connector, the URL above) and try the questions in MCP.md, "Adding it to an assistant". Tune the search on any question it answers badly (`mcp/src/law.ts`, `mcp/src/words.ts`; add the case to `mcp/test/law.test.ts`).
-2. **The token's expiry date:** note it here when the user gives it. When it passes, the deploy run fails with an authentication error: roll the token and replace the `CLOUDFLARE_API_TOKEN` secret.
-3. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
-4. **Before every push:** `sh scripts/gate.sh`, `npm run build`, `scripts/dist_diff.py` against a build of the base with `--allow` set to the pages the change may touch, and the MCP step (`node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`). Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
-5. **After a merge that changes content:** check that "Deploy the MCP connector" ran green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`.
+1. **After PR #22 merges:** check that "Deploy site to GitHub Pages" ran green. If Pages stalls again, wait for the run to end and push or merge another commit; don't re-run the same run (see Gotchas).
+2. **The user:** add the connector in claude.ai (Settings → Connectors → Add custom connector, the URL above) and try the questions in MCP.md, "Adding it to an assistant". Tune the search on any question it answers badly (`mcp/src/law.ts`, `mcp/src/words.ts`; add the case to `mcp/test/law.test.ts`).
+3. **The token's expiry date:** note it here when the user gives it. When it passes, the deploy run fails with an authentication error: roll the token and replace the `CLOUDFLARE_API_TOKEN` secret.
+4. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
+5. **Before every push:** `sh scripts/gate.sh`, `npm run build`, `scripts/dist_diff.py` against a build of the base with `--allow` set to the pages the change may touch, and the MCP step (`node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`). Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
+6. **After a merge that changes content:** check that "Deploy the MCP connector" ran green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`.
 
 ## Gotchas
 
+- **Don't re-run a failed Pages deploy for the same commit.** `deploy-pages` names the deployment by the commit SHA; once one has timed out or been cancelled, a re-run (or a manual run on that commit) reports "Deployment cancelled" within seconds. Deploy a new commit. A stall in `syncing_files` is GitHub's side, not the build: check that the build job was green and that the live site still answers.
 - **Steps 3–5 run together.** A decision that inserts a word (BNSS 530) would insert it twice if `review_sheets.py apply` ran again without step 3.
 - **`decisions.csv` corrects titles too.** Use a whole phrase as the word, so it can't match the section's text.
 - **BNSS margin headings can start at the foot of the previous page** (530). A scan of every title found no other case.
@@ -122,3 +123,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-10-28 | https://claude.ai/code/session_01LCWinbH64Fp1vkL68GTyQV | PR #18 merged; the two IEA ⚠️ items fixed on the user's word; the gate and the site comparison moved into the repo, run on every PR by a new "Checks" workflow; PR #19. Session closed at the user's request. | #19 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | MCP connector: planned (open, a Cloudflare Worker, a GitHub Action, the user's choices); data exported from `data.ts` through Vite; five tools, word index, tests; checked locally over HTTP; CI step and deploy workflow; docs | #20 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | PR #20 merged by the user; first deploy green, the connector live at advocate-mcp.manzill-surolia.workers.dev; smoke test passes live; the deploy token's fields and the live URL in the docs | #21 |
+| 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #21 merged; its Pages deploy failed on GitHub's side (stuck in `syncing_files`, timed out, the re-run "cancelled"); live site unaffected (docs-only change); `deploy-pages` v4 → v5 and notes, so the merge deploys a new commit | #22 |
