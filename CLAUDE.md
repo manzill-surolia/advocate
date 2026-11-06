@@ -33,7 +33,7 @@
 | `extracted/mapping/` | Pairing reports, and `bns-ipc-decisions.csv` (hand decisions for the pairing) |
 | `scripts/` | OCR, splitting, review (see `docs/TEXT-PIPELINE.md`) |
 | `src/` | Astro site: `layouts/Shell.astro`, `components/`, `lib/data.ts`, `styles/advocate.css` (`ccaf.css` is CCAF's, unchanged) |
-| `mcp/`, `scripts/export_mcp.mjs`, `docs/MCP.md` | The MCP connector: a Cloudflare Worker serving the site's data to AI assistants (search, read, compare); its data exported from `src/lib/data.ts` |
+| `mcp/`, `scripts/export_mcp.mjs`, `docs/MCP.md` | The MCP connector: a Cloudflare Worker serving the site's data to AI assistants (search, read, compare); its data exported from `src/lib/data.ts`. Its public pages: `src/pages/connector.astro` (documentation) and `src/pages/privacy.astro` (privacy policy, kept true to the code) |
 | `public/robots.txt`, `docs/GOING-LIVE.md` | Hosting (private repo, GitHub Pro, GitHub Pages), the sitemap and Search Console, which crawlers may read the site |
 
 ## Commands

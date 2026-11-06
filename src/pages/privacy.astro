@@ -1,0 +1,122 @@
+---
+// The privacy policy for the site and its MCP connector: what is and isn't collected, by whom, and for
+// how long. Keep it true to the code: no cookies or analytics (src/), the theme and the assistant chat
+// in the reader's own browser (src/scripts/), the connector's Cloudflare logs (mcp/wrangler.jsonc).
+// The Claude directory listing links here (docs/MCP.md).
+import Shell from '../layouts/Shell.astro';
+import { MCP_URL, SITE_NAME, SUPPORT_EMAIL } from '../lib/site.mjs';
+import { href } from '../lib/url';
+
+const UPDATED_HI = '6 नवंबर 2026';
+const UPDATED_EN = '6 November 2026';
+const GITHUB_PRIVACY = 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/';
+const GOOGLE_FONTS_PRIVACY = 'https://developers.google.com/fonts/faq/privacy';
+const host = new URL(MCP_URL).host;
+---
+
+<Shell
+  title={`गोपनीयता नीति — ${SITE_NAME}`}
+  description="नई–पुरानी धारा और उसके MCP कनेक्टर की गोपनीयता नीति: कोई खाता, कुकी, एनालिटिक्स या विज्ञापन नहीं; बातचीत या प्रश्न सहेजे नहीं जाते।"
+>
+  <article class="doc about privacy">
+    <h1 class="doc-title">गोपनीयता नीति</h1>
+    <p class="lede">
+      यह नीति {SITE_NAME} (advocate.manzill.com) और उसके MCP कनेक्टर ({host}) पर लागू होती है। संक्षेप में: हम कोई खाता
+      नहीं बनाते, कुकी, एनालिटिक्स या विज्ञापन नहीं लगाते, और आपकी बातचीत या प्रश्न नहीं सहेजते।
+    </p>
+
+    <h2 class="doc-h" id="site">वेबसाइट</h2>
+    <div class="prose">
+      <ul>
+        <li>कोई खाता या लॉग-इन नहीं; कोई कुकी नहीं; कोई एनालिटिक्स, विज्ञापन या ट्रैकिंग स्क्रिप्ट नहीं।</li>
+        <li>
+          आपका चुना थीम (हल्का या गहरा) आपके ब्राउज़र के localStorage में रहता है, और "सहायक" पैनल की बातचीत उसी टैब के
+          sessionStorage में। ये आपके उपकरण पर ही रहते हैं; हम तक नहीं पहुंचते।
+        </li>
+        <li>
+          साइट GitHub Pages पर चलती है। हर वेब सर्वर की तरह GitHub आपके अनुरोध का विवरण, जैसे IP पता, सुरक्षा और संचालन के
+          लिए दर्ज कर सकता है; इस पर <a href={GITHUB_PRIVACY} target="_blank" rel="noopener noreferrer">GitHub की नीति</a> लागू होती है।
+        </li>
+        <li>
+          पृष्ठों के अक्षर (फ़ॉन्ट) Google Fonts से आते हैं: उन्हें लाने के लिए आपका ब्राउज़र Google के सर्वर से जुड़ता है, जिससे
+          Google आपका IP पता देखता है; इस पर <a href={GOOGLE_FONTS_PRIVACY} target="_blank" rel="noopener noreferrer">Google Fonts की नीति</a> लागू होती है।
+        </li>
+        <li>Google Search Console से हमें केवल खोज के कुल आंकड़े दिखते हैं, जैसे कोई पृष्ठ खोज में कितनी बार दिखा; किसी व्यक्ति की जानकारी नहीं।</li>
+      </ul>
+    </div>
+
+    <h2 class="doc-h" id="connector">MCP कनेक्टर</h2>
+    <div class="prose">
+      <ul>
+        <li>
+          आपकी बातचीत आपका AI सहायक (जैसे Claude या ChatGPT) अपनी नीति के अनुसार रखता है। कनेक्टर तक केवल उसके टूल-अनुरोध
+          पहुंचते हैं, जैसे खोज के शब्द या धारा संख्या।
+        </li>
+        <li>कनेक्टर इन अनुरोधों का उत्तर देता है, पर उन्हें सहेजता नहीं। कोई खाता या लॉग-इन नहीं।</li>
+        <li>
+          कनेक्टर Cloudflare Workers पर चलता है। Cloudflare हर अनुरोध का विवरण (समय, पता, परिणाम और हेडर, जिनमें IP पता होता
+          है) त्रुटियां खोजने के लिए अधिकतम 3 दिन रखता है; अनुरोध की सामग्री, जैसे खोज के शब्द, इनमें नहीं होती। इस पर{' '}
+          <a href={CLOUDFLARE_PRIVACY} target="_blank" rel="noopener noreferrer">Cloudflare की नीति</a> लागू होती है।
+        </li>
+        <li>दुरुपयोग रोकने के लिए एक IP पते से आए अनुरोध प्रति मिनट गिने जाते हैं; यह गिनती एक मिनट से अधिक नहीं रहती।</li>
+      </ul>
+    </div>
+
+    <h2 class="doc-h" id="rights">आपके अधिकार</h2>
+    <div class="prose">
+      <p>
+        हम ऐसी कोई व्यक्तिगत जानकारी नहीं रखते जिससे आपको पहचाना जा सके, न उसे बेचते या किसी को देते हैं। इसलिए डिजिटल
+        व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के अधीन हमारे पास दिखाने, सुधारने या मिटाने को आपकी कोई जानकारी नहीं होती। कोई
+        प्रश्न या शिकायत हो तो नीचे दिए पते पर लिखें।
+      </p>
+    </div>
+
+    <h2 class="doc-h" id="contact">संपर्क और बदलाव</h2>
+    <div class="prose">
+      <ul>
+        <li>
+          {SUPPORT_EMAIL ? <>संपर्क: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></> : <>संपर्क ईमेल जल्द दिया जाएगा।</>}
+        </li>
+        <li>इस नीति में बदलाव इसी पृष्ठ पर दिखेंगे। अंतिम बदलाव: {UPDATED_HI}।</li>
+        <li>कनेक्टर के बारे में: <a href={href('/connector/')}>AI सहायकों के लिए कनेक्टर</a>।</li>
+      </ul>
+    </div>
+
+    <h2 class="doc-h" id="english" lang="en">In English</h2>
+    <div class="prose" lang="en">
+      <p>
+        This policy covers {SITE_NAME} (advocate.manzill.com) and its MCP connector ({host}). In short: no accounts, no
+        cookies, no analytics or ads, and no conversations or questions are stored.
+      </p>
+      <ul>
+        <li>
+          <strong>Website:</strong> no sign-in, cookies, analytics, ads or tracking scripts. Your theme choice is kept in your
+          browser's localStorage and the assistant panel's chat in that tab's sessionStorage; neither leaves your device. The
+          site is hosted on GitHub Pages, which may log request details such as IP addresses for security and operations
+          (<a href={GITHUB_PRIVACY} target="_blank" rel="noopener noreferrer">GitHub's privacy statement</a>). The pages' fonts
+          come from Google Fonts, so your browser connects to Google's servers, which see your IP address
+          (<a href={GOOGLE_FONTS_PRIVACY} target="_blank" rel="noopener noreferrer">Google Fonts privacy</a>). Google Search
+          Console shows us only aggregate search statistics.
+        </li>
+        <li>
+          <strong>MCP connector:</strong> your AI assistant (such as Claude or ChatGPT) keeps your conversation under its own
+          policy; the connector receives only its tool calls, such as search words or a section number. It answers them and
+          stores nothing. It runs on Cloudflare Workers, whose logs keep request details (time, URL, status and headers,
+          including the IP address) for up to 3 days to diagnose errors; they do not contain the request content
+          (<a href={CLOUDFLARE_PRIVACY} target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>). Requests
+          are counted per IP address for a minute at a time to prevent abuse.
+        </li>
+        <li>
+          <strong>Your rights:</strong> we hold no personal data that identifies you, and we sell or share none. Under India's
+          Digital Personal Data Protection Act, 2023 there is therefore nothing of yours for us to show, correct or erase.
+        </li>
+        <li>
+          <strong>Contact:</strong>{' '}
+          {SUPPORT_EMAIL ? <>{SUPPORT_EMAIL && <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>}.</> : <>a contact email is coming soon.</>}{' '}
+          Changes to this policy appear on this page. Last updated {UPDATED_EN}.
+        </li>
+      </ul>
+    </div>
+  </article>
+</Shell>

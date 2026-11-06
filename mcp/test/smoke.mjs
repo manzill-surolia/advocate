@@ -19,6 +19,19 @@ check('instructions', instructions.includes('1 July 2024'));
 const { tools } = await client.listTools();
 check('tools', ['list_acts', 'contents', 'search', 'fetch', 'compare'].every((t) => tools.some((x) => x.name === t)), tools.map((t) => t.name).join(', '));
 
+// The directory's compliance rule: a tool's description names no other tool.
+const names = tools.map((t) => t.name);
+const crossed = tools.flatMap((t) => names.filter((n) => n !== t.name && new RegExp(`\\b${n}\\b`).test(t.description ?? '')).map((n) => `${t.name} → ${n}`));
+check('descriptions name no other tool', crossed.length === 0, crossed.join(', '));
+check('every tool has a title and readOnlyHint', tools.every((t) => t.title && t.annotations?.readOnlyHint === true));
+
+// The icon, served by the Worker itself.
+const base = new URL('/', url);
+for (const [path, type] of [['favicon.ico', 'image/png'], ['favicon.png', 'image/png'], ['favicon.svg', 'image/svg+xml']]) {
+  const res = await fetch(new URL(path, base));
+  check(`/${path}`, res.ok && res.headers.get('content-type') === type, `${res.status} ${res.headers.get('content-type')}`);
+}
+
 const call = async (name, args) => {
   const result = await client.callTool({ name, arguments: args });
   return { text: result.content?.map((c) => c.text).join('\n') ?? '', result };
