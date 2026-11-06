@@ -65,10 +65,25 @@ The server's instructions tell the assistant:
 ## Deploying
 
 - **One-time setup, by the user:**
-  1. In Cloudflare: My Profile → API Tokens → Create Token → the "Edit Cloudflare Workers" template, for the account that runs `compliance-api`.
-  2. Copy the Account ID (Workers & Pages overview, right-hand side).
-  3. In the GitHub repo: Settings → Secrets and variables → Actions → New repository secret: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-  4. Run "Deploy the MCP connector" from the Actions tab (or merge a PR). The run's log prints the Worker's URL.
+  1. **A Cloudflare API token.** My Profile → API Tokens → Create Token → Create Custom Token, filled in as below. Cloudflare's own token for Worker deploys (Workers Builds) has the same permissions.
+     - **Token name:** `advocate-mcp deploy (GitHub Actions)`.
+     - **Permissions:**
+       - Account · Workers Scripts · Edit (uploads and deploys the Worker);
+       - Account · Account Settings · Read;
+       - User · Memberships · Read;
+       - User · User Details · Read.
+
+       No KV, R2, D1 or Zone permissions: the connector uses none of them, and it lives on workers.dev, not on a zone.
+     - **Account Resources:** Include → the one account that runs `compliance-api`, not "All accounts".
+     - **Client IP address filtering:** leave it empty. GitHub's runners use changing IP addresses, so a filter would block the deploy.
+     - **Token expiration:** 1 year; note the date in [HANDOVER.md](HANDOVER.md). When it passes, the deploy run fails with an authentication error. Roll the token, or make a new one, and replace the secret.
+     - **Copy the token** when it is shown: Cloudflare shows it only once.
+
+     The "Edit Cloudflare Workers" template also works, but it asks for more (KV, R2, Workers Routes on every zone).
+  2. **The Account ID:** Workers & Pages → Account details, on the right. It is also the 32 characters in the dashboard's URL, `dash.cloudflare.com/<account-id>/…`.
+  3. **The secrets:** in the GitHub repo, Settings → Secrets and variables → Actions → New repository secret: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (the ID).
+  4. **The first deploy:** merge the PR (mark it ready first), or run "Deploy the MCP connector" from the Actions tab. The "Run workflow" button shows only once the workflow is on the repo's default branch. The run's log prints the Worker's URL.
+  5. **If it fails with an authorization error** while creating the Worker, edit the token and give it Workers **Admin**. Under Cloudflare's newer Workers roles, creating a Worker that doesn't exist yet takes product-level Admin. The legacy "Workers Scripts: Edit" has kept the old behaviour so far, and later deploys of the existing Worker need only Editor.
 - **Afterwards:** `.github/workflows/deploy-mcp.yml` deploys on every push to the site's branch that touches `content/`, `extracted/*/verified.csv`, `src/lib/`, `mcp/` or the export. A merged content fix reaches the connector a few minutes later, as it reaches the site.
 - **Every PR** (`checks.yml`, the site job) exports the data, runs `mcp/test` with the built site (every item's page must be in the sitemap), and bundles the Worker without deploying it (`npm run check`). The bundle step fails if it is over the size limit.
 
