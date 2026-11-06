@@ -193,6 +193,7 @@ Four stages, one PR each; the user merges each before the next starts.
     - ✅ `/connector/` (documentation) and `/privacy/` (privacy policy), in Hindi and English, linked from `/about/` and in the sitemap;
     - ✅ the connector's own icon (`/favicon.ico`, `/favicon.svg`), and `icon-512.png` on the site;
     - ✅ tool descriptions that name no other tool, checked by the smoke test;
+    - ✅ live since PR #23's merge (2026-11-06; deploy runs green): the four listing URLs answer 200, and `mcp/test/smoke.mjs` passes against the live Worker;
     - ⬜ the support email (`SUPPORT_EMAIL` in `src/lib/site.mjs`): the user is creating a new address;
     - ⬜ the submission itself, by the user (the fields are in MCP.md);
     - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
