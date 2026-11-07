@@ -60,5 +60,9 @@ jobs:
       # v5 runs on Node 24 (v4 targets Node 20, which the runners have dropped). A deployment's
       # ID is the commit SHA: if one times out or is cancelled, re-running this job for the same
       # commit reports "Deployment cancelled" at once. Deploy a new commit instead (HANDOVER.md).
+      # Pages has stalled in "syncing_files" past the default 10-minute timeout (runs #35 and #39,
+      # 2026-11-06), so wait up to 30 minutes before cancelling.
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          timeout: 1800000
