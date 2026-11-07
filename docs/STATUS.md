@@ -194,7 +194,7 @@ Four stages, one PR each; the user merges each before the next starts.
     - ✅ the connector's own icon (`/favicon.ico`, `/favicon.svg`), and `icon-512.png` on the site;
     - ✅ tool descriptions that name no other tool, checked by the smoke test;
     - ✅ live since PR #23's merge (2026-11-06; deploy runs green): the four listing URLs answer 200, and `mcp/test/smoke.mjs` passes against the live Worker;
-    - ✅ the support email: `support@manzill.com`, the listing's public support contact, and on `/connector/` and `/privacy/` (`SUPPORT_EMAIL` in `src/lib/site.mjs`, PR #25);
+    - 🔄 the support email: `support@manzill.com`, the listing's public support contact. It is set for `/connector/` and `/privacy/` (`SUPPORT_EMAIL` in `src/lib/site.mjs`, PR #25), and live once a Pages deploy after #25 succeeds: run #39 stalled (PR #26);
     - ✅ submitted by the user on 2026-11-06 as **Indian-Bare-Acts-in-Hindi** (slug `indian-bare-acts`, by Manzill.com); in review, and Anthropic emails the primary contact if it needs anything;
     - ⬜ the review's outcome. The listing's icon shows a placeholder "I"; the user chose to leave it as it is;
     - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
@@ -204,6 +204,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
   - `robots.txt`: AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; search engines and the agents AI assistants use to answer a reader open;
   - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
+- 🔄 Pages deploys can stall in `syncing_files`: run #39 (PR #25) timed out and was cancelled on both attempts, like run #35. PR #26 raises `deploy-pages`' timeout to 30 minutes, and its merge deploys a new commit.
 - ✅ The Pages deploy of PR #21's merge failed on GitHub's side (stuck in `syncing_files`, then "Deployment cancelled" on re-run); the live site was unaffected, as #21 changed only `docs/`. PR #22 moved `deploy.yml` to `actions/deploy-pages@v5` (Node 24), and its merge deployed green (run #36).
 - ✅ Regression checks in the repo (PR #19), run by a GitHub check on every PR (`.github/workflows/checks.yml`):
   - `scripts/gate.sh`: reruns every split and review step for all seven Acts (sections, Schedules, forms, rules, Appendices, the CPC's copy comparisons and rule list) and fails if `content/` or `extracted/` differs from what is committed;

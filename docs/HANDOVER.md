@@ -6,7 +6,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 - **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
 - **MCP connector, live** (PR #20, merged 2026-11-06): https://advocate-mcp.manzill-surolia.workers.dev/mcp, a Cloudflare Worker on the user's account (which also runs `compliance-api`). The first "Deploy the MCP connector" run was green (version `cdd88c4f`, startup 60 ms), and `mcp/test/smoke.mjs` passes against the live URL. See [MCP.md](MCP.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `1722a66`: PR #24's merge (handover notes after #22 and #23). Before it, PR #23 (the directory listing's pages and the connector's icon) and PR #22 (`actions/deploy-pages@v5`).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `f1aadb2`: PR #25's merge (`support@manzill.com` on `/connector/` and `/privacy/`, the submitted listing recorded). Before it, PR #24 (handover notes), PR #23 (the listing's pages and the connector's icon) and PR #22 (`actions/deploy-pages@v5`).
+- **PR #25 is not on the live site yet.** Its Pages deploy, run #39, stalled in `syncing_files` until the 10-minute timeout cancelled it, on both attempts: the same stall as run #35. The live site is still PR #24's build, so the two pages still say "contact email coming soon". The connector's own deploy for #25 was green. A new commit is the fix (Gotchas): this branch's PR.
 - **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md).
 - **The Pages deploy of `ca776c5` (PR #21) failed on GitHub's side** (run #35: stuck in `syncing_files`, timed out, the re-run "cancelled"). PR #22's merge deployed a new commit, and run #36 was green, so this is over.
 - **The Claude directory listing is submitted, and in review** (2026-11-06):
@@ -19,13 +20,19 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## In progress
 
-- **Branch:** `claude/optimistic-franklin-228fu5`, from `1722a66`; **PR #25**:
-  - `SUPPORT_EMAIL = 'support@manzill.com'` (`src/lib/site.mjs`), so `/connector/` and `/privacy/` show the contact in place of "coming soon";
-  - the submitted listing recorded here, in STATUS and in MCP.md.
+- **Branch:** `claude/optimistic-franklin-228fu5`, from `f1aadb2`; **PR #26**:
+  - `deploy.yml` gives `actions/deploy-pages@v5` `timeout: 1800000` (30 minutes, not 10), so a slow `syncing_files` can finish instead of being cancelled;
+  - these notes.
+  
+  Its merge is a new commit, so it deploys PR #25's change too.
 
 ## Next
 
-1. **After PR #25 merges:** `curl -s https://advocate.manzill.com/privacy/ | grep -c support@manzill.com` (and the same for `/connector/`). Each should be at least 2: the Hindi and English parts.
+1. **After PR #26 merges:**
+   - check that "Deploy site to GitHub Pages" ends green; it may take longer than usual now;
+   - then `curl -s https://advocate.manzill.com/privacy/ | grep -c 'mailto:support@manzill.com'`, and the same for `/connector/`: each should print 2.
+   
+   If Pages stalls past 30 minutes too, it is GitHub's side: wait, then deploy another new commit.
 2. **The review.** Wait for Anthropic's email to the primary contact; review can take weeks. If review objects to the workers.dev domain, move the Worker to `mcp.manzill.com`: that needs manzill.com's DNS on Cloudflare, then a custom domain in `mcp/wrangler.jsonc`. Whatever else they ask, keep `/connector/`, `/privacy/` and the listing in step (MCP.md, "The Claude directory listing").
 3. **The user:** tune the search on any question the connector answers badly (`mcp/src/law.ts`, `mcp/src/words.ts`; add the case to `mcp/test/law.test.ts`). Note the deploy token's expiry date here.
 4. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
@@ -40,6 +47,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Gotchas
 
+- **Pages can stall in `syncing_files` for over 10 minutes** (runs #35 and #39, both on 2026-11-06, while GitHub's status page read "operational"). Since PR #26, `deploy.yml` waits 30 minutes.
 - **Don't re-run a failed Pages deploy for the same commit.** `deploy-pages` names the deployment by the commit SHA; once one has timed out or been cancelled, a re-run (or a manual run on that commit) reports "Deployment cancelled" within seconds. Deploy a new commit. A stall in `syncing_files` is GitHub's side, not the build: check that the build job was green and that the live site still answers.
 - **Steps 3–5 run together.** A decision that inserts a word (BNSS 530) would insert it twice if `review_sheets.py apply` ran again without step 3.
 - **`decisions.csv` corrects titles too.** Use a whole phrase as the word, so it can't match the section's text.
@@ -144,3 +152,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The Claude directory listing: the portal's fields step by step; `/connector/` and `/privacy/` pages; the connector's own icon; tool descriptions that name no other tool; the listing text in MCP.md | #23 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #22 merged; its Pages deploy green (run #36, `deploy-pages@v5`, 25 s); branch restarted from `e36df1e`; the item ✅; #23 merged meanwhile, base merged in, its deploys and listing URLs checked live | #24 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The listing submitted by the user as Indian-Bare-Acts-in-Hindi (slug `indian-bare-acts`), in review; live URLs and a call through Claude's connector checked; `support@manzill.com` on the two pages; the submission recorded | #25 |
+| 2026-11-07 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The listing watch's first run: still in review (404). PR #25's Pages deploy (run #39) had stalled and been cancelled twice; `deploy-pages` timeout raised to 30 minutes, and a new commit to deploy #25's change | #26 |
