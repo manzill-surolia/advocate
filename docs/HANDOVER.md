@@ -20,6 +20,12 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - `verified.csv` lists every section of the seven Acts, and by kind the rules (`rule:21-58`), forms (`form:B-4A`), First Schedule pages (`schedule-1:223`) and the उपाबंध (`annex`). `split_sections.py`'s `proofread_items()` and `unknown_proofread()` read them for the rules, `split_forms.py` and `split_schedule.py`. `content/` changed only in its `"verified"` flags (3,627 items).
   - Wording: the green chip "बदलाव का सार जांचा गया" (Counterpart), `/about/`, `/connector/`, the badge's title, the MCP instructions and answers (`mcp/src/index.ts`, `law.ts`, the test), README, MCP.md.
 
+- **PR #28 (PR E of the merge plan), stacked on #27:** every page pretty-printed line by line, as advocate1's, and validated.
+  - `src/lib/format-html.mjs` (advocate1's js-beautify options) runs after every build (`astro.config.mjs`); `scripts/format_dist.mjs` formats another build the same way, so a base built before this can be compared.
+  - `vite.build.minify: false`, `cssMinify: true`, as advocate1. `compressHTML` stays on (unlike advocate1): the formatter adds line breaks only where they don't show, and the screenshots are pixel-identical.
+  - Proof: the PR #27 tree, built with the same JS setting and then formatted, differs from this build in no page except the validator fixes; 30 screenshots identical.
+  - `npm run check:html` in `checks.yml` and `deploy.yml`; `.htmlvalidate.json` = advocate1's, plus `--cols` allowed as an inline style (the form tables' column count).
+
 ## Next (the merge plan, in this order; each PR green, merged, deploys checked)
 
 1. **PR E, pretty-printed HTML:** advocate1's `formatHtml` integration (js-beautify) in `astro.config.mjs`, `compressHTML: false`, `minify: false`, `cssMinify: true`, `.htmlvalidate.json`, `npm run check:html` in `checks.yml` and `deploy.yml`. Proof: beautify the base `dist/` with the same function; `dist_diff.py` must find no page that differs. Screenshots before and after must match.
@@ -36,6 +42,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Pages can stall in `syncing_files` for over 10 minutes** (runs #35 and #39, both on 2026-11-06, while GitHub's status page read "operational"). Since PR #26, `deploy.yml` waits 30 minutes.
 - **Don't re-run a failed Pages deploy for the same commit.** `deploy-pages` names the deployment by the commit SHA; once one has timed out or been cancelled, a re-run (or a manual run on that commit) reports "Deployment cancelled" within seconds. Deploy a new commit. A stall in `syncing_files` is GitHub's side, not the build: check that the build job was green and that the live site still answers.
 - **A range entry is listed in `verified.csv` by its id** ("161" for IPC "161–165क", "68" for CPC "68–72"): `latin_id()` of the label doesn't give it back.
+- **The page source is formatted after the build.** Comparing with a base built before PR #28: `node scripts/format_dist.mjs ../base/dist` first, or every page differs. html-validate takes about 90 s for the whole site.
 - **Steps 3–5 run together.** A decision that inserts a word (BNSS 530) would insert it twice if `review_sheets.py apply` ran again without step 3.
 - **`decisions.csv` corrects titles too.** Use a whole phrase as the word, so it can't match the section's text.
 - **BNSS margin headings can start at the foot of the previous page** (530). A scan of every title found no other case.

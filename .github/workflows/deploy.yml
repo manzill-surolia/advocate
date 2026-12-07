@@ -46,6 +46,9 @@ jobs:
 
       - run: npx astro build --site "${{ steps.pages.outputs.origin }}" --base "${{ steps.pages.outputs.base_path }}/"
 
+      # astro.config.mjs formats every page after the build; then every page's HTML is checked.
+      - run: npm run check:html
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
