@@ -1,0 +1,17 @@
+{
+  "extends": [
+    "html-validate:recommended"
+  ],
+  "rules": {
+    "long-title": "off",
+    "no-inline-style": [
+      "error",
+      {
+        "allowedProperties": [
+          "display",
+          "--cols"
+        ]
+      }
+    ]
+  }
+}

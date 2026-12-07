@@ -39,11 +39,14 @@
 ## Commands
 
 ```sh
-npm ci && npm run build        # static site in dist/ (Node 22.22+)
+npm ci && npm run build        # static site in dist/ (Node 22.22+), every page formatted line by line
+npm run check:html             # every page's HTML validated (html-validate, .htmlvalidate.json)
 # The regression gate: reruns every text step for all seven Acts; content/ and extracted/ must come out as committed:
 pip install -r scripts/requirements.txt && sh scripts/gate.sh
 # Pages that differ between two builds (the base built in a worktree; see the script's docstring); --allow names the pages a change may touch:
 python3 scripts/dist_diff.py ../base/dist dist --allow '^cpc/'
+# … and against a base built before the formatting: format it the same way first
+node scripts/format_dist.mjs ../base/dist
 npx astro preview --port 4321  # serve dist/
 # Text pipeline steps 3–5, always together and in this order, for bnss and crpc:
 python3 scripts/split_sections.py bnss && python3 scripts/review_words.py bnss --apply && python3 scripts/review_sheets.py apply bnss
@@ -76,6 +79,7 @@ NODE_PATH=$(npm root -g) node my-check.js
   - BPRD's comparison table is only a checklist: it is someone's copyrighted work, and it is not always right (it misses BNSS 242);
   - the CrPC copy is from about 2016, before the 2018 amendment, so a provision that amendment added can look new in the BNSS when it is not.
 - Hindi on the site; English in code, comments and docs.
+- The built HTML stays readable and valid, as advocate1's always was (the user's wish): `astro.config.mjs` formats every page after the build (`src/lib/format-html.mjs`, js-beautify), JS is left unminified and CSS minified, and `npm run check:html` must pass. A layout change that needs an inline style or a new ARIA name must still pass it.
 
 ## Project checklist
 

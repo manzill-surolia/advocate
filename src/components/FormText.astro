@@ -48,7 +48,7 @@ const columns = (rows: { c?: number }[][]) => Math.max(...rows.map((row) => row.
                             {i > 0 && <br />}
                             {line.split('\t').map((part, j) => (
                               <span class:list={[j > 0 && 'cell-gap']}>
-                                {parts(part).map((bit) => (bit === '……' ? <span class="blank" aria-label="रिक्त स्थान">……</span> : bit))}
+                                {parts(part).map((bit) => (bit === '……' ? <span class="blank" role="img" aria-label="रिक्त स्थान">……</span> : bit))}
                               </span>
                             ))}
                           </>
@@ -67,7 +67,7 @@ const columns = (rows: { c?: number }[][]) => Math.max(...rows.map((row) => row.
         <p class={`form-${kind}`}>
           {cells.map((cell) => (
             <span>
-              {parts(cell).map((part) => (part === '……' ? <span class="blank" aria-label="रिक्त स्थान">……</span> : part))}
+              {parts(cell).map((part) => (part === '……' ? <span class="blank" role="img" aria-label="रिक्त स्थान">……</span> : part))}
             </span>
           ))}
         </p>

@@ -3,7 +3,7 @@ name: Checks
 # The regression checks, on every PR into the site's branch:
 # - text: scripts/gate.sh reruns every split and review step for all seven Acts and fails if
 #   content/ or extracted/ comes out differently from what the PR commits;
-# - site: builds the site, fails if the build fails, then builds the PR's base and lists every page
+# - site: builds the site, fails if the build fails or a page's HTML isn't valid (npm run check:html), then builds the PR's base and lists every page
 #   that differs (scripts/dist_diff.py), in the check's summary;
 # - mcp: exports the MCP connector's data from the same build inputs, runs its tests (every page it
 #   links to must be in the site's sitemap) and bundles the Worker without deploying it, which fails
@@ -54,6 +54,10 @@ jobs:
 
       - name: Build this PR
         run: npx astro build
+
+      # Every page is formatted line by line by the build (astro.config.mjs); here it is validated.
+      - name: Every page's HTML
+        run: npm run check:html
 
       - name: MCP connector
         run: |
