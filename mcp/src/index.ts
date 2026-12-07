@@ -26,7 +26,7 @@ const INSTRUCTIONS = `नई–पुरानी धारा (${law.site}) has
 
 - The text is Hindi. Search matches the statute's own Hindi words (छल rather than धोखाधड़ी; हत्या; जमानत; अस्थायी व्यादेश) and references such as "IPC 302", "BNSS 173" or "आदेश 39 नियम 1".
 - Each result gives its page on advocate.manzill.com and, for exact wording, its page in the official PDF.
-- The text was read from the official PDFs by OCR and checked by scripts, but no section has yet been proofread against the PDF by a person ("अभी सत्यापित नहीं"). The "what changed" lines (क्या बदला) are the site's own summaries, written by comparing the two texts, and not yet checked by a person.
+- The text was read from the official PDFs by OCR, checked by scripts, and proofread against the PDF by a legal team: every section, rule and form is marked "सत्यापित". The "what changed" lines (क्या बदला) and the section pairings are the site's own, written by comparing the two texts, and also reviewed by that team.
 - Matters from before 1 July 2024 can still fall under the old law, as each new law's savings section says (BNSS 531, BNS 358, BSA 170).
 - The CrPC copy predates its 2018 amendment, and the Evidence Act copy its 2018 and 2019 changes.
 - The content is legal information, not legal advice; the text published in the Gazette of India prevails.`;

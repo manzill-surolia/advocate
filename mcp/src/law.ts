@@ -408,7 +408,7 @@ export class Law {
       out.push(isNew ? (isForm ? '- नया प्ररूप — पुराने कानून में नहीं था' : '- नई धारा — पुराने कानून में नहीं थी') : isForm ? '- नए कानून में यह प्ररूप नहीं रखा गया' : '- नए कानून में यह धारा नहीं रखी गई');
     }
     if (item.change) out.push(`- क्या बदला: ${item.change}`);
-    if (item.change || pairs.some((p) => !isNew && p.change)) out.push('- (बदलाव का सार दोनों पाठों की तुलना से लिखा गया है; अभी किसी व्यक्ति ने इसे जांचा नहीं।)');
+    if (item.change || pairs.some((p) => !isNew && p.change)) out.push('- (बदलाव का सार दोनों पाठों की तुलना से लिखा गया है, और विधि-विशेषज्ञों की टीम ने इसे जांचा है।)');
     if (!isNew && !isForm && act.savings_hi && act.savings) out.push(`- ${act.savings_hi} (${other.short} धारा ${act.savings}, id: ${other.id}/${act.savings})।`);
     out.push('');
     return out;
@@ -429,7 +429,7 @@ export class Law {
   status(item: Item): string {
     if (item.verified === undefined) return '';
     return item.verified
-      ? 'स्थिति: सत्यापित — किसी व्यक्ति ने यह पाठ आधिकारिक PDF से मिलाकर पढ़ा है।'
+      ? 'स्थिति: सत्यापित — विधि-विशेषज्ञों की टीम ने यह पाठ आधिकारिक PDF से मिलाकर पढ़ा है।'
       : 'स्थिति: अभी सत्यापित नहीं — OCR से पढ़ा और जांचा गया पाठ; अभी किसी व्यक्ति ने PDF से पूरा मिलान नहीं किया। उद्धृत करने से पहले PDF देखें।';
   }
 

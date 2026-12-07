@@ -47,8 +47,8 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
   - CrPC §330: one printed line read twice, garbled;
   - quotes: BNSS §§2, 51, 298, 183, 497 and form 33;
   - CrPC: 32 footnote markers read as quotes ("“[" → "["), §326's "[न्यायाधीश या मजिस्ट्रेट]" three times, §228's marker read as ”.
-- ⬜ Proofreading: 0 of 534 / 0 of 531 checked by a person.
-- ⬜ Checking the 541 change lines. BPRD's table misses BNSS 242 (three → five offences charged together).
+- ✅ Proofreading: all 534 / 531 sections, the Schedules' pages and forms, proofread by the user's legal team (2026-12-07; `extracted/<act>/verified.csv`, PR #27).
+- ✅ The 541 change lines checked by the legal team (2026-12-07, PR #27). BPRD's table misses BNSS 242 (three → five offences charged together).
 - ⬜ A newer official CrPC Hindi copy with the 2018 amendment (§154, 173(1A), 309, 374, 438(4), 439) and the 2019 §1(2) change.
 - ✅ The space before "।" (PR #15): CrPC 215 places put back from the text layer (a "।" beside a digit is left: OCR reads the digit 1 as "।" there).
 
@@ -75,14 +75,14 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 - ✅ Spacing (PR #15): IPC §§194, 195 "[[भारत]"; the space before "।" put back from the text layer in 119 IPC places.
 - ✅ IPC §99 "किए गए, या" and §370A "होगा ।]" (PR #15). §40's "223,," and §403's "2—-" are printed so.
 - ✅ Found by the sanity check (PR #15): BNS §59's second "(क)" read "(को" (and joined to the paragraph before); quotes in BNS §§28, 113, 169, 178, 223, 238, 335, 356 ("*" for “, " for ”, ” for —).
-- ⬜ Proofreading: BNS 0 of 358, IPC 0 of 570 checked by a person.
+- ✅ Proofreading: BNS 358, IPC 570, by the legal team (2026-12-07, PR #27).
 - ✅ Section pairing (PR #6), built by comparing the two official Hindi texts (BPRD's table isn't available: the user doesn't have it, and bprd.nic.in is blocked here). See [TEXT-PIPELINE.md](TEXT-PIPELINE.md), "Section pairing from the texts".
   - `scripts/pair_sections.py bns ipc` → `content/mapping/bns-ipc.csv`; hand decisions in `extracted/mapping/bns-ipc-decisions.csv` (96, each with its reason).
   - 543 pairs. All 358 BNS sections are listed, 9 of them new (48, 69, 95, 111, 112, 113, 226, 304, 358). 540 of 570 IPC entries are paired: 16 of the other 30 were repealed inside the IPC long before, and 14 the BNS doesn't keep (14, 18, 50, 53A, 153AA, 264–267, 309, 310, 311, 377, 497).
   - Every weak or missing match was settled by reading both texts, and the result was cross-checked against a list of about 480 well-known pairs.
-- ⬜ The pairing checked by a person.
+- ✅ The pairing checked by the legal team (2026-12-07, PR #27).
 - ✅ Change lines (`content/mapping/changes.csv`, PR #7): 358 BNS lines (179 "कोई सारभूत बदलाव नहीं") and 30 lines for the IPC sections the BNS dropped, saying why. Written from word diffs of the two texts (`scripts/diff_pair.py`), every number checked in both. Printed slips of meaning are named in the lines (BNS §§48, 105).
-- ⬜ Checking the BNS change lines by a person.
+- ✅ The BNS change lines checked by the legal team (2026-12-07, PR #27).
 - ⬜ Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.
 
 ## Indian Evidence Act 1872 → BSA 2023
@@ -103,8 +103,8 @@ Four stages, one PR each; the user merges each before the next starts.
 - ⬜ The IEA's source URL, for its "स्रोत ↗" link: none is shown until the user sends it.
 - ✅ The `/iea/` home page's "आधिकारिक पाठ ↗" button had no link (`OFFICIAL_SOURCES` has no `iea`): an Act's home page now shows the button only when it has a URL, on the user's word (PR #19). It comes back once the user sends the IEA's source URL.
 - ⬜ The IEA copy predates the Criminal Law (Amendment) Act, 2018 (§§53A, 146) and the 2019 change to §1 (Jammu and Kashmir): a newer official Hindi copy. Those sections will carry a note meanwhile.
-- ⬜ Proofreading: BSA 0 of 170, IEA 0 of 185 checked by a person.
-- ⬜ The pairing and the change lines checked by a person.
+- ✅ Proofreading: BSA 170 (and its Schedule), IEA 185, by the legal team (2026-12-07, PR #27).
+- ✅ The pairing and the change lines checked by the legal team (2026-12-07, PR #27).
 
 ## CPC 1908: unchanged
 
@@ -152,7 +152,7 @@ Four stages, one PR each; the user merges each before the next starts.
   - 12 tables (costs, the application for execution, side tables, the two registers);
   - 45 footnote lines counted against the layer, all placed; printed "*" alternatives kept; brackets, rare words (party letters "ङच" read "डच" …), the scans; 15 forms and the उपाबंध read against the PDF;
   - printed slips kept as printed and listed in [TEXT-PIPELINE.md](TEXT-PIPELINE.md).
-- ⬜ Proofreading: CPC 0 of 167 sections, 0 of 700 rules, 0 forms checked by a person.
+- ✅ Proofreading: CPC 167 sections, 700 rules, 215 form pages and the उपाबंध, by the legal team (2026-12-07, PR #27). The split scripts read rules, forms, Schedule pages and the annex from `verified.csv` by kind (`rule:21-58`, `form:B-4A`, `schedule-1:223`, `annex`).
 
 ## Special and local laws
 
@@ -167,6 +167,9 @@ Four stages, one PR each; the user merges each before the next starts.
 
 ## Site-wide
 
+- ✅ The legal team's review (2026-12-07, PR #27): every section, rule, form and Schedule page of the seven Acts is "सत्यापित"; the change chip reads "बदलाव का सार जांचा गया"; `/about/`, `/connector/`, the MCP connector's instructions and answers say the team proofread the text and reviewed the change lines and pairings.
+- ⬜ The Claude directory listing's description still says "not yet proofread by a person": the user edits it (claude.ai/directory/manage/indian-bare-acts). The new wording is in [MCP.md](MCP.md).
+- 🔄 advocate1 (विशेष अधिनियम, 33 special Acts) merging into this site: pretty-printed HTML (PR E), the import (PR B), the special Acts' pages (PR C), the switcher and `/acts/` (PR D); then advocate1.manzill.com redirects here. Plan in [HANDOVER.md](HANDOVER.md).
 - ✅ Session handover: [CLAUDE.md](../CLAUDE.md), loaded at the start of every session, and [HANDOVER.md](HANDOVER.md), the live state.
 - ✅ This checklist is in every session's context: CLAUDE.md imports it (`@docs/STATUS.md`), and every plan ends with a full copy of it (PR #6).
 - ✅ Rules for adding an Act (PR #9): [ADDING-AN-ACT.md](ADDING-AN-ACT.md), linked from CLAUDE.md. It covers the stages (text, pairing, change lines), the records never to touch, consistency with the BNSS/BNS work, and the sample and sanity checks before every PR.

@@ -29,7 +29,7 @@ What is done and what is pending, for these and the other Acts: [docs/STATUS.md]
   - **Below 1280px:** the right rail becomes a drawer, opened by the "सहायक" button in the topbar, and the counterpart card moves under the section's title. Below 980px the left rail becomes a drawer too.
 - **Text:** the full Hindi text of all 531 BNSS sections and all 534 CrPC sections (lettered ones like 41क included), with chapters, chapter parts, the compounding tables (BNSS 359, CrPC 320) and the CrPC's amendment footnotes.
   - The official PDFs have no usable text layer, so the text is rebuilt with OCR, checked by two OCR models, and every doubtful word was checked against the PDF. See [docs/TEXT-PIPELINE.md](docs/TEXT-PIPELINE.md).
-  - Not yet proofread by a person: every page shows "अभी सत्यापित नहीं".
+  - Proofread against the PDFs by a legal team (2026-12-07): every page shows "सत्यापित".
 - **Schedules:** both Acts' Schedules are on the site.
   - **First Schedule** (classification of offences): one page per Act (`/bnss/schedule-1/`), with every row of the table and a filter by section number or word. On phones each row is shown as a card.
   - **Second Schedule** (forms): one page per form (`/bnss/forms/2/`), with the matching form of the other Act on the right. A section page links the forms that cite it.
@@ -136,7 +136,7 @@ crpc,8,महानगर क्षेत्र की पूरी व्यव
 - One `bnss` row for every BNSS section: what changed from its CrPC counterpart(s). A CrPC page shows the line of the BNSS section that replaced it.
 - One `crpc` row for each CrPC section the BNSS dropped (8, 10, 16–19, 27, 153, 355, 404): why.
 - The lines were written by comparing the two Hindi texts on the site. BPRD's table was used only as a checklist so no change was missed: its English summaries are in `extracted/mapping/rows.tsv` (written by `scripts/parse_mapping.py`), and nothing from them is shown.
-- Nobody has checked them yet. Every line shows "बदलाव का सार अभी जांचा नहीं", which links to `/about/#changes`.
+- A legal team checked them (2026-12-07). Every line shows "बदलाव का सार जांचा गया", which links to `/about/#changes`.
 - Edit a line in Excel or on GitHub. Keep the cell quoted if it contains a comma. No script rewrites this file.
 
 **`content/mapping/bnss-crpc.csv`**: one row per BNSS ↔ CrPC pair, generated from the BPRD correspondence table by `python3 scripts/parse_mapping.py`. It can be edited in Excel, but re-running the script overwrites it.
@@ -154,7 +154,7 @@ bnss,crpc
 
 ## Marking sections as proofread
 
-Proofread a section on the site: the "आधिकारिक PDF" link next to the badge opens the PDF at its page. Then add a row to `extracted/bnss/verified.csv` (or `extracted/crpc/verified.csv`) and push:
+Every item of the seven Acts is listed as proofread (the legal team, 2026-12-07). For a new Act, or a section whose text changes: proofread it on the site (the "आधिकारिक PDF" link next to the badge opens the PDF at its page), then add a row to `extracted/<act>/verified.csv` and push. Rules, forms, First Schedule pages and the उपाबंध are listed by kind: `rule:21-58`, `form:B-4A`, `schedule-1:223`, `annex`.
 
 ```csv
 section,checked_by,date

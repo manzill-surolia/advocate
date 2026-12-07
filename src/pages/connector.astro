@@ -98,11 +98,11 @@ const CLAUDE_CODE = `claude mcp add --transport http --scope user advocate ${MCP
     <div class="prose">
       <ul>
         <li>
-          पाठ आधिकारिक PDF से OCR द्वारा पढ़ा और स्क्रिप्ट से जांचा गया है; अभी किसी व्यक्ति ने PDF से पूरा मिलान नहीं किया
-          (<a href={href('/about/#verification')}>"अभी सत्यापित नहीं"</a>)। हर उत्तर यह बताता है और PDF के पृष्ठ का लिंक देता है।
+          पाठ आधिकारिक PDF से OCR द्वारा पढ़ा, स्क्रिप्ट से जांचा और विधि-विशेषज्ञों की टीम ने PDF से मिलाकर पढ़ा है
+          (<a href={href('/about/#verification')}>"सत्यापित"</a>)। हर उत्तर PDF के पृष्ठ का लिंक देता है।
         </li>
         <li>
-          "क्या बदला" की पंक्तियां इस साइट ने दोनों पाठों की तुलना करके लिखी हैं; अभी किसी व्यक्ति ने इन्हें नहीं जांचा
+          "क्या बदला" की पंक्तियां इस साइट ने दोनों पाठों की तुलना करके लिखी हैं, और विधि-विशेषज्ञों की टीम ने इन्हें जांचा है
           (<a href={href('/about/#changes')}>बदलाव का सार</a>)।
         </li>
         <li>यह कानूनी सलाह नहीं है। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।</li>
@@ -142,9 +142,9 @@ const CLAUDE_CODE = `claude mcp add --transport http --scope user advocate ${MCP
         <li><strong>Try:</strong> "IPC 420 is now which BNS section, and what changed?" (BNS 318).</li>
         <li><strong>Limits:</strong> one item per call, at most 20 search results, 300 requests a minute per IP address.</li>
         <li>
-          <strong>Status of the text:</strong> read from the official Government of India Hindi PDFs by OCR and checked by
-          scripts, but not yet proofread by a person; the change summaries are the site's own and not yet reviewed. Not
-          legal advice: the text published in the Gazette of India prevails.
+          <strong>Status of the text:</strong> read from the official Government of India Hindi PDFs by OCR, checked by
+          scripts, and proofread against the PDFs by a legal team; the change summaries and section pairings are the site's
+          own, also reviewed by that team. Not legal advice: the text published in the Gazette of India prevails.
         </li>
         <li>
           <strong>Privacy and contact:</strong> the connector stores no questions or conversations (see the{' '}

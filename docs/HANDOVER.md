@@ -2,53 +2,40 @@
 
 The live state of the work, so the next session can pick it up. Rewrite **Now**, **In progress** and **Next** at every handover, and add a line to the session log. The rules are in [CLAUDE.md](../CLAUDE.md); the project checklist is [STATUS.md](STATUS.md).
 
-## Now (2026-11-06)
+## Now (2026-12-07)
 
-- **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines (PRs #1–#15); the CPC, an Act with no pair: its sections (PR #16), its First Schedule's Orders and rules (PR #17), and its Appendices' 212 forms and the उपाबंध (PR #18). Rules for adding an Act: [ADDING-AN-ACT.md](ADDING-AN-ACT.md).
-- **MCP connector, live** (PR #20, merged 2026-11-06): https://advocate-mcp.manzill-surolia.workers.dev/mcp, a Cloudflare Worker on the user's account (which also runs `compliance-api`). The first "Deploy the MCP connector" run was green (version `cdd88c4f`, startup 60 ms), and `mcp/test/smoke.mjs` passes against the live URL. See [MCP.md](MCP.md).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `f1aadb2`: PR #25's merge (`support@manzill.com` on `/connector/` and `/privacy/`, the submitted listing recorded). Before it, PR #24 (handover notes), PR #23 (the listing's pages and the connector's icon) and PR #22 (`actions/deploy-pages@v5`).
-- **PR #25 is not on the live site yet.** Its Pages deploy, run #39, stalled in `syncing_files` until the 10-minute timeout cancelled it, on both attempts: the same stall as run #35. The live site is still PR #24's build, so the two pages still say "contact email coming soon". The connector's own deploy for #25 was green. A new commit is the fix (Gotchas): this branch's PR.
-- **Hosting:** the repo is private, on GitHub Pro, served by GitHub Pages at advocate.manzill.com. See [GOING-LIVE.md](GOING-LIVE.md).
-- **The Pages deploy of `ca776c5` (PR #21) failed on GitHub's side** (run #35: stuck in `syncing_files`, timed out, the re-run "cancelled"). PR #22's merge deployed a new commit, and run #36 was green, so this is over.
-- **The Claude directory listing is submitted, and in review** (2026-11-06):
-  - name **Indian-Bare-Acts-in-Hindi**, by Manzill.com, slug `indian-bare-acts` (https://claude.ai/directory/manage/indian-bare-acts);
-  - public support contact `support@manzill.com`; authentication None;
-  - Anthropic emails the primary contact if it needs anything;
-  - the listing's icon shows a placeholder "I"; the user chose to leave it.
-- **The connector is added in the user's claude.ai.** A call through Claude's own connector (`search` "IPC 420") returns IPC 420, then BNS 318.
-- **The directory listing's pages are live** (PR #23): both deploys of `43df36f` were green (Pages run #37, MCP connector run #2); `/connector/`, `/privacy/`, `/icon-512.png` and the Worker's `/favicon.ico` answer 200; `mcp/test/smoke.mjs` passes against the live URL.
+- **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines; the CPC with its Orders, rules, Appendices and उपाबंध (PRs #1–#18). MCP connector live (PR #20, [MCP.md](MCP.md)); its Claude directory listing in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `fa32df7` (PR #26's merge, the 30-minute Pages timeout).
+- **The legal team's review (the user, 2026-12-07):** the user's legal team proofread both sites by hand: the text of every section, rule and form, and the change lines and pairings. Recorded in `extracted/<act>/verified.csv` as `legal team,2026-12-07`; every caveat that said "not checked by a person" now says the team checked it (PR #27).
+- **advocate1 is merging into this repo (the user, 2026-12-07).** advocate1 (विशेष अधिनियम, 33 special Acts: MV Act, NDPS, POCSO, PMLA …, built from the PDFs' text layer) is live at advocate1.manzill.com. The user chose:
+  - one site, advocate.manzill.com, with advocate1's Acts in the switcher by category;
+  - advocate1 brought in as one commit (no history);
+  - the MCP connector stays on the seven Acts for now (its own PR later; bundle under 3 MB);
+  - advocate1.manzill.com redirects here afterwards, and the user archives advocate1;
+  - every page pretty-printed line by line and valid, as advocate1's are ("follow advocate1 pretty"), checked with screenshots.
 
 ## In progress
 
-- **Branch:** `claude/optimistic-franklin-228fu5`, from `f1aadb2`; **PR #26**:
-  - `deploy.yml` gives `actions/deploy-pages@v5` `timeout: 1800000` (30 minutes, not 10), so a slow `syncing_files` can finish instead of being cancelled;
-  - these notes.
-  
-  Its merge is a new commit, so it deploys PR #25's change too.
+- **Branch `claude/vibrant-cerf-urc8po`, PR #27 (PR A of the merge plan):** the legal team's proofreading recorded.
+  - `verified.csv` lists every section of the seven Acts, and by kind the rules (`rule:21-58`), forms (`form:B-4A`), First Schedule pages (`schedule-1:223`) and the उपाबंध (`annex`). `split_sections.py`'s `proofread_items()` and `unknown_proofread()` read them for the rules, `split_forms.py` and `split_schedule.py`. `content/` changed only in its `"verified"` flags (3,627 items).
+  - Wording: the green chip "बदलाव का सार जांचा गया" (Counterpart), `/about/`, `/connector/`, the badge's title, the MCP instructions and answers (`mcp/src/index.ts`, `law.ts`, the test), README, MCP.md.
 
-## Next
+## Next (the merge plan, in this order; each PR green, merged, deploys checked)
 
-1. **After PR #26 merges:**
-   - check that "Deploy site to GitHub Pages" ends green; it may take longer than usual now;
-   - then `curl -s https://advocate.manzill.com/privacy/ | grep -c 'mailto:support@manzill.com'`, and the same for `/connector/`: each should print 2.
-   
-   If Pages stalls past 30 minutes too, it is GitHub's side: wait, then deploy another new commit.
-2. **The review.** Wait for Anthropic's email to the primary contact; review can take weeks. If review objects to the workers.dev domain, move the Worker to `mcp.manzill.com`: that needs manzill.com's DNS on Cloudflare, then a custom domain in `mcp/wrangler.jsonc`. Whatever else they ask, keep `/connector/`, `/privacy/` and the listing in step (MCP.md, "The Claude directory listing").
-3. **The user:** tune the search on any question the connector answers badly (`mcp/src/law.ts`, `mcp/src/words.ts`; add the case to `mcp/test/law.test.ts`). Note the deploy token's expiry date here.
-4. **Then, by STATUS:** the MV Act (a plan first, by ADDING-AN-ACT); showing the Parts and sub-headings (a layout change); the AI assistant backend (it can reuse `mcp/src/law.ts`); the IEA's source URL when the user sends it. Ask the user which comes first.
-5. **Before every push:**
-   - `sh scripts/gate.sh`;
-   - `npm run build`;
-   - `scripts/dist_diff.py` against a build of the base, with `--allow` set to the pages the change may touch;
-   - the MCP step: `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`.
-   
-   Browser checks: `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell (`pgrep -f '[w]rangler dev'` doesn't match itself).
-6. **After a merge that changes content:** check that "Deploy site to GitHub Pages" and "Deploy the MCP connector" ran green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, wait for the run to end and deploy a new commit; don't re-run the same run (see Gotchas).
+1. **PR E, pretty-printed HTML:** advocate1's `formatHtml` integration (js-beautify) in `astro.config.mjs`, `compressHTML: false`, `minify: false`, `cssMinify: true`, `.htmlvalidate.json`, `npm run check:html` in `checks.yml` and `deploy.yml`. Proof: beautify the base `dist/` with the same function; `dist_diff.py` must find no page that differs. Screenshots before and after must match.
+2. **PR B, the import (one commit from advocate1@af54c57):** `acts/`, `source/<id>/`, `content/<id>/`, `extracted/<id>/` (with `verified.csv` filled for all 33), the scripts flat in `scripts/` (`build_text.py`, `pdftext.py`, `glyph_sheet.py`, `glyph_match.py`, `glyphs/`, `copy-pdfs.mjs`), advocate1's gate as `scripts/gate_special.sh`, `fonttools==4.68.0` in `requirements.txt`, a `text-special` job in `checks.yml`, advocate1's ADDING-AN-ACT, TEXT-PIPELINE and SOURCES in `docs/special/`. No page may change.
+3. **PR C, the special Acts' pages:** the `data.ts` catalogue becomes CATALOG + `acts/*.json` (`era: 'special'`); advocate1's components and `site.css` behind `isSpecial()`; `export_mcp.mjs` filtered to the seven; `copy-pdfs.mjs` in `deploy.yml`. Only new pages and the sitemap may differ; screenshots against advocate1's own build.
+4. **PR D:** the switcher's "विशेष अधिनियम" group on every page, `/acts/` (advocate1's catalogue landing page), `/about/#special`, `dist_diff.py --mask`; docs.
+5. **advocate1:** a PR on its `main` replacing every page with a redirect to the same path here (`/` → `/acts/`). Then the user: Search Console change of address, and archive the repo.
+6. **The user:** edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person". The new text is in MCP.md, "The Claude directory listing".
+7. **Before every push:** `sh scripts/gate.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base; `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
+8. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
 
 ## Gotchas
 
 - **Pages can stall in `syncing_files` for over 10 minutes** (runs #35 and #39, both on 2026-11-06, while GitHub's status page read "operational"). Since PR #26, `deploy.yml` waits 30 minutes.
 - **Don't re-run a failed Pages deploy for the same commit.** `deploy-pages` names the deployment by the commit SHA; once one has timed out or been cancelled, a re-run (or a manual run on that commit) reports "Deployment cancelled" within seconds. Deploy a new commit. A stall in `syncing_files` is GitHub's side, not the build: check that the build job was green and that the live site still answers.
+- **A range entry is listed in `verified.csv` by its id** ("161" for IPC "161–165क", "68" for CPC "68–72"): `latin_id()` of the label doesn't give it back.
 - **Steps 3–5 run together.** A decision that inserts a word (BNSS 530) would insert it twice if `review_sheets.py apply` ran again without step 3.
 - **`decisions.csv` corrects titles too.** Use a whole phrase as the word, so it can't match the section's text.
 - **BNSS margin headings can start at the foot of the previous page** (530). A scan of every title found no other case.
@@ -153,3 +140,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPykfDJDrmEGqDd2oUk | PR #22 merged; its Pages deploy green (run #36, `deploy-pages@v5`, 25 s); branch restarted from `e36df1e`; the item ✅; #23 merged meanwhile, base merged in, its deploys and listing URLs checked live | #24 |
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The listing submitted by the user as Indian-Bare-Acts-in-Hindi (slug `indian-bare-acts`), in review; live URLs and a call through Claude's connector checked; `support@manzill.com` on the two pages; the submission recorded | #25 |
 | 2026-11-07 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The listing watch's first run: still in review (404). PR #25's Pages deploy (run #39) had stalled and been cancelled twice; `deploy-pages` timeout raised to 30 minutes, and a new commit to deploy #25's change | #26 |
+| 2026-12-07 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | Plan to merge advocate1 into this site (the user's choices); the legal team's proofreading recorded for all seven Acts and every caveat reworded | #27 |
