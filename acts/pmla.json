@@ -1,0 +1,28 @@
+{
+  "id": "pmla",
+  "order": 18,
+  "name_hi": "धन-शोधन निवारण अधिनियम, 2002",
+  "short_hi": "पीएमएलए",
+  "aka_hi": ["मनी लॉन्ड्रिंग निवारण अधिनियम"],
+  "name_en": "Prevention of Money-Laundering Act, 2002",
+  "act_no_hi": "2003 का अधिनियम संख्यांक 15",
+  "enacted": "2003-01-17",
+  "category_hi": "विशेष आपराधिक",
+  "edition_hi": "यह पाठ विधायी विभाग के 2016 के हिंदी संस्करण से है, जिसमें 2013 तक के संशोधन शामिल हैं। उसके बाद के बदलाव, जैसे वित्त अधिनियम, 2018 और वित्त (सं० 2) अधिनियम, 2019 द्वारा धारा 3 और धारा 45 में किए गए बदलाव, इसमें नहीं हैं।",
+  "source": {
+    "pdf": "source/pmla/pmla-2002-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021751.pdf",
+    "label": "धन-शोधन निवारण अधिनियम, 2002 (2003 का 15) — विधायी विभाग का हिंदी पाठ, 2013 तक संशोधित",
+    "pages": [1, 48],
+    "schedule_pages": [31, 48]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 7.0,
+    "footnote_number_max": 7.0
+  }
+}

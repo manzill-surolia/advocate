@@ -1,0 +1,27 @@
+{
+  "id": "pwdva",
+  "order": 3,
+  "name_hi": "घरेलू हिंसा से महिला संरक्षण अधिनियम, 2005",
+  "short_hi": "घरेलू हिंसा अधिनियम",
+  "aka_hi": ["घरेलू हिंसा कानून"],
+  "name_en": "Protection of Women from Domestic Violence Act, 2005",
+  "act_no_hi": "2005 का अधिनियम संख्यांक 43",
+  "enacted": "2005-09-13",
+  "category_hi": "परिवार",
+  "edition_hi": "यह पाठ विधायी विभाग के 2021 के हिंदी संस्करण से है, जिसमें 2019 तक के संशोधन शामिल हैं।",
+  "source": {
+    "pdf": "source/pwdva/domestic-violence-act-2005-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021777-1.pdf",
+    "label": "घरेलू हिंसा से महिला संरक्षण अधिनियम, 2005 (2005 का 43) — विधायी विभाग का हिंदी पाठ, 2019 तक संशोधित",
+    "pages": [3, 12]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 7.0,
+    "footnote_number_max": 7.0
+  }
+}

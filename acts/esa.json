@@ -1,0 +1,24 @@
+{
+  "id": "esa",
+  "order": 20,
+  "name_hi": "विस्फोटक पदार्थ अधिनियम, 1908",
+  "short_hi": "विस्फोटक पदार्थ अधिनियम",
+  "aka_hi": ["एक्सप्लोसिव सब्सटेंसेज एक्ट"],
+  "name_en": "Explosive Substances Act, 1908",
+  "act_no_hi": "1908 का अधिनियम संख्यांक 6",
+  "enacted": "1908-06-08",
+  "category_hi": "विशेष आपराधिक",
+  "edition_hi": "यह पाठ विधायी विभाग के 2018 के हिंदी संस्करण से है, जिसमें 2001 तक के संशोधन शामिल हैं। उसके बाद का कोई संशोधन इसमें नहीं है।",
+  "source": {
+    "pdf": "source/esa/explosive-substances-act-1908-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/03/2023030679.pdf",
+    "label": "विस्फोटक पदार्थ अधिनियम, 1908 (1908 का 6) — विधायी विभाग का हिंदी पाठ, 2001 तक संशोधित",
+    "pages": [1, 2]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [9.5, 12.5],
+    "marker_max": 7.5,
+    "footnote_number_max": 7.0
+  }
+}

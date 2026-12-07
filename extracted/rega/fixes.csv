@@ -1,0 +1,2 @@
+section,find,replace,reason
+33,है् जिसका,है जिसका,"The PDF prints a halant under है (p. 14), which Unicode can't show after a vowel sign (a browser draws a dotted circle)"

@@ -1,0 +1,24 @@
+{
+  "id": "pocso",
+  "order": 5,
+  "name_hi": "लैंगिक अपराधों से बालकों का संरक्षण अधिनियम, 2012",
+  "short_hi": "पॉक्सो अधिनियम",
+  "aka_hi": ["पॉक्सो एक्ट"],
+  "name_en": "Protection of Children from Sexual Offences Act, 2012",
+  "act_no_hi": "2012 का अधिनियम संख्यांक 32",
+  "enacted": "2012-06-19",
+  "category_hi": "विशेष आपराधिक",
+  "edition_hi": "यह पाठ विधायी विभाग के 2015 के हिंदी संस्करण से है। लैंगिक अपराधों से बालकों का संरक्षण (संशोधन) अधिनियम, 2019 के बदलाव, जैसे बढ़े हुए दंड, इसमें नहीं हैं।",
+  "source": {
+    "pdf": "source/pocso/pocso-act-2012-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021080-2.pdf",
+    "label": "लैंगिक अपराधों से बालकों का संरक्षण अधिनियम, 2012 (2012 का 32) — विधायी विभाग का हिंदी पाठ (2015)",
+    "pages": [1, 14]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [9.5, 12.5],
+    "marker_max": 7.5,
+    "footnote_number_max": 6.0
+  }
+}

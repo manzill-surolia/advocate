@@ -1,0 +1,25 @@
+विधिविरुद्ध क्रिया-कलाप (निवारण) अधिनियम, 1967: source/uapa/uapa-1967-hindi.pdf
+sections: 66 (13 lettered: 18क, 18ख, 22क, 22ख, 22ग, 24क, 43क, 43ख, 43ग, 43घ, 43ङ, 43च, 51क)
+chapters: 7 (1 2, 2 7, 3 5, 4 14, 5 12, 6 6, 7 20)
+numbers missing between 1 and 53: none
+sections out of order: none
+footnotes: 35 on 24 sections; printed on the pages: 42
+footnotes with no marker in a section: PDF page 1, footnote 1, PDF page 1, footnote 2, PDF page 11, footnote 3, PDF page 20, footnote 4, PDF page 21, footnote 1, PDF page 21, footnote 2, PDF page 8, footnote 2
+fixes applied (extracted/uapa/fixes.csv): 0
+verified sections: 66
+schedules: [पहली अनुसूची] (35 lines), [दूसरी अनुसूची (10 lines), तीसरी अनुसूची (5 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

@@ -1,0 +1,31 @@
+हिंदू विवाह अधिनियम, 1955: source/hma/hindu-marriage-act-1955-hindi.pdf
+sections: 37 (7 lettered: 13क, 13ख, 21क, 21ख, 21ग, 23क, 28क)
+chapters: 1 (0 37)
+numbers missing between 1 and 30: none
+sections out of order: none
+footnotes: 45 on 21 sections; printed on the pages: 46
+footnotes with no marker in a section: PDF page 1, footnote 1
+fixes applied (extracted/hma/fixes.csv): 0
+verified sections: 37
+schedules: none
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
+
+sub-heading in chapter 0: हिन्दू विवाह
+sub-heading in chapter 0: दाम्पत्य अधिकारों का प्रत्यास्थापन और न्यायिक पृथक् करण
+sub-heading in chapter 0: विवाह की अकृतता और विवाह-विच्छेद
+sub-heading in chapter 0: अधिकारिता और प्रक्रिया
+sub-heading in chapter 0: व्यावृत्तियां और निरसन

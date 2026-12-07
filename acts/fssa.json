@@ -1,0 +1,27 @@
+{
+  "id": "fssa",
+  "order": 53,
+  "name_hi": "खाद्य सुरक्षा और मानक अधिनियम, 2006",
+  "short_hi": "खाद्य सुरक्षा और मानक अधिनियम",
+  "aka_hi": ["खाद्य सुरक्षा अधिनियम", "एफएसएस एक्ट"],
+  "name_en": "Food Safety and Standards Act, 2006",
+  "act_no_hi": "2006 का अधिनियम संख्यांक 34",
+  "enacted": "2006-08-23",
+  "category_hi": "वाणिज्य",
+  "edition_hi": "यह पाठ विधायी विभाग के 2015 के हिंदी संस्करण से है, जिसमें खाद्य सुरक्षा और मानक (संशोधन) अधिनियम, 2008 (2008 का अधिनियम संख्यांक 13) तक के संशोधन शामिल हैं।",
+  "source": {
+    "pdf": "source/fssa/food-safety-standards-act-2006-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021029-3.pdf",
+    "label": "खाद्य सुरक्षा और मानक अधिनियम, 2006 (2006 का 34) — विधायी विभाग का हिंदी पाठ, 2008 तक संशोधित",
+    "pages": [1, 40]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 8.5,
+    "footnote_number_max": 7.0
+  }
+}

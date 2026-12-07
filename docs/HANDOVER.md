@@ -26,6 +26,12 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - Proof: the PR #27 tree, built with the same JS setting and then formatted, differs from this build in no page except the validator fixes; 30 screenshots identical.
   - `npm run check:html` in `checks.yml` and `deploy.yml`; `.htmlvalidate.json` = advocate1's, plus `--cols` allowed as an inline style (the form tables' column count).
 
+- **PR B of the merge plan, stacked on #28:** advocate1@af54c57 imported as one commit, no page changed.
+  - `acts/` (33), `source/<id>/`, `content/<id>/`, `extracted/<id>/`; `verified.csv` filled for all 2,495 sections (legal team, 2026-12-07), so `content/` has `"verified": true` and each `split-report.txt` counts them.
+  - Scripts flat in `scripts/`: `build_text.py`, `pdftext.py`, `glyph_sheet.py`, `glyph_match.py`, `glyphs/`, `copy-pdfs.mjs`; advocate1's gate as `scripts/gate_special.sh`; `fonttools==4.68.0` in `requirements.txt`; a `text-special` job in `checks.yml`.
+  - advocate1's docs in `docs/special/` (ADDING-AN-ACT, TEXT-PIPELINE, SOURCES, and its `source/README.md` as SOURCE-FILES.md); its STATUS in STATUS.md, "Special Acts"; its gotchas below.
+  - Checked: both gates; `dist_diff` "No page differs"; the MCP export byte for byte the same.
+
 ## Next (the merge plan, in this order; each PR green, merged, deploys checked)
 
 1. **PR E, pretty-printed HTML:** advocate1's `formatHtml` integration (js-beautify) in `astro.config.mjs`, `compressHTML: false`, `minify: false`, `cssMinify: true`, `.htmlvalidate.json`, `npm run check:html` in `checks.yml` and `deploy.yml`. Proof: beautify the base `dist/` with the same function; `dist_diff.py` must find no page that differs. Screenshots before and after must match.
@@ -113,6 +119,26 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Inline `code` on `--code-bg` is unreadable.** That background is the dark code block's; inline code needs `--bg-sunken` with `--text`.
 - **A PR can be merged while you are still pushing to it.** PR #20 was merged minutes before a docs commit reached its branch. Check the PR's state before a late push; if it is merged, restart the branch from the base and carry the commit to a new PR.
 - **A copy's own misprint can hide in a heading.** The WIPO CPC prints "निर्णय और कुर्की" above §33, and "केविटर" in §148क's title; the 2018 copy is right. A word diff of the two copies finds these; decisions can't reach sub-headings, so they go in `word_fixes`.
+
+### Gotchas of the special Acts (from advocate1's HANDOVER)
+
+- **Whitespace in templates.** `compressHTML` is off, so whitespace in an `.astro` template becomes a space in the page: keep short content on its tags' line. A footnote marker with a newline inside its `<sup>` showed as "1 [" instead of "¹[".
+- **html-validate.** `long-title` is off: a section's official title is often longer than 70 characters, and it is not cut. `unique-landmark` is why the rail cards have no `aria-label`: their copies under the text, for narrow screens, would repeat it.
+- **Glyph order isn't always the textbook order.** A nukta can be drawn before its consonant (गाड़ियों, p. 35) or after its vowel sign (भाड़े, p. 37); both are handled. The report's checks catch any new pattern.
+- **Glyph tables:**
+  - A ि glyph can carry more than the font says (िं, a reph). Check every ि variant on the sheet for a new PDF.
+  - pdfminer's layout is not used (`laparams=None`): glyphs are taken in drawing order, and lines are grouped by baseline.
+- **PDF pages:** `pdftoppm -r 110 -f N -l N -png source/mva/mv-act-1988-hindi.pdf out` renders a page to look at.
+- **Browser checks:** `NODE_PATH=$(npm root -g) node script.cjs`, with `chromium.launch()`. Fonts load from Google Fonts. Don't stop a server with `pkill -f "<words>"` when the same words are in your own command line: it kills the shell.
+- **Official hosts are blocked here.** The proxy refuses `legislative.gov.in`, `lddashboard.legislative.gov.in`, `www.indiacode.nic.in`, `upload.indiacode.nic.in`, `egazette.gov.in`, `cdnbbsr.s3waas.gov.in` and `web.archive.org` (403 on CONNECT), and WebFetch can't resolve them. WebSearch works, and it is how SOURCES.md was built.
+- **Downloads:** `curl -sS -L -o <file> <url>` works for `cdnbbsr.s3waas.gov.in`. India Code's PDFs time out or reset; don't try to get round that.
+- **Foxit-printed PDFs renumber the glyphs.** In the NI Act's and the IBC's PDFs, क is glyph 17 or 21, not 1399, so `ArialUnicodeMS.tsv` can't be used; their Symbol dash is renumbered too. They need a table of their own (`glyph_sheet.py --seed`, then every row checked), set as `font_table` in their `acts/<id>.json`.
+- **The gate and staged files:** the gate counts staged but uncommitted files in `content/` as differences; commit, then run it.
+- **New fonts:** most Legislative Department PDFs use ArialUnicodeMS (already mapped) plus Mangal; JJ 2015 uses Mangal and Nirmala UI only, NDPS has some KrutiDev010. Check `pdffonts` first.
+- **Finding a Hindi PDF:** search the Act's Hindi title plus "pdf", limited to `indiacode.nic.in` and `cdnbbsr.s3waas.gov.in`. The Legislative Department's copies are in the bucket `s380537a945c7aaa788ccfcdf1b99b5d8f`; other `cdnbbsr` buckets belong to other offices, often courts. Link to the PDF itself: the list and record pages didn't open for the owner.
+- **India Code handles:** many central Acts also have state entries with other handle numbers. The central page's PDFs live under `…/bitstream/123456789/<handle>/…`, and a Hindi PDF is named like `H1963-36.pdf`.
+- **CSS minify:** `cssMinify: true` in `astro.config.mjs` (PR #2) minifies the CSS while the HTML stays formatted and the JS unminified. Vite's `cssMinify` follows `minify` unless it is set, so it must stay explicit.
+- **No type checker.** `astro check` isn't installed (it would need `@astrojs/check`); `npm run build` is the check.
 
 ## Session log
 

@@ -1,0 +1,25 @@
+बाल-विवाह प्रतिषेध अधिनियम, 2006: source/pcma/prohibition-of-child-marriage-act-2006-hindi.pdf
+sections: 21 (0 lettered: )
+chapters: 1 (0 21)
+numbers missing between 1 and 21: none
+sections out of order: none
+footnotes: 0 on 0 sections; printed on the pages: 0
+footnotes with no marker in a section: none
+fixes applied (extracted/pcma/fixes.csv): 0
+verified sections: 21
+schedules: none
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

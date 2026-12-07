@@ -1,0 +1,44 @@
+विद्युत अधिनियम, 2003: source/ea/electricity-act-2003-hindi.pdf
+sections: 187 (2 lettered: 151क, 151ख)
+chapters: 18 (1 2, 2 4, 3 5, 4 13, 5 17, 6 19, 7 6, 8 3, 9 6, 10 34, 11 16, 12 5, 13 4, 14 20, 15 5, 16 1, 17 7, 18 20)
+numbers missing between 1 and 185: none
+sections out of order: none
+footnotes: 39 on 25 sections; printed on the pages: 38
+footnotes with no marker in a section: none
+fixes applied (extracted/ea/fixes.csv): 1
+verified sections: 187
+schedules: अनुसूची (10 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
+
+sub-heading in chapter 5: अंतरराज्यिक पारेषण
+sub-heading in chapter 5: अंत:राज्यिक पारेषण
+sub-heading in chapter 5: पारेषण से संबंधित अन्य उपबंध
+sub-heading in chapter 6: वितरण अनुज्ञप्तिधारियों के बारे में उपबंध
+sub-heading in chapter 6: विद्युत व्यापारियों के संबंध में उपबंध
+sub-heading in chapter 6: साधारणतया प्रदाय के संबंध में उपबंध
+sub-heading in chapter 6: उपभोक्ता संरक्षण: निष्पादन के मानक
+sub-heading in chapter 8: अनुज्ञप्तिधारियों के संकर्म
+sub-heading in chapter 8: शिरोपरि लाइनों के संबंध में उपबंध
+sub-heading in chapter 9: प्राधिकरण का गठन और उसके कृत्य
+sub-heading in chapter 9: कतिपय शक्तियां और निदेश
+sub-heading in chapter 10: केंद्रीय आयोग का गठन; उसकी शक्तियां और कृत्य
+sub-heading in chapter 10: राज्य आयोगों का गठन, उनकी शक्तियां और कृत्य
+sub-heading in chapter 10: समुचित आयोग — अन्य उपबंध
+sub-heading in chapter 10: समुचित आयोग की कार्यवाहियां और शक्तियां
+sub-heading in chapter 10: अनुदान, निधि, लेखे, लेखा-परीक्षा और रिपोर्ट
+sub-heading in chapter 16: माध्यस्थम्
+sub-heading in chapter 17: संरक्षा खंड

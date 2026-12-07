@@ -1,0 +1,31 @@
+विनिर्दिष्ट अनुतोष अधिनियम, 1963: source/sra/specific-relief-act-1963-hindi.pdf
+sections: 42 (0 lettered: )
+chapters: 9 (P1 4, 2-1 4, 2-2 17, 2-3 1, 2-4 4, 2-5 3, 2-6 2, 3-7 2, 3-8 5)
+numbers missing between 1 and 42: none
+sections out of order: none
+footnotes: 4 on 4 sections; printed on the pages: 4
+footnotes with no marker in a section: none
+fixes applied (extracted/sra/fixes.csv): 0
+verified sections: 42
+schedules: none
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
+
+sub-heading in chapter 2: संविदाएं जिनका विनिर्दिष्टत: प्रवर्तन कराया जा सकता है
+sub-heading in chapter 2: संविदाएं जिनका विनिर्दिष्टत: प्रवर्तन नहीं कराया जा सकता है
+sub-heading in chapter 2: वे व्यक्ति जिनके पक्ष में या विरुद्ध संविदाएं विनिर्दिष्टत: प्रवर्तित की जा सकेंगी
+sub-heading in chapter 2: न्यायालय का विवेकाधिकार और शक्तियां
+sub-heading in chapter 2: पंचाटों का प्रवर्तन और व्यवस्थापनों के निष्पादन के लिए निदेश

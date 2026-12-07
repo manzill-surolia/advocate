@@ -1,0 +1,24 @@
+{
+  "id": "pca",
+  "order": 12,
+  "name_hi": "भ्रष्टाचार निवारण अधिनियम, 1988",
+  "short_hi": "भ्रष्टाचार निवारण अधिनियम",
+  "aka_hi": ["पीसी एक्ट"],
+  "name_en": "Prevention of Corruption Act, 1988",
+  "act_no_hi": "1988 का अधिनियम संख्यांक 49",
+  "enacted": "1988-09-09",
+  "category_hi": "विशेष आपराधिक",
+  "edition_hi": "यह पाठ विधायी विभाग के 2016 के हिंदी संस्करण से है, जिसमें 2014 तक के संशोधन शामिल हैं। भ्रष्टाचार निवारण (संशोधन) अधिनियम, 2018 के बदलाव, जैसे धारा 7 से 13 के अपराधों का नया रूप और धारा 17क, इसमें नहीं हैं।",
+  "source": {
+    "pdf": "source/pca/prevention-of-corruption-act-1988-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021724-1.pdf",
+    "label": "भ्रष्टाचार निवारण अधिनियम, 1988 (1988 का 49) — विधायी विभाग का हिंदी पाठ, 2014 तक संशोधित",
+    "pages": [1, 9]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [9.5, 12.5],
+    "marker_max": 7.5,
+    "footnote_number_max": 6.0
+  }
+}
