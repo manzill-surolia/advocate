@@ -577,6 +577,36 @@ def latin_id(number: str) -> str:
     return base + "".join(chr(ord("A") + LETTERS.index(ch)) for ch in letters if ch in LETTERS)
 
 
+# extracted/<act>/verified.csv lists what a person has proofread against the PDF, one row each:
+# a section by its number ("41A" or "41क"), and the other items by kind and id: "rule:21-58",
+# "form:B-4A", "schedule-1:223" (a page of the First Schedule), "annex".
+PROOFREAD_KINDS = ("rule", "form", "schedule-1", "annex")
+
+
+def proofread_rows(act: str) -> list[str]:
+    """Every id in extracted/<act>/verified.csv, as written."""
+    path = Path(f"extracted/{act}/verified.csv")
+    if not path.exists():
+        return []
+    return [row["section"].strip() for row in csv.DictReader(path.open(encoding="utf-8")) if row["section"].strip()]
+
+
+def proofread_kind(value: str) -> str | None:
+    """The kind of a verified.csv id ("rule:21-58" → "rule"), or None for a section."""
+    kind = value.partition(":")[0]
+    return kind if kind in PROOFREAD_KINDS else None
+
+
+def proofread_items(act: str, kind: str) -> set[str]:
+    """The ids of one kind of item listed in verified.csv: "rule" → {"21-58", …}; "annex" → {""}."""
+    return {value.partition(":")[2] for value in proofread_rows(act) if proofread_kind(value) == kind}
+
+
+def unknown_proofread(act: str, kind: str, ids: set[str]) -> list[str]:
+    """A problem line for every verified.csv id of this kind that names no such item."""
+    return [f"verified.csv: no {kind} \"{i}\"" for i in sorted(proofread_items(act, kind) - ids)]
+
+
 def load_pages(act: str) -> list[dict]:
     pages = []
     for page in ACTS[act]["pages"]:
@@ -1547,6 +1577,8 @@ def split_orders(act: str) -> None:
     for old in out.glob("*.json"):
         old.unlink()
     seen = set()
+    proofread_rules = proofread_items(act, "rule")
+    problems += unknown_proofread(act, "rule", {f"{r['order']}-{r['number']}" for r in rules})
     for r in rules:
         rid = f"{r['order']}-{r['number']}"
         if rid in seen:
@@ -1564,7 +1596,7 @@ def split_orders(act: str) -> None:
             "text_hi": [clean(REPEATED_DIGIT.sub(r"\1 ", t)) for t in r["text_hi"]],
             **({"footnotes": r["footnotes"]} if r.get("footnotes") else {}),
             "source": {"label": cfg["label"], **({"url": cfg["url"]} if cfg.get("url") else {}), "pdf_pages": r["pages"]},
-            "verified": False,
+            "verified": rid in proofread_rules,
             "flags": r["flags"],
         }
         (out / f"{rid}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1620,15 +1652,14 @@ def main() -> None:
         old.unlink()
     # Sections a person has proofread against the PDF ("41A" or "41क").
     checked = set()
-    verified_file = Path(f"extracted/{act}/verified.csv")
-    if verified_file.exists():
-        numbers = {s["number"] for s in sections}
-        for row in csv.DictReader(verified_file.open(encoding="utf-8")):
-            number = latin_id(row["section"].strip()) if row["section"].strip() else ""
-            if number in numbers:
-                checked.add(number)
-            elif number:
-                problems.append(f"verified.csv: no section \"{row['section']}\"")
+    numbers = {s["number"] for s in sections}
+    for value in proofread_rows(act):
+        if proofread_kind(value):
+            continue
+        if latin_id(value) in numbers:
+            checked.add(latin_id(value))
+        else:
+            problems.append(f"verified.csv: no section \"{value}\"")
     seen = set()
     for s in sections:
         if s["number"] in seen:
