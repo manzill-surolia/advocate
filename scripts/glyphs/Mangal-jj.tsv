@@ -1,0 +1,171 @@
+gid	text	kind	note
+31:231	आ	char	from the font
+31:234	उ	char	from the font
+31:240	ए	char	from the font
+31:245	औ	char	from the font
+31:248	क	cons	from the font
+31:249	ख	cons	from the font
+31:251	घ	cons	from the font
+31:257	ञ	cons	from the font
+31:259	ठ	cons	from the font
+31:262	ण	cons	from the font
+31:267	न	cons	from the font
+31:274	य	cons	from the font
+31:275	र	cons	from the font
+31:277	ल	cons	from the font
+31:281	व	cons	from the font
+31:284	ष	cons	from the font
+230:64	।	char	from the font
+230:66	०	char	from the font
+230:81	्	halant	from the font
+230:91	र्	reph	from the font
+230:92	अ	char	from the font
+230:93	आ	char	from the font
+230:94	इ	char	from the font
+230:95	ई	char	from the font
+230:96	उ	char	from the font
+230:97	ऊ	char	from the font
+230:98	ऋ	char	from the font
+230:102	ए	char	from the font
+230:103	ऐ	char	from the font
+230:104	ऑ	char	from the font
+230:106	ओ	char	from the font
+230:107	औ	char	from the font
+230:128	क	cons	from the font
+230:129	ख	cons	from the font
+230:130	ग	cons	from the font
+230:131	घ	cons	from the font
+230:132	ङ	cons	from the font
+230:133	च	cons	from the font
+230:134	छ	cons	from the font
+230:135	ज	cons	from the font
+230:136	झ	cons	from the font
+230:138	ट	cons	from the font
+230:139	ठ	cons	from the font
+230:140	ड	cons	from the font
+230:141	ढ	cons	from the font
+230:142	ण	cons	from the font
+230:143	त	cons	from the font
+230:144	थ	cons	from the font
+230:145	द	cons	from the font
+230:146	ध	cons	from the font
+230:147	न	cons	from the font
+230:148	प	cons	from the font
+230:149	फ	cons	from the font
+230:150	ब	cons	from the font
+230:151	भ	cons	from the font
+230:152	म	cons	from the font
+230:153	य	cons	from the font
+230:154	र	cons	from the font
+230:155	ल	cons	from the font
+230:157	व	cons	from the font
+230:158	श	cons	from the font
+230:159	ष	cons	from the font
+230:160	स	cons	from the font
+230:161	ह	cons	from the font
+230:162	क्ष	cons	from the font
+230:163	ज्ञ	cons	from the font
+230:164	क़	cons	from the font
+230:176	ड़	cons	from the font
+230:177	ढ़	cons	from the font
+230:193	व़	cons	from the font
+230:200	क्	half	from the font
+230:201	ख्	half	from the font
+230:202	ग्	half	from the font
+230:205	च्	half	checked by eye (अनुच्छेद); the font gives no Unicode
+230:207	ज्	half	checked by eye (गणराज्य); the font gives no Unicode
+230:214	ण्	half	checked by eye (खण्ड); the font gives no Unicode
+230:215	त्	half	checked by eye (परित्यक्त, प्रत्येक); the font gives no Unicode
+230:216	थ्	half	checked by eye (स्वास्थ्य); the font gives no Unicode
+230:218	ध्	half	checked by eye (माध्यम); the font gives no Unicode
+230:219	न्	half	checked by eye (न्याय); the font gives no Unicode
+230:220	प्	half	checked by eye (ईप्सा); the font gives no Unicode
+230:221	फ्	half	checked by eye (गिरफ्तार); the font gives no Unicode
+230:222	ब्	half	checked by eye (उपलब्ध); the font gives no Unicode
+230:223	भ्	half	checked by eye (अभ्यर्पण); the font gives no Unicode
+230:224	म्	half	checked by eye (दिसम्बर, निम्नलिखित); the font gives no Unicode
+230:227	ल्	half	checked by eye (उल्लंघन, कल्याण); the font gives no Unicode
+230:229	व्	half	checked by eye (व्यक्ति, व्यापक); the font gives no Unicode
+230:230	श्	half	checked by eye (आवश्यकता); the font gives no Unicode
+230:231	ष्	half	checked by eye (मनुष्य, दुष्प्रेरण); the font gives no Unicode
+230:232	स्	half	checked by eye (स्थापित, संस्था); the font gives no Unicode
+230:234	क्ष्	half	checked by eye (साक्ष्य); the font gives no Unicode
+230:272	क्र	cons	from the font
+230:274	ग्र	cons	from the font
+230:275	घ्र	cons	from the font
+230:282	ट्र	cons	from the font
+230:287	त्र	cons	from the font
+230:289	द्र	cons	from the font
+230:292	प्र	cons	from the font
+230:294	ब्र	cons	from the font
+230:301	व्र	cons	checked by eye (व्रण); the font gives no Unicode
+230:302	श्र	cons	checked by eye (आश्रय); the font gives no Unicode
+230:416	क्त	cons	from the font
+230:419	त्त	cons	checked by eye (दत्तक, सर्वोत्तम); the font gives no Unicode
+230:420	त्न	cons	checked by eye (पत्नी); the font gives no Unicode
+230:423	द्द	cons	checked by eye (उद्देश्य, मुद्दों); the font gives no Unicode
+230:424	द्ध	cons	from the font
+230:427	द्भ	cons	from the font
+230:429	द्य	cons	from the font
+230:430	द्व	cons	from the font
+230:431	प्त	cons	checked by eye (संक्षिप्त, प्राप्त); the font gives no Unicode
+230:432	श्न	cons	checked by eye (प्रश्नगत); the font gives no Unicode
+230:433	श्च	cons	checked by eye (सुनिश्चित); the font gives no Unicode
+230:435	श्व	cons	checked by eye (विश्वास); the font gives no Unicode
+230:436	ष्ट	cons	checked by eye (अंतर्विष्ट); the font gives no Unicode
+230:437	ष्ठ	cons	checked by eye (अनुष्ठापन); the font gives no Unicode
+230:438	ष्ट्र	cons	checked by eye (राष्ट्र); the font gives no Unicode
+230:440	स्त्र	cons	checked by eye (स्त्रोत, स्त्री, सशस्त्र); the font gives no Unicode
+230:450	त्त	cons	checked by eye (दत्तकग्रहण; a second drawing of त्त); the font gives no Unicode
+230:464	ि	imatra	from the font
+230:465	ि	imatra	from the font
+230:466	ि	imatra	from the font
+230:467	ि	imatra	from the font
+230:468	ि	imatra	from the font
+230:469	ु	mark	from the font
+230:471	ू	mark	from the font
+230:473	ृ	mark	from the font
+230:506	दृ	cons	checked by eye (दृश्यमान, दृष्टिकोण); the font gives no Unicode
+230:510	रू	cons	checked by eye (रूप, स्वरूप); the font gives no Unicode
+230:511	हृ	cons	checked by eye (समपहृत, प्रतिसंहृत); the font gives no Unicode
+230:545	ा	mark	from the font
+230:546	ी	mark	from the font
+230:547	ी	mark	from the font
+230:548	ी	mark	from the font
+230:551	ी	mark	from the font
+230:554	ो	mark	from the font
+230:555	ौ	mark	from the font
+230:559	े	mark	from the font
+230:560	ै	mark	from the font
+230:562	ं	mark	from the font
+230:566	े	mark+reph	checked by eye (े with a reph (नामनिर्देशन)); the font gives no Unicode
+230:568	ी	mark+reph	ी with a reph; the font gives "ीर्"
+230:574	ो	mark+reph	checked by eye (ो with a reph (सर्वोत्तम)); the font gives no Unicode
+230:581	ें	mark	checked by eye (में, जिसमें); the font gives no Unicode
+230:583	ैं	mark	checked by eye (हैं, लैंगिक); the font gives no Unicode
+230:585	ों	mark	checked by eye (बालकों); the font gives no Unicode
+230:587	ौं	mark	checked by eye (सौंपा); the font gives no Unicode
+230:589	ं	reph+mark	from the font
+230:591	ें	mark+reph	checked by eye (ें with a reph (शर्तें)); the font gives no Unicode
+230:607	ों	mark+reph	checked by eye (ों with a reph (कार्यों, रिपोर्टों)); the font gives no Unicode
+230:620	ड्	half	checked by eye (षड्यंत्र); the font gives no Unicode
+230:622	द्	cons	checked by eye (संसद्): द with a visible halant, a whole glyph, so a space after it is a word break; the font gives no Unicode
+230:864	ट्ट	cons	from the font
+230:871	ि	imatra	from the font
+230:872	ि	imatra	from the font
+230:873	ि	imatra	from the font
+230:874	ि	imatra	from the font
+230:875	ि	imatra	from the font
+230:876	ि	imatra	from the font
+230:879	ि	imatra	from the font
+232:32	 	space	from the font
+232:40	(	char	from the font
+232:41	)	char	from the font
+232:44	,	char	from the font
+232:48	0	char	from the font
+232:49	1	char	from the font
+232:50	2	char	from the font
+232:52	4	char	from the font
+232:53	5	char	from the font
+232:54	6	char	from the font
+232:105	i	char	from the font

@@ -1,0 +1,24 @@
+{
+  "id": "dpa",
+  "order": 7,
+  "name_hi": "दहेज प्रतिषेध अधिनियम, 1961",
+  "short_hi": "दहेज प्रतिषेध अधिनियम",
+  "aka_hi": ["दहेज निषेध अधिनियम"],
+  "name_en": "Dowry Prohibition Act, 1961",
+  "act_no_hi": "1961 का अधिनियम संख्यांक 28",
+  "enacted": "1961-05-20",
+  "category_hi": "परिवार",
+  "edition_hi": "यह पाठ विधायी विभाग के 2017 के हिंदी संस्करण से है, जिसमें 1986 तक के संशोधन शामिल हैं। उसके बाद का कोई संशोधन इसमें नहीं है।",
+  "source": {
+    "pdf": "source/dpa/dowry-prohibition-act-1961-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/03/2023030337-3.pdf",
+    "label": "दहेज प्रतिषेध अधिनियम, 1961 (1961 का 28) — विधायी विभाग का हिंदी पाठ, 1986 तक संशोधित",
+    "pages": [1, 4]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [9.5, 12.5],
+    "marker_max": 7.5,
+    "footnote_number_max": 6.0
+  }
+}

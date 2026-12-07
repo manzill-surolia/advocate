@@ -1,0 +1,34 @@
+रजिस्ट्रीकरण अधिनियम, 1908: source/rega/registration-act-1908-hindi.pdf
+sections: 95 (3 lettered: 16क, 23क, 32क)
+chapters: 15 (1 2, 2 15, 3 6, 4 6, 5 4, 6 5, 7 4, 8 2, 9 5, 10 4, 11 19, 12 7, 13 3, 14 4, 15 9)
+numbers missing between 1 and 93: 67
+sections out of order: none
+footnotes: 53 on 32 sections; printed on the pages: 52
+footnotes with no marker in a section: PDF page 6, footnote 1
+fixes applied (extracted/rega/fixes.csv): 1
+verified sections: 95
+schedules: अनुसूची (1 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
+
+sub-heading in chapter 11: (क) रजिस्ट्री की पुस्तकों और अनुक्रमणिकाओं के विषय में
+sub-heading in chapter 11: (ख) रजिस्ट्रीकरण के लिए ग्रहण करने पर प्रक्रिया के विषय में
+sub-heading in chapter 11: (ग) उपरजिस्ट्रार के विशेष कर्तव्य
+sub-heading in chapter 11: (घ) रजिस्ट्रार के विशेष कर्तव्य
+sub-heading in chapter 11: (ङ) रजिस्ट्रारों और महानिरीक्षकों की नियंत्रक शक्तियों के विषय में
+sub-heading in chapter 15: अधिनियम से छूट
+sub-heading in chapter 15: निरसन
+sub-heading in chapter 15: निरसित

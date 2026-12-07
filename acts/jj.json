@@ -1,0 +1,40 @@
+{
+  "id": "jj",
+  "order": 14,
+  "name_hi": "किशोर न्याय (बालकों की देखरेख और संरक्षण) अधिनियम, 2015",
+  "short_hi": "किशोर न्याय अधिनियम",
+  "aka_hi": [
+    "जेजे एक्ट",
+    "किशोर न्याय अधिनियम"
+  ],
+  "name_en": "Juvenile Justice (Care and Protection of Children) Act, 2015",
+  "act_no_hi": "2016 का अधिनियम संख्यांक 2",
+  "enacted": "2015-12-31",
+  "category_hi": "विशेष आपराधिक",
+  "edition_hi": "यह पाठ विधायी विभाग के हिंदी पाठ से है, जिसमें 2018 तक के संशोधन शामिल हैं। किशोर न्याय (बालकों की देखरेख और संरक्षण) संशोधन अधिनियम, 2021 के बदलाव इसमें नहीं हैं।",
+  "source": {
+    "pdf": "source/jj/juvenile-justice-act-2015-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021024.pdf",
+    "label": "किशोर न्याय (बालकों की देखरेख और संरक्षण) अधिनियम, 2015 (2016 का 2) — विधायी विभाग का हिंदी पाठ, 2018 तक संशोधित",
+    "pages": [
+      1,
+      49
+    ]
+  },
+  "pipeline": {
+    "font_table": "Mangal-jj",
+    "dev_fonts": [
+      "Mangal",
+      "Nirmala"
+    ],
+    "keyed_by_file": true,
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 8.5,
+    "footnote_number_max": 7.0,
+    "y_from_origin": true,
+    "drop_small_devanagari": true
+  }
+}

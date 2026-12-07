@@ -4,3 +4,5 @@ pdfplumber==0.11.10
 pdfminer.six==20260107
 Pillow==12.3.0
 numpy==2.5.3
+# The special Acts' text-layer pipeline (scripts/build_text.py, glyph_match.py).
+fonttools==4.68.0

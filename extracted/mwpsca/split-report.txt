@@ -1,0 +1,25 @@
+माता-पिता और वरिष्ठ नागरिकों का भरणपोषण तथा कल्याण अधिनियम, 2007: source/mwpsca/senior-citizens-act-2007-hindi.pdf
+sections: 32 (0 lettered: )
+chapters: 7 (1 3, 2 15, 3 1, 4 1, 5 3, 6 2, 7 7)
+numbers missing between 1 and 32: none
+sections out of order: none
+footnotes: 0 on 0 sections; printed on the pages: 0
+footnotes with no marker in a section: none
+fixes applied (extracted/mwpsca/fixes.csv): 0
+verified sections: 32
+schedules: none
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

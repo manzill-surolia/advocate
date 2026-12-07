@@ -1,0 +1,2 @@
+section,find,replace,reason
+2,गृ्हस्थी,गृहस्थी,"The PDF draws a stray zero-width ् between ृ and ह in धारा 2(ध); as Unicode it would show a dotted circle"

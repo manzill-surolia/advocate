@@ -1,0 +1,27 @@
+{
+  "id": "ibc",
+  "order": 36,
+  "name_hi": "दिवाला और शोधन अक्षमता संहिता, 2016",
+  "short_hi": "दिवाला और शोधन अक्षमता संहिता",
+  "aka_hi": ["आईबीसी", "दिवालियापन संहिता", "इन्सॉल्वेंसी एंड बैंकरप्सी कोड"],
+  "name_en": "Insolvency and Bankruptcy Code, 2016",
+  "act_no_hi": "2016 का अधिनियम संख्यांक 31",
+  "enacted": "2016-05-28",
+  "category_hi": "वाणिज्य",
+  "edition_hi": "यह पाठ विधायी विभाग के हिंदी पाठ से है, जो 2016 की मूल संहिता है। 2017 से 2021 तक के संशोधन इसमें नहीं हैं: जैसे धारा 10क, 12क, 29क और 32क, और पूर्व-पैकेजबद्ध दिवाला समाधान प्रक्रिया (अध्याय 3क)।",
+  "source": {
+    "pdf": "source/ibc/insolvency-bankruptcy-code-2016-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021058-1.pdf",
+    "label": "दिवाला और शोधन अक्षमता संहिता, 2016 (2016 का 31) — विधायी विभाग का हिंदी पाठ, मूल संहिता",
+    "pages": [1, 94]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS-ibc",
+    "body_size": [
+      9.0,
+      12.5
+    ],
+    "marker_max": 7.0,
+    "footnote_number_max": 6.6
+  }
+}

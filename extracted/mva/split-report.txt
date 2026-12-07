@@ -1,0 +1,25 @@
+मोटर यान अधिनियम, 1988: source/mva/mv-act-1988-hindi.pdf
+sections: 223 (6 lettered: 2क, 163क, 163ख, 182क, 192क, 217क)
+chapters: 14 (1 3, 2 26, 3 10, 4 27, 5 31, 6 12, 7 3, 8 27, 9 1, 10 5, 11 22, 12 12, 13 36, 14 8)
+numbers missing between 1 and 217: none
+sections out of order: none
+footnotes: 97 on 64 sections; printed on the pages: 97
+footnotes with no marker in a section: none
+fixes applied (extracted/mva/fixes.csv): 2
+verified sections: 223
+schedules: none
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

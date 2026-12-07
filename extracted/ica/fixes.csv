@@ -1,0 +1,2 @@
+section,find,replace,reason
+25,स्न्ेह,स्नेह,"The PDF prints a mistyped स्न्ेह: the े over a half न्, which Unicode can't show (a browser draws a dotted circle); the word is स्नेह"

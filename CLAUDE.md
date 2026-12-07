@@ -18,9 +18,9 @@
 
 - Every plan, from its first draft and in every revision, ends with a "Project checklist" section: the whole of `docs/STATUS.md` as the change will leave it, with this change's items marked 🔄. When the user asks what is pending, answer from it.
 - Every PR updates `docs/STATUS.md` and `docs/HANDOVER.md`.
-- Adding an Act, its pairing or its change lines (the CPC now, then the MV Act …): follow [docs/ADDING-AN-ACT.md](docs/ADDING-AN-ACT.md). It covers the stages, the records never to touch, how to stay consistent with the BNSS/BNS work, the sample and sanity checks before every PR, an Act with no pair, and checking one copy against another.
+- Adding an Act, its pairing or its change lines (the CPC now, then the MV Act …): follow [docs/ADDING-AN-ACT.md](docs/ADDING-AN-ACT.md). A special Act whose PDF has a usable text layer (most Legislative Department PDFs): [docs/special/ADDING-AN-ACT.md](docs/special/ADDING-AN-ACT.md), one `acts/<id>.json`; its sources are in [docs/special/SOURCES.md](docs/special/SOURCES.md). It covers the stages, the records never to touch, how to stay consistent with the BNSS/BNS work, the sample and sanity checks before every PR, an Act with no pair, and checking one copy against another.
 - The base branch is `claude/upbeat-tesla-rm4vy8`. Merging into it deploys the site (`.github/workflows/deploy.yml`), and the MCP connector too (`.github/workflows/deploy-mcp.yml`, [docs/MCP.md](docs/MCP.md)).
-- Every PR runs two checks (`.github/workflows/checks.yml`): the text gate (`scripts/gate.sh`) and the site build, with a list of the pages that differ from the base and the MCP connector's tests. Run both yourself before pushing; a PR goes to the user only green.
+- Every PR runs the checks (`.github/workflows/checks.yml`): the text gates (`scripts/gate.sh`, and `scripts/gate_special.sh` for the special Acts) and the site build, with a list of the pages that differ from the base and the MCP connector's tests. Run both yourself before pushing; a PR goes to the user only green.
 
 ## Where things are
 
@@ -33,6 +33,7 @@
 | `extracted/mapping/` | Pairing reports, and `bns-ipc-decisions.csv` (hand decisions for the pairing) |
 | `scripts/` | OCR, splitting, review (see `docs/TEXT-PIPELINE.md`) |
 | `src/` | Astro site: `layouts/Shell.astro`, `components/`, `lib/data.ts`, `styles/advocate.css` (`ccaf.css` is CCAF's, unchanged) |
+| `acts/<id>.json` | The special Acts (from advocate1: the MV Act, NDPS, POCSO and 30 more): everything about one Act (names, category, edition note, its PDF, the reader's settings). Their text comes from the PDFs' text layer: `scripts/build_text.py`, `pdftext.py`, `glyphs/*.tsv`; fixes in `extracted/<id>/fixes.csv`; gate `scripts/gate_special.sh`; docs in `docs/special/` |
 | `mcp/`, `scripts/export_mcp.mjs`, `docs/MCP.md` | The MCP connector: a Cloudflare Worker serving the site's data to AI assistants (search, read, compare); its data exported from `src/lib/data.ts`. Its public pages: `src/pages/connector.astro` (documentation) and `src/pages/privacy.astro` (privacy policy, kept true to the code) |
 | `public/robots.txt`, `docs/GOING-LIVE.md` | Hosting (private repo, GitHub Pro, GitHub Pages), the sitemap and Search Console, which crawlers may read the site |
 
@@ -48,6 +49,9 @@ python3 scripts/dist_diff.py ../base/dist dist --allow '^cpc/'
 # … and against a base built before the formatting: format it the same way first
 node scripts/format_dist.mjs ../base/dist
 npx astro preview --port 4321  # serve dist/
+# The special Acts' text gate (acts/*.json), and one Act's text (then read extracted/<id>/split-report.txt):
+sh scripts/gate_special.sh
+python3 scripts/build_text.py mva
 # Text pipeline steps 3–5, always together and in this order, for bnss and crpc:
 python3 scripts/split_sections.py bnss && python3 scripts/review_words.py bnss --apply && python3 scripts/review_sheets.py apply bnss
 # Section pairing from the two texts (BNS ↔ IPC); hand decisions in extracted/mapping/bns-ipc-decisions.csv:
@@ -72,7 +76,7 @@ NODE_PATH=$(npm root -g) node my-check.js
 
 ## Rules
 
-- Fix a word, or a title, through `extracted/<act>/decisions.csv`, then rerun steps 3–5. Never edit `content/<act>/` JSON by hand: the next run undoes it. Before changing a script, steps 3–5 must reproduce `content/` exactly (no `git diff`).
+- Fix a word, or a title, through `extracted/<act>/decisions.csv`, then rerun steps 3–5 (a special Act: `extracted/<id>/fixes.csv`, then `build_text.py`; a wrong glyph in its table, `scripts/glyphs/<font>.tsv`, after checking it on a glyph sheet). Never edit `content/<act>/` JSON by hand: the next run undoes it. Before changing a script, steps 3–5 must reproduce `content/` exactly (no `git diff`).
 - Official sources only. No text from private publishers.
 - The "what changed" lines (`content/mapping/changes.csv`):
   - are our own Hindi, written by comparing the two texts;

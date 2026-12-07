@@ -1,0 +1,3 @@
+section,find,replace,reason
+68,अनु्क्रम,अनुक्रम,"The PDF prints a stray halant under the vowel sign (p. 31), which Unicode can't show after a vowel sign (a browser draws a dotted circle)"
+217,वृ्त्तिक,वृत्तिक,"The PDF prints a stray halant under the vowel sign (p. 74), which Unicode can't show after a vowel sign (a browser draws a dotted circle)"

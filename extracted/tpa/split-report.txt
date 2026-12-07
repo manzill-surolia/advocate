@@ -1,0 +1,47 @@
+संपत्ति-अंतरण अधिनियम, 1882: source/tpa/transfer-of-property-act-1882-hindi.pdf
+sections: 144 (11 lettered: 53क, 59क, 60क, 60ख, 63क, 65क, 67क, 69क, 114क, 130क, 135क)
+chapters: 8 (1 4, 2 50, 3 4, 4 50, 5 14, 6 4, 7 8, 8 10)
+numbers missing between 1 and 137: 87, 88, 89, 90
+sections out of order: none
+footnotes: 161 on 64 sections; printed on the pages: 165
+footnotes with no marker in a section: PDF page 27, footnote 6, PDF page 28, footnote 4, PDF page 3, footnote 6, PDF page 35, footnote 3
+fixes applied (extracted/tpa/fixes.csv): 0
+verified sections: 144
+schedules: अनुसूची (26 lines, left to the PDF, pages 37–38)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
+
+sub-heading in chapter 2: (क) जंगम या स्थावर संपत्ति का अंतरण
+sub-heading in chapter 2: निर्वाचन
+sub-heading in chapter 2: प्रभाजन
+sub-heading in chapter 2: (ख) स्थावर सम्पत्ति का अंतरण
+sub-heading in chapter 3: विक्रय पर विल्लंगमों का उन्मोचन
+sub-heading in chapter 4: बंधककर्ता के अधिकार और दायित्व
+sub-heading in chapter 4: बंधकदार के अधिकार और दायित्व
+sub-heading in chapter 4: पूर्विकता
+sub-heading in chapter 4: क्रमबंधन और अभिदाय
+sub-heading in chapter 4: न्यायालय में निक्षेप
+sub-heading in chapter 4: पुरोबन्ध, विक्रय या मोचन के लिए वाद27:6
+sub-heading in chapter 4: 27:6पुरोबन्ध और विक्रय
+sections 86–90 repealed together, as one section
+sub-heading in chapter 4: मोचन
+sub-heading in chapter 4: विलक्षण बंधक
+sub-heading in chapter 4: बंधकित संपत्ति की कुर्की28:4
+sub-heading in chapter 4: भार
+sub-heading in chapter 4: सूचना और निविदा
+sub-heading in chapter 5: (क) पट्टाकर्ता के अधिकार और दायित्व
+sub-heading in chapter 5: (ख) पट्टेदार के अधिकार और दायित्व
+sub-heading in chapter 5: खंड च का दृष्टांत

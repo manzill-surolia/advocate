@@ -1,0 +1,25 @@
+माध्यस्थम् और सुलह अधिनियम, 1996: source/arb/arbitration-act-1996-hindi.pdf
+sections: 86 (0 lettered: )
+chapters: 15 (0 1, 1-1 5, 1-2 3, 1-3 6, 1-4 2, 1-5 10, 1-6 6, 1-7 1, 1-8 2, 1-9 1, 1-10 6, 2-1 9, 2-2 8, P3 21, P4 5)
+numbers missing between 1 and 86: none
+sections out of order: none
+footnotes: 0 on 0 sections; printed on the pages: 0
+footnotes with no marker in a section: none
+fixes applied (extracted/arb/fixes.csv): 0
+verified sections: 86
+schedules: पहली अनुसूची (66 lines), दूसरी अनुसूची (16 lines), तीसरी अनुसूची (45 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

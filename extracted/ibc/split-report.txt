@@ -1,0 +1,25 @@
+दिवाला और शोधन अक्षमता संहिता, 2016: source/ibc/insolvency-bankruptcy-code-2016-hindi.pdf
+sections: 255 (0 lettered: )
+chapters: 23 (P1 3, 2-1 2, 2-2 27, 2-3 22, 2-4 4, 2-5 1, 2-6 8, 2-7 10, 3-1 2, 3-2 14, 3-3 27, 3-4 28, 3-5 30, 3-6 5, 3-7 4, 4-1 8, 4-2 3, 4-3 7, 4-4 3, 4-5 8, 4-6 4, 4-7 3, P5 32)
+numbers missing between 1 and 255: none
+sections out of order: none
+footnotes: 0 on 0 sections; printed on the pages: 0
+footnotes with no marker in a section: none
+fixes applied (extracted/ibc/fixes.csv): 2
+verified sections: 255
+schedules: पहली अनुसूची (4 lines), दूसरी अनुसूची (4 lines), तीसरी अनुसूची (4 lines), चौथी अनुसूची (3 lines), पांचवीं अनुसूची (21 lines), छठी अनुसूची (4 lines), सातवीं अनुसूची (5 lines), आठवीं अनुसूची (7 lines), नवीं अनुसूची (5 lines), दसवीं अनुसूची (4 lines), ग्यारहवीं अनुसूची (135 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
