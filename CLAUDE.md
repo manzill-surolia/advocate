@@ -46,6 +46,8 @@ npm run check:html             # every page's HTML validated (html-validate, .ht
 pip install -r scripts/requirements.txt && sh scripts/gate.sh
 # Pages that differ between two builds (the base built in a worktree; see the script's docstring); --allow names the pages a change may touch:
 python3 scripts/dist_diff.py ../base/dist dist --allow '^cpc/'
+# … and with a change every page shares (the switcher's list) set aside:
+python3 scripts/dist_diff.py ../base/dist dist --mask '<div class="menu" role="menu">.*?</details>'
 # … and against a base built before the formatting: format it the same way first
 node scripts/format_dist.mjs ../base/dist
 npx astro preview --port 4321  # serve dist/

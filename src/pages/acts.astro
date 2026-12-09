@@ -1,0 +1,87 @@
+---
+// The special Acts' catalogue (acts/*.json), as advocate1 (विशेष अधिनियम) showed it on its home page, in
+// advocate's three columns: the categories and their Acts in the left rail, the Acts as cards by
+// category in the middle, the counts and the assistant in the right rail. An Act in acts/ whose text
+// isn't on the site yet is shown greyed, as "जल्द". advocate1.manzill.com/ redirects here.
+import CatalogNav from '../components/special/CatalogNav.astro';
+import SiteStats from '../components/special/SiteStats.astro';
+import Shell from '../layouts/Shell.astro';
+import { findText } from '../lib/special/catalog';
+import { acts, catalog, categories, listedCount, overviewPath, sizeLine } from '../lib/special/data';
+import { DISCLAIMER_HI, PUBLISHER, SITE_NAME, SPECIAL_LEDE, SPECIAL_NAME } from '../lib/site.mjs';
+import { href } from '../lib/url';
+
+const page = {
+  '@type': 'CollectionPage',
+  name: SPECIAL_NAME,
+  description: SPECIAL_LEDE,
+  url: new URL(href('/acts/'), Astro.site).href,
+  inLanguage: 'hi',
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: Astro.site!.href },
+  publisher: { '@type': 'Organization', ...PUBLISHER },
+};
+const groups = categories();
+const live = Object.values(acts);
+const sections = live.reduce((n, act) => n + listedCount(act), 0);
+const first = catalog.find((info) => acts[info.id]);
+---
+
+<Shell
+  title={`${SPECIAL_NAME} — विशेष अधिनियमों की सभी धाराएं हिंदी में | ${SITE_NAME}`}
+  description={`${SPECIAL_LEDE} ${live.map((act) => act.name_hi).join(', ')}: ${sections} धाराएं।`}
+  jsonLd={[page]}
+  search={`${live.length} अधिनियमों में खोजें…`}
+>
+  <CatalogNav slot="left" />
+
+  <div class="home site-home">
+    <header class="hero">
+      <p class="eyebrow">हिंदी में, धारा-दर-धारा</p>
+      <h1>{SPECIAL_NAME}</h1>
+      <p class="lede">{SPECIAL_LEDE}</p>
+      <div class="hero-actions">
+        {
+          first && (
+            <a class="btn primary" href={href(overviewPath(first.id))}>{first.name_hi} से शुरू करें</a>
+          )
+        }{' '}
+        <a class="btn" href={href('/about/#special')}>यह पाठ कैसे बना</a>
+      </div>
+    </header>
+    <SiteStats inline />
+    {
+      groups.map((group) => (
+        <section class="group" data-catalog-group>
+          <h2 class="group-title">
+            {group.label}{' '}
+            <span class="group-count">{group.items.length}</span>
+          </h2>
+          <div class="card-grid">
+            {group.items.map((info) => {
+              const act = acts[info.id];
+              return act ? (
+                <a class="card" href={href(overviewPath(info.id))} data-find={findText(info)}>
+                  <span class="card-serial">{info.act_no_hi}</span>{' '}
+                  <span class="card-title">{info.name_hi}</span>{' '}
+                  <span class="card-meta">{sizeLine(info.id, act)}</span>
+                </a>
+              ) : (
+                <span class="card is-missing" data-find={findText(info)}>
+                  <span class="card-serial">{info.act_no_hi}</span>{' '}
+                  <span class="card-title">{info.name_hi}</span>{' '}
+                  <span class="card-meta">जल्द</span>
+                </span>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+    <p class="hint">
+      और अधिनियम जल्द जोड़े जाएंगे। हर पाठ उसके आधिकारिक PDF से लिया गया है: <a href={href('/about/#special')}>यह पाठ कैसे बना</a>।
+    </p>
+    <p class="hint disclaimer">{DISCLAIMER_HI}</p>
+  </div>
+
+  <SiteStats slot="right" />
+</Shell>

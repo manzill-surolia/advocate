@@ -3,7 +3,8 @@
 // Each section's badge links to #verification.
 import Shell from '../layouts/Shell.astro';
 import { actList, acts, isPaired, overviewPath } from '../lib/data';
-import { OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
+import * as special from '../lib/special/data';
+import { OFFICIAL_SOURCES, SITE_NAME, SPECIAL_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
 const status = actList
@@ -12,6 +13,9 @@ const status = actList
     return `${act.name_hi} की ${act.sections.size} में से ${verified} धाराएं सत्यापित`;
   })
   .join('; ');
+// The special Acts (acts/*.json): their sections, and how many are proofread.
+const specialSections = special.actList.flatMap((act) => [...act.sections.values()]);
+const specialVerified = specialSections.filter((s) => s.verified).length;
 ---
 
 <Shell
@@ -198,6 +202,27 @@ const status = actList
         यह हिंदी प्रति लगभग 2016 की है। दंड विधि (संशोधन) अधिनियम, 2018 और 2019 के परिवर्तन इसमें नहीं हैं; जिन धाराओं पर
         उनका असर हो सकता है, उनके ऊपर सूचना दी गई है। स्रोत PDF की छपाई की कुछ भूलें (जैसे "अधिववक्ता") मानक वर्तनी में
         दिखाई गई हैं; बाकी पाठ जैसा छपा है, वैसा है।
+      </p>
+    </div>
+
+    <h2 class="doc-h" id="special">{SPECIAL_NAME}</h2>
+    <div class="prose">
+      <p>
+        <a href={href('/acts/')}>{SPECIAL_NAME}</a> ({special.actList.length} अधिनियम, जैसे मोटर यान अधिनियम, NDPS, POCSO और PMLA) का पाठ
+        विधायी विभाग के हिंदी PDF से लिया गया है, पर OCR से नहीं। इन PDF में हर अक्षर का चिह्न (ग्लिफ़) उसी क्रम में रखा होता है जिसमें
+        वह पृष्ठ पर छपता है, पर यूनिकोड पाठ के रूप में वह बिगड़ा दिखता है: छोटी इ की मात्रा व्यंजन से पहले, रेफ अक्षर के बाद, और कई
+        संयुक्ताक्षरों का कोई यूनिकोड नहीं। इसलिए पाठ इन्हीं चिह्नों से दोबारा बनाया गया है: हर चिह्न को एक जांची हुई तालिका से उसका सही
+        अक्षर दिया गया, और मात्राएं और रेफ यूनिकोड के क्रम में रखे गए। इसमें अनुमान नहीं है, इसलिए हर बार एक-सा पाठ बनता है।
+      </p>
+      <p>
+        संशोधन टिप्पणियां उसी धारा के साथ हैं जिस पर वे छपी हैं। पाठ में "धारा 112" जैसे उल्लेख उसी अधिनियम की उस धारा से जोड़े गए
+        हैं, और हर धारा के साथ वे धाराएं दिखाई गई हैं जो उसका उल्लेख करती हैं। इन अधिनियमों में कोई बदलाव नहीं हुआ है, इसलिए इनकी
+        कोई जोड़ीदार धारा नहीं है।
+      </p>
+      <p>
+        कई PDF पुराने संस्करण के हैं: जिस अधिनियम के बाद के संशोधन उसकी प्रति में नहीं हैं, उसके हर पृष्ठ पर "संस्करण" सूचना में
+        उनका नाम दिया गया है। विधि-विशेषज्ञों की टीम ने इनकी हर धारा को PDF से मिलाकर पढ़ा है: {specialSections.length} में से
+        {' '}{specialVerified} धाराएं सत्यापित।
       </p>
     </div>
 
