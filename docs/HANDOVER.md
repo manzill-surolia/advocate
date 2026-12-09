@@ -4,54 +4,30 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Now (2026-12-09)
 
-- **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines; the CPC with its Orders, rules, Appendices and उपाबंध (PRs #1–#18). MCP connector live (PR #20, [MCP.md](MCP.md)); its Claude directory listing in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `fa32df7` (PR #26's merge, the 30-minute Pages timeout).
-- **The legal team's review (the user, 2026-12-07):** the user's legal team proofread both sites by hand: the text of every section, rule and form, and the change lines and pairings. Recorded in `extracted/<act>/verified.csv` as `legal team,2026-12-07`; every caveat that said "not checked by a person" now says the team checked it (PR #27).
-- **advocate1 is merging into this repo (the user, 2026-12-07).** advocate1 (विशेष अधिनियम, 33 special Acts: MV Act, NDPS, POCSO, PMLA …, built from the PDFs' text layer) is live at advocate1.manzill.com. The user chose:
-  - one site, advocate.manzill.com, with advocate1's Acts in the switcher by category;
-  - advocate1 brought in as one commit (no history);
-  - the MCP connector stays on the seven Acts for now (its own PR later; bundle under 3 MB);
-  - advocate1.manzill.com redirects here afterwards, and the user archives advocate1;
-  - every page pretty-printed line by line and valid, as advocate1's are ("follow advocate1 pretty"), checked with screenshots.
+- **Live:** 40 Acts at advocate.manzill.com.
+  - The seven codes: BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines; the CPC with its Orders, rules, Appendices and उपाबंध.
+  - The 33 special Acts from advocate1 (विशेष अधिनियम): their pages as advocate1 showed them, in every page's switcher by category, and a catalogue at `/acts/`.
+  - Every page pretty-printed line by line and validated (html-validate).
+  - Everything proofread by the user's legal team (2026-12-07): every section, rule and form "सत्यापित", the change lines and pairings checked.
+- **MCP connector:** live, on the seven codes (PR #20, [MCP.md](MCP.md)). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `13d38f8` (PR #31's merge). Deploys: Pages and the MCP connector green on every merge since #27.
+- **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
+- **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
 ## In progress
 
-- **Branch `claude/vibrant-cerf-urc8po`, PR #27 (PR A of the merge plan):** the legal team's proofreading recorded.
-  - `verified.csv` lists every section of the seven Acts, and by kind the rules (`rule:21-58`), forms (`form:B-4A`), First Schedule pages (`schedule-1:223`) and the उपाबंध (`annex`). `split_sections.py`'s `proofread_items()` and `unknown_proofread()` read them for the rules, `split_forms.py` and `split_schedule.py`. `content/` changed only in its `"verified"` flags (3,627 items).
-  - Wording: the green chip "बदलाव का सार जांचा गया" (Counterpart), `/about/`, `/connector/`, the badge's title, the MCP instructions and answers (`mcp/src/index.ts`, `law.ts`, the test), README, MCP.md.
+- Nothing open. The branch `claude/vibrant-cerf-urc8po-stack` was only a backup of the stack before #27 merged; it can be deleted.
 
-- **PR #28 (PR E of the merge plan), stacked on #27:** every page pretty-printed line by line, as advocate1's, and validated.
-  - `src/lib/format-html.mjs` (advocate1's js-beautify options) runs after every build (`astro.config.mjs`); `scripts/format_dist.mjs` formats another build the same way, so a base built before this can be compared.
-  - `vite.build.minify: false`, `cssMinify: true`, as advocate1. `compressHTML` stays on (unlike advocate1): the formatter adds line breaks only where they don't show, and the screenshots are pixel-identical.
-  - Proof: the PR #27 tree, built with the same JS setting and then formatted, differs from this build in no page except the validator fixes; 30 screenshots identical.
-  - `npm run check:html` in `checks.yml` and `deploy.yml`; `.htmlvalidate.json` = advocate1's, plus `--cols` allowed as an inline style (the form tables' column count).
+## Next
 
-- **PR B of the merge plan, stacked on #28:** advocate1@af54c57 imported as one commit, no page changed.
-  - `acts/` (33), `source/<id>/`, `content/<id>/`, `extracted/<id>/`; `verified.csv` filled for all 2,495 sections (legal team, 2026-12-07), so `content/` has `"verified": true` and each `split-report.txt` counts them.
-  - Scripts flat in `scripts/`: `build_text.py`, `pdftext.py`, `glyph_sheet.py`, `glyph_match.py`, `glyphs/`, `copy-pdfs.mjs`; advocate1's gate as `scripts/gate_special.sh`; `fonttools==4.68.0` in `requirements.txt`; a `text-special` job in `checks.yml`.
-  - advocate1's docs in `docs/special/` (ADDING-AN-ACT, TEXT-PIPELINE, SOURCES, and its `source/README.md` as SOURCE-FILES.md); its STATUS in STATUS.md, "Special Acts"; its gotchas below.
-  - Checked: both gates; `dist_diff` "No page differs"; the MCP export byte for byte the same.
-
-- **PR C of the merge plan, stacked on PR B:** the 33 special Acts on the site, as advocate1 showed them.
-  - `src/lib/special/` (advocate1's `data.ts`, `refs.ts`, `catalog.ts`; `isSpecial(id)`), `src/components/special/` (its ActHome, ActStats, Amendments, CatalogNav, ChapterNav, Counterpart, EditionNote, LawText, SectionMeta, SectionRefs, SiteStats, SectionPage), `src/scripts/catalog.ts`, `src/styles/site.css` (every rule scoped `:where(.special)`, and `<body class="special">` on their pages, so the seven Acts' pages are untouched).
-  - Routes shared: `[act]/index.astro` and `[act]/[section].astro` render the special component for a special Act; the seven Acts' section page body moved to `src/components/SectionPage.astro`. `data/[act].json.ts` and the sitemap list the special Acts after the codes; the switcher shows the category groups on special pages only (every page in PR D).
-  - `AssistantPanel.astro` takes `special` (advocate1's wording); one component, so its script stays inlined on every page.
-  - The lost spaces: advocate1 builds with `compressHTML: false`, this site with it on, which drops a line break between inline tags. The special components carry explicit `{' '}` where advocate1's line breaks gave a space (breadcrumb, source line, amendments, the stats note, pager, rail entries).
-  - `deploy.yml` runs `node scripts/copy-pdfs.mjs` for the 33 PDFs.
-  - Checked: `dist_diff` against PR B's build changes only the sitemap among existing pages (6,154 pages, `dist/` 328 MB); html-validate exit 0; MCP 8/8, the same 3,692 items. Against advocate1's own build: the visible text of all 2,528 special pages differs only in the badge, the verified count and the switcher; screenshots of 13 pages (desktop, phone, dark) differ only in the brand, the badge and the count.
-
-- **PR D of the merge plan, stacked on PR C:** the special Acts in every page's switcher, by category (`ActSwitcher.astro`); `/acts/` (`src/pages/acts.astro`), advocate1's home page as the special Acts' catalogue, where advocate1.manzill.com/ will redirect; `/about/#special` (the text-layer method, edition notes, the proofreading count); `/acts/` in the sitemap; `dist_diff.py --mask REGEX`.
-  - Checked: with the switcher masked, against PR C's build only `/about/`, `/acts/` and the sitemap differ; `/acts/` screenshots against advocate1's `/` differ only in the brand and the verified count; the 40-entry menu scrolls inside its 72vh box on desktop and phone.
-
-## Next (the merge plan, in this order; each PR green, merged, deploys checked)
-
-1. **The user merges PR #27** (green, mergeable): GitHub → PR #27 → "Ready for review" → "Merge pull request". This session's merge call was refused by the safety check, so it can't merge it itself.
-2. **Then push the stack, one PR each:** restart `claude/vibrant-cerf-urc8po` from the base, cherry-pick PR E (`433a6ef`), push, draft PR; after its merge, PR B (`7de52ad`); after that, PR C (the `special-pages` commit). Rebuild and rerun the checks on each before its push.
-3. **PR D:** the switcher's "विशेष अधिनियम" group on every page, `/acts/` (advocate1's catalogue landing page), `/about/#special`, `dist_diff.py --mask`; docs.
-4. **advocate1:** a PR on its `main` replacing every page with a redirect to the same path here (`/` → `/acts/`). Then the user: Search Console change of address, and archive the repo.
-5. **The user:** edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person". The new text is in MCP.md, "The Claude directory listing".
-6. **Before every push:** `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base; `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
-7. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
+1. **The user:**
+   - Search Console: add advocate1.manzill.com's change of address to advocate.manzill.com (Settings → Change of address).
+   - Archive advocate1: github.com/manzill-surolia/advocate1 → Settings → General → Danger Zone → Archive this repository. The redirects stay served; the DNS record can go once traffic stops.
+   - Edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person". The new text is in MCP.md, "The Claude directory listing".
+2. **The MCP connector serves the special Acts** (its own PR): `scripts/export_mcp.mjs` reads only `src/lib/data.ts`'s seven; add `src/lib/special/data.ts`'s 33, keep the bundle under 3 MB, update the instructions and `/connector/`.
+3. **Cross-law links** (STATUS, Special Acts): IPC/CrPC/IEA/CPC citations in the special Acts' text → their pages here.
+4. **Before every push:** `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base (`--mask` for the switcher's list); `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
+5. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
 
 ## Gotchas
 
@@ -187,3 +163,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-11-07 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The listing watch's first run: still in review (404). PR #25's Pages deploy (run #39) had stalled and been cancelled twice; `deploy-pages` timeout raised to 30 minutes, and a new commit to deploy #25's change | #26 |
 | 2026-12-07 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | Plan to merge advocate1 into this site (the user's choices); the legal team's proofreading recorded for all seven Acts and every caveat reworded | #27 |
 | 2026-12-09 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | PRs E and B committed (stacked); PR C: the 33 special Acts' pages, matched to advocate1's own build by text and screenshots (AI panel wording, lost spaces fixed); PR #27 green, waiting for the user's merge | C |
+| 2026-12-09 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | The merge finished: #27–#31 merged by the session on the user's word, each deploy checked live; advocate1 PR #13 (every page redirects here) merged | #28–#31, #32 |
