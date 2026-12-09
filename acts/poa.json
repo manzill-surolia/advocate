@@ -1,0 +1,24 @@
+{
+  "id": "poa",
+  "order": 15,
+  "name_hi": "अपराधी परिवीक्षा अधिनियम, 1958",
+  "short_hi": "अपराधी परिवीक्षा अधिनियम",
+  "aka_hi": ["प्रोबेशन ऑफ ऑफेंडर्स एक्ट"],
+  "name_en": "Probation of Offenders Act, 1958",
+  "act_no_hi": "1958 का अधिनियम संख्यांक 20",
+  "enacted": "1958-05-16",
+  "category_hi": "विशेष आपराधिक",
+  "edition_hi": "यह पाठ विधायी विभाग के 2017 के हिंदी संस्करण से है, जिसमें 1978 तक के संशोधन शामिल हैं। उसके बाद का कोई संशोधन इसमें नहीं है।",
+  "source": {
+    "pdf": "source/poa/probation-of-offenders-act-1958-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/03/2023030376-3.pdf",
+    "label": "अपराधी परिवीक्षा अधिनियम, 1958 (1958 का 20) — विधायी विभाग का हिंदी पाठ, 1978 तक संशोधित",
+    "pages": [1, 5]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [9.5, 12.5],
+    "marker_max": 7.5,
+    "footnote_number_max": 6.0
+  }
+}

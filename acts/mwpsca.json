@@ -1,0 +1,27 @@
+{
+  "id": "mwpsca",
+  "order": 28,
+  "name_hi": "माता-पिता और वरिष्ठ नागरिकों का भरणपोषण तथा कल्याण अधिनियम, 2007",
+  "short_hi": "वरिष्ठ नागरिक अधिनियम",
+  "aka_hi": ["माता-पिता और वरिष्ठ नागरिकों का भरण-पोषण तथा कल्याण अधिनियम", "वरिष्ठ नागरिक भरण-पोषण अधिनियम"],
+  "name_en": "Maintenance and Welfare of Parents and Senior Citizens Act, 2007",
+  "act_no_hi": "2007 का अधिनियम संख्यांक 56",
+  "enacted": "2007-12-29",
+  "category_hi": "परिवार",
+  "edition_hi": "यह पाठ विधायी विभाग के 2015 के हिंदी संस्करण से है, जो इस अधिनियम का मूल पाठ है। उसके बाद का कोई संशोधन इसमें नहीं है।",
+  "source": {
+    "pdf": "source/mwpsca/senior-citizens-act-2007-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021027-2.pdf",
+    "label": "माता-पिता और वरिष्ठ नागरिकों का भरणपोषण तथा कल्याण अधिनियम, 2007 (2007 का 56) — विधायी विभाग का हिंदी पाठ, मूल पाठ",
+    "pages": [1, 7]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 7.0,
+    "footnote_number_max": 7.0
+  }
+}

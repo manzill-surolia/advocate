@@ -1,0 +1,28 @@
+{
+  "id": "rega",
+  "order": 49,
+  "name_hi": "रजिस्ट्रीकरण अधिनियम, 1908",
+  "short_hi": "रजिस्ट्रीकरण अधिनियम",
+  "aka_hi": ["पंजीकरण अधिनियम", "रजिस्ट्रेशन एक्ट"],
+  "name_en": "Registration Act, 1908",
+  "act_no_hi": "1908 का अधिनियम संख्यांक 16",
+  "enacted": "1908-12-18",
+  "category_hi": "सिविल",
+  "unit_hi": "भाग",
+  "edition_hi": "यह पाठ विधायी विभाग के 2018 के हिंदी संस्करण से है, जिसमें 2001 तक के संशोधन शामिल हैं (2001 का अधिनियम संख्यांक 48)।",
+  "source": {
+    "pdf": "source/rega/registration-act-1908-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/03/2023030623.pdf",
+    "label": "रजिस्ट्रीकरण अधिनियम, 1908 (1908 का 16) — विधायी विभाग का हिंदी पाठ, 2001 तक संशोधित",
+    "pages": [6, 26]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 8.5,
+    "footnote_number_max": 7.0
+  }
+}

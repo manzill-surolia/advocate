@@ -1,0 +1,27 @@
+{
+  "id": "pcma",
+  "order": 27,
+  "name_hi": "बाल-विवाह प्रतिषेध अधिनियम, 2006",
+  "short_hi": "बाल-विवाह प्रतिषेध अधिनियम",
+  "aka_hi": ["बाल विवाह प्रतिषेध अधिनियम", "बाल विवाह कानून"],
+  "name_en": "Prohibition of Child Marriage Act, 2006",
+  "act_no_hi": "2007 का अधिनियम संख्यांक 6",
+  "enacted": "2007-01-10",
+  "category_hi": "परिवार",
+  "edition_hi": "यह पाठ विधायी विभाग के 2015 के हिंदी संस्करण से है, जो इस अधिनियम का मूल पाठ है। उसके बाद का कोई संशोधन इसमें नहीं है।",
+  "source": {
+    "pdf": "source/pcma/prohibition-of-child-marriage-act-2006-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/02/2023021067-3.pdf",
+    "label": "बाल-विवाह प्रतिषेध अधिनियम, 2006 (2007 का 6) — विधायी विभाग का हिंदी पाठ, मूल पाठ",
+    "pages": [1, 4]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 7.0,
+    "footnote_number_max": 7.0
+  }
+}

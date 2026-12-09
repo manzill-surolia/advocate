@@ -1,0 +1,197 @@
+gid	text	kind	note
+3	 	space	from the font; checked by eye
+11	(	char	from the font; checked by eye
+12	)	char	from the font; checked by eye
+15	,	char	from the font; checked by eye
+16	-	char	from the font; checked by eye
+17	.	char	from the font; checked by eye
+18	/	char	checked by eye (उसे/या, POCSO, 2012)
+22	3	char	checked by eye (उपधारा (3), Legal Services Act)
+23	4	char	checked by eye (उपधारा (4), Legal Services Act)
+29	:	char	from the font; checked by eye
+30	;	char	from the font; checked by eye
+40	(	char	checked by eye ((2005 का अधिनियम, DV Act)
+41	)	char	checked by eye (संख्यांक 43), DV Act)
+45	-	char	checked by eye (जम्मू-कश्मीर, DV Act)
+1380	ँ	mark	checked by eye (पाँच, Electricity Act)
+1381	ं	mark	from the font; checked by eye
+1382	ः	mark	from the font; checked by eye
+1383	अ	char	from the font; checked by eye
+1384	आ	char	from the font; checked by eye
+1385	इ	char	from the font; checked by eye
+1386	ई	char	from the font; checked by eye
+1387	उ	char	from the font; checked by eye
+1388	ऊ	char	from the font; checked by eye
+1389	ऋ	char	from the font; checked by eye
+1393	ए	char	from the font; checked by eye
+1394	ऐ	char	from the font; checked by eye
+1395	ऑ	char	from the font; checked by eye
+1397	ओ	char	from the font; checked by eye
+1398	औ	char	from the font; checked by eye
+1399	क	cons	from the font; checked by eye
+1400	ख	cons	from the font; checked by eye
+1401	ग	cons	from the font; checked by eye
+1402	घ	cons	from the font; checked by eye
+1403	ङ	cons	from the font; checked by eye
+1404	च	cons	from the font; checked by eye
+1405	छ	cons	from the font; checked by eye
+1406	ज	cons	from the font; checked by eye
+1407	झ	cons	from the font; checked by eye
+1408	ञ	cons	from the font; checked by eye
+1409	ट	cons	from the font; checked by eye
+1410	ठ	cons	from the font; checked by eye
+1411	ड	cons	from the font; checked by eye
+1412	ढ	cons	from the font; checked by eye
+1413	ण	cons	from the font; checked by eye
+1414	त	cons	from the font; checked by eye
+1415	थ	cons	from the font; checked by eye
+1416	द	cons	from the font; checked by eye
+1417	ध	cons	from the font; checked by eye
+1418	न	cons	from the font; checked by eye
+1419	ऩ	cons	checked by eye; the font's ऩ, printed in अऩुज्ञप्तिधारियों (Electricity Act)
+1420	प	cons	from the font; checked by eye
+1421	फ	cons	from the font; checked by eye
+1422	ब	cons	from the font; checked by eye
+1423	भ	cons	from the font; checked by eye
+1424	म	cons	from the font; checked by eye
+1425	य	cons	from the font; checked by eye
+1426	र	cons	from the font; checked by eye
+1428	ल	cons	from the font; checked by eye
+1431	व	cons	from the font; checked by eye
+1432	श	cons	from the font; checked by eye
+1433	ष	cons	from the font; checked by eye
+1434	स	cons	from the font; checked by eye
+1435	ह	cons	from the font; checked by eye
+1436	़	mark	from the font; checked by eye
+1438	ा	mark	from the font; checked by eye
+1439	ि	imatra	from the font; checked by eye
+1440	ी	mark	from the font; checked by eye
+1441	ु	mark	from the font; checked by eye
+1442	ू	mark	from the font; checked by eye
+1443	ृ	mark	from the font; checked by eye
+1447	े	mark	from the font; checked by eye
+1448	ै	mark	from the font; checked by eye
+1449	ॉ	mark	checked by eye (लॉट, लॉज)
+1451	ो	mark	from the font; checked by eye
+1452	ौ	mark	from the font; checked by eye
+1453	्	halant	from the font; checked by eye
+1462	ज़	cons	checked by eye (चीज़)
+1463	ड़	cons	from the font; checked by eye
+1464	ढ़	cons	from the font; checked by eye
+1465	फ़	cons	checked by eye (एम्फ़ेटेमिन, फ़ीसें)
+1471	।	char	from the font; checked by eye
+1473	०	char	from the font; checked by eye
+3247	“	char	checked by eye (“सुधार सूचना”, FSS Act)
+3248	”	char	checked by eye (“सुधार सूचना”, FSS Act)
+3251	†	char	checked by eye; printed (†)-2-ऐमीनो… in the NDPS Schedule
+3545	∆	char	checked by eye (∆ 6 ए (7), NDPS Schedule)
+6979	क्ष	cons	from the font; checked by eye
+6980	ज्ञ	cons	from the font; checked by eye
+6981	र्	reph	from the font; checked by eye
+6989	क्	half	from the font; checked by eye
+6990	ख्	half	from the font; checked by eye
+6991	ग्	half	from the font; checked by eye
+6992	घ्	half	checked by eye (विघ्न)
+6994	च्	half	from the font; checked by eye
+6996	ज्	half	from the font; checked by eye
+6999	ट्	half	checked by eye (स्टुडेंट्स, एट्सेट्रा)
+7001	ड्	half	checked by eye (वार्ड्स, ओम्बुड्समैन)
+7003	ण्	half	from the font; checked by eye
+7004	त्	half	from the font; checked by eye
+7005	थ्	half	from the font; checked by eye
+7006	द्	half	from the font; checked by eye
+7007	ध्	half	from the font; checked by eye
+7008	न्	half	from the font; checked by eye
+7009	प्	half	from the font; checked by eye
+7010	फ्	half	from the font; checked by eye
+7011	ब्	half	from the font; checked by eye
+7012	भ्	half	from the font; checked by eye
+7013	म्	half	from the font; checked by eye
+7014	य्	half	checked by eye (सहाय्य)
+7016	ल्	half	from the font; checked by eye
+7018	व्	half	from the font; checked by eye
+7019	श्	half	from the font; checked by eye
+7020	ष्	half	from the font; checked by eye
+7021	स्	half	from the font; checked by eye
+7022	ह्	half	from the font; checked by eye
+7023	क्ष्	half	checked by eye (साक्ष्य)
+7059	क्र	cons	from the font; checked by eye
+7061	ग्र	cons	from the font; checked by eye
+7062	घ्र	cons	from the font; checked by eye
+7069	ट्र	cons	from the font; checked by eye
+7071	ड्र	cons	from the font; checked by eye
+7074	त्र	cons	from the font; checked by eye
+7075	थ्र	cons	checked by eye (ऐरिथ्रोजाइलान, फिनेंथ्रीन)
+7076	द्र	cons	from the font; checked by eye
+7077	ध्र	cons	checked by eye (आंध्र, ध्रूमपान)
+7079	प्र	cons	from the font; checked by eye
+7080	फ्र	cons	checked by eye (कांफ्रेंसिंग)
+7081	ब्र	cons	from the font; checked by eye
+7082	भ्र	cons	from the font; checked by eye
+7083	म्र	cons	from the font; checked by eye
+7087	व्र	cons	checked by eye (प्रव्रज्या, पतिव्रता)
+7088	श्र	cons	from the font; checked by eye
+7090	स्र	cons	from the font; checked by eye
+7091	ह्र	cons	checked by eye (ह्रास)
+7216	ट्रु	cons	checked by eye (ट्रुप्स)
+7263	हु	cons	from the font; checked by eye
+7264	हू	cons	checked by eye (साहूकार)
+7265	हृ	cons	from the font; checked by eye
+7271	रु	cons	from the font; checked by eye
+7272	रू	cons	from the font; checked by eye
+7275	त्त	cons	checked by eye (प्रवृत्त)
+7276	त्त्	half	from the font; checked by eye
+7277	ीं	mark	checked by eye (नहीं)
+7278	ी	mark+reph	checked by eye (शिक्षार्थी)
+7286	ें	mark	checked by eye (में)
+7287	े	mark+reph	checked by eye (निर्देश)
+7288	ें	mark+reph	checked by eye (शर्तें)
+7289	ैं	mark	checked by eye (हैं)
+7298	ों	mark	checked by eye (यानों)
+7299	ो	mark+reph	checked by eye (पूर्वोक्त)
+7300	ों	mark+reph	checked by eye (शर्तों)
+7301	ौं	mark	checked by eye (कौंसलीय)
+7304	ं	reph+mark	from the font; checked by eye
+7306	ईं	char	from the font; checked by eye
+7312	ओं	char	checked by eye (धाराओं)
+7333	क्क	cons	checked by eye (लक्कादीव, प्राक्कलित)
+7334	क्त	cons	from the font; checked by eye
+7340	च्च	cons	checked by eye (पच्चीस)
+7343	ज्ज	cons	from the font; checked by eye
+7349	ट्ट	cons	checked by eye (पट्टा)
+7350	ट्ठ	cons	checked by eye (अट्ठाईस)
+7351	ट्य	cons	checked by eye (प्रथमदृष्ट्या)
+7353	ठ्य	cons	checked by eye (पाठ्यक्रम)
+7355	ड्ड	cons	checked by eye (अड्डा)
+7357	ड्य	cons	checked by eye (ड्यूटी)
+7363	द्घ	cons	checked by eye (उद्घोषणा)
+7364	द्ग	cons	checked by eye (उद्गम)
+7365	द्ग्र	cons	checked by eye (उद्ग्रहण)
+7367	द्व	cons	checked by eye (द्वारा)
+7370	द्भ	cons	checked by eye (सद्भावपूर्वक, उद्भव)
+7373	द्ध	cons	checked by eye (सीमाबद्ध)
+7374	द्द	cons	checked by eye (रद्द)
+7375	द्द्व	cons	checked by eye at 600 dpi (printed तद्द्वरा, POCSO धारा 16)
+7378	द्य	cons	checked by eye (विद्यालय)
+7382	न्न	cons	checked by eye (तन्निमित्त, सन्निर्माण)
+7385	प्त	cons	checked by eye (सप्ताह, समाप्ति)
+7390	व्य	cons	checked by eye (व्यक्ति)
+7391	श्च	cons	checked by eye (पश्चिमी)
+7393	श्व	cons	checked by eye (पार्श्व)
+7397	ष्ट	cons	checked by eye (विनिर्दिष्ट, नष्ट)
+7398	ष्ट्र	cons	checked by eye (महाराष्ट्र)
+7399	ष्ठ	cons	checked by eye (काष्ठ)
+7403	स्र	cons	checked by eye (स्रोत); a second स्र glyph besides 7090
+7404	ह्म	cons	checked by eye (ब्राह्मो)
+7405	ह्य	cons	checked by eye (ग्राह्य)
+7407	ि	imatra	from the font; checked by eye
+7408	ि	imatra	from the font; checked by eye
+7409	ी	mark	from the font; checked by eye
+7410	िं	imatra	checked by eye (रनिंग); the font gives only ि
+7411	िं	imatra	checked by eye (फिटिंग); the font gives only ि
+7412	िं	imatra	checked by eye (किंतु); the font gives only ि
+7413	ीं	mark	checked by eye (कीं)
+7414	ि	imatra+reph	checked by eye (वर्णित); the font gives only ि
+7416	ि	imatra+reph	checked by eye (विनिर्दिष्ट); the font gives only ि
+7417	ी	mark+reph	checked by eye (मार्फीन, कुर्की)
+7420	िं	imatra+reph	checked by eye (पार्किंग); the font gives only ि

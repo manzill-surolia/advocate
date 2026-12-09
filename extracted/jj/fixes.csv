@@ -1,0 +1,5 @@
+section,find,replace,reason
+2,राष्ट्रिेक,राष्ट्रिक,"The PDF draws a sign Unicode can't show in this place (p. 6): a े typed after the ि, hidden under its arc; the page shows राष्ट्रिक"
+108,अधिकारिेयों,अधिकारियों,"The PDF draws a sign Unicode can't show in this place (p. 45): a े typed after the ि, hidden under its arc; the page shows अधिकारियों"
+2,उल्ल्ंघन,उल्लंघन,"The PDF draws a sign Unicode can't show in this place (p. 2–7): a halant typed after the second ल, before ं"
+4,उल्ल्ंघन,उल्लंघन,"The PDF draws a sign Unicode can't show in this place (p. 8–9): a halant typed after the second ल, before ं"

@@ -1,0 +1,3 @@
+section,find,replace,reason
+105,य×र¶म,(य × र) / म,"The PDF prints the formula as a fraction, य×र over म; a web page shows it on one line"
+213,सुनिश्िचित,सुनिश्चित,"The PDF prints a doubled ि (श् ि च); as Unicode it would show a dotted circle"

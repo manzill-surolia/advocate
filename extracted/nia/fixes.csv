@@ -1,0 +1,2 @@
+section,find,replace,reason
+64,एतस्िमन्पश्चात्,एतस्मिन्पश्चात्,"The PDF prints एतस्◌िमन्पश्चात् (p. 10): a ि typed after a half स्, which Word draws on a dotted circle and Unicode can't show; the word is एतस्मिन्पश्चात्"

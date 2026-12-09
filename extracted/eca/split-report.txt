@@ -1,0 +1,25 @@
+कर्मचारी प्रतिकर अधिनियम, 1923: source/eca/employees-compensation-act-1923-hindi.pdf
+sections: 46 (10 lettered: 4क, 10क, 10ख, 14क, 15क, 15ख, 17क, 18क, 22क, 25क)
+chapters: 4 (1 2, 2 24, 3 15, 4 5)
+numbers missing between 1 and 36: none
+sections out of order: none
+footnotes: 197 on 40 sections; printed on the pages: 225
+footnotes with no marker in a section: PDF page 1, footnote 1, PDF page 1, footnote 2, PDF page 1, footnote 3, PDF page 22, footnote 13, PDF page 22, footnote 14, PDF page 23, footnote 1, PDF page 23, footnote 2, PDF page 23, footnote 3, PDF page 23, footnote 4, PDF page 23, footnote 5, PDF page 24, footnote 1, PDF page 24, footnote 2, PDF page 24, footnote 3, PDF page 25, footnote 1, PDF page 25, footnote 10, PDF page 25, footnote 2, PDF page 25, footnote 3, PDF page 25, footnote 4, PDF page 25, footnote 5, PDF page 25, footnote 6, PDF page 25, footnote 7, PDF page 25, footnote 8, PDF page 25, footnote 9, PDF page 26, footnote 1, PDF page 26, footnote 2, PDF page 27, footnote 1, PDF page 27, footnote 2, PDF page 27, footnote 3, PDF page 27, footnote 4, PDF page 27, footnote 5, PDF page 27, footnote 6, PDF page 27, footnote 7, PDF page 28, footnote 1, PDF page 28, footnote 2, PDF page 28, footnote 3, PDF page 28, footnote 4, PDF page 3, footnote 11, PDF page 30, footnote 1, PDF page 30, footnote 2, PDF page 30, footnote 3, PDF page 31, footnote 1, PDF page 32, footnote 1, PDF page 8, footnote 1
+fixes applied (extracted/eca/fixes.csv): 5
+verified sections: 46
+schedules: [अनुसूची 1 (101 lines, left to the PDF, pages 22–32), अनुसूची 2 (68 lines, left to the PDF, pages 22–32), [अनुसूची 3 (80 lines, left to the PDF, pages 22–32), [अनुसूची 4 (67 lines, left to the PDF, pages 22–32)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

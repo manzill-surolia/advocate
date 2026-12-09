@@ -1,0 +1,27 @@
+{
+  "id": "pa",
+  "order": 38,
+  "name_hi": "भारतीय भागीदारी अधिनियम, 1932",
+  "short_hi": "भागीदारी अधिनियम",
+  "aka_hi": ["साझेदारी अधिनियम", "पार्टनरशिप एक्ट"],
+  "name_en": "Indian Partnership Act, 1932",
+  "act_no_hi": "1932 का अधिनियम संख्यांक 9",
+  "enacted": "1932-04-08",
+  "category_hi": "वाणिज्य",
+  "edition_hi": "यह पाठ विधायी विभाग के 2018 के हिंदी संस्करण से है, जिसमें 1983 तक के संशोधन शामिल हैं (1983 का अधिनियम संख्यांक 20)।",
+  "source": {
+    "pdf": "source/pa/partnership-act-1932-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/03/2023030372-5.pdf",
+    "label": "भारतीय भागीदारी अधिनियम, 1932 (1932 का 9) — विधायी विभाग का हिंदी पाठ, 1983 तक संशोधित",
+    "pages": [1, 14]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 8.5,
+    "footnote_number_max": 7.0
+  }
+}

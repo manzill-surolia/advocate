@@ -1,0 +1,27 @@
+{
+  "id": "gwa",
+  "order": 25,
+  "name_hi": "संरक्षक और प्रतिपाल्य अधिनियम, 1890",
+  "short_hi": "संरक्षक और प्रतिपाल्य अधिनियम",
+  "aka_hi": ["अभिभावक और प्रतिपाल्य अधिनियम"],
+  "name_en": "Guardians and Wards Act, 1890",
+  "act_no_hi": "1890 का अधिनियम संख्यांक 8",
+  "enacted": "1890-03-21",
+  "category_hi": "परिवार",
+  "edition_hi": "यह पाठ विधायी विभाग के 2018 के हिंदी संस्करण से है, जिसमें 2010 तक के संशोधन शामिल हैं (स्वीय विधि (संशोधन) अधिनियम, 2010 तक)। उसके बाद का कोई संशोधन इसमें नहीं है।",
+  "source": {
+    "pdf": "source/gwa/guardians-and-wards-act-1890-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/03/2023030644.pdf",
+    "label": "संरक्षक और प्रतिपाल्य अधिनियम, 1890 (1890 का 8) — विधायी विभाग का हिंदी पाठ, 2010 तक संशोधित",
+    "pages": [1, 12]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 7.0,
+    "footnote_number_max": 7.0
+  }
+}

@@ -14,7 +14,8 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ✅ Both on the site, paired, with change lines |
 | सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ✅ Sections (PR #16), Orders and Rules (PR #17), Appendices and the उपाबंध (PR #18) on the site |
-| आयकर अधिनियम, मोटर यान अधिनियम, आदि | No change (but see Income Tax below) | ⬜ |
+| 33 special Acts (मोटर यान अधिनियम, NDPS, POCSO, PMLA …) | No change | 🔄 imported from advocate1 (see Special Acts below); on the site from PR C |
+| आयकर अधिनियम | No change (but see Income Tax below) | ⬜ |
 
 ## CrPC 1973 → BNSS 2023: on the site
 
@@ -157,13 +158,106 @@ Four stages, one PR each; the user merges each before the next starts.
 ## Special and local laws
 
 - **MV Act 1988:**
-  - ✅ PDF uploaded (`Indian Laws/`).
-  - ⬜ Text: damaged layer, so OCR.
-  - ⬜ Check the edition includes the 2019 amendments.
-  - ⬜ Site pages, in the switcher's "बदले नहीं" group.
+  - ✅ PDF uploaded (`Indian Laws/`; the same file as `source/mva/`, md5 `1ebaa096…`).
+  - ✅ Text: advocate1 rebuilt it from the text layer, glyph by glyph (no OCR needed): 223 sections, 14 chapters, 97 footnotes (imported, PR B).
+  - ✅ Edition checked: amended up to 2015, without the 2019 amendment; every page says so (`edition_hi`).
+  - 🔄 Site pages, with the other special Acts (PRs C–D).
 - **Income Tax:**
   - ⬜ No PDF.
   - ⚠️ The sheet's "No Change" is out of date: the Income-tax Act, 2025 replaced the 1961 Act from 1 April 2026.
+
+## Special Acts (from advocate1, विशेष अधिनियम)
+
+Brought in from advocate1@af54c57 (PR B of the merge plan): `acts/<id>.json`, `source/<id>/`, `content/<id>/`, `extracted/<id>/`; text from the PDFs' text layer (`scripts/build_text.py`, gate `scripts/gate_special.sh`; [special/TEXT-PIPELINE.md](special/TEXT-PIPELINE.md)). Proofread by the user's legal team (2026-12-07): every section listed in `extracted/<id>/verified.csv`. On the site from PR C.
+
+### advocate1's site items
+
+- ✅ Repo, CI (text gate, build, HTML check), Pages deploy, CLAUDE.md + HANDOVER.md (PR #1)
+- ✅ advocate's design, layout, mobile, SEO and URLs; formatted HTML (PR #1)
+- ✅ CSS minified again; HTML stays formatted, JS unminified (PR #2)
+- ✅ Act registry `acts/*.json`, catalogue home, switcher by category (PR #1)
+- 🔄 Landing page in advocate's three columns: Acts by category in the left rail with a filter, the site's counts and the assistant in the right rail (PR #12)
+- ✅ Text from the PDF's text layer (glyph table) (PR #1)
+- ✅ Right rail: cited sections, amendments, AI placeholder (PR #1)
+- ⬜ Cross-law links: IPC/CrPC/IEA/CPC citations → advocate.manzill.com (with the BNS/BNSS/BSA counterpart); other Acts on this site → their sections (own PR, next)
+- ✅ Official-source links: direct Hindi PDFs for 46 of the 52 pending Acts in [SOURCES.md](SOURCES.md); the 34 on the Legislative Department's server download and are checked, India Code's don't download from here
+- ✅ Network: the owner set this environment's network access to Full; the Legislative Department's server is reachable, India Code's PDFs are not
+- ✅ Acts without chapters: their sections form one group ("धाराएं"), and the chapter count is left out when it is 0 (PR #4)
+- ✅ Schedules: the text after a heading "अनुसूची" goes to `act.json` (`schedules_hi`), and the Act's home page shows it after the chapters (PR #4); a page of their own, as on advocate, later
+- ✅ A Schedule that is a long table is left to the PDF: the home page shows its title and links to its pages (`source.schedule_pages`, PMLA) (PR #5)
+- ✅ Acts in Parts with chapters inside them (Arbitration, Specific Relief): a Part heading above its chapters, "भाग 1, अध्याय 3" labels, Part and chapter counts; chapters repealed whole shown as notes (Contract Act); repealed section ranges as one section ("86–90", TPA) (PR #8)
+- ⬜ Going live: Pages, DNS for advocate1.manzill.com, Search Console (user)
+- ⬜ AI assistant backend · OCR reader for scanned PDFs · Schedule/forms pages (when needed)
+
+### Acts
+
+An Act moves to its own line once its PDF is uploaded.
+
+- ✅ मोटर यान अधिनियम, 1988: PDF ✅ · text ✅ · site ✅ (PR #1) · proofread ✅ (legal team) · post-2019 PDF ⬜ · source URL ✅ (the Legislative Department's copy, same md5)
+- ✅ दहेज प्रतिषेध अधिनियम, 1961: PDF ✅ · text ✅ (all 13 sections checked against the page images) · site ✅ (PR #4) · proofread ✅ (legal team)
+- ✅ घरेलू हिंसा से महिला संरक्षण अधिनियम, 2005: PDF ✅ · text ✅ (22 of 37 sections checked against the page images) · site ✅ (PR #4) · proofread ✅ (legal team)
+- ✅ लैंगिक अपराधों से बालकों का संरक्षण अधिनियम, 2012: PDF ✅ (2015 text, without the 2019 amendment) · text ✅ (16 of 47 sections checked against the page images) · site ✅ (PR #4) · proofread ✅ (legal team)
+- ✅ अनुसूचित जाति और अनुसूचित जनजाति (अत्याचार निवारण) अधिनियम, 1989: PDF ✅ (the original 1989 text, without the 2015 and 2018 amendments; the edition note says so) · text ✅ (15 of 23 sections checked against the page images) · site ✅ (PR #4) · proofread ✅ (legal team)
+- ✅ आयुध अधिनियम, 1959: PDF ✅ (2017 text, amended up to 1988; without the 2019 amendment) · text ✅ (15 of 48 sections checked against the page images) · site ✅ (PR #4) · proofread ✅ (legal team)
+- ✅ हिंदू विवाह अधिनियम, 1955: PDF ✅ (2017 text, amended up to 2007; without the 2019 amendment) · text ✅ (15 of 37 sections checked against the page images) · site ✅ (PR #4) · proofread ✅ (legal team)
+- ✅ स्वापक ओषधि और मन:प्रभावी पदार्थ अधिनियम, 1985: PDF ✅ (2016 text, amended up to 2014; without the 2021 correction to धारा 27क) · text ✅ (15 of 114 sections checked against the page images; the Schedule left to the PDF) · site ✅ (PR #6) · proofread ✅ (legal team)
+- ✅ परक्राम्य लिखत अधिनियम, 1881: PDF ✅ (amended up to 2015; without the 2018 amendment, धारा 143क and 148) · text ✅ (Foxit PDF: its own glyph table, matched by outline; 15 of 153 sections checked against the page images) · site ✅ (PR #9) · proofread ✅ (legal team)
+- ⬜ Next 10: उपभोक्ता संरक्षण 2019 (no Hindi PDF) · सूचना का अधिकार 2005 (India Code only)
+- ✅ भ्रष्टाचार निवारण अधिनियम, 1988: PDF ✅ (2016 text, amended up to 2014; without the 2018 amendment) · text ✅ (15 of 31 sections checked against the page images) · site ✅ (PR #4) · proofread ✅ (legal team)
+- ✅ अपराधी परिवीक्षा अधिनियम, 1958: PDF ✅ (2017 text, amended up to 1978) · text ✅ (17 of 19 sections checked against the page images) · site ✅ (PR #4) · proofread ✅ (legal team)
+- ✅ विस्फोटक पदार्थ अधिनियम, 1908: PDF ✅ (2018 text, amended up to 2001) · text ✅ (all 7 sections checked against the page images) · site ✅ (PR #5) · proofread ✅ (legal team)
+- ✅ लोक संपत्ति नुकसान निवारण अधिनियम, 1984: PDF ✅ (2016 text, the original Act) · text ✅ (all 7 sections checked against the page images) · site ✅ (PR #5) · proofread ✅ (legal team)
+- ✅ विद्युत अधिनियम, 2003: PDF ✅ (2016 text, amended up to 2010; without the 2017 and 2021 tribunal changes) · text ✅ (24 of 187 sections checked against the page images) · site ✅ (PR #5) · proofread ✅ (legal team)
+- ✅ धन-शोधन निवारण अधिनियम, 2002: PDF ✅ (2016 text, amended up to 2013; without the 2018 and 2019 changes to धारा 3 and 45) · text ✅ (15 of 76 sections checked against the page images; the Schedule left to the PDF) · site ✅ (PR #5) · proofread ✅ (legal team)
+- ✅ विधिविरुद्ध क्रिया-कलाप (निवारण) अधिनियम, 1967: PDF ✅ (2017 text, amended up to 2013; without the 2019 amendment) · text ✅ (16 of 66 sections and the three Schedules checked against the page images) · site ✅ (PR #5) · proofread ✅ (legal team)
+- ✅ किशोर न्याय (बालकों की देखरेख और संरक्षण) अधिनियम, 2015: PDF ✅ (amended up to 2018; without the 2021 amendment) · text ✅ (set in Mangal: its own glyph table, checked by eye; 17 of 112 sections checked against the page images) · site ✅ (PR #10) · proofread ✅ (legal team)
+- ⬜ Special criminal: IT 2000 · अनैतिक व्यापार 1956 (India Code only)
+- ✅ बाल-विवाह प्रतिषेध अधिनियम, 2006: PDF ✅ (2015 text, the original Act) · text ✅ (all 21 sections checked against the page images) · site ✅ (PR #6) · proofread ✅ (legal team)
+- ✅ माता-पिता और वरिष्ठ नागरिकों का भरणपोषण तथा कल्याण अधिनियम, 2007: PDF ✅ (2015 text, the original Act) · text ✅ (17 of 32 sections checked against the page images) · site ✅ (PR #6) · proofread ✅ (legal team)
+- ✅ संरक्षक और प्रतिपाल्य अधिनियम, 1890: PDF ✅ (2018 text, amended up to 2010) · text ✅ (18 of 55 sections checked against the page images) · site ✅ (PR #6) · proofread ✅ (legal team)
+- ✅ विशेष विवाह अधिनियम, 1954: PDF ✅ (2017 text, amended up to 2003; without the 2019 amendment) · text ✅ (15 of 57 sections checked against the page images) · site ✅ (PR #6) · proofread ✅ (legal team)
+- ⬜ Family and welfare: हिंदू उत्तराधिकार 1956 (India Code only) · हिंदू दत्तक तथा भरण-पोषण 1956 (India Code only) · POSH 2013 (no Hindi PDF)
+- ✅ कर्मचारी प्रतिकर अधिनियम, 1923: PDF ✅ (2018 text, amended up to 2017; the note says the Code on Social Security, 2020 repeals it) · text ✅ (15 of 46 sections checked against the page images; the four Schedules left to the PDF) · site ✅ (PR #7) · proofread ✅ (legal team)
+- ⬜ Labour: वेतन संहिता 2019 (India Code only) · औद्योगिक संबंध 2020 · सामाजिक सुरक्षा 2020 · OSH संहिता 2020 (2020 Codes: no Hindi PDF)
+- ✅ माध्यस्थम् और सुलह अधिनियम, 1996: PDF ✅ (2016 text, the original 1996 Act; without the 2015, 2019 and 2021 amendments, which the edition note names) · text ✅ (24 of 86 sections checked against the page images; Parts with chapters inside them) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ✅ भारतीय भागीदारी अधिनियम, 1932: PDF ✅ (2018 text, amended up to 1983) · text ✅ (28 of 74 sections checked against the page images; अनुसूची 1's fee table as lines) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ✅ दिवाला और शोधन अक्षमता संहिता, 2016: PDF ✅ (the original 2016 Code; without the 2017–2021 amendments, which the edition note names) · text ✅ (Foxit PDF, its own glyph table; 23 of 255 sections checked against the page images) · site ✅ (PR #9) · proofread ✅ (legal team)
+- ⬜ Commerce: SARFAESI 2002 · माल-विक्रय 1930 (India Code only) · वाणिज्यिक न्यायालय 2015 (no Hindi PDF)
+- ✅ साधारण खण्ड अधिनियम, 1897: PDF ✅ (2018 text, amended up to 1996) · text ✅ (19 of 36 sections checked against the page images) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ⬜ Courts: अधिवक्ता 1961 · न्यायालय अवमान 1971 (India Code only)
+- ⚠️ Court-site copies: कुटुंब न्यायालय 1984 and विधिक सेवा प्राधिकरण 1987 have Hindi PDFs only on court websites (SOURCES.md ‡); use them or wait
+- ✅ भारतीय संविदा अधिनियम, 1872: PDF ✅ (2018 text, amended up to 2013) · text ✅ (22 of 192 sections checked against the page images; अध्याय 7 and 11, repealed, shown as notes) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ✅ संपत्ति-अंतरण अधिनियम, 1882: PDF ✅ (2018 text, amended up to 2003) · text ✅ (20 of 144 sections checked against the page images; the Schedule left to the PDF) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ✅ विनिर्दिष्ट अनुतोष अधिनियम, 1963: PDF ✅ (2017 text, amended up to 1974; without the 2018 amendment) · text ✅ (18 of 42 sections checked against the page images) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ✅ परिसीमा अधिनियम, 1963: PDF ✅ (2017 text, amended up to 1999) · text ✅ (17 of 32 sections checked against the page images; the Schedule left to the PDF) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ✅ रजिस्ट्रीकरण अधिनियम, 1908: PDF ✅ (2018 text, amended up to 2001) · text ✅ (15 of 95 sections checked against the page images) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ⬜ General civil: स्टाम्प 1899 · भारतीय उत्तराधिकार 1925 (both India Code only)
+- ✅ पर्यावरण (संरक्षण) अधिनियम, 1986: PDF ✅ (2016 text, amended up to 2010; without the 2023 Jan Vishwas changes) · text ✅ (15 of 27 sections checked against the page images) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ✅ खाद्य सुरक्षा और मानक अधिनियम, 2006: PDF ✅ (2015 text, amended up to 2008) · text ✅ (15 of 101 sections checked against the page images) · site ✅ (PR #8) · proofread ✅ (legal team)
+- ⚠️ State laws: which state first
+
+**Where to get the official Hindi PDFs:** each pending Act's direct links are in [SOURCES.md](SOURCES.md):
+- the Legislative Department's file server (cdnbbsr.s3waas.gov.in), where legislative.gov.in keeps its Hindi texts;
+- indiacode.nic.in;
+- egazette.gov.in, for Acts from 2019 on.
+
+Use the latest updated copy.
+
+### Findings
+
+- **MV Act edition:** the PDF is the Legislative Department's 2017 Hindi text. Its last amendment footnote cites Act 3 of 2015, so it doesn't include the MV (Amendment) Act, 2019. Every page says so.
+- **MV Act Schedules:** धारा 163क cites the दूसरी अनुसूची, but this PDF prints no Schedules.
+- **MV Act printed slips:** two are fixed in `extracted/mva/fixes.csv`, because a web page can't show them as printed: the धारा 105 formula and a doubled ि in धारा 213. The others stay as printed; see [TEXT-PIPELINE.md](special/TEXT-PIPELINE.md).
+- **MV Act source:** the Legislative Department's copy on its file server is byte for byte ours (md5 `1ebaa096…`), so it is the same 2015-amended edition. India Code (handle 1798) has another Hindi PDF that may be newer, and an English text as on 21 May 2025 with the 2019 amendments; neither downloads from here.
+- **Network:** with access set to Full, the Legislative Department's server (cdnbbsr.s3waas.gov.in) downloads; India Code's PDFs time out or reset the connection. Twelve pending Acts are on India Code only: RTI, IT, अनैतिक व्यापार, हिंदू उत्तराधिकार, हिंदू दत्तक, वेतन संहिता, SARFAESI, माल-विक्रय, अधिवक्ता, न्यायालय अवमान, स्टाम्प, भारतीय उत्तराधिकार. They wait until the owner uploads them.
+- **Foxit-printed PDFs:** the NI Act's and the IBC's PDFs were printed through Foxit, which renumbers the font's glyphs in each of its subsets. `scripts/glyph_match.py` builds their tables by matching every glyph's outline against the reviewed table's (the NI Act: all but the space and one dotted circle matched exactly).
+- **Newer PDFs draw some signs twice:** the DV Act's 2021 PDF (Adobe PDF Library) draws ं and र् both inside the ि glyph and on their own, one over the other (हिंसा, आर्थिक). The pipeline keeps one, and three new checks catch a doubled sign, र्र्, and a halant after a vowel sign.
+- **Fonts in the new PDFs:** almost all draw Devanagari in ArialUnicodeMS, as the MV Act does; many add Mangal (in NDPS only a no-break space, a comma and a hyphen), JJ 2015 uses Mangal and Nirmala UI only (its own table, `Mangal-jj.tsv`), and NDPS's KrutiDev010 draws a single space.
+- **Old editions (the owner's decision, 2026-10-30):** an Act whose Hindi PDF misses later amendments is published with an edition note naming them, as the MV Act was. SC/ST's PDF is the original 1989 text; POCSO's misses 2019; many others are 2016–2017 editions.
+- **Pages drawn in pieces:** the Electricity Act's p. 50 draws 11 lines out of order (a line's last words first). The pipeline puts such a line in order across the page; no other Act has one.
+- **Tables:** the site has no table rendering yet. The Electricity Act's one table (धारा 152) is shown as lines through `fixes.csv`. PMLA's Schedule (about 450 offences over 18 pages) is left to the PDF with a link. The Limitation Act's and NDPS's Schedules are tables too: a table reader and renderer would bring all three onto the site.
+- **Fixes to Acts already on `main` (PR #6):** the Electricity Act's seven chapter titles had swallowed their first sub-heading ("विद्युत का पारेषण अंतरराज्यिक पारेषण"); a heading line now joins only a line of its own size. And NDPS धारा 31क had lost two paragraphs under its table, whose cell-by-cell bottom border was taken for the footnote rule; the rule is now recognised as the 72–216 pt segment it always is.
+- **Hindi texts not found:** the Consumer Protection Act 2019, POSH 2013, the three Labour Codes of 2020 and the Commercial Courts Act have no Hindi PDF in search results; the Hindi texts may not be published yet.
 
 ## Site-wide
 

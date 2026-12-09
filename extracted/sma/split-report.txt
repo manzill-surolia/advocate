@@ -1,0 +1,25 @@
+विशेष विवाह अधिनियम, 1954: source/sma/special-marriage-act-1954-hindi.pdf
+sections: 57 (6 lettered: 21क, 27क, 39क, 40क, 40ख, 40ग)
+chapters: 8 (1 3, 2 11, 3 4, 4 4, 5 2, 6 8, 7 15, 8 10)
+numbers missing between 1 and 51: none
+sections out of order: none
+footnotes: 49 on 26 sections; printed on the pages: 50
+footnotes with no marker in a section: PDF page 1, footnote 1
+fixes applied (extracted/sma/fixes.csv): 0
+verified sections: 57
+schedules: प्रथम अनुसूची (80 lines), द्वितीय अनुसूची (15 lines), तृतीय अनुसूची (21 lines), चतुर्थ अनुसूची (13 lines), पंचम अनुसूची (11 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

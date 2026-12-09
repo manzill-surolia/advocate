@@ -1,0 +1,31 @@
+साधारण खण्ड अधिनियम, 1897: source/gca/general-clauses-act-1897-hindi.pdf
+sections: 36 (5 lettered: 4क, 5क, 6क, 13क, 30क)
+chapters: 1 (0 36)
+numbers missing between 1 and 31: none
+sections out of order: none
+footnotes: 75 on 32 sections; printed on the pages: 54
+footnotes with no marker in a section: PDF page 1, footnote 1
+fixes applied (extracted/gca/fixes.csv): 0
+verified sections: 36
+schedules: अनुसूची (1 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
+
+sub-heading in chapter 0: साधारण परिभाषाएं
+sub-heading in chapter 0: अर्थान्वयन के साधारण नियम
+sub-heading in chapter 0: शक्तियां और कृत्यकारी
+sub-heading in chapter 0: अधिनियमितियों के अधीन किए गए आदेशों या बनाए गए नियमों आदि के बारे में उपबंध
+sub-heading in chapter 0: प्रकीर्ण

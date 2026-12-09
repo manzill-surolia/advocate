@@ -1,0 +1,25 @@
+धन-शोधन निवारण अधिनियम, 2002: source/pmla/pmla-2002-hindi.pdf
+sections: 76 (2 lettered: 58क, 58ख)
+chapters: 10 (1 2, 2 2, 3 7, 4 4, 5 9, 6 17, 7 5, 8 7, 9 9, 10 14)
+numbers missing between 1 and 75: 29
+sections out of order: none
+footnotes: 68 on 33 sections; printed on the pages: 73
+footnotes with no marker in a section: PDF page 31, footnote 1, PDF page 40, footnote 1, PDF page 42, footnote 1, PDF page 43, footnote 1, PDF page 44, footnote 1, PDF page 48, footnote 1
+fixes applied (extracted/pmla/fixes.csv): 0
+verified sections: 76
+schedules: अनुसूची (525 lines, left to the PDF, pages 31–48)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

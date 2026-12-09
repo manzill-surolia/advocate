@@ -1,0 +1,31 @@
+लैंगिक अपराधों से बालकों का संरक्षण अधिनियम, 2012: source/pocso/pocso-act-2012-hindi.pdf
+sections: 47 (1 lettered: 42क)
+chapters: 9 (1 2, 2 10, 3 3, 4 3, 5 5, 6 4, 7 5, 8 6, 9 9)
+numbers missing between 1 and 46: none
+sections out of order: none
+footnotes: 1 on 1 sections; printed on the pages: 1
+footnotes with no marker in a section: none
+fixes applied (extracted/pocso/fixes.csv): 0
+verified sections: 47
+schedules: अनुसूची (20 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
+
+sub-heading in chapter 2: क.––प्रवेशन लैंगिक हमला और उसके लिए दंड
+sub-heading in chapter 2: ख.––गुरुतर प्रवेशन लैंगिक हमला और उसके लिए दंड
+sub-heading in chapter 2: ग.––लैंगिक हमला और उसके लिए दंड
+sub-heading in chapter 2: घ.––गुरुतर लैंगिक हमला और उसके लिए दंड
+sub-heading in chapter 2: ङ.––लैंगिक उत्पीड़न और उसके लिए दंड

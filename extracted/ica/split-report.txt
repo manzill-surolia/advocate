@@ -1,0 +1,42 @@
+भारतीय संविदा अधिनियम, 1872: source/ica/contract-act-1872-hindi.pdf
+sections: 192 (2 lettered: 19क, 178क)
+chapters: 12 (0 2, 1 7, 2 22, 3 6, 4 31, 5 5, 6 3, 7 0, 8 24, 9 35, 10 57, 11 0)
+numbers missing between 1 and 238: 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123
+sections out of order: none
+footnotes: 53 on 39 sections; printed on the pages: 53
+footnotes with no marker in a section: PDF page 1, footnote 1
+fixes applied (extracted/ica/fixes.csv): 1
+verified sections: 192
+schedules: अनुसूची (1 lines)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0
+
+sub-heading in chapter 2: शून्य करार
+sub-heading in chapter 4: संविदाएं जिनका पालन करना होगा
+sub-heading in chapter 4: संविदा का पालन किसे करना होगा
+sub-heading in chapter 4: पालन के लिए समय और स्थान
+sub-heading in chapter 4: व्यतिकारी वचनों का पालन
+sub-heading in chapter 4: संदायों का विनियोग
+sub-heading in chapter 4: वे संविदाएं जिनका पालन करने की आवश्यकता नहीं है
+sub-heading in chapter 9: गिरवीरूपी उपनिधान
+sub-heading in chapter 9: उपनिहितियों या उपनिधाताओं द्वारा दोषकर्ताओं के विरुद्ध वाद
+sub-heading in chapter 10: अभिकर्ताओं की नियुक्ति और प्राधिकार
+sub-heading in chapter 10: उपाभिकर्ता
+sub-heading in chapter 10: अनुसमर्थन
+sub-heading in chapter 10: प्राधिकार का प्रतिसंहरण
+sub-heading in chapter 10: मालिक के प्रति अभिकर्ता का कर्तव्य
+sub-heading in chapter 10: अभिकर्ता के प्रति मालिक का कर्तव्य
+sub-heading in chapter 10: पर-व्यक्तियों से की गई संविदाओं पर अधिकरण का प्रभाव

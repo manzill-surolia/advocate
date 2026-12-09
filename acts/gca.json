@@ -1,0 +1,27 @@
+{
+  "id": "gca",
+  "order": 44,
+  "name_hi": "साधारण खण्ड अधिनियम, 1897",
+  "short_hi": "साधारण खण्ड अधिनियम",
+  "aka_hi": ["साधारण खंड अधिनियम", "जनरल क्लॉजेज एक्ट"],
+  "name_en": "General Clauses Act, 1897",
+  "act_no_hi": "1897 का अधिनियम संख्यांक 10",
+  "enacted": "1897-03-11",
+  "category_hi": "न्यायालय",
+  "edition_hi": "यह पाठ विधायी विभाग के 2018 के हिंदी संस्करण से है, जिसमें 1996 तक के संशोधन शामिल हैं (1996 का अधिनियम संख्यांक 19, जिसने धारा 6क जोड़ी)।",
+  "source": {
+    "pdf": "source/gca/general-clauses-act-1897-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/03/2023030691.pdf",
+    "label": "साधारण खण्ड अधिनियम, 1897 (1897 का 10) — विधायी विभाग का हिंदी पाठ, 1996 तक संशोधित",
+    "pages": [1, 11]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 8.5,
+    "footnote_number_max": 7.0
+  }
+}

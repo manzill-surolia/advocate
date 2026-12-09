@@ -1,0 +1,25 @@
+परिसीमा अधिनियम, 1963: source/la/limitation-act-1963-hindi.pdf
+sections: 32 (0 lettered: )
+chapters: 5 (1 2, 2 9, 3 13, 4 3, 5 5)
+numbers missing between 1 and 32: none
+sections out of order: none
+footnotes: 3 on 3 sections; printed on the pages: 6
+footnotes with no marker in a section: PDF page 16, footnote 1, PDF page 19, footnote 1, PDF page 20, footnote 1
+fixes applied (extracted/la/fixes.csv): 0
+verified sections: 32
+schedules: अनुसूची (437 lines, left to the PDF, pages 9–20)
+
+checks (each should be 0):
+  glyphs with no Unicode, (cid:: 0
+  ि at the start of a word: 0
+  र् before a space or the end: 0
+  leftover sentinels: 0
+  a sign at the start of a word: 0
+  two vowel signs in a row: 0
+  a halant before a vowel sign: 0
+  a nukta not after a consonant: 0
+  the same sign twice in a row: 0
+  र् twice in a row: 0
+  a halant after a vowel sign: 0
+
+problems: 0

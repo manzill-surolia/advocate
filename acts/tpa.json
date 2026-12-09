@@ -1,0 +1,28 @@
+{
+  "id": "tpa",
+  "order": 46,
+  "name_hi": "संपत्ति-अंतरण अधिनियम, 1882",
+  "short_hi": "संपत्ति-अंतरण अधिनियम",
+  "aka_hi": ["संपत्ति अंतरण अधिनियम", "ट्रांसफर ऑफ प्रॉपर्टी एक्ट"],
+  "name_en": "Transfer of Property Act, 1882",
+  "act_no_hi": "1882 का अधिनियम संख्यांक 4",
+  "enacted": "1882-02-17",
+  "category_hi": "सिविल",
+  "edition_hi": "यह पाठ विधायी विभाग के 2018 के हिंदी संस्करण से है, जिसमें 2003 तक के संशोधन शामिल हैं (2003 का अधिनियम संख्यांक 3, धारा 106 में)।",
+  "source": {
+    "pdf": "source/tpa/transfer-of-property-act-1882-hindi.pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/03/2023030621.pdf",
+    "label": "संपत्ति-अंतरण अधिनियम, 1882 (1882 का 4) — विधायी विभाग का हिंदी पाठ, 2003 तक संशोधित",
+    "pages": [1, 38],
+    "schedule_pages": [37, 38]
+  },
+  "pipeline": {
+    "font_table": "ArialUnicodeMS",
+    "body_size": [
+      9.5,
+      12.5
+    ],
+    "marker_max": 8.5,
+    "footnote_number_max": 7.0
+  }
+}
