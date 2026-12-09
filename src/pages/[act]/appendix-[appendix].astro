@@ -92,7 +92,7 @@ const breadcrumbs = {
     {
       runs.map((run, i) =>
         run.forms.length > 0 && (
-          <section class="group" style={i === 0 ? 'margin-top: 32px' : undefined}>
+          <section class:list={['group', i === 0 && 'group--first']}>
             {run.title && <h2 class="group-title">{run.title}</h2>}
             <div class="card-grid">
               {run.forms.map((form) => (

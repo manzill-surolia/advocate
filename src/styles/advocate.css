@@ -253,6 +253,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .card.is-missing { opacity: .55; pointer-events: none; }
 .hero-actions .btn { gap: 6px; }
 .group-title { letter-spacing: 0; font-size: 15px; color: var(--text); }
+.group.group--first { margin-top: 32px; }
 .group-count { font-weight: 600; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 
 .ai-card + .ai-card { margin-top: 14px; }
