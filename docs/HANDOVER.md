@@ -40,6 +40,9 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - `deploy.yml` runs `node scripts/copy-pdfs.mjs` for the 33 PDFs.
   - Checked: `dist_diff` against PR B's build changes only the sitemap among existing pages (6,154 pages, `dist/` 328 MB); html-validate exit 0; MCP 8/8, the same 3,692 items. Against advocate1's own build: the visible text of all 2,528 special pages differs only in the badge, the verified count and the switcher; screenshots of 13 pages (desktop, phone, dark) differ only in the brand, the badge and the count.
 
+- **PR D of the merge plan, stacked on PR C:** the special Acts in every page's switcher, by category (`ActSwitcher.astro`); `/acts/` (`src/pages/acts.astro`), advocate1's home page as the special Acts' catalogue, where advocate1.manzill.com/ will redirect; `/about/#special` (the text-layer method, edition notes, the proofreading count); `/acts/` in the sitemap; `dist_diff.py --mask REGEX`.
+  - Checked: with the switcher masked, against PR C's build only `/about/`, `/acts/` and the sitemap differ; `/acts/` screenshots against advocate1's `/` differ only in the brand and the verified count; the 40-entry menu scrolls inside its 72vh box on desktop and phone.
+
 ## Next (the merge plan, in this order; each PR green, merged, deploys checked)
 
 1. **The user merges PR #27** (green, mergeable): GitHub → PR #27 → "Ready for review" → "Merge pull request". This session's merge call was refused by the safety check, so it can't merge it itself.

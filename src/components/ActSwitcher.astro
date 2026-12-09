@@ -19,21 +19,18 @@ const act = onSpecial ? special.actOf(current) : actOf(current as Parameters<typ
 type Item = { id: string; name_hi: string; count?: number };
 const codes = (era: string): Item[] =>
   catalog.filter((info) => info.era === era).map((info) => ({ id: info.id, name_hi: info.name_hi, count: acts[info.id] && listedCount(acts[info.id]!) }));
-// The special Acts are listed on their own pages for now; on every page once the merge is done.
 const groups = [
   { label: 'नया', items: codes('new') },
   { label: 'पुराना', items: codes('old') },
   { label: 'बदले नहीं', items: codes('unchanged') },
-  ...(onSpecial
-    ? special.categories().map((group) => ({
-        label: group.label,
-        items: group.items.map((info): Item => ({
-          id: info.id,
-          name_hi: info.name_hi,
-          count: special.acts[info.id] && special.listedCount(special.acts[info.id]!),
-        })),
-      }))
-    : []),
+  ...special.categories().map((group) => ({
+    label: group.label,
+    items: group.items.map((info): Item => ({
+      id: info.id,
+      name_hi: info.name_hi,
+      count: special.acts[info.id] && special.listedCount(special.acts[info.id]!),
+    })),
+  })),
 ].filter((group) => group.items.length > 0);
 ---
 

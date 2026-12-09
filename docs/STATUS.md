@@ -14,7 +14,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ✅ Both on the site, paired, with change lines |
 | सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ✅ Sections (PR #16), Orders and Rules (PR #17), Appendices and the उपाबंध (PR #18) on the site |
-| 33 special Acts (मोटर यान अधिनियम, NDPS, POCSO, PMLA …) | No change | 🔄 imported from advocate1 (see Special Acts below); their pages as on advocate1 (PR C), in every page's switcher and `/acts/` next (PR D) |
+| 33 special Acts (मोटर यान अधिनियम, NDPS, POCSO, PMLA …) | No change | 🔄 imported from advocate1 (see Special Acts below); their pages as on advocate1 (PR C), in every page's switcher and on `/acts/` (PR D) |
 | आयकर अधिनियम | No change (but see Income Tax below) | ⬜ |
 
 ## CrPC 1973 → BNSS 2023: on the site
@@ -176,7 +176,7 @@ Brought in from advocate1@af54c57 (PR B of the merge plan): `acts/<id>.json`, `s
 - ✅ advocate's design, layout, mobile, SEO and URLs; formatted HTML (PR #1)
 - ✅ CSS minified again; HTML stays formatted, JS unminified (PR #2)
 - ✅ Act registry `acts/*.json`, catalogue home, switcher by category (PR #1)
-- 🔄 Landing page in advocate's three columns: Acts by category in the left rail with a filter, the site's counts and the assistant in the right rail (PR #12)
+- ✅ Landing page in advocate's three columns: Acts by category in the left rail with a filter, the site's counts and the assistant in the right rail (advocate1 PR #12); here it is `/acts/` (PR D), and `/about/#special` says how their text was made
 - ✅ Text from the PDF's text layer (glyph table) (PR #1)
 - ✅ Right rail: cited sections, amendments, AI placeholder (PR #1)
 - ⬜ Cross-law links: IPC/CrPC/IEA/CPC citations → advocate.manzill.com (with the BNS/BNSS/BSA counterpart); other Acts on this site → their sections (own PR, next)
@@ -317,5 +317,6 @@ Use the latest updated copy.
 - ✅ The catalogue takes an Act with no pair (`era: 'unchanged'`, optional `pair`, `unchanged_hi`) and its own word for its groups (`unit_hi`: "भाग") (PR #16), and Orders and rules (`orders.json`, `rules/`, `/cpc/order-N/rule-M/`) (PR #17).
 - ✅ Forms in Appendices (`appendices.json`; a form's `appendix`, `rules`, `provision_hi` and `tables`), Appendix pages, forms listed on the rules and sections they are made under, and an annex page (PR #18).
 - ✅ Act switcher in two groups, "नया" and "पुराना". Acts not on the site yet are greyed, with "जल्द".
+- ✅ The special Acts in every page's switcher, by category, after the seven codes (PR D). `scripts/dist_diff.py --mask` sets the switcher's list aside when comparing two builds.
 - ✅ A third switcher group, "बदले नहीं", for the CPC (PR #16).
 - ⬜ Show the "भाग" (Part) headings and the chapter sub-headings on the site. They are kept in `chapters.json` (the BNS and IPC sub-headings, and the BSA's and IEA's Parts), but no page shows them yet: that needs a layout change. The CPC's Parts are its groups, so they show; its 30 sub-headings don't yet. The Orders' 33 sub-headings show on the Order pages (PR #17).
