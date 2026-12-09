@@ -1,0 +1,73 @@
+/* What advocate1 (विशेष अधिनियम) added to advocate's design, for the special Acts' pages only: Shell
+   gives their <body> the class "special", and every rule here starts :where(.special), which adds no
+   specificity, so these pages look as they did on advocate1 and the seven codes' pages don't change.
+   Only advocate's tokens are used, so light and dark follow them. */
+
+/* ---------------------------------------------------------------- edition notice */
+
+:where(.special) .banner.edition { margin: 0 0 20px; }
+:where(.special) .banner.edition strong { color: var(--text); }
+
+/* ---------------------------------------------------------------- an Act's title block */
+
+:where(.special) .preamble {
+  margin: 0 0 28px;
+  padding: 14px 16px;
+  font-family: var(--hindi-law);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-soft);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+:where(.special) .preamble p { margin: 0; }
+:where(.special) .preamble p + p { margin-top: 4px; }
+
+/* ---------------------------------------------------------------- an Act printed in Parts (भाग), above their chapters */
+
+:where(.special) .part-title { margin: 48px 0 20px; padding-bottom: 8px; font-family: var(--hindi); font-size: 18px; font-weight: 700; color: var(--text); border-bottom: 1px solid var(--border); }
+:where(.special) .part-title + .group { margin-top: 0; }
+:where(.special) .group-note { margin: 0; font-family: var(--hindi-law); font-size: 15px; line-height: 1.7; color: var(--text-soft); }
+
+/* ---------------------------------------------------------------- links in the text */
+
+:where(.special) .law a.law-ref { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:where(.special) .law a.law-ref:hover { text-decoration-thickness: 2px; }
+:where(.special) .fn-ref { font-family: var(--hindi); font-size: 11px; font-weight: 650; line-height: 0; }
+:where(.special) .fn-ref a { padding: 0 1px; color: var(--accent-text); text-decoration: none; }
+:where(.special) .fn-ref a:hover { text-decoration: underline; }
+:where(.special) .footnotes li:target { background: var(--accent-soft); border-radius: 4px; }
+:where(.special) .fn-back { margin-left: 4px; color: var(--text-faint); text-decoration: none; }
+:where(.special) .fn-back:hover { color: var(--accent-text); }
+
+/* ---------------------------------------------------------------- the right rail's cards */
+
+:where(.special) .ref-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+:where(.special) .ref-link { display: flex; align-items: baseline; gap: 10px; font-family: var(--hindi); font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--accent-text); }
+:where(.special) .ref-link:hover .ref-title { text-decoration: underline; text-underline-offset: 2px; }
+:where(.special) .ref-link .serial-chip { flex: none; margin: 0; font-size: 12px; }
+:where(.special) .refs-sub { margin: 16px 0 8px; font-size: 12.5px; font-weight: 650; color: var(--text-faint); }
+:where(.special) .ref-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+:where(.special) .ref-chips .chip { font-size: 12px; }
+:where(.special) .amend-list { margin: 4px 0 0; padding-left: 1.1em; display: grid; gap: 8px; font-family: var(--hindi); font-size: 14px; line-height: 1.6; }
+:where(.special) .amend-from, :where(.special) .amend-notes { color: var(--text-soft); }
+:where(.special) .amend-notes a { color: var(--accent-text); }
+
+/* Under the text where the rail is a drawer (below 1280px), the cards follow the text. */
+:where(.special) .narrow-cards { display: none; }
+@media (max-width: 1280px) {
+  :where(.special) .narrow-cards { display: grid; gap: 14px; margin: 26px 0 0; }
+}
+
+/* ---------------------------------------------------------------- the site's home page */
+
+:where(.special) .site-home .hero h1 { margin: 0 0 10px; font-family: var(--hindi); }
+:where(.special) .site-home .card-serial { font-family: var(--hindi); }
+
+/* The home page's filter hides cards and groups that have their own display. */
+:where(.special) .site-home [data-find][hidden], :where(.special) .site-home [data-catalog-group][hidden] { display: none; }
+/* On phones the act title replaces the brand in the topbar; with no Act (the home page), the brand stays. */
+@media (max-width: 600px) {
+  :where(.special) .topbar:not(:has(.act-menu)) .brand { display: flex; flex: 1; }
+}

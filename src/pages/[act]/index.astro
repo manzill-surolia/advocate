@@ -1,10 +1,18 @@
 ---
 import ActHome from '../../components/ActHome.astro';
+import SpecialActHome from '../../components/special/ActHome.astro';
 import { actList, type ActId } from '../../lib/data';
+import * as special from '../../lib/special/data';
 
 export function getStaticPaths() {
-  return actList.map((act) => ({ params: { act: act.id } }));
+  return [
+    ...actList.map((act) => ({ params: { act: act.id }, props: { isSpecial: false } })),
+    // The special Acts (acts/*.json): their home page as advocate1 (विशेष अधिनियम) built it.
+    ...special.actList.map((act) => ({ params: { act: act.id }, props: { isSpecial: true } })),
+  ];
 }
+
+const { isSpecial } = Astro.props;
 ---
 
-<ActHome act={Astro.params.act as ActId} />
+{isSpecial ? <SpecialActHome act={Astro.params.act} /> : <ActHome act={Astro.params.act as ActId} />}

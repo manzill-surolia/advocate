@@ -3,21 +3,42 @@
 // understand their case, with links to the sections that apply. A placeholder until the agent is
 // connected: the box is disabled. The conversation is kept for the tab (scripts/assistant.ts), so a
 // link opened from an answer shows the same chat on the next page.
+// `special`: a special Act's page (acts/*.json) words it as advocate1 (विशेष अधिनियम) did. One component
+// for both, so the script stays inlined in every page as before.
+interface Props {
+  special?: boolean;
+}
+const { special = false } = Astro.props;
+const text = special
+  ? {
+      title: 'AI सहायक — अपना प्रश्न समझें',
+      note: 'अपना प्रश्न लिखें: सहायक बताएगा कि कौन-सी धाराएं लागू हो सकती हैं, और उनके पृष्ठों के लिंक देगा। लिंक खोलने पर बातचीत यहीं बनी रहेगी।',
+      label: 'अपना प्रश्न लिखें',
+      placeholder: 'उदाहरण: यह धारा मेरे मामले पर कैसे लागू होती है?',
+    }
+  : {
+      title: 'AI सहायक — अपना मामला समझें',
+      note: 'अपने मामले के बारे में लिखें: सहायक बताएगा कि कौन-सी धाराएं लागू हो सकती हैं, और उनके पृष्ठों के लिंक देगा। लिंक खोलने पर बातचीत यहीं बनी रहेगी।',
+      label: 'अपना मामला लिखें',
+      placeholder: 'उदाहरण: पुलिस मेरी शिकायत पर FIR दर्ज नहीं कर रही…',
+    };
 ---
 
 <section class="ai-card assistant" aria-labelledby="assistantTitle">
   <div class="ai-head">
     <span class="ai-dot"></span>
-    <h3 id="assistantTitle">AI सहायक — अपना मामला समझें</h3>
+    <h3 id="assistantTitle">{text.title}</h3>
     <span class="chip">जल्द आ रहा है</span>
   </div>
   <p class="ai-note">
-    अपने मामले के बारे में लिखें: सहायक बताएगा कि कौन-सी धाराएं लागू हो सकती हैं, और उनके पृष्ठों के लिंक देगा। लिंक खोलने पर बातचीत यहीं बनी रहेगी।
+    {text.note}
   </p>
   <div class="ai-log" id="aiLog" aria-live="polite"></div>
   <form class="ai-ask" id="aiAsk">
-    <label class="visually-hidden" for="aiInput">अपना मामला लिखें</label>
-    <textarea id="aiInput" rows="4" placeholder="उदाहरण: पुलिस मेरी शिकायत पर FIR दर्ज नहीं कर रही…" disabled></textarea>
+    <label class="visually-hidden" for="aiInput">{text.label}</label>
+    {special && ' '}
+    <textarea id="aiInput" rows="4" placeholder={text.placeholder} disabled></textarea>
+    {special && ' '}
     <button type="submit" class="ai-btn primary" disabled>पूछें</button>
   </form>
   <div class="assistant-foot">

@@ -15,13 +15,26 @@ import {
   ruleSerial,
   type ActId,
 } from '../../lib/data';
+import * as special from '../../lib/special/data';
 
 // The left rail's chapter lists (see scripts/nav.ts): only the current chapter is in the page HTML.
 export function getStaticPaths() {
-  return actList.map((act) => ({ params: { act: act.id } }));
+  return [...actList, ...special.actList].map((act) => ({ params: { act: act.id } }));
 }
 
 export const GET: APIRoute = ({ params }) => {
+  // A special Act (acts/*.json): its chapters' sections only, as advocate1 served them.
+  if (special.isSpecial(params.act!)) {
+    const act = special.actOf(params.act!);
+    const chapters = act.chapters.map((chapter) => ({
+      number: chapter.number,
+      sections: chapter.sections.map((n) => {
+        const section = act.sections.get(n);
+        return { n, l: special.labelOf(act.id, n), t: section?.title_hi ?? 'पाठ अभी अपलोड नहीं हुआ', a: Boolean(section) };
+      }),
+    }));
+    return new Response(JSON.stringify(chapters), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+  }
   const act = actOf(params.act as ActId);
   const chapters = act.chapters.map((chapter) => ({
     number: chapter.number,

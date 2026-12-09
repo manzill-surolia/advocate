@@ -4,9 +4,11 @@
 // The right rail holds the page's own card (the "right" slot) above the assistant, as CCAF's does.
 import '../styles/ccaf.css';
 import '../styles/advocate.css';
+import '../styles/site.css';
 import ActSwitcher from '../components/ActSwitcher.astro';
 import AssistantPanel from '../components/AssistantPanel.astro';
 import { actOf, filterPlaceholder, hasSample, type ActId } from '../lib/data';
+import * as special from '../lib/special/data';
 import { SITE_NAME } from '../lib/site.mjs';
 import { THEME_SCRIPT } from '../lib/theme-script.mjs';
 import { href } from '../lib/url';
@@ -19,11 +21,16 @@ interface Props {
   canonical?: string;
   /** Structured data (schema.org), emitted as JSON-LD. */
   jsonLd?: Record<string, unknown>[];
-  /** Shows the act switcher and the section filter in the topbar. */
-  act?: ActId;
+  /** Shows the act switcher and the section filter in the topbar: one of the seven codes, or a special Act. */
+  act?: ActId | string;
+  /** On a page with no Act (the special Acts' catalogue): the topbar's Act filter, with this placeholder (scripts/catalog.ts). */
+  search?: string;
 }
 
-const { title, description, jsonLd = [], act } = Astro.props;
+const { title, description, jsonLd = [], act, search } = Astro.props;
+// The special Acts' pages (and their catalogue) get advocate1's own styles: site.css, scoped to .special.
+const isSpecialPage = Boolean((act && special.isSpecial(act)) || search);
+const placeholder = act && (special.isSpecial(act) ? special.filterPlaceholder(special.actOf(act)) : filterPlaceholder(actOf(act as ActId)));
 // Placeholder text stays out of search engines until the real text replaces it.
 const noindex = Astro.props.noindex || hasSample;
 const hasLeft = Astro.slots.has('left');
@@ -64,7 +71,7 @@ const ld = (data: Record<string, unknown>) =>
     <script is:inline set:html={THEME_SCRIPT} />
     {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={ld(data)} />)}
   </head>
-  <body>
+  <body class={isSpecialPage ? 'special' : undefined}>
     <a class="skip-link" href="#content">मुख्य पाठ पर जाएं</a>
     <header class="topbar">
       {
@@ -86,7 +93,15 @@ const ld = (data: Record<string, unknown>) =>
         act && (
           <label class="search-wrap">
             <span class="visually-hidden">धारा खोजें</span>
-            <input id="navFilter" data-nav-filter type="search" placeholder={filterPlaceholder(actOf(act))} autocomplete="off" />
+            <input id="navFilter" data-nav-filter type="search" placeholder={placeholder} autocomplete="off" />
+          </label>
+        )
+      }
+      {
+        !act && search && (
+          <label class="search-wrap">
+            <span class="visually-hidden">अधिनियम खोजें</span>
+            <input id="navFilter" data-catalog-filter type="search" placeholder={search} autocomplete="off" />
           </label>
         )
       }
@@ -122,7 +137,7 @@ const ld = (data: Record<string, unknown>) =>
                   <slot name="right" />
                 </div>
               )}
-              <AssistantPanel />
+              <AssistantPanel special={isSpecialPage} />
             </div>
           </aside>
         </div>

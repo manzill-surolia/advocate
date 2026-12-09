@@ -14,7 +14,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ✅ Both on the site, paired, with change lines |
 | सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ✅ Sections (PR #16), Orders and Rules (PR #17), Appendices and the उपाबंध (PR #18) on the site |
-| 33 special Acts (मोटर यान अधिनियम, NDPS, POCSO, PMLA …) | No change | 🔄 imported from advocate1 (see Special Acts below); on the site from PR C |
+| 33 special Acts (मोटर यान अधिनियम, NDPS, POCSO, PMLA …) | No change | 🔄 imported from advocate1 (see Special Acts below); their pages as on advocate1 (PR C), in every page's switcher and `/acts/` next (PR D) |
 | आयकर अधिनियम | No change (but see Income Tax below) | ⬜ |
 
 ## CrPC 1973 → BNSS 2023: on the site
@@ -161,14 +161,14 @@ Four stages, one PR each; the user merges each before the next starts.
   - ✅ PDF uploaded (`Indian Laws/`; the same file as `source/mva/`, md5 `1ebaa096…`).
   - ✅ Text: advocate1 rebuilt it from the text layer, glyph by glyph (no OCR needed): 223 sections, 14 chapters, 97 footnotes (imported, PR B).
   - ✅ Edition checked: amended up to 2015, without the 2019 amendment; every page says so (`edition_hi`).
-  - 🔄 Site pages, with the other special Acts (PRs C–D).
+  - ✅ Site pages, with the other special Acts (PR C): `/mva/`, `/mva/<section>/`, as on advocate1.
 - **Income Tax:**
   - ⬜ No PDF.
   - ⚠️ The sheet's "No Change" is out of date: the Income-tax Act, 2025 replaced the 1961 Act from 1 April 2026.
 
 ## Special Acts (from advocate1, विशेष अधिनियम)
 
-Brought in from advocate1@af54c57 (PR B of the merge plan): `acts/<id>.json`, `source/<id>/`, `content/<id>/`, `extracted/<id>/`; text from the PDFs' text layer (`scripts/build_text.py`, gate `scripts/gate_special.sh`; [special/TEXT-PIPELINE.md](special/TEXT-PIPELINE.md)). Proofread by the user's legal team (2026-12-07): every section listed in `extracted/<id>/verified.csv`. On the site from PR C.
+Brought in from advocate1@af54c57 (PR B of the merge plan): `acts/<id>.json`, `source/<id>/`, `content/<id>/`, `extracted/<id>/`; text from the PDFs' text layer (`scripts/build_text.py`, gate `scripts/gate_special.sh`; [special/TEXT-PIPELINE.md](special/TEXT-PIPELINE.md)). Proofread by the user's legal team (2026-12-07): every section listed in `extracted/<id>/verified.csv`. On the site from PR C (`src/lib/special/`, `src/components/special/`, `src/styles/site.css` scoped to `.special`).
 
 ### advocate1's site items
 
@@ -263,7 +263,7 @@ Use the latest updated copy.
 
 - ✅ The legal team's review (2026-12-07, PR #27): every section, rule, form and Schedule page of the seven Acts is "सत्यापित"; the change chip reads "बदलाव का सार जांचा गया"; `/about/`, `/connector/`, the MCP connector's instructions and answers say the team proofread the text and reviewed the change lines and pairings.
 - ⬜ The Claude directory listing's description still says "not yet proofread by a person": the user edits it (claude.ai/directory/manage/indian-bare-acts). The new wording is in [MCP.md](MCP.md).
-- 🔄 advocate1 (विशेष अधिनियम, 33 special Acts) merging into this site: pretty-printed HTML (PR E), the import (PR B), the special Acts' pages (PR C), the switcher and `/acts/` (PR D); then advocate1.manzill.com redirects here. Plan in [HANDOVER.md](HANDOVER.md).
+- 🔄 advocate1 (विशेष अधिनियम, 33 special Acts) merging into this site: pretty-printed HTML (PR E), the import (PR B), the special Acts' pages (PR C: matched to advocate1's own build by the visible text of all 2,528 pages and by screenshots, desktop, phone and dark), the switcher and `/acts/` (PR D); then advocate1.manzill.com redirects here. Plan in [HANDOVER.md](HANDOVER.md).
 - 🔄 Every page pretty-printed line by line and valid, as advocate1's (PR #28): `formatHtml` in `astro.config.mjs` (`src/lib/format-html.mjs`), JS unminified, `npm run check:html` (html-validate) in the checks and the deploy. A base build formatted the same way (`scripts/format_dist.mjs`) differs from it in no page; 30 screenshots (15 pages, desktop and phone) are pixel-identical. The validator's findings fixed: the topbar button's `type`, the counterpart card's duplicate landmark name, the forms' blanks (`role="img"`), two inline margins (`.group--first`).
 - ✅ Session handover: [CLAUDE.md](../CLAUDE.md), loaded at the start of every session, and [HANDOVER.md](HANDOVER.md), the live state.
 - ✅ This checklist is in every session's context: CLAUDE.md imports it (`@docs/STATUS.md`), and every plan ends with a full copy of it (PR #6).

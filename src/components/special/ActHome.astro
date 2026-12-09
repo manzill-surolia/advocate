@@ -1,0 +1,153 @@
+---
+// advocate's ActHome (Compliance's RegulationHome, CCAF's home layout) for one Act: hero with the
+// Act dropdown, its title block as printed, then each chapter as a group of section cards.
+import Shell from '../../layouts/Shell.astro';
+import {
+  actOf,
+  chapterHeading,
+  fullName,
+  labelOf,
+  listedCount,
+  overviewPath,
+  partCount,
+  pdfPath,
+  readingOrder,
+  sectionPath,
+  unitCount,
+  unitOf,
+  type ActId,
+} from '../../lib/special/data';
+import { DISCLAIMER_HI, SITE_NAME } from '../../lib/site.mjs';
+import { href } from '../../lib/url';
+import ActStats from './ActStats.astro';
+import ActSwitcher from '../ActSwitcher.astro';
+import ChapterNav from './ChapterNav.astro';
+import EditionNote from './EditionNote.astro';
+
+interface Props {
+  act: ActId;
+}
+
+const { act: actId } = Astro.props;
+const act = actOf(actId);
+const first = readingOrder(actId)[0];
+const total = listedCount(act);
+const lede = `${fullName(act)} की हर धारा का आधिकारिक हिंदी पाठ, संशोधन टिप्पणियों और उल्लिखित धाराओं के लिंक के साथ।`;
+// The title block as printed, after the Act's name: its number and date, long title, enacting words.
+const front = (act.front?.preamble_hi ?? []).slice(1);
+const url = (path: string) => new URL(href(path), Astro.site).href;
+const legislation = {
+  '@type': 'Legislation',
+  name: act.name_hi,
+  alternateName: [...(act.aka_hi ?? []), ...(act.name_en ? [act.name_en] : [])],
+  legislationIdentifier: act.act_no_hi,
+  legislationDate: act.enacted,
+  legislationJurisdiction: 'IN',
+  inLanguage: 'hi',
+  url: url(overviewPath(actId)),
+};
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: SITE_NAME, item: url('/') },
+    { name: act.name_hi, item: url(overviewPath(actId)) },
+  ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+};
+---
+
+<Shell
+  title={`${act.name_hi} — हिंदी में सभी धाराएं | ${SITE_NAME}`}
+  description={`${lede} ${total} धाराएं${partCount(act) ? `, ${partCount(act)} भाग` : ''}${unitCount(act) ? `, ${unitCount(act)} ${unitOf(actId)}` : ''}।`}
+  canonical={overviewPath(actId)}
+  jsonLd={[legislation, breadcrumbs]}
+  act={actId}
+>
+  <ChapterNav slot="left" act={actId} />
+
+  <div class="home">
+    <header class="hero">
+      <p class="eyebrow">हिंदी में, धारा-दर-धारा</p>
+      <ActSwitcher current={actId} variant="hero" />
+      <p class="lede">{lede}</p>
+      <div class="hero-actions">
+        {
+          first && (
+            <a class="btn primary" href={href(sectionPath(actId, first))}>धारा {labelOf(actId, first)} से पढ़ें</a>
+          )
+        }{' '}
+        <a class="btn" href={href(pdfPath(actId))} target="_blank" rel="noopener">आधिकारिक PDF <span aria-hidden="true">↗</span></a>{' '}
+        {
+          act.source.url && (
+            <a class="btn" href={act.source.url} target="_blank" rel="noopener noreferrer">स्रोत <span aria-hidden="true">↗</span></a>
+          )
+        }
+      </div>
+    </header>
+    <EditionNote act={act} />
+    {
+      front.length > 0 && (
+        <section class="preamble" aria-label="अधिनियम का शीर्षक">
+          {front.map((line) => (
+            <p>{line}</p>
+          ))}
+        </section>
+      )
+    }
+    <ActStats act={actId} inline />
+
+    {
+      act.chapters.map((chapter) => (
+        <>
+        {chapter.part_hi && <h2 class="part-title">{chapter.part_hi}</h2>}
+        <section class="group" id={`chapter-${chapter.number}`}>
+          <h2 class="group-title">
+            {chapterHeading(actId, chapter)}{' '}
+            {chapter.sections.length > 0 && <span class="group-count">{chapter.sections.length}</span>}
+          </h2>
+          {chapter.note_hi ? (
+          <p class="group-note">{chapter.note_hi}</p>
+          ) : (
+          <div class="card-grid">
+            {chapter.sections.map((number) => {
+              const section = act.sections.get(number);
+              const notes = section?.footnotes?.length ?? 0;
+              return section ? (
+                <a class="card" href={href(sectionPath(actId, number))}>
+                  <span class="card-serial">धारा {labelOf(actId, number)}</span>{' '}
+                  <span class="card-title">{section.title_hi}</span>{' '}
+                  <span class="card-meta">{notes > 0 ? `${notes} संशोधन टिप्पणी` : ''}</span>
+                </a>
+              ) : (
+                <span class="card is-missing">
+                  <span class="card-serial">धारा {labelOf(actId, number)}</span>{' '}
+                  <span class="card-title">पाठ अभी अपलोड नहीं हुआ</span>{' '}
+                  <span class="card-meta"></span>
+                </span>
+              );
+            })}
+          </div>
+          )}
+        </section>
+        </>
+      ))
+    }
+    {
+      (act.front?.schedules_hi ?? []).map((schedule, i) => (
+        <section class="group" id={`schedule-${i + 1}`}>
+          <h2 class="group-title">{schedule.title_hi}</h2>
+          <div class="preamble">
+            {schedule.text_hi.map((line) => (
+              <p>{line}</p>
+            ))}
+            {schedule.pdf_pages && (
+              <p>यह अनुसूची एक लंबी सारणी है, जो इस साइट पर अभी नहीं है। इसे <a href={`${href(pdfPath(actId))}#page=${schedule.pdf_pages[0]}`} target="_blank" rel="noopener">आधिकारिक PDF के पृष्ठ {schedule.pdf_pages[0]}–{schedule.pdf_pages[1]}</a> पर देखें।</p>
+            )}
+          </div>
+        </section>
+      ))
+    }
+    <p class="hint disclaimer">{DISCLAIMER_HI}</p>
+  </div>
+
+  <ActStats slot="right" act={actId} />
+</Shell>
