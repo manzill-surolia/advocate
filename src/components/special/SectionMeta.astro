@@ -1,0 +1,44 @@
+---
+// The line under a section's title, as on advocate: whether the text has been proofread (the
+// badge links to /about/#verification, which says what that means), and the page of the official
+// PDF it was read from, so anyone can check it. Then the edition's notice.
+import { pdfPath, type ActInfo, type Source } from '../../lib/special/data';
+import { href } from '../../lib/url';
+import EditionNote from './EditionNote.astro';
+
+interface Props {
+  act: ActInfo;
+  section: { verified: boolean; source?: Source; sample?: boolean; note_hi?: string };
+}
+
+const { act, section } = Astro.props;
+const pages = section.source?.pdf_pages ?? [];
+const where = pages.length > 1 ? `${pages[0]}–${pages[pages.length - 1]}` : pages[0];
+---
+
+<p class="source">
+  {
+    section.verified ? (
+      <a class="chip chip--ok" href={href('/about/#verification')} title="किसी व्यक्ति ने यह धारा आधिकारिक PDF से मिलाकर पढ़ी है">सत्यापित</a>
+    ) : (
+      <a
+        class="chip chip--warn"
+        href={href('/about/#verification')}
+        title="आधिकारिक PDF के पाठ से बना और जांचा गया पाठ; अभी किसी व्यक्ति ने PDF से पूरा मिलान नहीं किया"
+      >अभी सत्यापित नहीं</a>
+    )
+  }{' '}
+  {
+    pages.length > 0 && (
+      <a href={`${href(pdfPath(act.id))}#page=${pages[0]}`} target="_blank" rel="noopener">आधिकारिक PDF, पृष्ठ {where}</a>
+    )
+  }{' '}
+  {
+    section.source?.url && (
+      <a href={section.source.url} target="_blank" rel="noopener noreferrer">स्रोत <span aria-hidden="true">↗</span></a>
+    )
+  }
+</p>
+<EditionNote act={act} />
+{section.sample && <p class="banner warn">नमूना पाठ — आधिकारिक हिंदी पाठ अपलोड होने पर बदला जाएगा।</p>}
+{section.note_hi && <p class="banner warn">{section.note_hi}</p>}

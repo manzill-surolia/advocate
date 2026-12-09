@@ -1,0 +1,61 @@
+---
+// A section's text, as on advocate, with two additions: "धारा 112" links to that section's page,
+// and a footnote's marker, printed where the amendment is, links to its note below the text.
+import { sectionPath, type Act, type Section } from '../../lib/special/data';
+import { segments } from '../../lib/special/refs';
+import { href } from '../../lib/url';
+
+interface Props {
+  act: Act;
+  section: Pick<Section, 'number' | 'text_hi' | 'footnotes'>;
+}
+
+const { act, section } = Astro.props;
+
+// Indent clauses "(क)", sub-clauses "(i)", and provisos/explanations so the structure of the Act
+// stays readable. An amendment bracket and its marker can come first: "[^1][(क) …".
+function paragraphClass(text: string): string | undefined {
+  const plain = text.replace(/\[\^\d+\]/g, '');
+  if (/^\[?\([ivx]+\)/.test(plain)) return 'subclause';
+  if (/^\[?\([ऀ-ॿ]+\)/.test(plain)) return 'clause';
+  if (/^\[?(परंतुक|परन्तु|परंतु|स्पष्टीकरण|दृष्टांत|उदाहरण)/.test(plain)) return 'proviso';
+  return undefined;
+}
+
+// A note can be marked more than once (the same amendment in several places): only the first
+// marker gets the id the note links back to.
+const marked = new Set<number>();
+const markerId = (n: number) => {
+  if (marked.has(n)) return undefined;
+  marked.add(n);
+  return `fnref-${n}`;
+};
+---
+
+<div class="law">
+  {
+    section.text_hi.map((text) => (
+      <p class={paragraphClass(text)}>{segments(text, act, section.number).map((part) =>
+          part.kind === 'text' ? (
+            part.text
+          ) : part.kind === 'ref' ? (
+            <a class="law-ref" href={href(sectionPath(act.id, part.id))}>{part.text}</a>
+          ) : (
+            <sup class="fn-ref"><a href={`#fn-${part.n}`} id={markerId(part.n)} aria-label={`संशोधन टिप्पणी ${part.n}`}>{part.n}</a></sup>
+          ),
+        )}</p>
+    ))
+  }
+</div>
+{
+  section.footnotes?.length && (
+    <div class="footnotes">
+      <p class="footnotes-title">संशोधन टिप्पणियां</p>
+      <ol>
+        {section.footnotes.map((note, i) => (
+          <li id={`fn-${i + 1}`}>{note} <a class="fn-back" href={`#fnref-${i + 1}`} aria-label="पाठ में वापस">↩</a></li>
+        ))}
+      </ol>
+    </div>
+  )
+}

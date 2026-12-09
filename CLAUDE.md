@@ -32,7 +32,7 @@
 | `content/mapping/` | `bnss-crpc.csv` and `bns-ipc.csv` (pairs), `forms.csv`, `changes.csv` (what changed, in Hindi) |
 | `extracted/mapping/` | Pairing reports, and `bns-ipc-decisions.csv` (hand decisions for the pairing) |
 | `scripts/` | OCR, splitting, review (see `docs/TEXT-PIPELINE.md`) |
-| `src/` | Astro site: `layouts/Shell.astro`, `components/`, `lib/data.ts`, `styles/advocate.css` (`ccaf.css` is CCAF's, unchanged) |
+| `src/` | Astro site: `layouts/Shell.astro`, `components/`, `lib/data.ts`, `styles/advocate.css` (`ccaf.css` is CCAF's, unchanged). The special Acts' pages, as advocate1 built them: `lib/special/` (`isSpecial()`), `components/special/`, `styles/site.css` (scoped to `body.special`); in those components write `{' '}` where a line break should give a space (`compressHTML` is on here) |
 | `acts/<id>.json` | The special Acts (from advocate1: the MV Act, NDPS, POCSO and 30 more): everything about one Act (names, category, edition note, its PDF, the reader's settings). Their text comes from the PDFs' text layer: `scripts/build_text.py`, `pdftext.py`, `glyphs/*.tsv`; fixes in `extracted/<id>/fixes.csv`; gate `scripts/gate_special.sh`; docs in `docs/special/` |
 | `mcp/`, `scripts/export_mcp.mjs`, `docs/MCP.md` | The MCP connector: a Cloudflare Worker serving the site's data to AI assistants (search, read, compare); its data exported from `src/lib/data.ts`. Its public pages: `src/pages/connector.astro` (documentation) and `src/pages/privacy.astro` (privacy policy, kept true to the code) |
 | `public/robots.txt`, `docs/GOING-LIVE.md` | Hosting (private repo, GitHub Pro, GitHub Pages), the sitemap and Search Console, which crawlers may read the site |

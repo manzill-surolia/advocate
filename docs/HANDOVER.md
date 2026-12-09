@@ -2,7 +2,7 @@
 
 The live state of the work, so the next session can pick it up. Rewrite **Now**, **In progress** and **Next** at every handover, and add a line to the session log. The rules are in [CLAUDE.md](../CLAUDE.md); the project checklist is [STATUS.md](STATUS.md).
 
-## Now (2026-12-07)
+## Now (2026-12-09)
 
 - **Live:** seven Acts. BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines; the CPC with its Orders, rules, Appendices and उपाबंध (PRs #1–#18). MCP connector live (PR #20, [MCP.md](MCP.md)); its Claude directory listing in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `fa32df7` (PR #26's merge, the 30-minute Pages timeout).
@@ -32,19 +32,28 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - advocate1's docs in `docs/special/` (ADDING-AN-ACT, TEXT-PIPELINE, SOURCES, and its `source/README.md` as SOURCE-FILES.md); its STATUS in STATUS.md, "Special Acts"; its gotchas below.
   - Checked: both gates; `dist_diff` "No page differs"; the MCP export byte for byte the same.
 
+- **PR C of the merge plan, stacked on PR B:** the 33 special Acts on the site, as advocate1 showed them.
+  - `src/lib/special/` (advocate1's `data.ts`, `refs.ts`, `catalog.ts`; `isSpecial(id)`), `src/components/special/` (its ActHome, ActStats, Amendments, CatalogNav, ChapterNav, Counterpart, EditionNote, LawText, SectionMeta, SectionRefs, SiteStats, SectionPage), `src/scripts/catalog.ts`, `src/styles/site.css` (every rule scoped `:where(.special)`, and `<body class="special">` on their pages, so the seven Acts' pages are untouched).
+  - Routes shared: `[act]/index.astro` and `[act]/[section].astro` render the special component for a special Act; the seven Acts' section page body moved to `src/components/SectionPage.astro`. `data/[act].json.ts` and the sitemap list the special Acts after the codes; the switcher shows the category groups on special pages only (every page in PR D).
+  - `AssistantPanel.astro` takes `special` (advocate1's wording); one component, so its script stays inlined on every page.
+  - The lost spaces: advocate1 builds with `compressHTML: false`, this site with it on, which drops a line break between inline tags. The special components carry explicit `{' '}` where advocate1's line breaks gave a space (breadcrumb, source line, amendments, the stats note, pager, rail entries).
+  - `deploy.yml` runs `node scripts/copy-pdfs.mjs` for the 33 PDFs.
+  - Checked: `dist_diff` against PR B's build changes only the sitemap among existing pages (6,154 pages, `dist/` 328 MB); html-validate exit 0; MCP 8/8, the same 3,692 items. Against advocate1's own build: the visible text of all 2,528 special pages differs only in the badge, the verified count and the switcher; screenshots of 13 pages (desktop, phone, dark) differ only in the brand, the badge and the count.
+
 ## Next (the merge plan, in this order; each PR green, merged, deploys checked)
 
-1. **PR E, pretty-printed HTML:** advocate1's `formatHtml` integration (js-beautify) in `astro.config.mjs`, `compressHTML: false`, `minify: false`, `cssMinify: true`, `.htmlvalidate.json`, `npm run check:html` in `checks.yml` and `deploy.yml`. Proof: beautify the base `dist/` with the same function; `dist_diff.py` must find no page that differs. Screenshots before and after must match.
-2. **PR B, the import (one commit from advocate1@af54c57):** `acts/`, `source/<id>/`, `content/<id>/`, `extracted/<id>/` (with `verified.csv` filled for all 33), the scripts flat in `scripts/` (`build_text.py`, `pdftext.py`, `glyph_sheet.py`, `glyph_match.py`, `glyphs/`, `copy-pdfs.mjs`), advocate1's gate as `scripts/gate_special.sh`, `fonttools==4.68.0` in `requirements.txt`, a `text-special` job in `checks.yml`, advocate1's ADDING-AN-ACT, TEXT-PIPELINE and SOURCES in `docs/special/`. No page may change.
-3. **PR C, the special Acts' pages:** the `data.ts` catalogue becomes CATALOG + `acts/*.json` (`era: 'special'`); advocate1's components and `site.css` behind `isSpecial()`; `export_mcp.mjs` filtered to the seven; `copy-pdfs.mjs` in `deploy.yml`. Only new pages and the sitemap may differ; screenshots against advocate1's own build.
-4. **PR D:** the switcher's "विशेष अधिनियम" group on every page, `/acts/` (advocate1's catalogue landing page), `/about/#special`, `dist_diff.py --mask`; docs.
-5. **advocate1:** a PR on its `main` replacing every page with a redirect to the same path here (`/` → `/acts/`). Then the user: Search Console change of address, and archive the repo.
-6. **The user:** edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person". The new text is in MCP.md, "The Claude directory listing".
-7. **Before every push:** `sh scripts/gate.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base; `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
-8. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
+1. **The user merges PR #27** (green, mergeable): GitHub → PR #27 → "Ready for review" → "Merge pull request". This session's merge call was refused by the safety check, so it can't merge it itself.
+2. **Then push the stack, one PR each:** restart `claude/vibrant-cerf-urc8po` from the base, cherry-pick PR E (`433a6ef`), push, draft PR; after its merge, PR B (`7de52ad`); after that, PR C (the `special-pages` commit). Rebuild and rerun the checks on each before its push.
+3. **PR D:** the switcher's "विशेष अधिनियम" group on every page, `/acts/` (advocate1's catalogue landing page), `/about/#special`, `dist_diff.py --mask`; docs.
+4. **advocate1:** a PR on its `main` replacing every page with a redirect to the same path here (`/` → `/acts/`). Then the user: Search Console change of address, and archive the repo.
+5. **The user:** edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person". The new text is in MCP.md, "The Claude directory listing".
+6. **Before every push:** `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base; `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
+7. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
 
 ## Gotchas
 
+- **`compressHTML` is on here, off on advocate1.** In a special component a line break between inline tags gives no space: write `{' '}`. Check against advocate1's build by the visible text of `<main>` and the right rail, not by the HTML.
+- **A script imported by two components is no longer inlined:** Astro moves it to a shared file, and every page changes. Give one component a prop instead (`AssistantPanel special`).
 - **Pages can stall in `syncing_files` for over 10 minutes** (runs #35 and #39, both on 2026-11-06, while GitHub's status page read "operational"). Since PR #26, `deploy.yml` waits 30 minutes.
 - **Don't re-run a failed Pages deploy for the same commit.** `deploy-pages` names the deployment by the commit SHA; once one has timed out or been cancelled, a re-run (or a manual run on that commit) reports "Deployment cancelled" within seconds. Deploy a new commit. A stall in `syncing_files` is GitHub's side, not the build: check that the build job was green and that the live site still answers.
 - **A range entry is listed in `verified.csv` by its id** ("161" for IPC "161–165क", "68" for CPC "68–72"): `latin_id()` of the label doesn't give it back.
@@ -174,3 +183,4 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-11-06 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The listing submitted by the user as Indian-Bare-Acts-in-Hindi (slug `indian-bare-acts`), in review; live URLs and a call through Claude's connector checked; `support@manzill.com` on the two pages; the submission recorded | #25 |
 | 2026-11-07 | https://claude.ai/code/session_01GDnwPzPeCia5VdjpWudh2m | The listing watch's first run: still in review (404). PR #25's Pages deploy (run #39) had stalled and been cancelled twice; `deploy-pages` timeout raised to 30 minutes, and a new commit to deploy #25's change | #26 |
 | 2026-12-07 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | Plan to merge advocate1 into this site (the user's choices); the legal team's proofreading recorded for all seven Acts and every caveat reworded | #27 |
+| 2026-12-09 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | PRs E and B committed (stacked); PR C: the 33 special Acts' pages, matched to advocate1's own build by text and screenshots (AI panel wording, lost spaces fixed); PR #27 green, waiting for the user's merge | C |

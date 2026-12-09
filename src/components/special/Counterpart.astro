@@ -1,0 +1,41 @@
+---
+// A section's counterpart in its Act's pair, as on advocate: which section of the other Act it
+// replaced or was replaced by, linked. Renders only for an Act with a pair on the site
+// (acts/<id>.json's "pair", and content/mapping/<a>-<b>.csv); none has one yet.
+import { counterparts, labelOf, pairOf, sectionPath, type ActId } from '../../lib/special/data';
+import { href } from '../../lib/url';
+
+interface Props {
+  act: ActId;
+  number: string;
+  inline?: boolean;
+}
+
+const { act, number, inline } = Astro.props;
+const other = pairOf(act);
+const items = other ? counterparts(act, number) : [];
+---
+
+{
+  other && (
+    <section class:list={['counterpart', inline && 'counterpart--inline narrow-only']}>
+      <p class="eyebrow">समकक्ष धारा</p>
+      <p class="counterpart-act">{other.name_hi}</p>
+      {items.length > 0 ? (
+        <ul class="counterpart-list">
+          {items.map((m) => (
+            <li>
+              <a class="counterpart-link" href={href(sectionPath(other.id, m))}>
+                <span class="serial-chip">धारा {labelOf(other.id, m)}</span>
+                <span class="counterpart-title">{other.sections.get(m)?.title_hi}</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <strong class="counterpart-none">कोई समकक्ष धारा नहीं</strong>
+      )}
+    </section>
+  )
+}

@@ -1,84 +1,24 @@
 ---
-import ChapterNav from '../../components/ChapterNav.astro';
-import Counterpart from '../../components/Counterpart.astro';
-import LawText from '../../components/LawText.astro';
-import SectionMeta from '../../components/SectionMeta.astro';
-import Shell from '../../layouts/Shell.astro';
-import { chapterHeading, chapterName, listedCount, overviewPath, sectionPages, sectionPath, type SectionPage } from '../../lib/data';
-import { SITE_NAME } from '../../lib/site.mjs';
-import { href } from '../../lib/url';
+import SectionPage from '../../components/SectionPage.astro';
+import SpecialSectionPage from '../../components/special/SectionPage.astro';
+import { sectionPages } from '../../lib/data';
+import * as special from '../../lib/special/data';
 
 export function getStaticPaths() {
-  return sectionPages().map((page) => ({
-    params: { act: page.act.id, section: page.section.number },
-    props: page,
-  }));
+  return [
+    ...sectionPages().map((page) => ({
+      params: { act: page.act.id, section: page.section.number },
+      props: { page, isSpecial: false },
+    })),
+    // The special Acts' sections (acts/*.json), rendered as advocate1 (विशेष अधिनियम) built them.
+    ...special.sectionPages().map((page) => ({
+      params: { act: page.act.id, section: page.section.number },
+      props: { page, isSpecial: true },
+    })),
+  ];
 }
 
-const { act, chapter, section, index, prev, next } = Astro.props as SectionPage;
-const label = section.label ?? section.number;
-const overview = overviewPath(act.id);
-const chapterHref = `${href(overview)}#chapter-${chapter.number}`;
-const url = (path: string) => new URL(path, Astro.site).href;
-// The same trail as the eyebrow: act / chapter / section.
-const breadcrumbs = {
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { name: act.name_hi, item: url(href(overview)) },
-    { name: chapterHeading(act.id, chapter), item: url(chapterHref) },
-    { name: `धारा ${label} — ${section.title_hi}`, item: url(href(sectionPath(act.id, section.number))) },
-  ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
-};
-const firstLine = section.text_hi.join(' ').slice(0, 150);
+const { page, isSpecial } = Astro.props;
 ---
 
-<Shell
-  title={`धारा ${label} ${act.short_hi} — ${section.title_hi} | ${SITE_NAME}`}
-  description={`${act.name_hi} की धारा ${label}: ${firstLine}…`}
-  jsonLd={[breadcrumbs]}
-  act={act.id}
->
-  <ChapterNav slot="left" act={act.id} currentChapter={chapter.number} currentSection={section.number} />
-
-  <article class="doc">
-    <p class="eyebrow">
-      <a href={href(overview)}>{act.name_hi}</a>
-      <span class="sep">/</span>
-      <a href={chapterHref}>{chapterName(act.id, chapter)}</a>
-      <span class="sep">/</span>
-      {index} / {listedCount(act)}
-    </p>
-    <h1 class="doc-title"><span class="serial-chip">{label}</span>{section.title_hi}</h1>
-    <SectionMeta act={act.id} section={section} number={section.number} />
-    <Counterpart act={act.id} number={section.number} kind="section" inline />
-    <LawText section={section} />
-
-    <nav class="pager" aria-label="पिछली और अगली धारा">
-      {
-        prev && (
-          <a class="pager-link prev" href={href(sectionPath(act.id, prev.number))} rel="prev">
-            <span class="pager-dir">← पिछली धारा</span>
-            <span class="pager-name">
-              {prev.label ?? prev.number} · {prev.title_hi}
-            </span>
-          </a>
-        )
-      }
-      {
-        next && (
-          <a class="pager-link next" href={href(sectionPath(act.id, next.number))} rel="next">
-            <span class="pager-dir">अगली धारा →</span>
-            <span class="pager-name">
-              {next.label ?? next.number} · {next.title_hi}
-            </span>
-          </a>
-        )
-      }
-    </nav>
-    <p class="hint disclaimer">
-      यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
-    </p>
-  </article>
-
-  <Counterpart slot="right" act={act.id} number={section.number} kind="section" />
-</Shell>
+{isSpecial ? <SpecialSectionPage {...page} /> : <SectionPage {...page} />}
