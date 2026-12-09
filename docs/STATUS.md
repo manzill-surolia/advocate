@@ -14,7 +14,7 @@ The official PDFs are in `Indian Laws/`. The six that are also in `source/` are 
 | दंड प्रक्रिया संहिता, 1973 (CrPC) | भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) | ✅ |
 | भारतीय साक्ष्य अधिनियम, 1872 (IEA) | भारतीय साक्ष्य अधिनियम, 2023 (BSA) | ✅ Both on the site, paired, with change lines |
 | सिविल प्रक्रिया संहिता, 1908 (CPC) | No change | ✅ Sections (PR #16), Orders and Rules (PR #17), Appendices and the उपाबंध (PR #18) on the site |
-| 33 special Acts (मोटर यान अधिनियम, NDPS, POCSO, PMLA …) | No change | 🔄 imported from advocate1 (see Special Acts below); their pages as on advocate1 (PR C), in every page's switcher and on `/acts/` (PR D) |
+| 33 special Acts (मोटर यान अधिनियम, NDPS, POCSO, PMLA …) | No change | ✅ From advocate1 (see Special Acts below): their pages as on advocate1 (PR #30), in every page's switcher and on `/acts/` (PR #31) |
 | आयकर अधिनियम | No change (but see Income Tax below) | ⬜ |
 
 ## CrPC 1973 → BNSS 2023: on the site
@@ -263,8 +263,10 @@ Use the latest updated copy.
 
 - ✅ The legal team's review (2026-12-07, PR #27): every section, rule, form and Schedule page of the seven Acts is "सत्यापित"; the change chip reads "बदलाव का सार जांचा गया"; `/about/`, `/connector/`, the MCP connector's instructions and answers say the team proofread the text and reviewed the change lines and pairings.
 - ⬜ The Claude directory listing's description still says "not yet proofread by a person": the user edits it (claude.ai/directory/manage/indian-bare-acts). The new wording is in [MCP.md](MCP.md).
-- 🔄 advocate1 (विशेष अधिनियम, 33 special Acts) merging into this site: pretty-printed HTML (PR E), the import (PR B), the special Acts' pages (PR C: matched to advocate1's own build by the visible text of all 2,528 pages and by screenshots, desktop, phone and dark), the switcher and `/acts/` (PR D); then advocate1.manzill.com redirects here. Plan in [HANDOVER.md](HANDOVER.md).
-- 🔄 Every page pretty-printed line by line and valid, as advocate1's (PR #28): `formatHtml` in `astro.config.mjs` (`src/lib/format-html.mjs`), JS unminified, `npm run check:html` (html-validate) in the checks and the deploy. A base build formatted the same way (`scripts/format_dist.mjs`) differs from it in no page; 30 screenshots (15 pages, desktop and phone) are pixel-identical. The validator's findings fixed: the topbar button's `type`, the counterpart card's duplicate landmark name, the forms' blanks (`role="img"`), two inline margins (`.group--first`).
+- ✅ advocate1 (विशेष अधिनियम, 33 special Acts) merged into this site (2026-12-09): pretty-printed HTML (PR #28), the import (PR #29), the special Acts' pages (PR #30: matched to advocate1's own build by the visible text of all 2,528 pages and by screenshots, desktop, phone and dark), the switcher, `/acts/` and `/about/#special` (PR #31). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13).
+- ⬜ The user: Search Console, change of address from advocate1.manzill.com to advocate.manzill.com; then archive advocate1 (Settings → General → Danger Zone → Archive this repository).
+- ⬜ The MCP connector serves the special Acts too (its own PR; the bundle must stay under 3 MB).
+- ✅ Every page pretty-printed line by line and valid, as advocate1's (PR #28): `formatHtml` in `astro.config.mjs` (`src/lib/format-html.mjs`), JS unminified, `npm run check:html` (html-validate) in the checks and the deploy. A base build formatted the same way (`scripts/format_dist.mjs`) differs from it in no page; 30 screenshots (15 pages, desktop and phone) are pixel-identical. The validator's findings fixed: the topbar button's `type`, the counterpart card's duplicate landmark name, the forms' blanks (`role="img"`), two inline margins (`.group--first`).
 - ✅ Session handover: [CLAUDE.md](../CLAUDE.md), loaded at the start of every session, and [HANDOVER.md](HANDOVER.md), the live state.
 - ✅ This checklist is in every session's context: CLAUDE.md imports it (`@docs/STATUS.md`), and every plan ends with a full copy of it (PR #6).
 - ✅ Rules for adding an Act (PR #9): [ADDING-AN-ACT.md](ADDING-AN-ACT.md), linked from CLAUDE.md. It covers the stages (text, pairing, change lines), the records never to touch, consistency with the BNSS/BNS work, and the sample and sanity checks before every PR.
@@ -292,7 +294,7 @@ Use the latest updated copy.
     - ✅ the connector's own icon (`/favicon.ico`, `/favicon.svg`), and `icon-512.png` on the site;
     - ✅ tool descriptions that name no other tool, checked by the smoke test;
     - ✅ live since PR #23's merge (2026-11-06; deploy runs green): the four listing URLs answer 200, and `mcp/test/smoke.mjs` passes against the live Worker;
-    - 🔄 the support email: `support@manzill.com`, the listing's public support contact. It is set for `/connector/` and `/privacy/` (`SUPPORT_EMAIL` in `src/lib/site.mjs`, PR #25), and live once a Pages deploy after #25 succeeds: run #39 stalled (PR #26);
+    - ✅ the support email: `support@manzill.com`, the listing's public support contact. It is set for `/connector/` and `/privacy/` (`SUPPORT_EMAIL` in `src/lib/site.mjs`, PR #25), and live (checked 2026-12-09);
     - ✅ submitted by the user on 2026-11-06 as **Indian-Bare-Acts-in-Hindi** (slug `indian-bare-acts`, by Manzill.com); in review, and Anthropic emails the primary contact if it needs anything;
     - ⬜ the review's outcome. The listing's icon shows a placeholder "I"; the user chose to leave it as it is;
     - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
@@ -302,7 +304,7 @@ Use the latest updated copy.
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
   - `robots.txt`: AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; search engines and the agents AI assistants use to answer a reader open;
   - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
-- 🔄 Pages deploys can stall in `syncing_files`: run #39 (PR #25) timed out and was cancelled on both attempts, like run #35. PR #26 raises `deploy-pages`' timeout to 30 minutes, and its merge deploys a new commit.
+- ✅ Pages deploys can stall in `syncing_files`: run #39 (PR #25) timed out and was cancelled on both attempts, like run #35. PR #26 raises `deploy-pages`' timeout to 30 minutes, and its merge deploys a new commit.
 - ✅ The Pages deploy of PR #21's merge failed on GitHub's side (stuck in `syncing_files`, then "Deployment cancelled" on re-run); the live site was unaffected, as #21 changed only `docs/`. PR #22 moved `deploy.yml` to `actions/deploy-pages@v5` (Node 24), and its merge deployed green (run #36).
 - ✅ Regression checks in the repo (PR #19), run by a GitHub check on every PR (`.github/workflows/checks.yml`):
   - `scripts/gate.sh`: reruns every split and review step for all seven Acts (sections, Schedules, forms, rules, Appendices, the CPC's copy comparisons and rule list) and fails if `content/` or `extracted/` differs from what is committed;
