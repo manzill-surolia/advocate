@@ -23,7 +23,7 @@ a comma ...). Where the sentence has such a verb but the word before is a noun, 
 "में" and is flagged for review.
 
 Every form gets "flags": the words where the second OCR reading differs from the first, for
-proofreading. "verified" stays false until a person has checked the form against the PDF.
+proofreading. "verified" is true for the forms listed in extracted/<act>/verified.csv ("form:<number>").
 
 Usage: python3 scripts/split_forms.py bnss|crpc|bsa
 """
@@ -34,7 +34,8 @@ import sys
 from pathlib import Path
 
 from ocr_pages import BLANK, Word, form_lines, pdf_text_layer
-from split_sections import ACTS as SECTION_ACTS, LINE_MARKER, MARKER, asterisk_rows, clean, latin_id, page_flags, plain_footnotes
+from split_sections import (ACTS as SECTION_ACTS, LINE_MARKER, MARKER, asterisk_rows, clean, latin_id, page_flags, plain_footnotes,
+                            proofread_items, unknown_proofread)
 
 ACTS = {
     # The BNSS numbers are OCR'd (the number repair puts back lost 1s, but not a 1 read as 4:
@@ -981,6 +982,8 @@ def main_appendices(act: str) -> None:
     def source(pages: list[int]) -> dict:
         return {"label": scfg["label"], "url": scfg["url"], "pdf_pages": pages}
 
+    proofread_forms = proofread_items(act, "form")
+    problems += unknown_proofread(act, "form", {r["number"] for r in records})
     for r in records:
         for rule in r["rules"]:
             if rule.split("-")[0] in listed:
@@ -995,13 +998,13 @@ def main_appendices(act: str) -> None:
                 problems.append(f"{r['number']}: cites धारा {sec}, which is not in content/{act}/sections")
         pages = r.pop("pages")
         flags = r.pop("flags")
-        record = {**r, "source": source(pages), "verified": False, "flags": flags}
+        record = {**r, "source": source(pages), "verified": r["number"] in proofread_forms, "flags": flags}
         (out / f"{r['number']}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for a in appendices:
         a["source"] = source(a.pop("pages"))
     Path(f"content/{act}/appendices.json").write_text(json.dumps(appendices, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     annex["source"] = source(annex.pop("pages"))
-    annex["verified"] = False
+    annex["verified"] = "" in proofread_items(act, "annex")
     Path(f"content/{act}/annex.json").write_text(json.dumps(annex, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report = Path(f"extracted/{act}/forms-report.txt")
     report.write_text("\n".join(problems) + "\n", encoding="utf-8")
@@ -1023,6 +1026,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.json"):
         old.unlink()
+    proofread_forms = proofread_items(act, "form")
+    problems += unknown_proofread(act, "form", {r["number"] for r in records})
     for r in records:
         for s in r["sections"]:
             if s not in sections:
@@ -1032,7 +1037,7 @@ def main() -> None:
         flags = r.pop("flags")
         record = {**r, "source": {"label": cfg["label"], "url": cfg["url"], "pdf_pages": pages,
                                   **({"gazette_pages": gazette} if cfg["page_offset"] else {})},
-                  "verified": False, "flags": flags}
+                  "verified": r["number"] in proofread_forms, "flags": flags}
         (out / f"{r['number']}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     Path(f"content/{act}/schedule-2.json").write_text(json.dumps(schedule, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report = Path(f"extracted/{act}/forms-report.txt")

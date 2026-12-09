@@ -36,7 +36,7 @@ All five are read-only.
 The server's instructions tell the assistant:
 - the text is Hindi, so search with the statute's words (छल, not धोखाधड़ी);
 - cite the page URLs;
-- no section has been proofread by a person, and the change lines haven't been checked;
+- the text was proofread against the PDF by a legal team, and the change lines and pairings reviewed (2026-12-07);
 - the savings sections;
 - the CrPC and IEA copies predate their 2018/2019 amendments;
 - this is not legal advice.
@@ -145,7 +145,7 @@ The table below was the suggestion; where the submitted listing differs, the sub
 >
 > Five read-only tools: list_acts; contents (tables of contents); search (by reference such as "IPC 302", "CrPC 41A" or "Order 39 Rule 1", or by Hindi words); fetch (one section, rule or form in full, with footnotes, counterpart, what changed, and links to the page and the official PDF page); compare (a section beside its counterparts).
 >
-> Free, no sign-in, no account. The text was read from the official Government of India Hindi PDFs by OCR and checked by scripts, but has not yet been proofread by a person, and the change summaries are the site's own and not yet reviewed; answers say so and link the official PDF page. Not legal advice.
+> Free, no sign-in, no account. The text was read from the official Government of India Hindi PDFs by OCR, checked by scripts, and proofread against the PDFs by a legal team; the change summaries and pairings are the site's own, also reviewed by that team. Answers link the official PDF page. Not legal advice.
 
 **Test setup instructions:**
 

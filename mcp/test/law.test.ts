@@ -80,7 +80,8 @@ test('an item written out', () => {
   assert.match(text, /बीएनएस धारा 103/);
   assert.match(text, /https:\/\/advocate\.manzill\.com\/ipc\/302\//);
   assert.match(text, /pdf\/ipc\.pdf#page=58/);
-  assert.match(text, /अभी सत्यापित नहीं/);
+  assert.match(text, /स्थिति: सत्यापित —/, 'proofread by the legal team');
+  assert.match(law.render(law.get('cpc/forms/B-4A')!), /स्थिति: सत्यापित —/, 'forms too');
   assert.match(text, /बीएनएस धारा 358/, 'the savings line');
   assert.match(law.render(law.get('cpc/order-21/rule-58')!), /यह कानून बदला नहीं है/);
   assert.match(law.render(law.get('bnss/359')!), /\| --- \|/, 'a section’s table as a Markdown table');

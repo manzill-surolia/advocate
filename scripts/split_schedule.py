@@ -47,7 +47,8 @@ import sys
 from pathlib import Path
 
 from review_words import same_letters
-from split_sections import ACTS as SECTION_ACTS, clean, has_letters, page_flags, paragraphs, plain_footnotes, table_cell
+from split_sections import (ACTS as SECTION_ACTS, clean, has_letters, page_flags, paragraphs, plain_footnotes, proofread_items,
+                            table_cell, unknown_proofread)
 
 HEAD = ["धारा", "अपराध", "दंड", "संज्ञेय या असंज्ञेय", "जमानतीय या अजमानतीय", "किस न्यायालय द्वारा विचारणीय है"]
 ACTS = {
@@ -395,9 +396,12 @@ def main() -> None:
             record["footnotes"] = [t for _owners, t in plain_footnotes(act, n, notes, foot, [], record)]
 
     order = []
+    proofread_pages = proofread_items(act, "schedule-1")
+    problems += unknown_proofread(act, "schedule-1", {str(n) for n in records})
     for n, record in records.items():
         if not record["footnotes"]:
             record.pop("footnotes")
+        record["verified"] = str(n) in proofread_pages
         (out_dir / f"{n}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         order.append(str(n))
     Path(f"content/{act}/schedule-1.json").write_text(json.dumps(
