@@ -2,7 +2,7 @@
 page added, removed or changed, grouped by Act. Asset names (/_astro/…) change with any code change,
 so they are masked before comparing. Reads only.
 
-    python3 scripts/dist_diff.py BASE_DIST NEW_DIST [--allow REGEX]
+    python3 scripts/dist_diff.py BASE_DIST NEW_DIST [--allow REGEX] [--mask REGEX]
 
 Build the base in a worktree of the base commit:
 
@@ -11,7 +11,12 @@ Build the base in a worktree of the base commit:
     python3 scripts/dist_diff.py ../base/dist dist --allow '^(iea/|sitemap\\.xml)'
 
 With --allow, a page outside it that differs is an error (exit 1): the change reached pages it
-shouldn't have. The report is Markdown, for a PR's check summary too.
+shouldn't have. With --mask, text matching REGEX (DOTALL) is blanked in both builds before comparing:
+a change every page shares, such as the Act switcher's list, can then be set aside to check the rest:
+
+    python3 scripts/dist_diff.py ../base/dist dist --mask '<div class="menu" role="menu">.*?</details>'
+
+The report is Markdown, for a PR's check summary too.
 """
 import re
 import sys
@@ -26,9 +31,19 @@ def files(root: Path) -> dict[str, Path]:
     return {p.relative_to(root).as_posix(): p for p in root.rglob("*") if p.is_file() and not p.relative_to(root).as_posix().startswith("_astro/")}
 
 
+MASK: re.Pattern[bytes] | None = None
+
+
 def same(a: Path, b: Path) -> bool:
     x, y = a.read_bytes(), b.read_bytes()
-    return x == y or (a.suffix in TEXT and ASSET.sub(b"/_astro/X", x) == ASSET.sub(b"/_astro/X", y))
+    if x == y:
+        return True
+    if a.suffix not in TEXT:
+        return False
+    x, y = ASSET.sub(b"/_astro/X", x), ASSET.sub(b"/_astro/X", y)
+    if MASK is not None:
+        x, y = MASK.sub(b"", x), MASK.sub(b"", y)
+    return x == y
 
 
 def page(path: str) -> str:
@@ -37,8 +52,13 @@ def page(path: str) -> str:
 
 
 def main() -> int:
+    global MASK
     args = sys.argv[1:]
     allow = None
+    if "--mask" in args:
+        k = args.index("--mask")
+        MASK = re.compile(args[k + 1].encode(), re.DOTALL)
+        del args[k:k + 2]
     if "--allow" in args:
         k = args.index("--allow")
         allow = re.compile(args[k + 1])
