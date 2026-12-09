@@ -179,7 +179,7 @@ Brought in from advocate1@af54c57 (PR B of the merge plan): `acts/<id>.json`, `s
 - ✅ Landing page in advocate's three columns: Acts by category in the left rail with a filter, the site's counts and the assistant in the right rail (advocate1 PR #12); here it is `/acts/` (PR D), and `/about/#special` says how their text was made
 - ✅ Text from the PDF's text layer (glyph table) (PR #1)
 - ✅ Right rail: cited sections, amendments, AI placeholder (PR #1)
-- ⬜ Cross-law links: IPC/CrPC/IEA/CPC citations → advocate.manzill.com (with the BNS/BNSS/BSA counterpart); other Acts on this site → their sections (own PR, next)
+- ⬜ Cross-law links: IPC/CrPC/IEA/CPC citations → advocate.manzill.com (with the BNS/BNSS/BSA counterpart); other Acts on this site → their sections (PR B of the word and phrase links)
 - ✅ Official-source links: direct Hindi PDFs for 46 of the 52 pending Acts in [SOURCES.md](SOURCES.md); the 34 on the Legislative Department's server download and are checked, India Code's don't download from here
 - ✅ Network: the owner set this environment's network access to Full; the Legislative Department's server is reachable, India Code's PDFs are not
 - ✅ Acts without chapters: their sections form one group ("धाराएं"), and the chapter count is left out when it is 0 (PR #4)
@@ -258,6 +258,21 @@ Use the latest updated copy.
 - **Tables:** the site has no table rendering yet. The Electricity Act's one table (धारा 152) is shown as lines through `fixes.csv`. PMLA's Schedule (about 450 offences over 18 pages) is left to the PDF with a link. The Limitation Act's and NDPS's Schedules are tables too: a table reader and renderer would bring all three onto the site.
 - **Fixes to Acts already on `main` (PR #6):** the Electricity Act's seven chapter titles had swallowed their first sub-heading ("विद्युत का पारेषण अंतरराज्यिक पारेषण"); a heading line now joins only a line of its own size. And NDPS धारा 31क had lost two paragraphs under its table, whose cell-by-cell bottom border was taken for the footnote rule; the rule is now recognised as the 72–216 pt segment it always is.
 - **Hindi texts not found:** the Consumer Protection Act 2019, POSH 2013, the three Labour Codes of 2020 and the Commercial Courts Act have no Hindi PDF in search results; the Hindi texts may not be published yet.
+
+## Word and phrase links (शब्द और पद) inside the text
+
+How it works: [TERMS.md](TERMS.md).
+
+- ✅ PR A: defined terms → their definition (PR #33):
+  - 985 definitions in 39 Acts, found in the Acts' definitions sections, terms defined together, one-definition sections (IPC 29 “दस्तावेज”) and offences defined by their title (BNS 303 चोरी);
+  - which Act's meaning applies follows each Act's own clause (`content/terms/fallback.csv`), then the General Clauses Act; chapter-, Part- and section-only definitions stay there;
+  - very common words skipped (`content/terms/skip.csv`, 61);
+  - 9,434 links on 3,933 of 5,710 pages, at most 8 a page; a hover shows the definition, and links land on the clause (`#clause-…`), highlighted;
+  - the report (`extracted/terms/report.txt`) and a link check (`scripts/check_term_links.mjs`) run in the checks; with the links masked, no page differs from the base.
+- ⬜ PR B: citations. "धारा N" in the seven codes' text (about 2,088), and citations of other laws by name (about 218, e.g. BNS 80 → दहेज प्रतिषेध अधिनियम धारा 2).
+- ⬜ PR C: legal phrases → the section that sets them out (अनुरोध पत्र → BNSS 112, दुष्प्रेरण → BNS 45 / IPC 107 …), from the title candidates read one by one (`content/terms/phrases.csv`). Three batches: criminal codes, CPC, special Acts.
+- ⬜ The legal team's spot-check of the term targets and phrases.
+- ⬜ Autocomplete in the search box (a trie built from the same term index, Act names and section titles), when the user asks.
 
 ## Site-wide
 

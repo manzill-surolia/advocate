@@ -1,0 +1,128 @@
+// Writes extracted/terms/report.txt: every term the Acts define (src/lib/terms.ts), and every link the
+// site makes from a word in a section's text to its definition, for review. It loads the same code
+// the site's build does (through Vite, as scripts/export_mcp.mjs), so the report is what the site
+// shows. The checks rerun it and fail if the committed report differs. Run from the repo root, after
+// `npm ci`:
+//   node scripts/terms_report.mjs
+// It exits 1 on an error: a fallback to an Act not on the site, a skip.csv term no Act defines.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runnerImport } from 'vite';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const load = async (path) => (await runnerImport(join(root, path), { root, configFile: false, logLevel: 'warn' })).module;
+const t = await load('src/lib/terms.ts');
+const d = await load('src/lib/data.ts');
+const special = await load('src/lib/special/data.ts');
+const refs = await load('src/lib/special/refs.ts');
+
+const acts = t.allActs();
+const errors = [];
+const scopeName = (s) => (s.kind === 'act' ? '' : s.kind === 'chapter' ? ` [अध्याय ${s.chapter} में]` : s.kind === 'part' ? ` [भाग ${s.part} में]` : ' [इसी धारा में]');
+const where = (def) => `${def.act} ${def.section}#${def.anchor}`;
+
+// Every page with law text, linked as its page links it: sections (and the CPC's rules), in order.
+const pages = [];
+for (const act of acts.values()) {
+  const isSpecial = special.isSpecial(act.id);
+  for (const n of act.order) {
+    const section = act.sections.get(n);
+    pages.push({ act: act.id, id: `${act.id} ${n}`, page: { section: n, chapter: section.chapter }, text: section.text_hi, isSpecial, sa: isSpecial ? special.actOf(act.id) : undefined });
+  }
+  if (!isSpecial) {
+    const full = d.actOf(act.id);
+    for (const order of full.orders) {
+      for (const rule of d.rulesOf(full, order)) pages.push({ act: act.id, id: `${act.id} आदेश ${order.number} नियम ${rule.rule}`, page: {}, text: rule.text_hi });
+    }
+  }
+}
+
+const links = new Map(); // "act|term key" → { act, term, def, count, samples }
+let total = 0;
+let pagesLinked = 0;
+const perPage = new Map();
+for (const p of pages) {
+  const link = t.termLinker(p.act, p.page);
+  let n = 0;
+  for (const text of p.text) {
+    const pieces = p.isSpecial ? t.withTerms(refs.segments(text, p.sa, p.page.section), link) : link(text).map((x) => (typeof x === 'string' ? { kind: 'text', text: x } : x));
+    // The words around each link, for the report.
+    const flat = pieces.map((x) => (x.kind === 'text' || x.kind === 'term' ? x.text : x.kind === 'ref' ? x.text : ''));
+    pieces.forEach((x, i) => {
+      if (x.kind !== 'term') return;
+      n++;
+      const before = flat.slice(0, i).join('').slice(-28);
+      const after = flat.slice(i + 1).join('').slice(0, 28);
+      const key = `${p.act}|${x.def.key}`;
+      const row = links.get(key) ?? { act: p.act, term: x.def.term, def: x.def, count: 0, samples: [], forms: new Map() };
+      row.count++;
+      row.forms.set(x.text, (row.forms.get(x.text) ?? 0) + 1);
+      if (row.samples.length < 3) row.samples.push(`${p.id}: …${before}[${x.text}]${after}…`);
+      links.set(key, row);
+    });
+  }
+  total += n;
+  if (n) pagesLinked++;
+  perPage.set(n, (perPage.get(n) ?? 0) + 1);
+}
+
+// Errors.
+for (const [act, froms] of t.fallbacks) {
+  if (!acts.has(act)) errors.push(`fallback.csv: ${act} is not on the site`);
+  for (const from of froms) if (!acts.has(from)) errors.push(`fallback.csv: ${act} → ${from}, which is not on the site`);
+}
+const definedKeys = new Set([...acts.keys()].flatMap((id) => t.definitionsOf(id).map((def) => def.key)));
+for (const key of t.skipped.keys()) if (!definedKeys.has(key)) errors.push(`skip.csv: "${key}" is defined by no Act`);
+
+// The report.
+const out = [];
+const defsAll = [...acts.keys()].flatMap((id) => t.definitionsOf(id));
+out.push('# Word and phrase links: definitions and links (written by scripts/terms_report.mjs)');
+out.push('');
+out.push(`Definitions: ${defsAll.length} in ${new Set(defsAll.map((x) => x.act)).size} Acts (${new Set(defsAll.map((x) => x.key)).size} distinct terms).`);
+out.push(`Links: ${total} on ${pagesLinked} of ${pages.length} pages; at most ${t.MAX_LINKS} a page.`);
+out.push(`Pages by number of links: ${[...perPage.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}: ${v}`).join(', ')}`);
+out.push(`Skipped terms (skip.csv): ${t.skipped.size}.`);
+out.push('');
+if (errors.length) {
+  out.push('## Errors');
+  for (const e of errors) out.push(`- ${e}`);
+  out.push('');
+}
+
+out.push('## Links by Act: term → definition (links; forms) — samples');
+for (const act of acts.values()) {
+  const rows = [...links.values()].filter((r) => r.act === act.id).sort((a, b) => b.count - a.count || a.term.localeCompare(b.term));
+  if (!rows.length) continue;
+  out.push('');
+  out.push(`### ${act.id}: ${rows.reduce((s, r) => s + r.count, 0)} links, ${rows.length} terms; falls back to: ${(t.fallbacks.get(act.id) ?? []).join(', ') || '—'}`);
+  for (const r of rows) {
+    const forms = [...r.forms.entries()].map(([f, c]) => (f === r.term ? `${c}` : `${f} ${c}`)).join(', ');
+    out.push(`- ${r.term} → ${where(r.def)} (${r.count}; ${forms})`);
+    for (const s of r.samples) out.push(`    ${s}`);
+  }
+}
+
+out.push('');
+out.push('## Definitions by Act: term → section#anchor [scope]');
+for (const act of acts.values()) {
+  const defs = t.definitionsOf(act.id);
+  if (!defs.length) continue;
+  out.push('');
+  out.push(`### ${act.id}: ${defs.length}`);
+  const seen = new Map();
+  for (const def of defs) {
+    const again = seen.get(def.key);
+    out.push(`- ${def.term} → ${def.section}#${def.anchor}${scopeName(def.scope)}${again ? ` (also defined at ${again}; the first applies)` : ''}${t.skipped.has(def.key) ? ' (skipped)' : ''}`);
+    if (!again) seen.set(def.key, `${def.section}#${def.anchor}`);
+  }
+}
+
+mkdirSync(join(root, 'extracted/terms'), { recursive: true });
+writeFileSync(join(root, 'extracted/terms/report.txt'), `${out.join('\n')}\n`);
+console.log(out.slice(0, 6).join('\n'));
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exit(1);
+}

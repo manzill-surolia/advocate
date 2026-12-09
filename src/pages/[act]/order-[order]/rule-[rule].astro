@@ -53,7 +53,7 @@ const firstLine = rule.text_hi.join(' ').slice(0, 150);
     <h1 class="doc-title"><span class="serial-chip">नियम {ruleLabel(rule)}</span>{rule.title_hi}</h1>
     <SectionMeta act={act.id} section={rule} rule={rule.number} />
     <Counterpart act={act.id} number={rule.number} kind="rule" inline />
-    <LawText section={rule} />
+    <LawText section={rule} act={act.id} />
 
     <nav class="pager" aria-label="पिछला और अगला नियम">
       {
