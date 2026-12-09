@@ -20,3 +20,14 @@ export const MCP_URL = 'https://advocate-mcp.manzill-surolia.workers.dev/mcp';
 /** The public contact for readers and connector users: /connector/, /privacy/, and the Claude directory
  * listing's support contact. Not the owner's personal address. Empty, the pages say a contact is coming. */
 export const SUPPORT_EMAIL = 'support@manzill.com';
+
+/** The special Acts (acts/*.json, from advocate1, विशेष अधिनियम): what they are, for their catalogue page. */
+export const SPECIAL_NAME = 'विशेष अधिनियम';
+export const SPECIAL_LEDE =
+  'भारत के विशेष अधिनियमों की हर धारा का आधिकारिक हिंदी पाठ, एक धारा एक पृष्ठ पर, संशोधन टिप्पणियों और उल्लिखित धाराओं के लिंक के साथ।';
+
+/** Who publishes the site, for structured data. */
+export const PUBLISHER = { name: 'Manzill', url: 'https://manzill.com/' };
+
+export const DISCLAIMER_HI =
+  'यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।';

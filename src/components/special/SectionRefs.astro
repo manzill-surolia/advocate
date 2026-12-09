@@ -1,0 +1,55 @@
+---
+// The right rail's first card on a section's page: the sections of the same Act it cites, and the
+// sections that cite it. `inline` repeats it under the text where the rail is a drawer.
+import { labelOf, sectionPath, type Act } from '../../lib/special/data';
+import { citedBy, citing } from '../../lib/special/refs';
+import { href } from '../../lib/url';
+
+interface Props {
+  act: Act;
+  number: string;
+  inline?: boolean;
+}
+
+const { act, number, inline } = Astro.props;
+const cited = citedBy(act, number);
+const citers = citing(act, number);
+const titleOf = (id: string) => act.sections.get(id)?.title_hi ?? '';
+---
+
+<section class:list={['ai-card', 'refs', inline && 'narrow-only']}>
+  <div class="ai-head">
+    <span class="ai-dot"></span>
+    <h3>उल्लिखित धाराएं</h3>
+  </div>
+  {
+    cited.length > 0 ? (
+      <ul class="ref-list">
+        {cited.map((id) => (
+          <li>
+            <a class="ref-link" href={href(sectionPath(act.id, id))}>
+              <span class="serial-chip">{labelOf(act.id, id)}</span>{' '}
+              <span class="ref-title">{titleOf(id)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="ai-note">यह धारा इस अधिनियम की किसी दूसरी धारा का उल्लेख नहीं करती।</p>
+    )
+  }
+  <h4 class="refs-sub">इसका उल्लेख करने वाली धाराएं</h4>
+  {
+    citers.length > 0 ? (
+      <ul class="ref-chips">
+        {citers.map((id) => (
+          <li>
+            <a class="chip" href={href(sectionPath(act.id, id))} title={titleOf(id)}>धारा {labelOf(act.id, id)}</a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="ai-note">इस अधिनियम की कोई दूसरी धारा इसका उल्लेख नहीं करती।</p>
+    )
+  }
+</section>

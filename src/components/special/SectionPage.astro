@@ -1,0 +1,94 @@
+---
+// A special Act's section page, as advocate1 (विशेष अधिनियम) built it; src/pages/[act]/[section].astro
+// renders it for the special Acts' sections (special.sectionPages()).
+import Amendments from './Amendments.astro';
+import ChapterNav from './ChapterNav.astro';
+import Counterpart from './Counterpart.astro';
+import LawText from './LawText.astro';
+import SectionMeta from './SectionMeta.astro';
+import SectionRefs from './SectionRefs.astro';
+import Shell from '../../layouts/Shell.astro';
+import { chapterHeading, chapterName, fullName, listedCount, overviewPath, sectionPath, type SectionPage } from '../../lib/special/data';
+import { DISCLAIMER_HI, SITE_NAME } from '../../lib/site.mjs';
+import { href } from '../../lib/url';
+
+const { act, chapter, section, index, prev, next } = Astro.props as SectionPage;
+const label = section.label ?? section.number;
+const overview = overviewPath(act.id);
+const chapterHref = `${href(overview)}#chapter-${chapter.number}`;
+const url = (path: string) => new URL(path, Astro.site).href;
+const pageUrl = url(href(sectionPath(act.id, section.number)));
+// The same trail as the eyebrow: act / chapter / section.
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: act.name_hi, item: url(href(overview)) },
+    { name: chapterHeading(act.id, chapter), item: url(chapterHref) },
+    { name: `धारा ${label} — ${section.title_hi}`, item: pageUrl },
+  ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+};
+const legislation = {
+  '@type': 'Legislation',
+  name: `${act.name_hi}, धारा ${label} — ${section.title_hi}`,
+  legislationIdentifier: `${act.name_hi}, धारा ${label}`,
+  legislationJurisdiction: 'IN',
+  inLanguage: 'hi',
+  url: pageUrl,
+  isPartOf: { '@type': 'Legislation', name: act.name_hi, legislationIdentifier: act.act_no_hi, legislationDate: act.enacted },
+};
+const plain = section.text_hi.join(' ').replace(/\[\^\d+\]/g, '');
+const firstLine = plain.length > 150 ? `${plain.slice(0, 150)}…` : plain;
+---
+
+<Shell
+  title={`धारा ${label} ${act.short_hi} — ${section.title_hi} | ${SITE_NAME}`}
+  description={`${fullName(act)} की धारा ${label}: ${firstLine}`}
+  jsonLd={[breadcrumbs, legislation]}
+  act={act.id}
+>
+  <ChapterNav slot="left" act={act.id} currentChapter={chapter.number} currentSection={section.number} />
+
+  <article class="doc">
+    <p class="eyebrow">
+      <a href={href(overview)}>{act.name_hi}</a>{' '}
+      <span class="sep">/</span>{' '}
+      <a href={chapterHref}>{chapterName(act.id, chapter)}</a>{' '}
+      <span class="sep">/</span>{' '}
+      {index} / {listedCount(act)}
+    </p>
+    <h1 class="doc-title"><span class="serial-chip">{label}</span>{section.title_hi}</h1>
+    <SectionMeta act={act} section={section} />
+    <Counterpart act={act.id} number={section.number} inline />
+    <LawText act={act} section={section} />
+    <div class="narrow-cards">
+      <SectionRefs act={act} number={section.number} inline />
+      <Amendments section={section} inline />
+    </div>
+
+    <nav class="pager" aria-label="पिछली और अगली धारा">
+      {
+        prev && (
+          <a class="pager-link prev" href={href(sectionPath(act.id, prev.number))} rel="prev">
+            <span class="pager-dir">← पिछली धारा</span>{' '}
+            <span class="pager-name">{prev.label ?? prev.number} · {prev.title_hi}</span>
+          </a>
+        )
+      }{' '}
+      {
+        next && (
+          <a class="pager-link next" href={href(sectionPath(act.id, next.number))} rel="next">
+            <span class="pager-dir">अगली धारा →</span>{' '}
+            <span class="pager-name">{next.label ?? next.number} · {next.title_hi}</span>
+          </a>
+        )
+      }
+    </nav>
+    <p class="hint disclaimer">{DISCLAIMER_HI}</p>
+  </article>
+
+  <Fragment slot="right">
+    <Counterpart act={act.id} number={section.number} />
+    <SectionRefs act={act} number={section.number} />
+    <Amendments section={section} />
+  </Fragment>
+</Shell>

@@ -1,0 +1,69 @@
+---
+// An Act's overview card, as on advocate: its counts, and where to start reading. In the right rail
+// on wide screens; `inline` repeats it under the overview's hero where the rail is a drawer.
+import { actOf, labelOf, listedCount, partCount, readingOrder, sectionPath, unitCount, unitOf, type ActId } from '../../lib/special/data';
+import { href } from '../../lib/url';
+
+interface Props {
+  act: ActId;
+  inline?: boolean;
+}
+
+const { act: actId, inline } = Astro.props;
+const act = actOf(actId);
+const first = readingOrder(actId)[0];
+const sections = [...act.sections.values()];
+const verified = sections.filter((s) => s.verified).length;
+const amended = sections.filter((s) => s.footnotes?.length).length;
+const notes = sections.reduce((n, s) => n + (s.footnotes?.length ?? 0), 0);
+---
+
+<section class:list={['ai-card', inline && 'narrow-only']}>
+  <div class="ai-head">
+    <span class="ai-dot"></span>
+    <h3>{act.name_hi}</h3>
+  </div>
+  <div class="stat-grid">
+    <div class="stat">
+      <span class="label">धाराएं</span>{' '}
+      <span class="value">{listedCount(act)}</span>
+    </div>
+    {
+      partCount(act) > 0 && (
+        <div class="stat">
+          <span class="label">भाग</span>{' '}
+          <span class="value">{partCount(act)}</span>
+        </div>
+      )
+    }
+    {
+      unitCount(act) > 0 && (
+        <div class="stat">
+          <span class="label">{unitOf(actId)}</span>{' '}
+          <span class="value">{unitCount(act)}</span>
+        </div>
+      )
+    }
+    <div class="stat">
+      <span class="label">संशोधित धाराएं</span>{' '}
+      <span class="value">{amended}</span>
+    </div>
+    <div class="stat">
+      <span class="label">संशोधन टिप्पणियां</span>{' '}
+      <span class="value">{notes}</span>
+    </div>
+    <div class="stat ok">
+      <span class="label">सत्यापित</span>{' '}
+      <span class="value">{verified}</span>
+    </div>
+  </div>
+  <p class="ai-note">
+    हर पाठ आधिकारिक PDF से लिया गया है; "सत्यापित" धाराएं उससे मिलाकर जांची जा चुकी हैं।{' '}
+    <a href={href('/about/')}>यह पाठ कैसे बना</a>
+  </p>
+  {
+    first && (
+      <a class="ai-btn primary block" href={href(sectionPath(actId, first))}>धारा {labelOf(actId, first)} से पढ़ें</a>
+    )
+  }
+</section>

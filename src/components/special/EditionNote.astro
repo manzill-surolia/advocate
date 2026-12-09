@@ -1,0 +1,19 @@
+---
+// What an Act's edition includes and leaves out (acts/<id>.json's edition_hi): shown with its text,
+// on its home page and every section's page.
+import type { ActInfo } from '../../lib/special/data';
+
+interface Props {
+  act: ActInfo;
+}
+
+const { act } = Astro.props;
+---
+
+{
+  act.edition_hi && (
+    <p class="banner warn edition">
+      <strong>संस्करण:</strong> {act.edition_hi}
+    </p>
+  )
+}
