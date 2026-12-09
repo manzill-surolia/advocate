@@ -76,6 +76,14 @@ jobs:
       - name: Every page's HTML
         run: npm run check:html
 
+      # The words linked to their definitions (src/lib/terms.ts): the report must come out as
+      # committed, and every link in the text must lead to a page and clause that exist.
+      - name: Word and phrase links
+        run: |
+          node scripts/terms_report.mjs
+          git diff --exit-code extracted/terms/
+          node scripts/check_term_links.mjs
+
       - name: MCP connector
         run: |
           node scripts/export_mcp.mjs

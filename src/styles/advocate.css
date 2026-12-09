@@ -150,6 +150,12 @@ li[hidden], details.nav-group[hidden] { display: none; }
 .law .clause { padding-left: 1.6em; }
 .law .subclause { padding-left: 3.2em; }
 .law .proviso { padding-left: 1.6em; font-style: italic; }
+/* A term the Act defines, linked to its definition (src/lib/terms.ts): the text's own colour with a
+   dotted line, so the official text still reads as printed; the definition shows on hover. */
+.law a.term-ref { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.law a.term-ref:hover { color: var(--accent-text); text-decoration-style: solid; }
+/* The clause a term's link lands on. */
+.law > p:target { background: var(--accent-soft); border-radius: 4px; box-shadow: 0 0 0 4px var(--accent-soft); }
 /* A table printed in a section (BNSS 359, CrPC 320): columns as in the Act, numbered 1 2 3. */
 .law-table { margin: 4px 0 18px; }
 .law-table figcaption { margin: 0 0 8px; font-weight: 650; text-align: center; }
