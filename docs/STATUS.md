@@ -277,7 +277,7 @@ How it works: [TERMS.md](TERMS.md).
 - ⬜ CPC "आदेश N नियम M" citations → the rule page (if wanted).
 - ⬜ PR C: legal phrases → the section that sets them out (अनुरोध पत्र → BNSS 112, दुष्प्रेरण → BNS 45 / IPC 107 …), from the title candidates read one by one (`content/terms/phrases.csv`). Three batches: criminal codes, CPC, special Acts.
 - ⬜ The legal team's spot-check of the term targets and phrases.
-- ⬜ Autocomplete in the search box (a trie built from the same term index, Act names and section titles), when the user asks.
+- ✅ Suggestions as you type, from the same term index, Act names and section titles (PR #35; see Site-wide).
 
 ## Site-wide
 
@@ -292,6 +292,17 @@ How it works: [TERMS.md](TERMS.md).
 - ✅ Rules for adding an Act (PR #9): [ADDING-AN-ACT.md](ADDING-AN-ACT.md), linked from CLAUDE.md. It covers the stages (text, pairing, change lines), the records never to touch, consistency with the BNSS/BNS work, and the sample and sanity checks before every PR.
 - ✅ ADDING-AN-ACT has a part on an Act with no pair (no pairing or change-line stages, the card, the switcher group) and one on checking one copy against another (PR #16), and one on a schedule of rules (PR #17).
 - ✅ ADDING-AN-ACT: forms grouped in Appendices, pages printed sideways, tables from ruling lines (PR #18).
+- ✅ Suggestions as you type (सुझाव, PR #35, [SUGGEST.md](SUGGEST.md)):
+  - ✅ the topbar box on every page suggests from all 40 Acts: Act names and popular names, section, Order, rule and form titles, and 865 defined terms (each opening at its clause); "दहे" → दहेज, दहेज मृत्यु (बीएनएस 80), दहेज प्रतिषेध अधिनियम;
+  - ✅ references: "ipc 302", "302 ipc", "धारा 302" (the page's Act first), "आदेश 39 नियम 1", "o39 r1", "ni act 138";
+  - ✅ one static file, `/suggest.json` (a trie; 256 KB gzipped, budget 300), fetched as the reader comes to the box; built by `src/lib/suggest.ts`, read by `src/lib/suggest-query.ts`, tested in the checks (`src/lib/suggest.test.ts`);
+  - ✅ Hinglish: "dahej ki dhara" becomes "दहेज की धारा" in the box, word by word (a Roman trie of every index word; Backspace brings a word back; an "अ/A" switch turns it off; phone keyboards' composition left alone);
+  - ✅ English: "attempt to murder section" → हत्या करने का प्रयत्न (BNS 109), through `content/terms/english.csv` (318 rows → the statute's own Hindi; also Hindi words the statute doesn't use: बलात्कार → बलात्संग, अग्रिम जमानत → BNSS 482);
+  - ✅ the Act's own filter in the left rail on desktop; on phones a "खोजें" button opens the box full width;
+  - ⬜ phrases (PR C's `content/terms/phrases.csv`) as a kind of their own, once it exists;
+  - ⬜ English section titles from the official English texts ("Attempt to murder"), so English search is exact: needs the 40 Acts' English PDFs (own PR);
+  - ⬜ a search results page on the same index, if wanted;
+  - ⬜ the legal team's look at the English glossary (a search aid, the site's own list).
 - ⬜ AI assistant backend:
   - Claude API behind a Cloudflare Worker, key kept server-side;
   - answers that link to sections (the panel already renders links);
@@ -300,6 +311,7 @@ How it works: [TERMS.md](TERMS.md).
   - privacy (DPDP Act, 2023);
   - then in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click.
   - The MCP connector's lookup and search code (`mcp/src/law.ts`) can serve as its tools.
+  - A vector search ("describe your problem → the sections") belongs here, on the Worker, not in the site's box.
 - ✅ MCP connector ([MCP.md](MCP.md), PR #20), live at https://advocate-mcp.manzill-surolia.workers.dev/mcp since 2026-11-06:
   - ✅ a Cloudflare Worker, `advocate-mcp` on workers.dev, open to anyone without sign-in (the user's choice), stateless (`createMcpHandler`, MCP SDK v2);
   - ✅ five read-only tools: `list_acts`, `contents`, `search`, `fetch`, `compare`; one item per call, at most 20 search results, 300 requests a minute per IP;

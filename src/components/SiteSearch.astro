@@ -1,0 +1,45 @@
+---
+// The topbar's box: suggestions from every Act as you type (src/scripts/suggest.ts, from /suggest.json).
+// On phones it is hidden behind the "खोजें" button and opens full width under the topbar.
+import { href } from '../lib/url';
+
+interface Props {
+  /** The page's Act: a bare "धारा 302" looks there first. */
+  act?: string;
+}
+
+const { act } = Astro.props;
+---
+
+<button class="icon-btn search-toggle" id="searchToggle" type="button" aria-controls="siteSearchWrap" aria-expanded="false">खोजें</button>
+<div class="site-search" id="siteSearchWrap" data-src={href('/suggest.json')} data-base={href('')} data-act={act}>
+  <label class="search-wrap">
+    <span class="visually-hidden">पूरी साइट में खोजें: धारा, अधिनियम या शब्द, हिंदी, रोमन या अंग्रेज़ी में</span>
+    <input
+      id="siteSearch"
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls="suggestList"
+      placeholder="धारा, अधिनियम या शब्द खोजें…"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="go"
+    />
+  </label>
+  <button class="search-script" id="scriptToggle" type="button" aria-pressed="true" title="रोमन में लिखे शब्द हिंदी में बदलें (dahej → दहेज)">
+    <span class="visually-hidden">रोमन में लिखे शब्द हिंदी में बदलें</span><span aria-hidden="true">अ/A</span>
+  </button>
+  <div class="suggest-panel" id="suggestPanel" hidden>
+    <p class="suggest-hint" id="suggestHint" hidden></p>
+    <ul class="suggest-list" id="suggestList" role="listbox" aria-label="सुझाव"></ul>
+    <p class="suggest-empty" id="suggestEmpty" hidden>कोई सुझाव नहीं</p>
+  </div>
+  <p class="visually-hidden" id="suggestStatus" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  import '../scripts/suggest';
+</script>

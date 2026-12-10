@@ -1,0 +1,158 @@
+// The suggestions (src/lib/suggest.ts, src/lib/suggest-query.ts), tested against a built site's
+// /suggest.json: `npm run build`, then `node --test src/lib/suggest.test.ts` (SITE_DIST sets the
+// build's folder, `dist` by default). Run in the checks (.github/workflows/checks.yml).
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { gzipSync } from 'node:zlib';
+import { KIND, Suggester, type SuggestData } from './suggest-query.ts';
+
+const dist = process.env.SITE_DIST ?? 'dist';
+const raw = readFileSync(`${dist}/suggest.json`, 'utf8');
+const data = JSON.parse(raw) as SuggestData;
+const s = new Suggester(data);
+
+const paths = (text: string, page?: string) => s.query(text, page).suggestions.map((x) => x.path);
+const titles = (text: string, page?: string) => s.query(text, page).suggestions.map((x) => x.title);
+
+test('one file, within its budget', () => {
+  const kb = gzipSync(raw).length / 1024;
+  console.log(`suggest.json: ${(raw.length / 1024) | 0} KB, ${kb.toFixed(0)} KB gzipped`, data.counts);
+  assert.ok(kb <= 300, `${kb.toFixed(0)} KB gzipped, over 300`);
+  assert.ok(data.counts.terms! > 700, `only ${data.counts.terms} defined terms`);
+});
+
+test('"दहे": दहेज, दहेज मृत्यु (बीएनएस 80), दहेज प्रतिषेध अधिनियम', () => {
+  const [first, second, third] = s.query('दहे').suggestions;
+  assert.equal(first?.title, 'दहेज');
+  assert.equal(first?.kind, KIND.term);
+  assert.equal(first?.path, '/dpa/2/#para-1');
+  assert.equal(second?.title, 'दहेज मृत्यु');
+  assert.equal(second?.path, '/bns/80/');
+  assert.match(second!.sub, /बीएनएस धारा 80 \(आईपीसी 304ख\)/);
+  assert.equal(third?.title, 'दहेज प्रतिषेध अधिनियम');
+  assert.equal(third?.path, '/dpa/');
+  // The Dowry Act's section 2 only defines दहेज: the term row stands for it.
+  assert.ok(!paths('दहे').includes('/dpa/2/'));
+});
+
+test('references', () => {
+  assert.deepEqual(paths('ipc 302').slice(0, 2), ['/ipc/302/', '/bns/103/']);
+  assert.deepEqual(paths('आईपीसी 302').slice(0, 2), ['/ipc/302/', '/bns/103/']);
+  assert.deepEqual(paths('302 ipc').slice(0, 2), ['/ipc/302/', '/bns/103/']);
+  assert.deepEqual(paths('section 302 ipc').slice(0, 2), ['/ipc/302/', '/bns/103/']);
+  assert.equal(paths('bns 80')[0], '/bns/80/');
+  assert.equal(paths('बीएनएस 80')[0], '/bns/80/');
+  assert.equal(paths('ipc 498a')[0], '/ipc/498A/');
+  assert.equal(paths('धारा 41क')[0], '/crpc/41A/');
+  assert.equal(paths('आदेश 39 नियम 1')[0], '/cpc/order-39/rule-1/');
+  assert.equal(paths('order 39 rule 1')[0], '/cpc/order-39/rule-1/');
+  assert.equal(paths('o39 r1')[0], '/cpc/order-39/rule-1/');
+  assert.equal(paths('ni act 138')[0], '/nia/138/');
+  assert.equal(paths('motor vehicle act 185')[0], '/mva/185/');
+  // A bare number: the page's own Act first.
+  assert.equal(paths('dhara 302', 'bns')[0], '/bns/302/');
+  assert.equal(paths('धारा 302', 'ipc')[0], '/ipc/302/');
+});
+
+test('Acts by name', () => {
+  for (const name of ['pocso', 'posco', 'पॉक्सो', 'pocso act']) assert.equal(paths(name)[0], '/pocso/', name);
+  assert.equal(paths('dowry act')[0], '/dpa/');
+  assert.equal(paths('indian penal code')[0], '/ipc/');
+  assert.equal(paths('mv act')[0], '/mva/');
+  assert.equal(paths('bhartiya nyay sanhita')[0], '/bns/');
+});
+
+test('Hindi words', () => {
+  assert.equal(paths('दहेज मृत्यु')[0], '/bns/80/');
+  assert.deepEqual(titles('दण्ड'), titles('दंड'));
+  assert.equal(paths('शिशु')[0], '/bns/2/#clause-3');
+  assert.ok(s.query('बालक').suggestions.some((x) => x.kind === KIND.term && x.title === 'बालक'));
+  assert.equal(paths('चोरी')[0], '/bns/303/');
+  // A word the statute says otherwise.
+  assert.equal(paths('बलात्कार')[0], '/bns/63/');
+  assert.equal(paths('अग्रिम जमानत')[0], '/bnss/482/');
+});
+
+test('Hinglish: each word in Hindi in the box', () => {
+  const box = (text: string) => text.split(' ').map((w) => s.convertWord(w) ?? w).join(' ');
+  assert.equal(box('dahej ki dhara'), 'दहेज की धारा');
+  assert.equal(box('jamanat kab milti hai'), 'जमानत कब मिलती है');
+  assert.equal(box('bhartiya nyay sanhita'), 'भारतीय न्याय संहिता');
+  assert.equal(box('ipc 302'), 'आईपीसी 302');
+  assert.equal(box('dhara 302'), 'धारा 302');
+  for (const [roman, hindi] of [
+    ['hatya', 'हत्या'], ['apradh', 'अपराध'], ['apraadh', 'अपराध'], ['chhal', 'छल'], ['chori', 'चोरी'],
+    ['jamanat', 'जमानत'], ['zamanat', 'जमानत'], ['balatkar', 'बलात्कार'], ['talak', 'तलाक'],
+  ]) assert.equal(s.convertWord(roman!), hindi, roman);
+  // English, an Act's name in English, and numbers stay as typed.
+  for (const word of ['murder', 'attempt', 'section', 'breach', 'trust', 'dowry', 'posco', '302']) {
+    assert.equal(s.convertWord(word), null, word);
+  }
+  assert.equal(s.convertPhrase(['gujara', 'bhatta']), 'गुजारा भत्ता');
+});
+
+test('Hinglish: what it finds', () => {
+  const dahej = s.query('dahej ki dhara');
+  assert.equal(dahej.reading, 'दहेज');
+  assert.equal(dahej.suggestions[0]?.title, 'दहेज');
+  assert.equal(paths('hatya')[0], '/bns/101/');
+  assert.equal(paths('chhal')[0], '/bns/318/');
+  assert.equal(paths('chori')[0], '/bns/303/');
+  assert.equal(paths('ipc chori')[0], '/ipc/378/');
+  assert.equal(paths('apradh')[0], '/bnss/2/#clause-q');
+  assert.equal(paths('balatkar')[0], '/bns/63/');
+  assert.equal(paths('jamanat kab milti hai')[0], '/bnss/2/#clause-b');
+});
+
+test('English: the glossary into the statute’s Hindi', () => {
+  const attempt = s.query('attempt to murder section');
+  assert.equal(attempt.suggestions[0]?.path, '/bns/109/');
+  assert.equal(attempt.reading, 'हत्या प्रयत्न');
+  assert.ok(paths('murder').includes('/bns/103/'));
+  assert.ok(paths('murd').includes('/bns/103/'), 'a word still being typed');
+  assert.equal(paths('theft')[0], '/bns/303/');
+  assert.equal(paths('dowry death')[0], '/bns/80/');
+  assert.equal(paths('rape')[0], '/bns/63/');
+  assert.equal(paths('cheque bounce')[0], '/nia/138/');
+  assert.equal(paths('breach of tr')[0], '/bns/316/');
+  assert.ok(titles('bail').every((title) => title.includes('जमानत')));
+});
+
+test('every glossary row finds something', () => {
+  const none: string[] = [];
+  for (const [english, hindi, written] of data.en) {
+    if (!hindi.length) continue;
+    if (!s.query(`${english} `).suggestions.length) none.push(english);
+    if (written && !s.query(`${written} `).suggestions.length) none.push(written);
+  }
+  assert.deepEqual(none, []);
+});
+
+test('nothing for nothing', () => {
+  assert.deepEqual(s.query('').suggestions, []);
+  assert.deepEqual(s.query('  ').suggestions, []);
+  assert.deepEqual(s.query('d').suggestions, [], 'one letter waits for the next');
+  assert.deepEqual(s.query('xqzv ').suggestions, []);
+});
+
+test('every suggestion opens a page of the site, at a clause that exists', () => {
+  const sitemap = readFileSync(`${dist}/sitemap.xml`, 'utf8');
+  const pages = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname));
+  pages.add('/bnss/'); // left out of the sitemap: it duplicates "/", its canonical URL
+  const html = new Map<string, string>();
+  const missing: string[] = [];
+  for (let e = 0; e < data.e.length; e++) {
+    const { path } = s.suggestion(e);
+    const [page, clause] = path.split('#') as [string, string?];
+    if (!pages.has(page)) {
+      missing.push(path);
+      continue;
+    }
+    if (!clause) continue;
+    const file = `${dist}${page}index.html`;
+    if (!html.has(file)) html.set(file, existsSync(file) ? readFileSync(file, 'utf8') : '');
+    if (!html.get(file)!.includes(`id="${clause}"`)) missing.push(path);
+  }
+  assert.deepEqual(missing.slice(0, 20), []);
+});

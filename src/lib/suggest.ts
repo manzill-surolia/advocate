@@ -1,0 +1,286 @@
+/**
+ * The suggestions' index (सुझाव), built with the site into one static file, /suggest.json
+ * (src/pages/suggest.json.ts), and read by the topbar's box (src/scripts/suggest.ts) through
+ * src/lib/suggest-query.ts.
+ *
+ * What it holds, for all the Acts on the site:
+ * - the Acts, by every name they go by: name, short name, popular names (acts/*.json `aka_hi`), the
+ *   English name, the connector's aliases ("ipc", "भारतीय दंड संहिता": mcp/src/law.ts `ALIASES`);
+ * - the terms each Act defines (src/lib/terms.ts `definitionsOf`), linked to their clause;
+ * - every section's, Order's, rule's and form's title;
+ * - three tries: the entries' words (`w`), those words' Roman spellings (`r`, src/lib/roman.ts), and
+ *   the English words people search with (`en`, content/terms/english.csv), each mapped to the
+ *   statute's own Hindi words.
+ */
+import englishCsv from '../../content/terms/english.csv?raw';
+import { ALIASES, FILLER } from '../../mcp/src/law.ts';
+import { normalize, words } from '../../mcp/src/words.ts';
+import * as codes from './data';
+import { coarseKey, hindiToRoman } from './roman.ts';
+import * as special from './special/data';
+import { allActs, definitionsOf } from './terms';
+import { KIND, type Entry, type SuggestData, type Trie } from './suggest-query.ts';
+
+const ERA_ORDER = { new: 0, unchanged: 1, special: 2, old: 3 } as const;
+
+/**
+ * content/terms/english.csv: `english,hindi,written`.
+ * - `english`: a word or phrase typed in Roman letters: English ("murder"), or a Hindi word the statute
+ *   doesn't use ("balatkar");
+ * - `hindi`: how the statute says it, one or more ways separated by "|", each one or more words; empty
+ *   for a word to drop ("section", "the", "kab");
+ * - `written`: for a Hindi word, how it is written ("बलात्कार", "कब"): the box shows it, and typed in
+ *   Hindi it finds the statute's word too (or is dropped).
+ */
+function englishRows(): { english: string; hindi: string[][]; written: string }[] {
+  const rows: { english: string; hindi: string[][]; written: string }[] = [];
+  for (const line of englishCsv.trim().split(/\r?\n/).slice(1)) {
+    if (!line.trim()) continue;
+    const [english = '', hindi = '', written = ''] = line.split(',');
+    const alternatives = hindi
+      .split('|')
+      .map((alt) => words(alt))
+      .filter((alt) => alt.length);
+    rows.push({ english: english.trim().toLowerCase().replace(/\s+/g, ' '), hindi: alternatives, written: written.trim() });
+  }
+  return rows;
+}
+
+/** Names the special Acts go by in Roman letters, besides their English name and id. */
+const NICKNAMES: Record<string, string[]> = {
+  arb: ['arbitration act'],
+  arms: ['arms act'],
+  dpa: ['dowry act'],
+  ea: ['electricity act'],
+  eca: ['workmen compensation act', 'employees compensation act'],
+  epa: ['environment protection act'],
+  esa: ['explosive substances act'],
+  fssa: ['fss act', 'food safety act'],
+  gca: ['general clauses act'],
+  gwa: ['guardians and wards act', 'guardian and wards act'],
+  hma: ['hindu marriage act'],
+  ibc: ['insolvency code', 'bankruptcy code'],
+  ica: ['contract act'],
+  jj: ['jj act', 'juvenile justice act'],
+  la: ['limitation act'],
+  mva: ['mv', 'mv act', 'motor vehicle act'],
+  mwpsca: ['senior citizens act', 'maintenance of parents act'],
+  ndps: ['ndps act'],
+  nia: ['ni', 'ni act'],
+  pa: ['partnership act'],
+  pca: ['pc act', 'corruption act'],
+  pcma: ['child marriage act'],
+  pdppa: ['public property act'],
+  pmla: ['pmla act', 'money laundering act'],
+  poa: ['probation act'],
+  pocso: ['posco', 'pocso act', 'posco act'],
+  pwdva: ['dv act', 'domestic violence act'],
+  rega: ['registration act'],
+  scst: ['sc st', 'sc st act', 'atrocities act', 'atrocity act'],
+  sma: ['special marriage act'],
+  sra: ['specific relief act'],
+  tpa: ['tp act', 'transfer of property act'],
+  uapa: ['uapa act'],
+};
+
+function addToTrie(trie: Trie, key: string, value: unknown) {
+  let node = trie;
+  for (const ch of key) node = (node[ch] ??= {}) as Trie;
+  ((node.$ ??= []) as unknown[]).push(value);
+}
+
+/** A title's words, as the index compares them. */
+const titleKey = (title: string) => words(title).join(' ');
+
+export function buildSuggest(): SuggestData {
+  const english = englishRows();
+  // Words to drop: the connector's ("की", "धारा", "section"), and the glossary's rows with no Hindi word
+  // ("the", "kab"), with their Hindi spelling ("कब").
+  const stopWords = new Set([
+    ...FILLER,
+    ...english.filter((row) => !row.hindi.length).flatMap((row) => [normalize(row.english), ...words(row.written)]),
+  ]);
+
+  // The Acts.
+  const actRows: SuggestData['acts'] = [];
+  const actIndex = new Map<string, number>();
+  const aliasesOf = (id: string) => ALIASES.filter(([, ids]) => ids.length === 1 && ids[0] === id).map(([alias]) => alias);
+  for (const act of codes.actList) {
+    actIndex.set(act.id, actRows.length);
+    actRows.push({
+      id: act.id,
+      s: act.short_hi,
+      name: act.name_hi,
+      era: act.era,
+      path: codes.overviewPath(act.id),
+      keys: [...new Set([act.name_hi.replace(/,\s*\d{4}$/, ''), act.short_hi, act.id, ...aliasesOf(act.id)].map((key) => words(key).join(' ')))],
+    });
+  }
+  for (const act of special.actList) {
+    actIndex.set(act.id, actRows.length);
+    actRows.push({
+      id: act.id,
+      s: act.short_hi,
+      name: act.name_hi,
+      era: 'special',
+      path: special.overviewPath(act.id),
+      keys: [
+        ...new Set(
+          [
+            act.name_hi.replace(/,\s*\d{4}$/, ''),
+            act.short_hi,
+            ...(act.aka_hi ?? []),
+            act.name_en?.replace(/,\s*\d{4}$/, '') ?? '',
+            act.id,
+            ...(NICKNAMES[act.id] ?? []),
+          ]
+            .map((key) => words(key).join(' '))
+            .filter(Boolean),
+        ),
+      ],
+    });
+  }
+
+  const entries: Entry[] = [];
+  const indexWords: string[][] = [];
+  const add = (entry: Entry, extra: string[] = []) => {
+    entries.push((entry[4] === undefined ? entry.slice(0, 4) : entry) as Entry);
+    indexWords.push([...new Set([...words(entry[3]), ...extra.flatMap(words)])].filter((w) => !stopWords.has(w)));
+    return entries.length - 1;
+  };
+
+  // Acts first, then each Act's terms and pages.
+  for (const [a, act] of actRows.entries()) {
+    add([KIND.act, a, '', act.era === 'special' ? act.s : act.name], [act.name, act.s, ...act.keys]);
+  }
+
+  const sectionEntry = new Map<string, number>();
+  for (const act of codes.actList) {
+    const a = actIndex.get(act.id)!;
+    for (const n of codes.readingOrder(act.id)) {
+      const section = act.sections.get(n)!;
+      const printed = codes.labelOf(act.id, n);
+      sectionEntry.set(`${act.id}/${n}`, add([KIND.section, a, n, section.title_hi, printed !== hindiId(n) ? { p: printed } : undefined]));
+    }
+    for (const order of act.orders) {
+      add([KIND.order, a, order.number, order.title_hi, { p: codes.orderName(order) }]);
+      for (const rule of codes.rulesOf(act, order)) {
+        add([KIND.rule, a, rule.number, rule.title_hi, { p: codes.ruleName(act, rule) }]);
+      }
+    }
+    for (const form of act.forms) {
+      const printed = form.appendix ? codes.appendixFormName(act, form) : codes.formSerial(act.id, form);
+      add([KIND.form, a, form.number, form.title_hi, { p: printed }]);
+    }
+  }
+  for (const act of special.actList) {
+    const a = actIndex.get(act.id)!;
+    for (const n of special.readingOrder(act.id)) {
+      const section = act.sections.get(n)!;
+      const printed = special.labelOf(act.id, n);
+      sectionEntry.set(`${act.id}/${n}`, add([KIND.section, a, n, section.title_hi, printed !== hindiId(n) ? { p: printed } : undefined]));
+    }
+  }
+
+  // The terms the Acts define, each once an Act, linked to its clause. A term that is its section's
+  // whole title (IPC 29 “दस्तावेज”, BNS 303 चोरी) is left to the section's own entry. A definition that
+  // only sends the reader elsewhere ("“दहेज” का वही अर्थ है जो दहेज प्रतिषेध अधिनियम … में है", BNS 80)
+  // is marked `r`, and ranks after the one it sends to.
+  let termCount = 0;
+  for (const id of allActs().keys()) {
+    const seen = new Set<string>();
+    for (const def of definitionsOf(id)) {
+      const key = titleKey(def.term);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      const section = allActs().get(id)!.sections.get(def.section);
+      if (section && titleKey(section.title_hi) === key) continue;
+      const printed = allActs().get(id)!.label(def.section);
+      const refers = /वही\s+अर्थ/.test(section?.text_hi[def.para] ?? '');
+      add([
+        KIND.term,
+        actIndex.get(id)!,
+        def.section,
+        def.term,
+        { ...(def.anchor ? { h: def.anchor } : {}), ...(printed !== hindiId(def.section) ? { p: printed } : {}), ...(refers ? { r: 1 } : {}) },
+      ]);
+      termCount++;
+    }
+  }
+
+  // Paired sections: each lists the other's, for a reference ("IPC 302" → BNS 103 next); an old section
+  // whose title is its new one's is shown as one row, on the new law ("दहेज मृत्यु · बीएनएस 80 (आईपीसी 304ख)").
+  for (const act of codes.actList) {
+    if (!act.pair || !codes.isPaired(act.id)) continue;
+    for (const n of codes.readingOrder(act.id)) {
+      const e = sectionEntry.get(`${act.id}/${n}`)!;
+      const others = codes.counterparts(act.id, n).flatMap((m) => sectionEntry.get(`${act.pair}/${m}`) ?? []);
+      if (!others.length) continue;
+      const entry = entries[e]!;
+      entry[4] = { ...entry[4], c: others };
+      if (act.era !== 'old') continue;
+      const same = others.find((o) => titleKey(entries[o]![3]) === titleKey(entry[3]));
+      if (same === undefined) continue;
+      entry[4] = { ...entry[4], m: same };
+      const target = entries[same]!;
+      if (!target[4]?.o) target[4] = { ...target[4], o: e };
+    }
+  }
+
+  // The words' trie.
+  const w: Trie = {};
+  const postings = new Map<string, number[]>();
+  indexWords.forEach((list, e) => {
+    for (const word of list) {
+      const ids = postings.get(word) ?? [];
+      ids.push(e);
+      postings.set(word, ids);
+    }
+  });
+  for (const [word, ids] of [...postings].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    let node = w;
+    for (const ch of word) node = (node[ch] ??= {}) as Trie;
+    // Each id as its distance from the one before: smaller numbers, a smaller file.
+    node.$ = ids.map((id, i) => id - (ids[i - 1] ?? 0));
+  }
+
+  // The Roman trie: every Devanagari word the index has, and the small words a query carries ("की",
+  // "धारा"), under the coarse key of its Roman spelling, with how often it occurs.
+  const r: Trie = {};
+  const vocabulary = new Map<string, number>();
+  for (const [word, ids] of postings) if (/[ऀ-ॿ]/.test(word)) vocabulary.set(word, ids.length);
+  for (const word of FILLER) if (/[ऀ-ॿ]/.test(word)) vocabulary.set(word, Math.max(vocabulary.get(word) ?? 0, 1000));
+  for (const [word, count] of [...vocabulary].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const key = coarseKey(hindiToRoman(word));
+    if (key) addToTrie(r, key, [word, count]);
+  }
+
+  // English words and phrases → the statute's Hindi.
+  const en: SuggestData['en'] = english
+    .filter((row) => row.hindi.length || row.written)
+    .map((row) => (row.written ? [row.english, row.hindi, row.written] : [row.english, row.hindi]) as SuggestData['en'][number])
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+
+  // Roman words that are English, and stay as typed in the box: the special Acts' English names, and
+  // the English words of the codes' aliases ("indian penal code").
+  const latinWords = new Set<string>();
+  for (const act of special.actList) for (const word of words(act.name_en ?? '')) latinWords.add(word);
+  for (const [alias] of ALIASES) if (/^[a-z ]+$/.test(alias) && / /.test(alias)) for (const word of words(alias)) latinWords.add(word);
+  for (const word of stopWords) latinWords.delete(word);
+
+  return {
+    v: 1,
+    counts: { entries: entries.length, terms: termCount, words: postings.size, roman: vocabulary.size, english: en.length },
+    era: ERA_ORDER,
+    acts: actRows,
+    e: entries,
+    w,
+    r,
+    en,
+    stop: [...stopWords].sort(),
+    latin: [...latinWords].sort(),
+  };
+}
+
+/** "41A" → "41क", as src/lib/data.ts prints an id. */
+const hindiId = (id: string) => id.replace(/[A-L]/g, (ch) => 'कखगघङचछजझञटठ'[ch.charCodeAt(0) - 65]!);

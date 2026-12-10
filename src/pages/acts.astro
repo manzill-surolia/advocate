@@ -30,7 +30,7 @@ const first = catalog.find((info) => acts[info.id]);
   title={`${SPECIAL_NAME} — विशेष अधिनियमों की सभी धाराएं हिंदी में | ${SITE_NAME}`}
   description={`${SPECIAL_LEDE} ${live.map((act) => act.name_hi).join(', ')}: ${sections} धाराएं।`}
   jsonLd={[page]}
-  search={`${live.length} अधिनियमों में खोजें…`}
+  special
 >
   <CatalogNav slot="left" />
 
