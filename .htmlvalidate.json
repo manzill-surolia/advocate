@@ -12,6 +12,14 @@
           "--cols"
         ]
       }
+    ],
+    "prefer-native-element": [
+      "error",
+      {
+        "exclude": [
+          "listbox"
+        ]
+      }
     ]
   }
 }
