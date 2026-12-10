@@ -4,6 +4,7 @@ Definitions: 985 in 39 Acts (721 distinct terms).
 Links: 9406 on 3919 of 5710 pages; at most 8 a page.
 Pages by number of links: 0: 1791, 1: 1574, 2: 1017, 3: 565, 4: 307, 5: 171, 6: 98, 7: 64, 8: 123
 Skipped terms (skip.csv): 61.
+Phrases (phrases.csv): 0; 0 links.
 
 ## Links by Act: term → definition (links; forms) — samples
 
@@ -3209,6 +3210,8 @@ Skipped terms (skip.csv): 61.
     fssa 32: …ील कर सकेगा (जिसे इस अधिनियम में “[सुधार सूचना]” कहा गया है)—…
 - स्थावर सम्पत्ति → gca 3#clause-26 (1; स्थावर संपत्ति 1)
     fssa 4: … निगमित निकाय होगा, जिसका जंगम और [स्थावर संपत्ति] को अर्जित करने, धार…
+
+## Phrases: phrase → section (Acts that link it): links per Act
 
 ## Definitions by Act: term → section#anchor [scope]
 

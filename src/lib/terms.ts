@@ -10,12 +10,15 @@
  *    made after it;
  * 3. nothing else: a word another Act happens to define is not linked.
  * Words used on most pages (व्यक्ति, न्यायालय …) are left plain: content/terms/skip.csv.
+ * Legal phrases no Act defines in quotes link to the section that sets them out ("अनुरोध पत्र" →
+ * BNSS 112): content/terms/phrases.csv, chosen by hand. A defined term with the same words wins.
  *
  * On a page a term is linked once, where it first appears, at most MAX_LINKS terms, and never to the
  * page itself. The words are not changed, only how they look. scripts/terms_report.mjs lists every
  * definition and every link for review (extracted/terms/report.txt).
  */
 import fallbackCsv from '../../content/terms/fallback.csv?raw';
+import phrasesCsv from '../../content/terms/phrases.csv?raw';
 import skipCsv from '../../content/terms/skip.csv?raw';
 import * as codes from './data';
 import * as special from './special/data';
@@ -175,6 +178,8 @@ export interface Definition {
   scope: Scope;
   /** The link's title: "बीएनएस, धारा 2: (8) “दस्तावेज” से कोई ऐसा विषय अभिप्रेत है …". */
   hint: string;
+  /** A phrase from phrases.csv: the section sets it out, it doesn't define it in quotes. */
+  phrase?: boolean;
 }
 
 /** A paragraph without its footnote markers and amendment brackets. */
@@ -419,6 +424,65 @@ export const skipped: Map<string, { acts?: Set<string>; why: string }> = (() => 
   return map;
 })();
 
+/** A row of content/terms/phrases.csv: a phrase, the Acts whose pages link it, the section that
+ * sets it out ("bnss/112"), and why that section. */
+export interface Phrase {
+  phrase: string;
+  key: string;
+  acts: Set<string>;
+  target: string;
+  why: string;
+}
+
+/** phrases.csv's rows, and what is wrong with any of them (scripts/terms_report.mjs fails on these). */
+export const phrases: Phrase[] = csvRows(phrasesCsv).map(([phrase, acts, target, why]) => ({
+  phrase: phrase!,
+  key: termKey(phrase!),
+  acts: new Set((acts ?? '').split(/\s+/).filter(Boolean)),
+  target: target ?? '',
+  why: why ?? '',
+}));
+
+/** The section a phrase links to, as a definition, or why it can't. */
+function phraseTarget(row: Phrase): Definition | string {
+  const [actId, ...rest] = row.target.split('/');
+  const section = rest.join('/');
+  const act = allActs().get(actId ?? '');
+  if (!act) return `"${row.phrase}": target ${row.target}: no such Act`;
+  const s = act.sections.get(section);
+  if (!s) return `"${row.phrase}": target ${row.target}: no such section`;
+  return {
+    term: row.phrase,
+    key: row.key,
+    act: act.id,
+    section,
+    para: -1,
+    anchor: '',
+    scope: { kind: 'act' },
+    hint: `${act.short_hi}, धारा ${act.label(section)}: ${clean(s.title_hi).replace(/\s*।$/, '')}`,
+    phrase: true,
+  };
+}
+
+export function phraseErrors(): string[] {
+  const errors: string[] = [];
+  const acts = allActs();
+  const seen = new Map<string, string>();
+  for (const row of phrases) {
+    if (!row.phrase || !row.acts.size || !row.target || !row.why) errors.push(`phrases.csv: a row with an empty cell: ${row.phrase}`);
+    for (const id of row.acts) if (!acts.has(id)) errors.push(`phrases.csv: "${row.phrase}": ${id} is not on the site`);
+    const target = phraseTarget(row);
+    if (typeof target === 'string') errors.push(`phrases.csv: ${target}`);
+    for (const id of row.acts) {
+      const k = `${id}|${row.key}`;
+      if (seen.has(k)) errors.push(`phrases.csv: "${row.phrase}" twice for ${id}`);
+      seen.set(k, row.phrase);
+      if (skipped.has(row.key)) errors.push(`phrases.csv: "${row.phrase}" is in skip.csv`);
+    }
+  }
+  return errors;
+}
+
 /** Whether a term is left plain on an Act's pages. */
 export const isSkipped = (key: string, actId: string): boolean => {
   const skip = skipped.get(key);
@@ -467,6 +531,17 @@ export function tableOf(actId: string): TermTable | undefined {
       if (entry?.defs.some((d) => d.act !== actId || d.scope.kind === 'act')) continue;
       add(def);
     }
+  }
+  // Phrases: after the definitions, so a defined term with the same words wins: the Act's own, or
+  // one from the law its definitions clause names. Only the General Clauses Act's general meaning
+  // gives way to a phrase's own section ("दुष्प्रेरण" → BNS 45 rather than GCA 3(1)).
+  for (const row of phrases) {
+    if (!row.acts.has(actId)) continue;
+    const had = byTerm.get(row.key);
+    if (had && had.defs.some((d) => d.act !== 'gca')) continue;
+    const def = phraseTarget(row);
+    if (typeof def === 'string') continue;
+    byTerm.set(row.key, { term: row.phrase, key: row.key, defs: [def], skip: false });
   }
   const entries = [...byTerm.values()];
   if (!entries.length) {
