@@ -117,6 +117,29 @@ nothing is guessed, and the official text is unchanged (only how the linked word
   (`extracted/terms/phrase-candidates-<name>.txt`; read only). The CPC's 1,370 were mostly plain words;
   the rows above were read one by one.
 
+## What is linked (PR C3: the special Acts)
+
+- **284 rows with `on` = the special Acts**, in `phrases.csv` after the codes' rows: 267 phrases on 31
+  of the 33 Acts, 954 more phrase links (2,415 in all). Each row was proposed by reading every place it
+  would link, then checked by a second reader told to refute it (keep, change or drop; 30 dropped, 11
+  changed).
+- **An Act's own concepts → the section that sets them out:** दिवाला वृत्तिक → IBC 3(19), लेनदारों की
+  समिति → IBC 21, दावा अधिकरण → MV Act 165(1), धन-शोधन का अपराध → PMLA 3, न्यायिक पृथक्करण → HMA 10
+  (SMA 23 on the SMA), बंधक → TPA 58(क), पट्टा → TPA 105, विशेष न्यायालय → each Act's own (IBC 236,
+  EA 153, FSSA 74, NDPS 36).
+- **The criminal codes' phrases where a special Act uses them**, to the IPC and CrPC, which those Acts
+  name: दुष्प्रेरण → IPC 107 (on 13 Acts; POCSO's own → POCSO 16), लोक सेवक → IPC 21, घोर उपहति →
+  IPC 320, संज्ञेय अपराध and संज्ञेय → CrPC 2(ग), अजमानतीय → CrPC 2(क), संक्षिप्त विचारण → CrPC 260.
+- **One row a target**: printed variants of one phrase are its `|` forms (दुष्प्रेरण|दुष्प्रेरित|दुष्प्ररेण|दुष्प्रेरणा;
+  नए सिरे से आरम्भ|प्रारम्भ). A phrase the codes also have (दुष्प्रेरण → IPC 107) keeps a row of its own
+  for the special Acts, so the codes' rows, their forms and their pages stay as they were.
+- **What gave way:** with the links masked, no page differs from the base but `/suggest.json`; no page
+  of the seven codes changes at all. On the special Acts' pages 182 term links gave way, mostly to a
+  longer phrase holding them (पुस्तक → "पुस्तक संख्यांक 1", उपहति → "घोर उपहति") or to a better
+  target (दुष्प्रेरण: GCA 3(1) → IPC 107), and a few on pages already at 8 links.
+- **Suggestions:** a special Act's phrase is a row of its own, named by its Act ("विशेष न्यायालय · पद ·
+  एनडीपीएस अधिनियम धारा 36"); it is never shown as a code's pair.
+
 ## Rules on every page
 
 - Longest match first ("संज्ञेय अपराध" before "अपराध"); every spelling (दण्ड/दंड, a hyphen or a space,
@@ -153,7 +176,6 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 
 ## Next
 
-- **PR C3, the special Acts' phrases:** their own concepts (धन-शोधन → PMLA 3, चेक का अनादरण → NI 138 …),
-  and the criminal codes' phrases where their text uses them (`on` may add an Act once its places are
-  read).
+- **PR C1b:** about 85 more phrases in the criminal codes (उद्दापन → BNS 308 / IPC 383, मृत्युकालिक
+  कथन → BSA 26, अपर सेशन न्यायाधीश → BNSS 8(3) / CrPC 9(3) …).
 - **Later:** the legal team's spot-check of the targets and `phrases.csv`.
