@@ -249,8 +249,14 @@ export function buildSuggest(): SuggestData {
       if (was !== undefined) old = sectionEntry.get(`${code.pair}/${was}`);
     }
     const act = allActs().get(at.act)!;
-    if (termKey(bareTitle(act.sections.get(at.section)!.title_hi)) === key) continue;
-    const printed = act.label(at.section);
+    // A CPC Order or rule ("order-39/rule-1"): its title and printed name from the Act's Orders.
+    const place = /^order-([^/]+)(?:\/rule-(.+))?$/.exec(at.section);
+    const full = place ? codes.actOf(at.act as codes.ActId) : undefined;
+    const order = place ? full!.orders.find((o) => o.number === place[1]) : undefined;
+    const rule = place?.[2] !== undefined ? full!.rules.get(`${place[1]}-${place[2]}`) : undefined;
+    const title = rule?.title_hi ?? order?.title_hi ?? act.sections.get(at.section)!.title_hi;
+    if (termKey(bareTitle(title)) === key) continue;
+    const printed = rule ? codes.ruleName(full!, rule) : order ? codes.orderName(order) : act.label(at.section);
     add(
       [
         KIND.phrase,

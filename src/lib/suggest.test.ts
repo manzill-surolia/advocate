@@ -90,6 +90,13 @@ test('phrases (content/terms/phrases.csv): the section that sets each out', () =
   // A phrase only the old law's rows give, on the new section that replaced it.
   assert.ok(paths('दुर्व्यापार')[0]?.startsWith('/bns/'), paths('दुर्व्यापार').join(' '));
   assert.equal(paths('न्यायिक अवेक्षा')[0], '/bsa/52/');
+  // A CPC phrase whose target is a rule: the row names the rule.
+  const [injunction] = s.query('अस्थायी व्यादेश').suggestions;
+  assert.equal(injunction?.kind, KIND.phrase);
+  assert.equal(injunction?.path, '/cpc/order-39/rule-1/');
+  assert.equal(injunction?.sub, 'पद · सीपीसी आदेश 39 नियम 1');
+  // One that is its rule's whole title is left to the rule's own row.
+  assert.equal(s.query('लिखित कथन').suggestions[0]?.kind, KIND.rule);
   assert.ok(data.counts.phrases! >= 30, `only ${data.counts.phrases} phrases`);
 });
 

@@ -274,14 +274,13 @@ How it works: [TERMS.md](TERMS.md).
   - citations of other laws by name (BNS 80 → दहेज प्रतिषेध अधिनियम धारा 2, BNSS 21 → BNS 64–71, CrPC 154 → IPC 354–509), "उक्त संहिता" → the law last named; a bare "धारा N" after another law's name is left unlinked, not guessed;
   - a named law with no section → the Act's home page, once a page; a hover names the Act, section and title;
   - 4,730 links (`extracted/terms/citations.txt`); with the links masked, only 122 special-Act pages differ from the base, each in its right rail (the same reader: lists read in full, other laws' sections left out).
-- ⬜ CPC "आदेश N नियम M" citations → the rule page (if wanted).
 - ✅ PR C1: legal phrases in the criminal codes → the section that sets them out (PR #37; `content/terms/phrases.csv`, [TERMS.md](TERMS.md)):
   - 46 phrases in 81 rows, one row per law: दुष्प्रेरण → BNS 45 / IPC 107, अनुरोध पत्र → BNSS 112 / CrPC 166A, सामान्य आशय → BNS 3(5) / IPC 34, प्रतिपरीक्षा → BSA 142 / IEA 137 …;
   - candidates from the six codes' section titles; every place each would link read, and rows kept to the Acts where it means one thing (उद्घोषणा, कुर्की, डायरी alone left out; "मानव दुर्व्यापार" on the BNS); a `not` column for other senses (BSA 63, 169's स्वीकृति);
   - a phrase comes after the Act's own definition and before the fallback laws (दुष्प्रेरण on the CrPC → IPC 107, not GCA 3(1)); it counts toward the 8 links; a section two phrases lead to is linked once;
   - 568 links on 468 pages of the six codes; with the links masked, no page differs from the base;
   - the report checks every row (target, clause, Acts, an Act that defines the phrase itself).
-- 🔄 PR C1's follow-up, from a review of #37 (this PR):
+- ✅ PR C1's follow-up, from a review of #37 (PR #39):
   - `not` pages where a phrase means something else (BNS 61's सामान्य उद्देश्य, BNS 228 / IPC 192's मिथ्या साक्ष्य, BNSS 115, 116 and CrPC 105C, 105D, 105K's अनुरोध पत्र, BSA 77, 88 / IEA 78, 86's प्रमाणित प्रति, IPC 489B's दुर्व्यापार); BNS "दुर्व्यापार" → 143; संगठित अपराध left off the BNS (BNS 112 is another offence);
   - spellings the Acts print, as "|" forms in `phrases.csv`: दुप्रेरण, दुप्रेरक (CrPC), बलवे, बल्वा / बल्वे (IPC, CrPC, IEA); भरणपोषण as the statute spells it;
   - a section a citation already links on the page isn't linked again by a phrase;
@@ -289,8 +288,12 @@ How it works: [TERMS.md](TERMS.md).
   - BNSS 115 and 116: "धारा 46"/"धारा 45" were OCR slips for 116 and 115 (checked on a crop of the Gazette page; `extracted/bnss/decisions.csv`);
   - the report flags a phrase that `skip.csv` keeps off an Act;
   - 576 phrase links; with the links masked, only `/bnss/115/`, `/bnss/116/` and `/suggest.json` differ from the base.
-- 🔄 PR C2: the CPC's rule citations and phrases (अस्थायी व्यादेश → Order 39 …): the other session (branch `claude/compassionate-clarke-zmq88b`), after this follow-up.
-- ⬜ PR C3: the special Acts' phrases, and the criminal codes' phrases where their text uses them: the other session, after C2.
+- ✅ PR C2: the CPC (PR #38, [TERMS.md](TERMS.md)):
+  - "आदेश N नियम M" citations → the rule's page, "आदेश N" → the Order's (`src/lib/cites.ts`): in the CPC's sections and rules ("आदेश 21 के नियम 50", a bare "नियम M" on a rule's page, "उस आदेश के नियम" → the Order named last), and in other Acts right after the CPC is named (PA 44, LA 5 and 14, TPA 103); 335 links, 5,061 citations in all;
+  - 35 CPC phrase rows (अस्थायी व्यादेश → आदेश 39 नियम 1, लिखित कथन → आदेश 8 नियम 1, वाद-मित्र → आदेश 32 नियम 1, पुनर्विलोकन → धारा 114, प्रारम्भिक डिक्री → धारा 2(2) …), about 350 links; a target or a `not` page can be an Order or a rule (`cpc order-39/rule-1`), and a rule's page never links its own Order;
+  - the suggestions show a CPC phrase with its rule ("अस्थायी व्यादेश · पद · सीपीसी आदेश 39 नियम 1");
+  - `scripts/phrase_candidates.mjs` lists candidates from an Act's titles (read only).
+- ⬜ PR C3: the special Acts' phrases, and the criminal codes' phrases where their text uses them.
 - ⬜ The legal team's spot-check of the term targets and phrases.
 - ✅ Suggestions as you type, from the same term index, Act names and section titles (PR #35; see Site-wide).
 

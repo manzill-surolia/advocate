@@ -35,7 +35,7 @@ for (const act of acts.values()) {
   if (!isSpecial) {
     const full = d.actOf(act.id);
     for (const order of full.orders) {
-      for (const rule of d.rulesOf(full, order)) pages.push({ act: act.id, id: `${act.id} आदेश ${order.number} नियम ${rule.rule}`, page: {}, text: rule.text_hi });
+      for (const rule of d.rulesOf(full, order)) pages.push({ act: act.id, id: `${act.id} आदेश ${order.number} नियम ${rule.rule}`, page: { order: order.number, rule: rule.rule }, text: rule.text_hi });
     }
   }
 }
@@ -63,7 +63,8 @@ for (const p of pages) {
     pieces.forEach((x, i) => {
       if (x.kind === 'cite' || x.kind === 'act') {
         citeTotal++;
-        citeSamples(`${p.act}|${x.kind === 'act' ? `${x.act} (नाम)` : x.act === p.act ? '(अपनी)' : x.act}`, around(i, x));
+        const rule = x.kind === 'cite' && x.id.startsWith('order-') ? (x.id.includes('/rule-') ? ' (नियम)' : ' (आदेश)') : '';
+        citeSamples(`${p.act}|${x.kind === 'act' ? `${x.act} (नाम)` : x.act === p.act ? `(अपनी)${rule}` : `${x.act}${rule}`}`, around(i, x));
         return;
       }
       if (x.kind !== 'term') return;
@@ -95,7 +96,9 @@ for (const row of t.phraseRows) {
   if (!row.on.length) errors.push(`phrases.csv: ${row.phrase}: no Acts to link it on`);
   for (const page of row.not) {
     const [act, n] = page.split(/\s+/);
-    if (!row.on.includes(act) || !acts.get(act)?.sections.has(n)) errors.push(`phrases.csv: ${row.phrase}: "${page}" in "not" is no page it links on`);
+    const rule = /^order-([^/]+)\/rule-(.+)$/.exec(n ?? '');
+    const exists = rule ? !special.isSpecial(act) && d.actOf(act).rules.has(`${rule[1]}-${rule[2]}`) : acts.get(act)?.sections.has(n);
+    if (!row.on.includes(act) || !exists) errors.push(`phrases.csv: ${row.phrase}: "${page}" in "not" is no page it links on`);
   }
   for (const act of row.on) {
     if (!acts.has(act)) errors.push(`phrases.csv: ${row.phrase}: ${act} is not on the site`);

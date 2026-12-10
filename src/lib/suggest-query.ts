@@ -560,7 +560,7 @@ export class Suggester {
         path = `/${act.id}/${n}/${x?.h ? `#${x.h}` : ''}`;
         break;
       case KIND.phrase:
-        sub = `पद · ${act.s} धारा ${printed}${this.besides(x?.o)}`;
+        sub = n.startsWith('order-') ? `पद · ${act.s} ${printed}` : `पद · ${act.s} धारा ${printed}${this.besides(x?.o)}`;
         path = `/${act.id}/${n}/${x?.h ? `#${x.h}` : ''}`;
         break;
       case KIND.order:
