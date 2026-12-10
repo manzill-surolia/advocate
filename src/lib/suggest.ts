@@ -7,6 +7,8 @@
  * - the Acts, by every name they go by: name, short name, popular names (acts/*.json `aka_hi`), the
  *   English name, the connector's aliases ("ipc", "भारतीय दंड संहिता": mcp/src/law.ts `ALIASES`);
  * - the terms each Act defines (src/lib/terms.ts `definitionsOf`), linked to their clause;
+ * - the legal phrases of content/terms/phrases.csv, linked to the section that sets each out, on the
+ *   new law with the old one beside it ("दुष्प्रेरण · बीएनएस 45 (आईपीसी 107)");
  * - every section's, Order's, rule's and form's title;
  * - three tries: the entries' words (`w`), those words' Roman spellings (`r`, src/lib/roman.ts), and
  *   the English words people search with (`en`, content/terms/english.csv), each mapped to the
@@ -18,7 +20,7 @@ import { normalize, words } from '../../mcp/src/words.ts';
 import * as codes from './data';
 import { coarseKey, hindiToRoman } from './roman.ts';
 import * as special from './special/data';
-import { allActs, definitionsOf } from './terms';
+import { allActs, definitionsOf, phraseRows, phraseTarget, type Definition } from './terms';
 import { KIND, type Entry, type SuggestData, type Trie } from './suggest-query.ts';
 
 const ERA_ORDER = { new: 0, unchanged: 1, special: 2, old: 3 } as const;
@@ -208,6 +210,34 @@ export function buildSuggest(): SuggestData {
     }
   }
 
+  // The phrases, once each: on the new law's section, the old law's beside it. A phrase that is its
+  // section's whole title (बलात्संग, BNS 63) is left to the section's own entry.
+  let phraseCount = 0;
+  const targets = new Map<string, Definition[]>();
+  for (const row of phraseRows) {
+    const def = phraseTarget(row);
+    if (typeof def === 'string') continue;
+    const list = targets.get(def.key) ?? [];
+    if (!list.some((d) => d.act === def.act && d.section === def.section)) list.push(def);
+    targets.set(def.key, list);
+  }
+  for (const list of targets.values()) {
+    const eraOf = (d: Definition) => ERA_ORDER[codes.actList.find((a) => a.id === d.act)?.era ?? 'special'];
+    const [def, ...others] = [...list].sort((x, y) => eraOf(x) - eraOf(y));
+    const act = allActs().get(def!.act)!;
+    if (titleKey(act.sections.get(def!.section)!.title_hi) === titleKey(def!.term)) continue;
+    const printed = act.label(def!.section);
+    const old = others.map((d) => sectionEntry.get(`${d.act}/${d.section}`)).find((e) => e !== undefined);
+    add([
+      KIND.phrase,
+      actIndex.get(def!.act)!,
+      def!.section,
+      def!.term,
+      { ...(def!.anchor ? { h: def!.anchor } : {}), ...(printed !== hindiId(def!.section) ? { p: printed } : {}), ...(old !== undefined ? { o: old } : {}) },
+    ]);
+    phraseCount++;
+  }
+
   // Paired sections: each lists the other's, for a reference ("IPC 302" → BNS 103 next); an old section
   // whose title is its new one's is shown as one row, on the new law ("दहेज मृत्यु · बीएनएस 80 (आईपीसी 304ख)").
   for (const act of codes.actList) {
@@ -270,7 +300,7 @@ export function buildSuggest(): SuggestData {
 
   return {
     v: 1,
-    counts: { entries: entries.length, terms: termCount, words: postings.size, roman: vocabulary.size, english: en.length },
+    counts: { entries: entries.length, terms: termCount, phrases: phraseCount, words: postings.size, roman: vocabulary.size, english: en.length },
     era: ERA_ORDER,
     acts: actRows,
     e: entries,

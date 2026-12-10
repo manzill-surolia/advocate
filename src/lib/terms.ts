@@ -10,8 +10,10 @@
  *    made after it;
  * 3. nothing else: a word another Act happens to define is not linked.
  * Words used on most pages (व्यक्ति, न्यायालय …) are left plain: content/terms/skip.csv.
- * Legal phrases no Act defines in quotes link to the section that sets them out ("अनुरोध पत्र" →
- * BNSS 112): content/terms/phrases.csv, chosen by hand. A defined term with the same words wins.
+ *
+ * Legal phrases no section defines in quotes link to the section that sets them out: content/terms/
+ * phrases.csv (दुष्प्रेरण → BNS 45 on the new codes' pages, IPC 107 on the old ones'). On a page a
+ * phrase comes after the Act's own definition and before the laws of fallback.csv.
  *
  * On a page a term is linked once, where it first appears, at most MAX_LINKS terms, and never to the
  * page itself. The words are not changed, only how they look. scripts/terms_report.mjs lists every
@@ -178,8 +180,10 @@ export interface Definition {
   scope: Scope;
   /** The link's title: "बीएनएस, धारा 2: (8) “दस्तावेज” से कोई ऐसा विषय अभिप्रेत है …". */
   hint: string;
-  /** A phrase from phrases.csv: the section sets it out, it doesn't define it in quotes. */
+  /** A phrase of content/terms/phrases.csv, linked to the section that sets it out. */
   phrase?: boolean;
+  /** A phrase's pages where its words mean something else ("bsa 63"). */
+  not?: string[];
 }
 
 /** A paragraph without its footnote markers and amendment brackets. */
@@ -370,9 +374,17 @@ export function definitionsOf(actId: string): Definition[] {
   return defs;
 }
 
-/** The ids of a section's defining paragraphs, by paragraph index, for its page. */
-export function anchorsOf(actId: string, section: string): Map<number, string> {
+/** The ids of a section's defining paragraphs. */
+function anchorsOfDefinitions(actId: string, section: string): Map<number, string> {
   return new Map(definitionsOf(actId).filter((d) => d.section === section && d.anchor).map((d) => [d.para, d.anchor]));
+}
+
+/** The ids of a section's defining paragraphs, and of the clauses phrases.csv links to, by paragraph
+ * index, for its page. */
+export function anchorsOf(actId: string, section: string): Map<number, string> {
+  const ids = anchorsOfDefinitions(actId, section);
+  for (const def of phraseTargets()) if (def.act === actId && def.section === section && def.anchor) ids.set(def.para, def.anchor);
+  return ids;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -424,70 +436,90 @@ export const skipped: Map<string, { acts?: Set<string>; why: string }> = (() => 
   return map;
 })();
 
-/** A row of content/terms/phrases.csv: a phrase, the Acts whose pages link it, the section that
- * sets it out ("bnss/112"), and why that section. */
-export interface Phrase {
-  phrase: string;
-  key: string;
-  acts: Set<string>;
-  target: string;
-  why: string;
-}
-
-/** phrases.csv's rows, and what is wrong with any of them (scripts/terms_report.mjs fails on these). */
-export const phrases: Phrase[] = csvRows(phrasesCsv).map(([phrase, acts, target, why]) => ({
-  phrase: phrase!,
-  key: termKey(phrase!),
-  acts: new Set((acts ?? '').split(/\s+/).filter(Boolean)),
-  target: target ?? '',
-  why: why ?? '',
-}));
-
-/** The section a phrase links to, as a definition, or why it can't. */
-function phraseTarget(row: Phrase): Definition | string {
-  const [actId, ...rest] = row.target.split('/');
-  const section = rest.join('/');
-  const act = allActs().get(actId ?? '');
-  if (!act) return `"${row.phrase}": target ${row.target}: no such Act`;
-  const s = act.sections.get(section);
-  if (!s) return `"${row.phrase}": target ${row.target}: no such section`;
-  return {
-    term: row.phrase,
-    key: row.key,
-    act: act.id,
-    section,
-    para: -1,
-    anchor: '',
-    scope: { kind: 'act' },
-    hint: `${act.short_hi}, धारा ${act.label(section)}: ${clean(s.title_hi).replace(/\s*।$/, '')}`,
-    phrase: true,
-  };
-}
-
-export function phraseErrors(): string[] {
-  const errors: string[] = [];
-  const acts = allActs();
-  const seen = new Map<string, string>();
-  for (const row of phrases) {
-    if (!row.phrase || !row.acts.size || !row.target || !row.why) errors.push(`phrases.csv: a row with an empty cell: ${row.phrase}`);
-    for (const id of row.acts) if (!acts.has(id)) errors.push(`phrases.csv: "${row.phrase}": ${id} is not on the site`);
-    const target = phraseTarget(row);
-    if (typeof target === 'string') errors.push(`phrases.csv: ${target}`);
-    for (const id of row.acts) {
-      const k = `${id}|${row.key}`;
-      if (seen.has(k)) errors.push(`phrases.csv: "${row.phrase}" twice for ${id}`);
-      seen.set(k, row.phrase);
-      if (skipped.has(row.key)) errors.push(`phrases.csv: "${row.phrase}" is in skip.csv`);
-    }
-  }
-  return errors;
-}
-
 /** Whether a term is left plain on an Act's pages. */
 export const isSkipped = (key: string, actId: string): boolean => {
   const skip = skipped.get(key);
   return Boolean(skip && (!skip.acts || skip.acts.has(actId)));
 };
+
+export interface PhraseRow {
+  phrase: string;
+  /** The Acts whose pages link it. */
+  on: string[];
+  /** "bns 45", or a clause: "bns 3(5)". */
+  target: string;
+  /** Pages where the words mean something else: "bsa 63". */
+  not: string[];
+  why: string;
+}
+
+/** content/terms/phrases.csv: legal phrases and the section that sets each out, by the Acts whose pages link it. */
+export const phraseRows: PhraseRow[] = csvRows(phrasesCsv).map(([phrase, on, target, not, why]) => ({
+  phrase: phrase ?? '',
+  on: (on ?? '').split(/\s+/).filter(Boolean),
+  target: target ?? '',
+  not: (not ?? '').split(/\s*[,;]\s*/).filter(Boolean),
+  why: why ?? '',
+}));
+
+/** A phrase row's target, as a definition its links can carry, or why it has none. */
+export function phraseTarget(row: PhraseRow): Definition | string {
+  const m = /^([a-z0-9]+)\s+(\S+?)(?:\(([^()\s]+)\))?$/.exec(row.target);
+  if (!m) return `target "${row.target}" is not "act section" or "act section(clause)"`;
+  const [, actId, number, clause] = m as unknown as [string, string, string, string | undefined];
+  const act = allActs().get(actId);
+  if (!act) return `target "${row.target}": no Act "${actId}" on the site`;
+  const section = act.sections.get(number);
+  if (!section) return `target "${row.target}": ${actId} has no section ${number}`;
+  let para = 0;
+  let anchor = '';
+  if (clause) {
+    para = section.text_hi.findIndex((p) => LABEL.exec(p)?.[1] === clause);
+    if (para < 0) return `target "${row.target}": ${actId} ${number} has no clause (${clause})`;
+    // The clause's id: a definition's, where it has one, else its own.
+    const ids = anchorsOfDefinitions(actId, number);
+    anchor = ids.get(para) ?? `clause-${latinLabel(clause)}`;
+    if (!ids.has(para) && [...ids.values()].includes(anchor)) anchor = `${anchor}-${para + 1}`;
+  }
+  const title = clean(section.title_hi).replace(/\s*।$/, '');
+  return {
+    term: row.phrase,
+    key: termKey(row.phrase),
+    act: actId,
+    section: number,
+    para,
+    anchor,
+    scope: { kind: 'act' },
+    hint: hintOf(act, number, `${title} — ${section.text_hi[para] ?? ''}`),
+    phrase: true,
+  };
+}
+
+let phraseTargetsCache: Definition[] | undefined;
+
+/** Every row's target that exists, once each. */
+function phraseTargets(): Definition[] {
+  if (!phraseTargetsCache) {
+    const seen = new Set<string>();
+    phraseTargetsCache = [];
+    for (const row of phraseRows) {
+      const def = phraseTarget(row);
+      if (typeof def === 'string' || seen.has(`${def.key}|${def.act}|${def.section}|${def.anchor}`)) continue;
+      seen.add(`${def.key}|${def.act}|${def.section}|${def.anchor}`);
+      phraseTargetsCache.push(def);
+    }
+  }
+  return phraseTargetsCache;
+}
+
+/** The phrases an Act's pages link, with their targets. */
+export function phrasesOf(actId: string): Definition[] {
+  return phraseRows.flatMap((row) => {
+    if (!row.on.includes(actId)) return [];
+    const def = phraseTarget(row);
+    return typeof def === 'string' ? [] : [{ ...def, not: row.not }];
+  });
+}
 
 export interface Entry {
   /** The term as first defined. */
@@ -521,6 +553,11 @@ export function tableOf(actId: string): TermTable | undefined {
     entry.defs.push(def);
   };
   for (const def of definitionsOf(actId)) add(def);
+  // A phrase, where the Act doesn't define it for the whole Act.
+  for (const def of phrasesOf(actId)) {
+    if (byTerm.get(def.key)?.defs.some((d) => d.scope.kind === 'act')) continue;
+    add(def);
+  }
   for (const from of fallbacks.get(actId) ?? []) {
     for (const def of definitionsOf(from)) {
       // Another Act's chapter or section definitions don't reach this one.
@@ -531,17 +568,6 @@ export function tableOf(actId: string): TermTable | undefined {
       if (entry?.defs.some((d) => d.act !== actId || d.scope.kind === 'act')) continue;
       add(def);
     }
-  }
-  // Phrases: after the definitions, so a defined term with the same words wins: the Act's own, or
-  // one from the law its definitions clause names. Only the General Clauses Act's general meaning
-  // gives way to a phrase's own section ("दुष्प्रेरण" → BNS 45 rather than GCA 3(1)).
-  for (const row of phrases) {
-    if (!row.acts.has(actId)) continue;
-    const had = byTerm.get(row.key);
-    if (had && had.defs.some((d) => d.act !== 'gca')) continue;
-    const def = phraseTarget(row);
-    if (typeof def === 'string') continue;
-    byTerm.set(row.key, { term: row.phrase, key: row.key, defs: [def], skip: false });
   }
   const entries = [...byTerm.values()];
   if (!entries.length) {
@@ -605,6 +631,8 @@ export type Piece = string | TermLink;
 export function termLinker(actId: string, page: Page = {}): (text: string) => Piece[] {
   const table = tableOf(actId);
   const seen = new Set<string>();
+  // The places phrases have linked: two phrases that set out one section (मुख्य परीक्षा, प्रतिपरीक्षा) link it once.
+  const places = new Set<string>();
   let count = 0;
   return (text: string) => {
     if (!table || count >= MAX_LINKS) return [text];
@@ -617,9 +645,15 @@ export function termLinker(actId: string, page: Page = {}): (text: string) => Pi
       seen.add(entry.key);
       const def = resolve(entry, actId, page);
       if (!def || (def.act === actId && def.section === page.section)) continue;
+      if (def.not?.includes(`${actId} ${page.section}`)) continue;
+      const path = `/${def.act}/${def.section}/${def.anchor ? `#${def.anchor}` : ''}`;
+      if (def.phrase) {
+        if (places.has(path)) continue;
+        places.add(path);
+      }
       const start = m.index!;
       if (start > last) out.push(text.slice(last, start));
-      out.push({ kind: 'term', text: m[0], path: `/${def.act}/${def.section}/${def.anchor ? `#${def.anchor}` : ''}`, hint: def.hint, def });
+      out.push({ kind: 'term', text: m[0], path, hint: def.hint, def });
       last = start + m[0].length;
       count++;
     }

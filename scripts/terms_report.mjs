@@ -4,7 +4,8 @@
 // shows. The checks rerun it and fail if the committed report differs. Run from the repo root, after
 // `npm ci`:
 //   node scripts/terms_report.mjs
-// It exits 1 on an error: a fallback to an Act not on the site, a skip.csv term no Act defines.
+// It exits 1 on an error: a fallback to an Act not on the site, a skip.csv term no Act defines, a
+// phrases.csv row whose target isn't on the site or whose phrase an Act it names already defines.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +21,7 @@ const l = await load('src/lib/links.ts');
 const acts = t.allActs();
 const errors = [];
 const scopeName = (s) => (s.kind === 'act' ? '' : s.kind === 'chapter' ? ` [अध्याय ${s.chapter} में]` : s.kind === 'part' ? ` [भाग ${s.part} में]` : ' [इसी धारा में]');
-const where = (def) => (def.phrase ? `${def.act} ${def.section} (पद)` : `${def.act} ${def.section}#${def.anchor}`);
+const where = (def) => `${def.act} ${def.section}#${def.anchor}${def.phrase ? ' (पद)' : ''}`;
 
 // Every page with law text, linked as its page links it: sections (and the CPC's rules), in order.
 const pages = [];
@@ -85,8 +86,25 @@ for (const [act, froms] of t.fallbacks) {
   for (const from of froms) if (!acts.has(from)) errors.push(`fallback.csv: ${act} → ${from}, which is not on the site`);
 }
 const definedKeys = new Set([...acts.keys()].flatMap((id) => t.definitionsOf(id).map((def) => def.key)));
-for (const key of t.skipped.keys()) if (!definedKeys.has(key)) errors.push(`skip.csv: "${key}" is defined by no Act`);
-errors.push(...t.phraseErrors());
+const phraseKeys = new Set(t.phraseRows.map((row) => t.termKey(row.phrase)));
+for (const key of t.skipped.keys()) if (!definedKeys.has(key) && !phraseKeys.has(key)) errors.push(`skip.csv: "${key}" is defined by no Act`);
+const phraseOn = new Set();
+for (const row of t.phraseRows) {
+  const target = t.phraseTarget(row);
+  if (typeof target === 'string') errors.push(`phrases.csv: ${row.phrase}: ${target}`);
+  if (!row.on.length) errors.push(`phrases.csv: ${row.phrase}: no Acts to link it on`);
+  for (const page of row.not) {
+    const [act, n] = page.split(/\s+/);
+    if (!row.on.includes(act) || !acts.get(act)?.sections.has(n)) errors.push(`phrases.csv: ${row.phrase}: "${page}" in "not" is no page it links on`);
+  }
+  for (const act of row.on) {
+    if (!acts.has(act)) errors.push(`phrases.csv: ${row.phrase}: ${act} is not on the site`);
+    if (phraseOn.has(`${t.termKey(row.phrase)}|${act}`)) errors.push(`phrases.csv: ${row.phrase}: ${act} twice`);
+    phraseOn.add(`${t.termKey(row.phrase)}|${act}`);
+    const own = t.definitionsOf(act).find((def) => def.key === t.termKey(row.phrase) && def.scope.kind === 'act');
+    if (own) errors.push(`phrases.csv: ${row.phrase}: ${act} defines it itself, at ${where(own)}`);
+  }
+}
 
 // The report.
 const out = [];
@@ -97,8 +115,7 @@ out.push(`Definitions: ${defsAll.length} in ${new Set(defsAll.map((x) => x.act))
 out.push(`Links: ${total} on ${pagesLinked} of ${pages.length} pages; at most ${t.MAX_LINKS} a page.`);
 out.push(`Pages by number of links: ${[...perPage.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}: ${v}`).join(', ')}`);
 out.push(`Skipped terms (skip.csv): ${t.skipped.size}.`);
-const phraseLinks = [...links.values()].filter((r) => r.def.phrase);
-out.push(`Phrases (phrases.csv): ${t.phrases.length}; ${phraseLinks.reduce((n, r) => n + r.count, 0)} links.`);
+out.push(`Phrases (phrases.csv): ${new Set(t.phraseRows.map((row) => t.termKey(row.phrase))).size} in ${t.phraseRows.length} rows; ${[...links.values()].filter((r) => r.def.phrase).reduce((n, r) => n + r.count, 0)} links.`);
 out.push('');
 if (errors.length) {
   out.push('## Errors');
@@ -120,10 +137,11 @@ for (const act of acts.values()) {
 }
 
 out.push('');
-out.push('## Phrases: phrase → section (Acts that link it): links per Act');
-for (const row of t.phrases) {
-  const made = [...row.acts].map((id) => `${id} ${links.get(`${id}|${row.key}`)?.count ?? 0}`).join(', ');
-  out.push(`- ${row.phrase} → ${row.target}: ${made}${[...row.acts].every((id) => !links.get(`${id}|${row.key}`)) ? '  (no link anywhere)' : ''}`);
+out.push('## Phrases (phrases.csv): phrase [Acts] → target: links by Act');
+for (const row of t.phraseRows) {
+  const target = t.phraseTarget(row);
+  const counts = row.on.map((act) => `${act} ${links.get(`${act}|${t.termKey(row.phrase)}`)?.def.phrase ? links.get(`${act}|${t.termKey(row.phrase)}`).count : 0}`);
+  out.push(`- ${row.phrase} [${row.on.join(' ')}] → ${typeof target === 'string' ? '?' : where(target).replace(' (पद)', '')}: ${counts.join(', ')}${row.not.length ? `; not on ${row.not.join(', ')}` : ''}`);
 }
 
 out.push('');
