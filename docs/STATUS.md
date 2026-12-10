@@ -317,6 +317,7 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ Hinglish: "dahej ki dhara" becomes "दहेज की धारा" in the box, word by word (a Roman trie of every index word; Backspace brings a word back; an "अ/A" switch turns it off; phone keyboards' composition left alone);
   - ✅ English: "attempt to murder section" → हत्या करने का प्रयत्न (BNS 109), through `content/terms/english.csv` (318 rows → the statute's own Hindi; also Hindi words the statute doesn't use: बलात्कार → बलात्संग, अग्रिम जमानत → BNSS 482);
   - ✅ the Act's own filter in the left rail on desktop; on phones a "खोजें" button opens the box full width;
+  - 🔄 the box in the middle of the top bar and wider, as the user asked on seeing it at the far right (this PR): up to 560 px with a search icon, at the page's centre from 1281 px where the Act's name leaves room, and giving way before the name is cut; the list opens under it; phones unchanged;
   - ✅ phrases as a kind of their own (PR C1, #37): 33 rows, "दुष्प्रेरण · पद · बीएनएस धारा 45 (आईपीसी 107)", each on the new law with its old pair (बल्वा → बीएनएस 191 (आईपीसी 146)); the printed spellings and the words joined (भरणपोषण, मुख्यपरीक्षा) find it; a phrase that is its section's whole title is left to the section's row;
   - ⬜ English section titles from the official English texts ("Attempt to murder"), so English search is exact: needs the 40 Acts' English PDFs (own PR);
   - ⬜ a search results page on the same index, if wanted;

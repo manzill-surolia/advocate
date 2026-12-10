@@ -1,6 +1,7 @@
 ---
 // The topbar's box: suggestions from every Act as you type (src/scripts/suggest.ts, from /suggest.json).
-// On phones it is hidden behind the "खोजें" button and opens full width under the topbar.
+// It sits in the middle of the topbar's free space (advocate.css). On phones it is hidden behind the
+// "खोजें" button and opens full width under the topbar.
 import { href } from '../lib/url';
 
 interface Props {
@@ -15,6 +16,9 @@ const { act } = Astro.props;
 <div class="site-search" id="siteSearchWrap" data-src={href('/suggest.json')} data-base={href('')} data-act={act}>
   <label class="search-wrap">
     <span class="visually-hidden">पूरी साइट में खोजें: धारा, अधिनियम या शब्द, हिंदी, रोमन या अंग्रेज़ी में</span>
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.1-4.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+    </svg>
     <input
       id="siteSearch"
       type="search"
