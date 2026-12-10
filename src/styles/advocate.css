@@ -154,6 +154,9 @@ li[hidden], details.nav-group[hidden] { display: none; }
    dotted line, so the official text still reads as printed; the definition shows on hover. */
 .law a.term-ref { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .law a.term-ref:hover { color: var(--accent-text); text-decoration-style: solid; }
+/* A section the text cites ("धारा 41", "भारतीय दंड संहिता … की धारा 124क"), or a law it names. */
+.law a.law-ref { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.law a.law-ref:hover { text-decoration-thickness: 2px; }
 /* The clause a term's link lands on. */
 .law > p:target { background: var(--accent-soft); border-radius: 4px; box-shadow: 0 0 0 4px var(--accent-soft); }
 /* A table printed in a section (BNSS 359, CrPC 320): columns as in the Act, numbered 1 2 3. */

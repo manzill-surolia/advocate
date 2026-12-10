@@ -2,7 +2,7 @@
 
 The live state of the work, so the next session can pick it up. Rewrite **Now**, **In progress** and **Next** at every handover, and add a line to the session log. The rules are in [CLAUDE.md](../CLAUDE.md); the project checklist is [STATUS.md](STATUS.md).
 
-## Now (2026-12-09)
+## Now (2026-12-10)
 
 - **Live:** 40 Acts at advocate.manzill.com.
   - The seven codes: BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines; the CPC with its Orders, rules, Appendices and उपाबंध.
@@ -10,15 +10,16 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - Every page pretty-printed line by line and validated (html-validate).
   - Everything proofread by the user's legal team (2026-12-07): every section, rule and form "सत्यापित", the change lines and pairings checked.
 - **MCP connector:** live, on the seven codes (PR #20, [MCP.md](MCP.md)). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `69ce377` (PR #32's merge) before PR #33. Deploys: Pages and the MCP connector green on every merge since #27.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `8156989` (PR #33's merge) before PR #34. Deploys: Pages and the MCP connector green on every merge since #27.
 - **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
 ## In progress
 
 - **Word and phrase links (शब्द और पद), [TERMS.md](TERMS.md):** the user's ask (2026-12-09): inside the text, a word or phrase links straight to the page that explains it (BNSS 113's "दस्तावेज" → BNS 2(8)), for readers and for SEO. The approved plan has three PRs:
-  - **PR A, defined terms** (PR #33, branch `claude/compassionate-clarke-zmq88b`): done; merged by the session once green.
-  - **PR B, citations:** "धारा N" in the seven codes, then citations of other laws by name. Next.
+  - **PR A, defined terms** (PR #33, branch `claude/compassionate-clarke-zmq88b`): merged, deployed, checked live.
+  - **PR B, citations** (PR #34, same branch): "धारा N" in every Act's text, citations of other laws by name, Act names → the Act's home page (`src/lib/cites.ts`, `src/lib/links.ts`); merged by the session once green.
+  - **PR C1, phrases in the criminal codes:** next.
   - **PR C, phrases:** a curated `content/terms/phrases.csv`, in three batches.
   - The user asked not to use a vector database: the links come from the Acts' own text. Autocomplete comes later, as a trie built from the same index.
 - The branch `claude/vibrant-cerf-urc8po-stack` was only a backup of the stack before #27 merged; it can be deleted.
@@ -30,7 +31,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
    - Archive advocate1: github.com/manzill-surolia/advocate1 → Settings → General → Danger Zone → Archive this repository. The redirects stay served; the DNS record can go once traffic stops.
    - Edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person". The new text is in MCP.md, "The Claude directory listing".
 2. **The MCP connector serves the special Acts** (its own PR): `scripts/export_mcp.mjs` reads only `src/lib/data.ts`'s seven; add `src/lib/special/data.ts`'s 33, keep the bundle under 3 MB, update the instructions and `/connector/`.
-3. **PR B of the word and phrase links** ([TERMS.md](TERMS.md), Next): "धारा N" in the seven codes' text (`src/components/LawText.astro`, as `src/lib/special/refs.ts` does for the special Acts), then citations of other laws by name; check with `node scripts/check_term_links.mjs`.
+3. **PR C1 of the word and phrase links** ([TERMS.md](TERMS.md), Next): `content/terms/phrases.csv` (phrase, Acts, target, why) for the criminal codes: list candidate phrases from the section titles of BNSS, BNS, BSA and their old pairs, read each, keep real legal concepts (अनुरोध पत्र → BNSS 112, दुष्प्रेरण → BNS 45 / IPC 107, सौदा अभिवाक् → BNSS 290); add a phrase kind to `src/lib/terms.ts`'s `termLinker()`; then the report, build, link check, masked dist_diff.
 4. **Before every push:** `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base (`--mask` for the switcher's list); `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
 5. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
 
@@ -46,6 +47,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **`decisions.csv` corrects titles too.** Use a whole phrase as the word, so it can't match the section's text.
 - **BNSS margin headings can start at the foot of the previous page** (530). A scan of every title found no other case.
 - **Diff-based checks hide number words.** A word-diff of the two Hindi texts drops short swaps; keep number words ("छह" → "तीन") visible. This is how BNSS 242 and 417 were caught.
+- **Citations: a bare "धारा N" after another law's name is left unlinked.** `citeLinker()` gives it to the citing Act only if no other law was named earlier in the paragraph; widen `RUN`/`OF` in `src/lib/cites.ts` for a new joiner, and read `extracted/terms/citations.txt`'s diff.
 - **No type checker.** `astro check` isn't installed (it would need `@astrojs/check`, and waits at an install prompt); `npm run build` is the check.
 - **Browser checks:** `NODE_PATH=$(npm root -g) node script.js`, with `chromium.launch()`. No install needed.
 - **PDF pages:** `pdftoppm -r 110 -f N -l N -png source/bnss/H2023-46.pdf out` renders a page to look at.
@@ -171,4 +173,5 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-12-07 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | Plan to merge advocate1 into this site (the user's choices); the legal team's proofreading recorded for all seven Acts and every caveat reworded | #27 |
 | 2026-12-09 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | PRs E and B committed (stacked); PR C: the 33 special Acts' pages, matched to advocate1's own build by text and screenshots (AI panel wording, lost spaces fixed); PR #27 green, waiting for the user's merge | C |
 | 2026-12-09 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | The merge finished: #27–#31 merged by the session on the user's word, each deploy checked live; advocate1 PR #13 (every page redirects here) merged | #28–#31, #32 |
+| 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #33 merged and checked live; PR B: citations in every Act's text (4,730 links: own sections, other laws by name, "उक्त संहिता", Act names), the special Acts' rail on the same reader; CrPC's "376ड" read as 376ङ | #34 |
 | 2026-12-09 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | Word and phrase links planned (the user's BNSS 113 example; three PRs); PR A: defined terms linked to their definitions in every Act (985 definitions, 9,434 links), fallbacks and skip list, clause anchors, hover, report and link check in the checks | #33 |

@@ -19,7 +19,6 @@ import fallbackCsv from '../../content/terms/fallback.csv?raw';
 import skipCsv from '../../content/terms/skip.csv?raw';
 import * as codes from './data';
 import * as special from './special/data';
-import type { Segment } from './special/refs';
 
 /** The most terms linked on one page. */
 export const MAX_LINKS = 8;
@@ -76,7 +75,7 @@ export function allActs(): Map<string, ActLike> {
 // Comparing and matching words.
 
 /** What a word is made of: Devanagari letters, signs and digits (not the danda), and the joiners. */
-const W = '\\u0900-\\u0963\\u0966-\\u097F\\u200c\\u200d';
+export const W = '\\u0900-\\u0963\\u0966-\\u097F\\u200c\\u200d';
 /** A nasal with a halant before a consonant of its own class ("दण्ड"), written as the anusvara ("दंड"). */
 const CLASS_NASAL = /ङ्(?=[क-घ])|ञ्(?=[च-झ])|ण्(?=[ट-ढ])|न्(?=[त-ध])|म्(?=[प-भ])/g;
 const SEPARATORS = /[\s\-‐–]+/g;
@@ -105,7 +104,7 @@ for (const [nasal, from, to] of [
 }
 
 const isConsonant = (ch: string) => /[क-ह]/.test(ch);
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+export const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 /** A term's spelling in the term's own form, before matching: NFC, no nukta or joiners, the anusvara for a class nasal. */
 const plainForm = (term: string) =>
@@ -120,7 +119,7 @@ function pluralForms(term: string): string[] {
 }
 
 /** A regular expression source matching the term as any of the Acts may print it, as a whole word. */
-function termPattern(term: string): string {
+export function termPattern(term: string): string {
   const plain = plainForm(term);
   const words = plain.split(SEPARATORS);
   const lastWord = words.length - 1;
@@ -552,12 +551,4 @@ export function termLinker(actId: string, page: Page = {}): (text: string) => Pi
     if (last < text.length) out.push(text.slice(last));
     return out;
   };
-}
-
-/** A special Act's paragraph, already cut into text, "धारा N" links and footnote markers
- * (src/lib/special/refs.ts), with its text cut again for term links. */
-export function withTerms(parts: Segment[], link: (text: string) => Piece[]): (Segment | TermLink)[] {
-  return parts.flatMap((part) =>
-    part.kind === 'text' ? link(part.text).map((piece) => (typeof piece === 'string' ? { kind: 'text' as const, text: piece } : piece)) : [part],
-  );
 }

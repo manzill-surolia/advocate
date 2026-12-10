@@ -15,7 +15,7 @@ const load = async (path) => (await runnerImport(join(root, path), { root, confi
 const t = await load('src/lib/terms.ts');
 const d = await load('src/lib/data.ts');
 const special = await load('src/lib/special/data.ts');
-const refs = await load('src/lib/special/refs.ts');
+const l = await load('src/lib/links.ts');
 
 const acts = t.allActs();
 const errors = [];
@@ -42,23 +42,35 @@ const links = new Map(); // "act|term key" → { act, term, def, count, samples 
 let total = 0;
 let pagesLinked = 0;
 const perPage = new Map();
+const cites = new Map(); // "from|to" → { count, samples }
+const citeSamples = (key, sample) => {
+  const row = cites.get(key) ?? { count: 0, samples: [] };
+  row.count++;
+  if (row.samples.length < 4) row.samples.push(sample);
+  cites.set(key, row);
+};
+let citeTotal = 0;
 for (const p of pages) {
-  const link = t.termLinker(p.act, p.page);
+  const link = l.pageLinker(p.act, p.page);
   let n = 0;
   for (const text of p.text) {
-    const pieces = p.isSpecial ? t.withTerms(refs.segments(text, p.sa, p.page.section), link) : link(text).map((x) => (typeof x === 'string' ? { kind: 'text', text: x } : x));
+    const pieces = link(text);
     // The words around each link, for the report.
-    const flat = pieces.map((x) => (x.kind === 'text' || x.kind === 'term' ? x.text : x.kind === 'ref' ? x.text : ''));
+    const flat = pieces.map((x) => (x.kind === 'note' ? '' : x.text));
+    const around = (i, x) => `${p.id}: …${flat.slice(0, i).join('').slice(-34)}[${x.text}]${flat.slice(i + 1).join('').slice(0, 20)}…`;
     pieces.forEach((x, i) => {
+      if (x.kind === 'cite' || x.kind === 'act') {
+        citeTotal++;
+        citeSamples(`${p.act}|${x.kind === 'act' ? `${x.act} (नाम)` : x.act === p.act ? '(अपनी)' : x.act}`, around(i, x));
+        return;
+      }
       if (x.kind !== 'term') return;
       n++;
-      const before = flat.slice(0, i).join('').slice(-28);
-      const after = flat.slice(i + 1).join('').slice(0, 28);
       const key = `${p.act}|${x.def.key}`;
       const row = links.get(key) ?? { act: p.act, term: x.def.term, def: x.def, count: 0, samples: [], forms: new Map() };
       row.count++;
       row.forms.set(x.text, (row.forms.get(x.text) ?? 0) + 1);
-      if (row.samples.length < 3) row.samples.push(`${p.id}: …${before}[${x.text}]${after}…`);
+      if (row.samples.length < 3) row.samples.push(around(i, x).replace(/^(.*?): …(.*)$/, (_, id, rest) => `${id}: …${rest.slice(-90)}`));
       links.set(key, row);
     });
   }
@@ -119,7 +131,20 @@ for (const act of acts.values()) {
   }
 }
 
+// Citations: by citing Act, the Act each links to, with samples.
+const citeOut = ['# Citation links: "धारा N" and laws named in the text (written by scripts/terms_report.mjs)', '', `Links: ${citeTotal}.`, ''];
+for (const act of acts.values()) {
+  const rows = [...cites.entries()].filter(([k]) => k.split('|')[0] === act.id).sort((a, b) => b[1].count - a[1].count);
+  if (!rows.length) continue;
+  citeOut.push(`### ${act.id}: ${rows.reduce((s, [, r]) => s + r.count, 0)}`);
+  for (const [k, r] of rows) {
+    citeOut.push(`- → ${k.split('|')[1]}: ${r.count}`);
+    for (const x of r.samples) citeOut.push(`    ${x}`);
+  }
+  citeOut.push('');
+}
 mkdirSync(join(root, 'extracted/terms'), { recursive: true });
+writeFileSync(join(root, 'extracted/terms/citations.txt'), `${citeOut.join('\n')}\n`);
 writeFileSync(join(root, 'extracted/terms/report.txt'), `${out.join('\n')}\n`);
 console.log(out.slice(0, 6).join('\n'));
 if (errors.length) {
