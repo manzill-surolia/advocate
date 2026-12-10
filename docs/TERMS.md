@@ -43,6 +43,35 @@ nothing is guessed, and the official text is unchanged (only how the linked word
   Acts' right rail ("इसका उल्लेख करने वाली धाराएं") uses the same reader, so it now lists every number
   of a list and leaves out other laws' sections (EA 185's "1910 … की धारा 12 से धारा 18 तक").
 
+## What is linked (PR C1: legal phrases in the criminal codes)
+
+- **`content/terms/phrases.csv`** (`phrase,on,target,not,why`): a legal phrase no section defines in
+  quotes, and the section that sets it out. 46 phrases in 81 rows for the six criminal codes, each
+  read in every place it links:
+  - `on`: the Acts whose pages link it, space-separated; a phrase usually has two rows, one per law:
+    दुष्प्रेरण → BNS 45 on the BNS, BNSS and BSA, → IPC 107 on the IPC, CrPC and IEA;
+  - `target`: "bns 45", or a clause, "bns 3(5)" (सामान्य आशय): the clause gets an id (`#clause-5`)
+    and the link lands on it;
+  - `not`: pages where the words mean something else, "bsa 63, bsa 169" (स्वीकृति there is admitting
+    into evidence, not an admission);
+  - `why`: in Hindi, what the section sets out, and why a row is narrower than it could be.
+- **Where a phrase comes:** after the Act's own definition, before the laws of `fallback.csv`: दुष्प्रेरण
+  on the CrPC now goes to IPC 107, not the General Clauses Act's 3(1) (which only says "as in the
+  IPC"), and the new codes link it at all (it was in `skip.csv` until this list).
+- **Left out, after reading their places:** words with more than one sense on these pages (उद्घोषणा:
+  BNSS 153, 218, 503 aren't the absconder's proclamation; कुर्की; बल; डायरी alone, as BNSS 174's
+  "दैनिक डायरी" isn't the case diary: "केस डायरी" and "पुलिस डायरी" are linked instead; दुर्व्यापार
+  on the BNS, as BNS 111 uses it of goods: "मानव दुर्व्यापार" is linked there); phrases used only in
+  their own section (आत्महत्या का दुष्प्रेरण, पीछा करना, साक्षी संरक्षण स्कीम …); words already defined
+  (दहेज मृत्यु, सूचक प्रश्न); words on most pages (सेशन न्यायालय, समन).
+- **On a page:** a phrase counts toward the 8 links; two phrases that lead to one section (मुख्य
+  परीक्षा, प्रतिपरीक्षा, पुनःपरीक्षा → BSA 142) link it once. About 570 links; each row's count per Act
+  is in `extracted/terms/report.txt`, "Phrases", and its links, marked "(पद)", in "Links by Act".
+- **Checked by the report** (it fails): a target not on the site, a clause the section doesn't have, an
+  Act in `on` that defines the phrase itself, a `not` page the row doesn't link on.
+- **Suggestions:** each phrase is a row of its own in the topbar box ("दुष्प्रेरण · पद · बीएनएस धारा 45
+  (आईपीसी 107)"), unless it is its section's whole title (बलात्संग, BNS 63).
+
 ## Rules on every page
 
 - Longest match first ("संज्ञेय अपराध" before "अपराध"); every spelling (दण्ड/दंड, a hyphen or a space,
@@ -61,13 +90,15 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 | `src/lib/cites.ts` | Citations: law names (`resolveName()`), `sectionId()`, `citeLinker()` |
 | `src/lib/links.ts` | `pageLinker()`: a paragraph cut into text, footnote markers, citations, then terms; what both components render |
 | `src/components/LawText.astro`, `src/components/special/LawText.astro` | Render the links and the clause ids |
-| `content/terms/fallback.csv`, `skip.csv` | The hand-written lists |
+| `content/terms/fallback.csv`, `skip.csv`, `phrases.csv` | The hand-written lists |
 | `scripts/terms_report.mjs` → `extracted/terms/report.txt`, `citations.txt` | Every definition and every link per Act, with samples; the checks rerun it and fail if it differs |
 | `scripts/check_term_links.mjs` | After a build: every term and "धारा N" link in the text leads to a page and id that exist |
 
 ## Changing it
 
-1. Edit `skip.csv` or `fallback.csv` (or `terms.ts`).
+1. Edit `skip.csv`, `fallback.csv` or `phrases.csv` (or `terms.ts`). A new phrase: read every place
+   it would link first (its senses, and whether the Act defines it), and keep `on` to the Acts where it
+   means the one thing.
 2. `node scripts/terms_report.mjs`, and read what changed in `extracted/terms/report.txt` (`git diff`).
 3. `npm run build && node scripts/check_term_links.mjs && npm run check:html`.
 4. Prove the text unchanged against a build of the base:
@@ -78,9 +109,7 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 ## Next
 
 - **PR B extra, if wanted:** the CPC's "आदेश N नियम M" → its rule page.
-- **PR C, legal phrases:** a curated `content/terms/phrases.csv` (phrase, Acts, target, why): अनुरोध
-  पत्र → BNSS 112, दुष्प्रेरण → BNS 45 / IPC 107, आपराधिक अभित्रास → BNS 351 … Three batches: the
-  criminal codes, the CPC, the special Acts.
-- **Suggestions as you type** (PR #35, [SUGGEST.md](SUGGEST.md)) use `definitionsOf()`'s terms; once
-  `phrases.csv` exists, add its rows to `src/lib/suggest.ts` as a kind of their own.
-- **Later:** the legal team's spot-check of the targets.
+- **PR C2, the CPC's phrases** (अस्थायी व्यादेश → Order 39, अंतराभिवाची वाद → Order 35 …, as rows
+  with `on` = cpc), then **C3, the special Acts'** (their own concepts, and the criminal codes' phrases
+  where their text uses them: `on` may add an Act once its places are read).
+- **Later:** the legal team's spot-check of the targets and `phrases.csv`.
