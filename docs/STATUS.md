@@ -299,7 +299,7 @@ How it works: [TERMS.md](TERMS.md).
   - the criminal codes' phrases where a special Act uses them: दुष्प्रेरण → IPC 107 (POCSO's own → POCSO 16), लोक सेवक → IPC 21, घोर उपहति → IPC 320, संज्ञेय → CrPC 2(ग), संक्षिप्त विचारण → CrPC 260;
   - no page of the seven codes changes; with the links masked, no page differs from the base but `/suggest.json`; 182 term links on the special Acts' pages gave way, mostly to a longer phrase or a better target;
   - suggestions: a special Act's phrase is a row of its own, named by its Act, never a code's pair.
-- ✅ PR C1b: more phrases in the criminal codes ([TERMS.md](TERMS.md)): 87 rows, 54 phrases, 9 rows widened; 630 more phrase links (3,045 in all):
+- ✅ PR C1b: more phrases in the criminal codes (PR #44, [TERMS.md](TERMS.md)): 87 rows, 54 phrases, 9 rows widened; 630 more phrase links (3,045 in all):
   - offences → the section that defines them, not the punishment: उद्दापन → BNS 308(1) / IPC 383, रिष्टि → BNS 324(1), स्वेच्छया घोर उपहति → BNS 117(1) / IPC 322, चुराई हुई संपत्ति → IPC 410, लोक न्यूसेंस → BNS 270 / IPC 268 …;
   - offices and procedure: अपर सेशन न्यायाधीश → BNSS 8(3) / CrPC 9(3), उद्घोषित अपराधी → BNSS 84(4) / CrPC 82(4), वारंट के बिना गिरफ्तारी → BNSS 35 / CrPC 41, लघुकरण → BNSS 474 / CrPC 433; मृत्युकालिक कथन → BSA 26(क) / IEA 32(1);
   - each row written after reading every place and checked by a second reader told to refute it (9 changed, 1 dropped); with the links masked, only `/suggest.json` differs from C3's build.
