@@ -46,31 +46,48 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 ## What is linked (PR C1: legal phrases in the criminal codes)
 
 - **`content/terms/phrases.csv`** (`phrase,on,target,not,why`): a legal phrase no section defines in
-  quotes, and the section that sets it out. 46 phrases in 81 rows for the six criminal codes, each
-  read in every place it links:
+  quotes, and the section that sets it out. 46 phrases in 82 rows for the six criminal codes, each
+  read in every place it links, then reviewed again link by link (the follow-up to PR #37):
+  - `phrase`: the phrase as the suggestions show it; other spellings the text prints follow it after
+    a "|", and are matched as the phrase: "दुष्प्रेरण|दुप्रेरण" (the CrPC prints दुप्रेरण 16 times,
+    and §306's दुप्रेरक), "बलवा|बलवे" (the oblique form: only the plural "ों" is matched on its own);
   - `on`: the Acts whose pages link it, space-separated; a phrase usually has two rows, one per law:
     दुष्प्रेरण → BNS 45 on the BNS, BNSS and BSA, → IPC 107 on the IPC, CrPC and IEA;
   - `target`: "bns 45", or a clause, "bns 3(5)" (सामान्य आशय): the clause gets an id (`#clause-5`)
     and the link lands on it;
   - `not`: pages where the words mean something else, "bsa 63, bsa 169" (स्वीकृति there is admitting
-    into evidence, not an admission);
+    into evidence, not an admission). The others: BNS 61's सामान्य उद्देश्य (the conspirators'
+    object, not an unlawful assembly's); BNS 228 / IPC 192's मिथ्या साक्ष्य (fabricating, not giving,
+    false evidence); BNS 111, 179 / IPC 489B's दुर्व्यापार (of goods and currency notes); BNSS 115, 116
+    / CrPC 105C, 105D, 105K's अनुरोध पत्र (for an attachment order, not an investigation abroad); BSA
+    77, 88 / IEA 78, 86's प्रमाणित प्रति (a foreign copy, certified by that country's seal or way);
   - `why`: in Hindi, what the section sets out, and why a row is narrower than it could be.
 - **Where a phrase comes:** after the Act's own definition, before the laws of `fallback.csv`: दुष्प्रेरण
   on the CrPC now goes to IPC 107, not the General Clauses Act's 3(1) (which only says "as in the
   IPC"), and the new codes link it at all (it was in `skip.csv` until this list).
 - **Left out, after reading their places:** words with more than one sense on these pages (उद्घोषणा:
   BNSS 153, 218, 503 aren't the absconder's proclamation; कुर्की; बल; डायरी alone, as BNSS 174's
-  "दैनिक डायरी" isn't the case diary: "केस डायरी" and "पुलिस डायरी" are linked instead; दुर्व्यापार
-  on the BNS, as BNS 111 uses it of goods: "मानव दुर्व्यापार" is linked there); phrases used only in
+  "दैनिक डायरी" isn't the case diary: "केस डायरी" and "पुलिस डायरी" are linked instead; संगठित
+  अपराध on the BNS, whose §112 sets out "छोटा संगठित अपराध", another offence); phrases used only in
   their own section (आत्महत्या का दुष्प्रेरण, पीछा करना, साक्षी संरक्षण स्कीम …); words already defined
   (दहेज मृत्यु, सूचक प्रश्न); words on most pages (सेशन न्यायालय, समन).
 - **On a page:** a phrase counts toward the 8 links; two phrases that lead to one section (मुख्य
-  परीक्षा, प्रतिपरीक्षा, पुनःपरीक्षा → BSA 142) link it once. About 570 links; each row's count per Act
-  is in `extracted/terms/report.txt`, "Phrases", and its links, marked "(पद)", in "Links by Act".
+  परीक्षा, प्रतिपरीक्षा, पुनःपरीक्षा → BSA 142) link it once, and a phrase isn't linked where one of
+  the page's citations already links its section ("धारा 142 … मुख्य परीक्षा", BNSS 183; `places` in
+  `termLinker()`, filled by `pageLinker()`). About 580 links; each row's count per Act is in
+  `extracted/terms/report.txt`, "Phrases", and its links, marked "(पद)", in "Links by Act".
+- **The hint:** the section's title and first paragraph, as for any section; where neither names the
+  phrase (or its last word), the first paragraph that does: प्रतिपरीक्षा → BSA 142(2), not the मुख्य
+  परीक्षा of 142(1).
 - **Checked by the report** (it fails): a target not on the site, a clause the section doesn't have, an
-  Act in `on` that defines the phrase itself, a `not` page the row doesn't link on.
+  Act in `on` that defines the phrase itself, a `not` page the row doesn't link on, a phrase `skip.csv`
+  skips on one of its Acts.
 - **Suggestions:** each phrase is a row of its own in the topbar box ("दुष्प्रेरण · पद · बीएनएस धारा 45
-  (आईपीसी 107)"), unless it is its section's whole title (बलात्संग, BNS 63).
+  (आईपीसी 107)"), unless it is its section's whole title (बलात्संग, BNS 63; compared as the links
+  compare, so "आपराधिक न्यास-भंग" is BNS 316's "आपराधिक न्यासभंग"). It is found by its words, by its
+  spellings written as one word (भरणपोषण, मुख्यपरीक्षा) and by its other forms (दुप्रेरण). A phrase
+  only the old law's rows give goes on its section's new pair ("न्यायिक अवेक्षा · पद · बीएसए धारा 52
+  (आईईए 57)"), and one only the new law's give gets its old pair beside it ("बलवा · … (आईपीसी 146)").
 
 ## Rules on every page
 
