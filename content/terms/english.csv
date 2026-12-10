@@ -1,4 +1,4 @@
-english,hindi,note
+english,hindi,written
 a,,
 about,,
 act,,
@@ -7,11 +7,29 @@ an,,
 and,,
 by,,
 for,,
+hai,,है
+hain,,हैं
+hogi,,होगी
+hota,,होता
+hoti,,होती
 in,,
 is,,
+kab,,कब
+kahan,,कहां
+kaise,,कैसे
+kaun,,कौन
+kitna,,कितना
+kitne,,कितने
+kitni,,कितनी
+kya,,क्या
+kyon,,क्यों
+kyu,,क्यों
 law,,
 laws,,
 meaning,,
+milegi,,मिलेगी
+milta,,मिलता
+milti,,मिलती
 on,,
 or,,
 sec,,
@@ -33,10 +51,11 @@ acquittal,दोषमुक्ति|दोषमुक्त,
 adjournment,स्थगन,
 admission,स्वीकृति,
 adoption,दत्तक,
-adultery,जारकर्म,
 adulteration,अपमिश्रण,
+adultery,जारकर्म,
 affray,दंगा,
 agreement,करार,
+agrim jamanat,गिरफ्तारी आशंका,अग्रिम जमानत
 alimony,निर्वाहिका,
 amendment,संशोधन,
 anticipatory bail,गिरफ्तारी आशंका,
@@ -54,6 +73,7 @@ attempt to murder,हत्या प्रयत्न,
 award,पंचाट,
 bail,जमानत,
 bailable,जमानतीय,
+balatkar,बलात्संग,बलात्कार
 bankruptcy,दिवाला,
 bigamy,पुनः विवाह,
 bill of exchange,विनिमय-पत्र,
@@ -63,21 +83,23 @@ breach of trust,न्यासभंग,
 bribe,रिश्वत,
 bribery,रिश्वत,
 burden of proof,सबूत भार,
-cannabis,गांजा,
+cannabis,कैनेबिस,
 caste,जाति,
 caveat,केवियट,
+charas,कैनेबिस,चरस
 charge,आरोप,
 charge sheet,अन्वेषण रिपोर्ट,
 chargesheet,अन्वेषण रिपोर्ट,
 cheating,छल,
 cheque,चेक,
 cheque bounce,चेक अनादरण,
+chhedchhad,लज्जा भंग,छेड़छाड़
+chhedkhani,लज्जा भंग,छेड़खानी
 child,बालक|शिशु,
 child marriage,बाल-विवाह,
 children,बालक|संतान,
 cognizable,संज्ञेय,
 commission,कमीशन,
-community service,सामुदायिक सेवा,
 compensation,प्रतिकर,
 complaint,परिवाद,
 compoundable,शमनीय,
@@ -101,19 +123,24 @@ criminal breach of trust,आपराधिक न्यासभंग,
 criminal conspiracy,आपराधिक षड्यंत्र,
 criminal force,आपराधिक बल,
 criminal intimidation,आपराधिक अभित्रास,
-criminal misappropriation,आपराधिक दुर्विनियोग,
+criminal misappropriation,बेईमानी दुर्विनियोग,
 criminal trespass,आपराधिक अतिचार,
 cross examination,प्रतिपरीक्षा,
 cruelty,क्रूरता,
 culpable homicide,आपराधिक मानव वध,
 custody,अभिरक्षा,
 dacoity,डकैती,
+dahej hatya,दहेज मृत्यु,दहेज हत्या
 death,मृत्यु,
 death by negligence,उपेक्षा मृत्यु,
 decree,डिक्री,
 defamation,मानहानि,
 definition,परिभाषा,
 definitions,परिभाषा,
+dhamki,अभित्रास|धमकी,धमकी
+dhokha,छल|कपट,धोखा
+dhokhadhadi,छल|कपट,धोखाधड़ी
+dhokhadhari,छल|कपट,धोखाधड़ी
 discharge,उन्मोचन,
 dishonour of cheque,चेक अनादरण,
 dispute,विवाद,
@@ -127,7 +154,6 @@ driving licence,चालन अनुज्ञप्ति,
 drugs,स्वापक,
 drunk driving,मत्त,
 drunken driving,मत्त,
-dv,घरेलू हिंसा,
 dying declaration,मर गया कथन,
 electricity,विद्युत|बिजली,
 electronic,इलैक्ट्रानिक|इलेक्ट्रानिक,
@@ -153,12 +179,14 @@ food safety,खाद्य सुरक्षा,
 force,बल,
 forgery,कूटरचना,
 fraud,कपट,
+ganja,कैनेबिस,गांजा
 gift,दान,
 government,सरकार,
 gratification,परितोषण,
 grievous,घोर,
 grievous hurt,घोर उपहति,
 guardian,संरक्षक,
+gujara bhatta,भरणपोषण,गुजारा भत्ता
 harassment,उत्पीड़न,
 helmet,टोप,
 high court,उच्च न्यायालय,
@@ -191,6 +219,7 @@ jurisdiction,अधिकारिता,
 juvenile,किशोर,
 kidnap,व्यपहरण,
 kidnapping,व्यपहरण,
+koshish,प्रयत्न,कोशिश
 lease,पट्टा,
 legal representative,विधिक प्रतिनिधि,
 licence,अनुज्ञप्ति,
@@ -199,6 +228,8 @@ life imprisonment,आजीवन कारावास,
 limitation,परिसीमा,
 magistrate,मजिस्ट्रेट,
 maintenance,भरणपोषण|भरण-पोषण,
+marpeet,उपहति,मारपीट
+marpit,उपहति,मारपीट
 marriage,विवाह,
 mesne profits,अंतःकालीन लाभ,
 minor,अवयस्क,
@@ -208,11 +239,9 @@ modesty,लज्जा,
 money laundering,धन-शोधन,
 mortgage,बंधक,
 murder,हत्या,
-mv,एमवी,
 narcotics,स्वापक,
 negligence,उपेक्षा,
 negotiable instrument,परक्राम्य लिखत,
-ni,परक्राम्य,
 non bailable,अजमानतीय,
 non cognizable,असंज्ञेय,
 notice,सूचना,
@@ -234,8 +263,8 @@ pleadings,अभिवचन,
 police,पुलिस,
 police report,पुलिस रिपोर्ट,
 pollution,प्रदूषण,
-posco,पॉक्सो,
 power,शक्ति,
+prayas,प्रयत्न,प्रयास
 presumption,उपधारणा,
 private defence,प्राइवेट प्रतिरक्षा,
 probation,परिवीक्षा,
@@ -284,6 +313,8 @@ summon,समन,
 summons,समन,
 supreme court,उच्चतम न्यायालय,
 surety,प्रतिभू,
+talak,विवाह-विच्छेद,तलाक
+talaq,विवाह-विच्छेद,तलाक
 temporary injunction,अस्थायी व्यादेश,
 terrorism,आतंकवादी,
 terrorist,आतंकवादी,

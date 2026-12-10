@@ -4,14 +4,16 @@
  * (src/lib/suggest.test.ts); plain TypeScript, so `node --test` runs it.
  *
  * A query is read word by word:
- * 1. an Act's name or alias ("आईपीसी", "ipc", "दहेज प्रतिषेध अधिनियम") narrows to that Act;
- * 2. a number is a reference ("ipc 302", "धारा 302", "आदेश 39 नियम 1"): that page first, then its pair;
- * 3. a Hindi word is looked up as a prefix in the words' trie, so "दहे" finds दहेज;
- * 4. a word in Roman letters is, in this order: a word to drop ("to", "section"), an English word or
- *    phrase (content/terms/english.csv: "murder" → हत्या), an English word of an Act's name ("dowry"),
- *    or Hindi in Roman letters ("dahej" → दहेज, src/lib/roman.ts);
- * 5. the entries every word finds are ranked: those whose title starts with the first word, shorter
- *    titles, Acts before terms before sections, rules and forms, the new laws first.
+ * 1. an Act's name or alias ("आईपीसी", "ipc", "ni act", "दहेज प्रतिषेध अधिनियम") narrows to that Act;
+ * 2. a number is a reference ("ipc 302", "302 ipc", "धारा 302", "आदेश 39 नियम 1", "o39 r1"): that page
+ *    first, then its pair;
+ * 3. a Hindi word is looked up as a prefix in the words' trie, so "दहे" finds दहेज; a Hindi word the
+ *    statute doesn't use ("बलात्कार", "अग्रिम जमानत") also finds the one it does (content/terms/english.csv);
+ * 4. a word in Roman letters is, in this order: a word to drop ("to", "section", "kab"), an English word
+ *    or phrase ("murder" → हत्या), Hindi in Roman letters ("dahej" → दहेज, src/lib/roman.ts), or an
+ *    English word of an Act's name ("dowry");
+ * 5. the entries that the most words find are ranked: those whose title starts with the first word,
+ *    shorter titles, Acts before terms before sections, rules and forms, the new laws first.
  */
 import { normalize, words } from '../../mcp/src/words.ts';
 import { coarseKey, fineKey, hindiToRoman, romanToHindi } from './roman.ts';
@@ -31,7 +33,7 @@ export interface ActRow {
   name: string;
   era: 'new' | 'old' | 'unchanged' | 'special';
   path: string;
-  /** Every name it goes by, normalized. */
+  /** Every name it goes by, as words joined by a space. */
   keys: string[];
 }
 
@@ -50,6 +52,10 @@ export interface Extra {
 /** [kind, act, id, title, extra]. */
 export type Entry = [number, number, string, string, Extra?];
 
+/** [typed in Roman letters, the statute's Hindi (one or more ways, each one or more words), how a Hindi
+ * word is written]. No Hindi: a word to drop. */
+export type EnglishRow = [string, string[][]] | [string, string[][], string];
+
 export interface SuggestData {
   v: number;
   counts: Record<string, number>;
@@ -58,8 +64,10 @@ export interface SuggestData {
   e: Entry[];
   w: Trie;
   r: Trie;
-  en: [string, string[][]][];
+  en: EnglishRow[];
   stop: string[];
+  /** English words of the Acts' names: left in Roman letters in the box. */
+  latin: string[];
 }
 
 export interface Suggestion {
@@ -93,22 +101,50 @@ const REFERENCE_WORDS: Record<string, string> = {
 };
 const ORDER_WORDS = new Set(['आदेश', 'order', 'aadesh', 'adesh', 'o']);
 const RULE_WORDS = new Set(['नियम', 'rule', 'niyam', 'r']);
+/** Words of a title that only says it defines something: “दहेज” की परिभाषा. */
+const DEFINITION_WORDS = new Set(['परिभाषा', 'परिभाषाएं', 'अर्थ']);
+/** How much a Roman word's Hindi candidate counts, by how close its spelling is: the same spelling,
+ * the same loose key, a longer word it begins, anything else under the key. */
+const TIER_WEIGHT = [8, 4, 2, 1];
 
+/** A word typed with its number ("o39", "r1", "ipc302", "302ipc"), cut in two; "41a" stays a number. */
+function splitToken(token: string): string[] {
+  const lead = /^([a-z]+)(\d+[a-z]{0,3})$/.exec(token);
+  if (lead) return [lead[1]!, lead[2]!];
+  const trail = /^(\d+)([a-z]{4,}|(?![a-l]{1,3}$)[a-z]{1,3})$/.exec(token);
+  if (trail) return [trail[1]!, trail[2]!];
+  return [token];
+}
+
+/** One word of the query: the ways it may be said, each one or more words an entry must all have. */
 type Unit = string[][];
+
+interface Candidate {
+  word: string;
+  tier: number;
+  score: number;
+}
 
 export class Suggester {
   readonly data: SuggestData;
   private readonly stop: Set<string>;
+  private readonly latin: Set<string>;
   private readonly aliases: { words: string[]; act: number }[] = [];
   private readonly latinAlias = new Map<string, number>();
   private readonly byRef = new Map<string, number>();
-  private readonly english = new Map<string, string[][]>();
+  private readonly english = new Map<string, { hindi: string[][]; written?: string }>();
   private readonly englishKeys: string[];
+  /** A Hindi word or phrase the statute doesn't use, by its words ("अग्रिम जमानत"), and the statute's. */
+  private readonly written = new Map<string, string[][]>();
+  /** The words of the English phrases ("breach", "trust"). */
+  private readonly phraseWords = new Set<string>();
   private readonly subtree = new WeakMap<Trie, number[]>();
+  private readonly spelling = new Map<string, string>();
 
   constructor(data: SuggestData) {
     this.data = data;
     this.stop = new Set(data.stop);
+    this.latin = new Set(data.latin ?? []);
     data.acts.forEach((act, a) => {
       for (const key of act.keys) {
         const ws = key.split(/\s+/).filter(Boolean);
@@ -122,8 +158,15 @@ export class Suggester {
       else if (kind === KIND.order) this.byRef.set(`${a}:o${latinId(n)}`, i);
       else if (kind === KIND.rule) this.byRef.set(`${a}:r${latinId(n)}`, i);
     });
-    for (const [english, hindi] of data.en) this.english.set(english, hindi);
-    this.englishKeys = data.en.map(([english]) => english);
+    for (const [english, hindi, written] of data.en) {
+      this.english.set(english, { hindi, written });
+      if (!written && english.includes(' ')) for (const word of english.split(' ')) this.phraseWords.add(word);
+      if (written && hindi.length) {
+        const key = words(written).join(' ');
+        this.written.set(key, dedupe([...(this.written.get(key) ?? []), ...hindi]));
+      }
+    }
+    this.englishKeys = data.en.filter(([, hindi]) => hindi.length).map(([english]) => english);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -160,28 +203,46 @@ export class Suggester {
     return new Set(node ? this.under(node) : []);
   }
 
-  /** Hindi words a Roman word may be: the closest spellings first, then the most frequent.
-   * `prefix` while the word is still being typed. */
-  hinglish(token: string, prefix: boolean): string[] {
+  private fineOf(word: string): string {
+    let fine = this.spelling.get(word);
+    if (fine === undefined) this.spelling.set(word, (fine = fineKey(hindiToRoman(word))));
+    return fine;
+  }
+
+  /** The Hindi words a Roman word may be, the likeliest first: how close the spelling is, weighed with
+   * how often the word occurs. `prefix` while the word is still being typed: longer words count too. */
+  private candidates(token: string, prefix: boolean): Candidate[] {
     const fine = fineKey(token);
     const coarse = coarseKey(token);
     if (!coarse) return [];
     const node = this.node(this.data.r, coarse);
     if (!node) return [];
-    const items: [string, number][] = [];
-    const collect = (n: Trie) => {
-      for (const item of (n.$ as [string, number][] | undefined) ?? []) items.push(item);
-      if (prefix && items.length < 3000) for (const [ch, child] of Object.entries(n)) if (ch !== '$' && child) collect(child as Trie);
+    const out: Candidate[] = [];
+    const visit = (n: Trie, exact: boolean) => {
+      for (const [word, count] of (n.$ as [string, number][] | undefined) ?? []) {
+        const f = this.fineOf(word);
+        const tier = f === fine ? 0 : exact ? 1 : f.startsWith(fine) ? 2 : 3;
+        out.push({ word, tier, score: count * TIER_WEIGHT[tier]! });
+      }
+      if (prefix && out.length < 3000) {
+        for (const [ch, child] of Object.entries(n)) if (ch !== '$' && child) visit(child as Trie, false);
+      }
     };
-    collect(node);
-    const scored = items.map(([word, count]) => {
-      const f = fineKey(hindiToRoman(word));
-      const closeness = f === fine ? 0 : prefix && f.startsWith(fine) ? 1 : 2;
-      return { word, count, closeness };
-    });
-    scored.sort((x, y) => x.closeness - y.closeness || y.count - x.count || x.word.length - y.word.length);
-    const best = scored[0]?.closeness;
-    return scored.filter((s) => s.closeness === best).slice(0, 3).map((s) => s.word);
+    visit(node, true);
+    const best = Math.min(...out.map((c) => c.tier));
+    // The same spelling first ("nyay" → न्याय before नया); then the same key and the longer words, by
+    // score; then the rest, only if nothing else is there.
+    const group = (tier: number) => (tier === 0 ? 0 : tier < 3 ? 1 : 2);
+    return out
+      .filter((c) => c.tier < 3 || best === 3)
+      .sort((x, y) => group(x.tier) - group(y.tier) || y.score - x.score || [...x.word].length - [...y.word].length);
+  }
+
+  /** Hindi words a Roman word may be, at most three. */
+  hinglish(token: string, prefix: boolean): string[] {
+    return this.candidates(token, prefix)
+      .slice(0, 3)
+      .map((c) => c.word);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -195,11 +256,22 @@ export class Suggester {
     const alias = this.latinAlias.get(w);
     if (alias !== undefined) return this.data.acts[alias]!.s;
     if (REFERENCE_WORDS[w]) return REFERENCE_WORDS[w]!;
-    if (this.english.has(w) || this.stop.has(w) || this.englishKeys.some((k) => k.startsWith(`${w} `))) return null;
-    const exact = this.node(this.data.w, w);
-    if (exact?.$) return null;
-    if (this.data.acts.some((act) => act.id === w)) return null;
-    return this.hinglish(w, false)[0] ?? (romanToHindi(w) || null);
+    const english = this.english.get(w);
+    if (english) return english.written ?? null;
+    if (this.stop.has(w)) return null;
+    // A word of an English phrase ("breach", "trust" of "breach of trust") stays English.
+    if (this.phraseWords.has(w)) return null;
+    const top = this.candidates(w, false)[0];
+    if (top?.tier === 0) return top.word;
+    if (this.latin.has(w) || this.node(this.data.w, w)?.$ || this.data.acts.some((act) => act.id === w)) return null;
+    return top?.word ?? (romanToHindi(w) || null);
+  }
+
+  /** A Hindi phrase typed in Roman letters ("gujara bhatta"), as the box shows it ("गुजारा भत्ता"):
+   * the last two or three Roman words, as typed. */
+  convertPhrase(romans: string[]): string | null {
+    const key = romans.map((w) => w.toLowerCase()).join(' ');
+    return this.english.get(key)?.written ?? null;
   }
 
   // -------------------------------------------------------------------------------------------
@@ -207,7 +279,7 @@ export class Suggester {
 
   query(text: string, pageAct?: string, limit = 8): Result {
     const typed = normalize(text);
-    const tokens = typed.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+    const tokens = (typed.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).flatMap(splitToken);
     if (!tokens.length) return { suggestions: [] };
     const lastPartial = !/[\s,.;:/]$/.test(text);
     const used = new Array<boolean>(tokens.length).fill(false);
@@ -220,8 +292,8 @@ export class Suggester {
         const n = alias.words.length;
         if (i + n > tokens.length) continue;
         if (!alias.words.every((w, k) => !used[i + k] && tokens[i + k] === w)) continue;
-        // A one-word alias still being typed ("ip") is not yet the alias.
-        if (i + n === tokens.length && lastPartial && n === 1 && tokens.length > 1) continue;
+        // A word of two letters still being typed after others ("order 39 ni…") is not yet an alias.
+        if (i + n === tokens.length && lastPartial && n === 1 && tokens.length > 1 && [...alias.words[0]!].length <= 2) continue;
         actFilter.add(alias.act);
         for (let k = 0; k < n; k++) used[i + k] = true;
         break;
@@ -270,7 +342,18 @@ export class Suggester {
       const token = tokens[i]!;
       const last = i === tokens.length - 1;
       const prefix = last && lastPartial;
+      // One letter still being typed says too little: the list waits for the next.
+      if (prefix && [...token].length < 2) continue;
       if (DEVANAGARI.test(token)) {
+        // A Hindi phrase the statute says otherwise ("अग्रिम जमानत" → गिरफ्तारी … आशंका), longest first.
+        const phrase = this.writtenPhrase(tokens, i, used, lastPartial);
+        if (phrase) {
+          units.push(phrase.unit);
+          readings.push(tokens.slice(i, i + phrase.length).join(' '));
+          for (let k = i; k < i + phrase.length; k++) used[k] = true;
+          i += phrase.length - 1;
+          continue;
+        }
         if (this.stop.has(token) && !prefix) continue;
         units.push([[token]]);
         readings.push(token);
@@ -278,50 +361,74 @@ export class Suggester {
       }
       if (!LATIN.test(token)) continue;
       roman = true;
-      // An English phrase ("breach of trust"), longest first, of finished words.
+      // An English phrase ("breach of trust", "cheque bounce"), longest first.
       const phrase = this.englishPhrase(tokens, i, used, lastPartial);
       if (phrase) {
-        units.push(phrase.hindi);
-        readings.push(phrase.hindi[0]!.join(' '));
+        units.push(phrase.unit);
+        readings.push(phrase.reading);
         for (let k = i; k < i + phrase.length; k++) used[k] = true;
         i += phrase.length - 1;
         continue;
       }
       if (this.stop.has(token) || REFERENCE_WORDS[token]) continue;
       const unit: Unit = [];
+      let reading: string | undefined;
       const english = this.english.get(token);
-      if (english) unit.push(...english);
-      if (prefix && token.length >= 3) {
-        for (const key of this.englishKeys) if (key.startsWith(token) && !key.includes(' ') && key !== token) unit.push(...this.english.get(key)!);
+      if (english) {
+        unit.push(...english.hindi);
+        reading = english.written ?? english.hindi[0]?.join(' ');
       }
-      if (this.node(this.data.w, token)) unit.push([token]);
+      if (prefix && token.length >= 3) {
+        let more = 0;
+        for (const key of this.englishKeys) {
+          if (more >= 4) break;
+          if (key !== token && !key.includes(' ') && key.startsWith(token)) {
+            const row = this.english.get(key)!;
+            unit.push(...row.hindi);
+            reading ??= row.written ?? row.hindi[0]?.join(' ');
+            more++;
+          }
+        }
+      }
+      const latinWord = this.latin.has(token) || !!this.node(this.data.w, token)?.$;
       if (!english) {
-        const hindi = this.hinglish(token, prefix);
+        const all = this.candidates(token, prefix);
+        // Spelt the same, a word keeps only its own spelling and the longer words it begins ("hatya" is
+        // हत्या, not हटाया); an English word of an Act's name ("dowry"), only its own spelling.
+        const exact = all.some((c) => c.tier === 0);
+        const kept = latinWord ? all.filter((c) => c.tier === 0) : exact ? all.filter((c) => c.tier !== 1) : all;
+        const hindi = kept.slice(0, 3).map((c) => c.word);
         if (hindi.length && this.stop.has(hindi[0]!) && !prefix) continue;
         unit.push(...hindi.map((w) => [w]));
+        reading ??= hindi[0];
       }
+      if (this.node(this.data.w, token)) unit.push([token]);
       if (!unit.length) {
         // Nothing knows it: still read it, so the hint shows Hindi, but it finds nothing.
         readings.push(romanToHindi(token));
-        units.push([]);
         continue;
       }
       units.push(dedupe(unit));
-      readings.push(unit[0]!.join(' '));
+      readings.push(reading ?? token);
     }
 
     const suggestions: Suggestion[] = [];
-    const seenPage = new Set<string>();
+    const seen = new Set<string>();
     const titleCount = new Map<string, number>();
-    // Each place once; a title at most twice ("परिभाषाएं" is in every Act), a defined term once.
+    const termsOnPage = new Map<string, string[]>();
+    // Each place once; a title at most twice ("परिभाषाएं" is in every Act); a defined term once; and a
+    // section that only defines a term already shown (“दहेज” की परिभाषा, after दहेज) left out.
     const take = (e: number) => {
       if (suggestions.length >= limit) return;
       const s = this.suggestion(e, units);
-      if (seenPage.has(s.path)) return;
+      if (seen.has(s.path)) return;
       const key = titleKey(s.title);
       const count = titleCount.get(key) ?? 0;
       if (count >= 2 || (count && s.kind === KIND.term)) return;
-      seenPage.add(s.path);
+      const page = s.path.replace(/#.*$/, '');
+      if (s.kind === KIND.term) termsOnPage.set(page, [...(termsOnPage.get(page) ?? []), key]);
+      else if (termsOnPage.get(page)?.includes(this.defines(s.title))) return;
+      seen.add(s.path);
       titleCount.set(key, count + 1);
       suggestions.push(s);
     };
@@ -332,7 +439,8 @@ export class Suggester {
     for (const e of refs) take(e);
 
     if (units.length) {
-      let found: Set<number> | undefined;
+      // The entries the most words find: all of them if any entry has them all.
+      const matched = new Map<number, number>();
       for (const unit of units) {
         const set = new Set<number>();
         for (const alternative of unit) {
@@ -343,23 +451,26 @@ export class Suggester {
           }
           for (const id of inner ?? []) set.add(id);
         }
-        found = found ? new Set([...found].filter((id) => set.has(id))) : set;
-        if (!found.size) break;
+        for (const id of set) matched.set(id, (matched.get(id) ?? 0) + 1);
       }
+      let most = 0;
+      for (const n of matched.values()) if (n > most) most = n;
       const firsts = (units[0] ?? []).map((alt) => normalize(alt[0] ?? '')).filter(Boolean);
-      const ranked = [...(found ?? [])]
-        .filter((e) => {
+      const ranked = [...matched]
+        .filter(([e, n]) => {
+          if (n < most) return false;
           const [, a, , , x] = this.data.e[e]!;
           if (actFilter.size && !actFilter.has(a)) return false;
           // An old section shown with its new one stays out, unless its own Act was asked for.
           return x?.m === undefined || actFilter.has(a);
         })
-        .map((e) => {
+        .map(([e]) => {
           const [kind, a, , title, x] = this.data.e[e]!;
           const first = words(title).find((w) => !this.stop.has(w)) ?? '';
           const starts = firsts.some((f) => first.startsWith(f)) ? 0 : 1;
           const weight = x?.r ? KIND_WEIGHT[KIND.section]! + 0.5 : (KIND_WEIGHT[kind] ?? 9);
-          return { e, starts, length: [...title].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };
+          // Its length as the index spells it: "दण्ड" and "दंड" are one length.
+          return { e, starts, length: [...titleKey(title)].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };
         })
         .sort((x, y) => x.starts - y.starts || x.length - y.length || x.kind - y.kind || x.era - y.era || x.e - y.e);
       for (const { e } of ranked) {
@@ -370,15 +481,52 @@ export class Suggester {
     return { suggestions, reading: roman && readings.length ? readings.join(' ') : undefined };
   }
 
-  /** The longest English phrase (two words or more) starting at token i, if every word is finished. */
+  /** The longest English phrase (two words or more) starting at token i. The last word may still be
+   * being typed: the phrases it can begin ("breach of tr" → "breach of trust") count then. */
   private englishPhrase(tokens: string[], i: number, used: boolean[], lastPartial: boolean) {
     for (let n = Math.min(5, tokens.length - i); n >= 2; n--) {
-      if (i + n === tokens.length && lastPartial) continue;
       if (used.slice(i, i + n).some(Boolean)) continue;
-      const hindi = this.english.get(tokens.slice(i, i + n).join(' '));
-      if (hindi) return { hindi, length: n };
+      const typed = tokens.slice(i, i + n).join(' ');
+      const exact = this.english.get(typed);
+      if (exact?.hindi.length) {
+        return { unit: exact.hindi, reading: exact.written ?? exact.hindi[0]!.join(' '), length: n };
+      }
+      if (!(i + n === tokens.length && lastPartial) || tokens[i + n - 1]!.length < 2) continue;
+      const keys = this.englishKeys.filter((key) => key.startsWith(typed) && key.split(' ').length === n);
+      if (keys.length) {
+        const first = this.english.get(keys[0]!)!;
+        const unit = dedupe(keys.slice(0, 3).flatMap((key) => this.english.get(key)!.hindi));
+        return { unit, reading: first.written ?? first.hindi[0]!.join(' '), length: n };
+      }
     }
     return undefined;
+  }
+
+  /** The longest Hindi phrase or word at token i that the statute says otherwise ("बलात्कार" → बलात्संग).
+   * The last word still being typed may begin one ("धोखा" → धोखाधड़ी). The unit keeps the words as typed. */
+  private writtenPhrase(tokens: string[], i: number, used: boolean[], lastPartial: boolean) {
+    for (let n = Math.min(3, tokens.length - i); n >= 1; n--) {
+      if (used.slice(i, i + n).some(Boolean)) continue;
+      const typed = tokens.slice(i, i + n);
+      const key = typed.join(' ');
+      const asTyped = typed.filter((w) => !this.stop.has(w));
+      const exact = this.written.get(key);
+      if (exact) return { unit: dedupe([...exact, ...(asTyped.length ? [asTyped] : [])]), length: n };
+      if (!(i + n === tokens.length && lastPartial) || [...typed[n - 1]!].length < 3) continue;
+      const found: Unit = [];
+      for (const [written, hindi] of this.written) {
+        if (written.startsWith(key) && written.split(' ').length === n) found.push(...hindi);
+      }
+      if (found.length) return { unit: dedupe([...found, typed]), length: n };
+    }
+    return undefined;
+  }
+
+  /** The term a section's title says it defines: “दहेज” की परिभाषा → "दहेज". */
+  private defines(title: string): string {
+    return words(title)
+      .filter((w) => !this.stop.has(w) && !DEFINITION_WORDS.has(w))
+      .join(' ');
   }
 
   private actEntry(a: number): number {

@@ -28,9 +28,9 @@ const ERA_ORDER = { new: 0, unchanged: 1, special: 2, old: 3 } as const;
  * - `english`: a word or phrase typed in Roman letters: English ("murder"), or a Hindi word the statute
  *   doesn't use ("balatkar");
  * - `hindi`: how the statute says it, one or more ways separated by "|", each one or more words; empty
- *   for a word to drop ("section", "the");
- * - `written`: for a Hindi word, how it is written ("बलात्कार"): the box shows it, and typed in Hindi
- *   it finds the statute's word too.
+ *   for a word to drop ("section", "the", "kab");
+ * - `written`: for a Hindi word, how it is written ("बलात्कार", "कब"): the box shows it, and typed in
+ *   Hindi it finds the statute's word too (or is dropped).
  */
 function englishRows(): { english: string; hindi: string[][]; written: string }[] {
   const rows: { english: string; hindi: string[][]; written: string }[] = [];
@@ -94,7 +94,12 @@ const titleKey = (title: string) => words(title).join(' ');
 
 export function buildSuggest(): SuggestData {
   const english = englishRows();
-  const stopWords = new Set([...FILLER, ...english.filter((row) => !row.hindi.length).map((row) => normalize(row.english))]);
+  // Words to drop: the connector's ("की", "धारा", "section"), and the glossary's rows with no Hindi word
+  // ("the", "kab"), with their Hindi spelling ("कब").
+  const stopWords = new Set([
+    ...FILLER,
+    ...english.filter((row) => !row.hindi.length).flatMap((row) => [normalize(row.english), ...words(row.written)]),
+  ]);
 
   // The Acts.
   const actRows: SuggestData['acts'] = [];
@@ -252,7 +257,7 @@ export function buildSuggest(): SuggestData {
 
   // English words and phrases → the statute's Hindi.
   const en: SuggestData['en'] = english
-    .filter((row) => row.hindi.length)
+    .filter((row) => row.hindi.length || row.written)
     .map((row) => (row.written ? [row.english, row.hindi, row.written] : [row.english, row.hindi]) as SuggestData['en'][number])
     .sort(([a], [b]) => (a < b ? -1 : 1));
 
