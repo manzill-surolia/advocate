@@ -1,12 +1,13 @@
 ---
 import type { Section } from '../lib/data';
-import { anchorsOf, termLinker, type Page } from '../lib/terms';
+import { pageLinker } from '../lib/links';
+import { anchorsOf, type Page } from '../lib/terms';
 import { href } from '../lib/url';
 
 interface Props {
   /** A section, or a rule of the CPC's First Schedule (the same text, footnotes and tables). */
   section: Pick<Section, 'text_hi' | 'tables' | 'footnotes'>;
-  /** The Act and the page, to link the terms the text uses to their definitions (src/lib/terms.ts).
+  /** The Act and the page, to link the text's citations and the terms it uses (src/lib/links.ts).
    * Without them the text is shown plain (the उपाबंध, which is another Act's text). */
   act?: string;
   page?: Page;
@@ -14,9 +15,9 @@ interface Props {
 
 const { section, act, page = {} } = Astro.props;
 
-// A term the Act defines links to its definition, once a page; a defining clause gets the id those
-// links land on ("clause-l" for BNSS 2(1)(ठ)).
-const link = act ? termLinker(act, page) : (text: string) => [text];
+// "धारा 41" links to its section, a law named to its page, and a term the Act defines to its
+// definition; a defining clause gets the id those links land on ("clause-l" for BNSS 2(1)(ठ)).
+const link = act ? pageLinker(act, page) : (text: string) => [{ kind: 'text' as const, text }];
 const anchors = act && page.section ? anchorsOf(act, page.section) : new Map<number, string>();
 
 // Indent clauses "(क)", sub-clauses "(i)", and provisos/explanations so the
@@ -54,8 +55,14 @@ const tablesAt = (i: number) => (section.tables ?? []).filter((table) => table.a
           </figure>
         ))}
         {text !== null && (
-          <p class={paragraphClass(text)} id={anchors.get(i)}>{link(text).map((piece) =>
-              typeof piece === 'string' ? piece : <a class="term-ref" href={href(piece.path)} title={piece.hint}>{piece.text}</a>,
+          <p class={paragraphClass(text)} id={anchors.get(i)}>{link(text).map((part) =>
+              part.kind === 'text' || part.kind === 'name' ? (
+                part.text
+              ) : part.kind === 'note' ? (
+                `[^${part.n}]`
+              ) : (
+                <a class={part.kind === 'term' ? 'term-ref' : 'law-ref'} href={href(part.path)} title={part.hint}>{part.text}</a>
+              ),
             )}</p>
         )}
       </Fragment>

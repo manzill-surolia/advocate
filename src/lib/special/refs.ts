@@ -1,65 +1,20 @@
 /**
- * Links inside an Act's text: "धारा 112" to that section's page, and "[^n]" to footnote n.
- * Also which sections a section cites, and which cite it, for the right rail.
+ * Which sections a section cites, and which cite it, for the right rail; and a section's amendments.
+ * The citations are found as the page links them (src/lib/cites.ts).
  */
+import { citeLinker } from '../cites';
 import type { Act } from './data';
 
-export type Segment =
-  | { kind: 'text'; text: string }
-  /** "धारा 112", citing a section of the same Act that is on the site. */
-  | { kind: 'ref'; text: string; id: string }
-  /** Footnote n's marker. */
-  | { kind: 'note'; n: number };
-
-const LETTERS = 'कखगघङचछजझञटठ';
-const latin = (number: string) => number.replace(/[कखगघङचछजझञटठ]/g, (ch) => String.fromCharCode(65 + LETTERS.indexOf(ch)));
-
-// "धारा 112" or "धारा 163क", but not "उपधारा …"; and "[^1]".
-const TOKEN = /\[\^(\d+)\]|(?<![ऀ-ॿ])धारा\s+(\d+[कखगघङचछजझञटठ]?)(?![\dऀ-ॿ])/g;
-
-// A citation of another law ends with its name, year and number: "भारतीय दंड संहिता (1860 का 45) की",
-// "मोटर यान अधिनियम, 1939 (1939 का 4) की". "इस अधिनियम की धारा 75" is this Act.
-const OTHER_LAW = /(\S+)\s+(?:संहिता|अधिनियम|अधिनियमिति|अधिनियमितियों)(?:,\s*\d{4})?\s*(?:\(\d{4}\s+का\s+\d+\))?\s+(?:की|के)\s*$/;
-
-function citesOtherLaw(text: string, index: number): boolean {
-  const before = text.slice(Math.max(0, index - 120), index);
-  const m = OTHER_LAW.exec(before);
-  return m !== null && m[1] !== 'इस';
-}
-
-/** A paragraph cut into text, links to the sections it cites, and footnote markers. */
-export function segments(text: string, act: Act, self?: string): Segment[] {
-  const out: Segment[] = [];
-  let last = 0;
-  const push = (t: string) => {
-    if (!t) return;
-    const prev = out[out.length - 1];
-    if (prev?.kind === 'text') prev.text += t;
-    else out.push({ kind: 'text', text: t });
-  };
-  for (const m of text.matchAll(TOKEN)) {
-    const start = m.index!;
-    if (m[1]) {
-      push(text.slice(last, start));
-      out.push({ kind: 'note', n: Number(m[1]) });
-      last = start + m[0].length;
-      continue;
-    }
-    const id = latin(m[2]!);
-    if (id === self || !act.sections.has(id) || citesOtherLaw(text, start)) continue;
-    push(text.slice(last, start));
-    out.push({ kind: 'ref', text: m[0], id });
-    last = start + m[0].length;
-  }
-  push(text.slice(last));
-  return out;
+/** The sections of the same Act a paragraph cites, in order. */
+function ownCites(text: string, act: Act, self: string): string[] {
+  return citeLinker(act.id, self)(text.replace(/\[\^\d+\]/g, '')).flatMap((c) => (c.piece.kind === 'cite' && c.piece.act === act.id ? [c.piece.id] : []));
 }
 
 /** The sections of the same Act that a section cites, in the order they are first cited. */
 export function citedBy(act: Act, number: string): string[] {
   const section = act.sections.get(number);
   if (!section) return [];
-  const ids = section.text_hi.flatMap((p) => segments(p, act, number).flatMap((s) => (s.kind === 'ref' ? [s.id] : [])));
+  const ids = section.text_hi.flatMap((p) => ownCites(p, act, number));
   return [...new Set(ids)];
 }
 
