@@ -84,6 +84,13 @@ test('phrases (content/terms/phrases.csv): the section that sets each out', () =
   assert.equal(paths('अनुरोध पत्र')[0], '/bnss/112/');
   assert.equal(paths('सामान्य आशय')[0], '/bns/3/#clause-5');
   assert.equal(paths('प्रतिपरीक्षा')[0], '/bsa/142/');
+  // A CPC phrase whose target is a rule: the row names the rule.
+  const [injunction] = s.query('अस्थायी व्यादेश').suggestions;
+  assert.equal(injunction?.kind, KIND.phrase);
+  assert.equal(injunction?.path, '/cpc/order-39/rule-1/');
+  assert.equal(injunction?.sub, 'पद · सीपीसी आदेश 39 नियम 1');
+  // One that is its rule's whole title is left to the rule's own row.
+  assert.equal(s.query('लिखित कथन').suggestions[0]?.kind, KIND.rule);
   assert.ok(data.counts.phrases! >= 30, `only ${data.counts.phrases} phrases`);
 });
 

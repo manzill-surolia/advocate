@@ -56,7 +56,7 @@ const known = new Set();
 for (const id of actIds) for (const def of t.definitionsOf(id)) known.add(def.key);
 // The General Clauses Act's terms stay candidates: a phrase's own section outranks its general meaning.
 for (const id of actIds) for (const from of t.fallbacks.get(id) ?? []) if (from !== 'gca') for (const def of t.definitionsOf(from)) known.add(def.key);
-for (const p of t.phrases ?? []) known.add(p.key);
+for (const row of t.phraseRows ?? []) known.add(t.termKey(row.phrase));
 
 // Every run of 1–5 title words, not starting or ending on a joining word.
 const candidates = new Map(); // key → { phrase, sources: [] }

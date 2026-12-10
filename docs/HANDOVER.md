@@ -10,9 +10,9 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - Every page pretty-printed line by line and validated (html-validate).
   - Everything proofread by the user's legal team (2026-12-07): every section, rule and form "सत्यापित", the change lines and pairings checked.
 - **MCP connector:** live, on the seven codes (PR #20, [MCP.md](MCP.md)). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
-- **Word and phrase links:** defined terms (PR #33) and citations (PR #34) link inside every Act's text; legal phrases in the six criminal codes (PR #37, `content/terms/phrases.csv`: दुष्प्रेरण → BNS 45 / IPC 107 …).
+- **Word and phrase links:** defined terms (PR #33) and citations (PR #34) link inside every Act's text; legal phrases in the six criminal codes (PR #37, `content/terms/phrases.csv`: दुष्प्रेरण → BNS 45 / IPC 107 …); the CPC's "आदेश N नियम M" citations and its phrases (PR #38: अस्थायी व्यादेश → आदेश 39 नियम 1 …).
 - **Suggestions as you type (सुझाव):** live since PR #35 (2026-12-10, [SUGGEST.md](SUGGEST.md)): the topbar box on every page suggests from all 40 Acts, in Hindi, Hinglish ("dahej ki dhara" → "दहेज की धारा" in the box) and English through the glossary. Checked on the live site: "दहे", "dahej ki dhara", "attempt to murder", "ipc 302" and Enter, no console errors.
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `795b58f` (PR #36's merge) before PR #37. Deploys: Pages and the MCP connector green on every merge since #27.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `37b45c9` (PR #37's merge) before PR #38. Deploys: Pages and the MCP connector green on every merge since #27.
 - **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
@@ -22,7 +22,9 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - **PR A, defined terms** (PR #33, branch `claude/compassionate-clarke-zmq88b`): merged, deployed, checked live.
   - **PR B, citations** (PR #34, same branch): "धारा N" in every Act's text, citations of other laws by name, Act names → the Act's home page (`src/lib/cites.ts`, `src/lib/links.ts`); merged.
   - **PR C1, phrases in the criminal codes** (PR #37, branch `claude/gifted-volta-a0jm5n`): `content/terms/phrases.csv`, 46 phrases in 81 rows, 568 links on 468 pages; phrases in the suggestions too. Merged by the session once green (the user's word).
-  - **PR C2 (the CPC) and C3 (the special Acts):** next, the same way ([TERMS.md](TERMS.md), "Changing it").
+  - **PR C2, the CPC** (PR #38, branch `claude/compassionate-clarke-zmq88b`): "आदेश N नियम M" citations → the rule's page (335 links), and 37 CPC phrase rows (about 350 links), with Orders and rules as targets (`cpc order-39/rule-1`). Merged by the session once green.
+  - **PR C3, the special Acts:** next, the same way ([TERMS.md](TERMS.md), "Changing it"; candidates with `scripts/phrase_candidates.mjs`).
+  - **Two sessions worked on this plan on 2026-12-10:** session_01GDnwQ2BSnUiHh9M1GMz5Zr (suggestions, C1) and session_01GDnwQ13W1rTCqnDrog3jyk (A, B, C2). The second merged #37 and took C2 and C3, and told the first so. Before starting a PR, check the open PRs (`gh api 'repos/manzill-surolia/advocate/pulls?state=open'`).
   - The user asked not to use a vector database: the links come from the Acts' own text. The suggestions (PR #35) use the same term index.
 - The branch `claude/vibrant-cerf-urc8po-stack` was only a backup of the stack before #27 merged; it can be deleted.
 
@@ -33,7 +35,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
    - Archive advocate1: github.com/manzill-surolia/advocate1 → Settings → General → Danger Zone → Archive this repository. The redirects stay served; the DNS record can go once traffic stops.
    - Edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person". The new text is in MCP.md, "The Claude directory listing".
 2. **The MCP connector serves the special Acts** (its own PR): `scripts/export_mcp.mjs` reads only `src/lib/data.ts`'s seven; add `src/lib/special/data.ts`'s 33, keep the bundle under 3 MB, update the instructions and `/connector/`.
-3. **PR C2 of the word and phrase links: the CPC's phrases** ([TERMS.md](TERMS.md)): rows with `on` = cpc in `content/terms/phrases.csv` (अस्थायी व्यादेश → Order 39 …). A target is a section ("cpc 9"); a rule page isn't a target yet, so a rule target needs `phraseTarget()` taught "cpc o39 r1" and the link check its path. Candidates from the CPC's section, Order and rule titles; read every place each would link (`node scripts/terms_report.mjs`, then the "Phrases" part and the "(पद)" rows of `extracted/terms/report.txt`). Then C3: the special Acts.
+3. **PR C3 of the word and phrase links: the special Acts' phrases** ([TERMS.md](TERMS.md)): candidates per group of Acts (`node scripts/phrase_candidates.mjs <name> <act…>`, then read `extracted/terms/phrase-candidates-<name>.txt`); rows with `on` = the special Acts (धन-शोधन → PMLA 3, चेक का अनादरण → NI 138 …), and the criminal codes' phrases where a special Act's text uses them; read every place each would link (`node scripts/terms_report.mjs`, the "Phrases" part and the "(पद)" rows of `extracted/terms/report.txt`). Check `src/components/special/LawText.astro` passes its page to the linker, so `not` and the no-self-link rule work there.
 4. **Suggestions, next steps** ([SUGGEST.md](SUGGEST.md)): English section titles from the official English PDFs (own PR); a results page, if the user asks. Phrases are in since PR #37.
 5. **Before every push:** `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base (`--mask` for the switcher's list); `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`; `node --test src/lib/suggest.test.ts` after the build. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
 6. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
@@ -154,6 +156,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 | Date | Session | Work | PR |
 |---|---|---|---|
+| 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #34 merged and checked live; found PR #37 (C1, the other session's) green and merged it, dropping this session's own C1 draft; PR C2: the CPC's "आदेश N नियम M" citations and 37 phrase rows, Orders and rules as phrase targets, in the suggestions too | #38 |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | PR #36 merged; PR C1: legal phrases in the six criminal codes (`phrases.csv`, 46 phrases, 81 rows, each place read; `not` column; clause targets), report section and checks; phrases in the suggestions | #37 |
 | 2026-10-19/20 | earlier sessions | OCR, sections, Schedules, forms, verified badge, `/about/` | #1 |
 | 2026-10-21 | https://claude.ai/code/session_01B9jp4AFpYrC9ifVN1PzvJB | Right rail, change lines, assistant placeholder, rails 1.5× | #2 (merged) |

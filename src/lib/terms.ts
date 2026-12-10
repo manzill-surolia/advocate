@@ -469,6 +469,8 @@ export function phraseTarget(row: PhraseRow): Definition | string {
   const [, actId, number, clause] = m as unknown as [string, string, string, string | undefined];
   const act = allActs().get(actId);
   if (!act) return `target "${row.target}": no Act "${actId}" on the site`;
+  const order = /^order-([^/]+)(?:\/rule-(.+))?$/.exec(number);
+  if (order) return orderTarget(row, actId, order[1]!, order[2], clause);
   const section = act.sections.get(number);
   if (!section) return `target "${row.target}": ${actId} has no section ${number}`;
   let para = 0;
@@ -494,6 +496,42 @@ export function phraseTarget(row: PhraseRow): Definition | string {
     phrase: true,
   };
 }
+
+/** A phrase row whose target is one of the CPC's Orders ("cpc order-39") or rules ("cpc order-39/rule-1"):
+ * its `section` is the page's path below the Act ("order-39/rule-1"). */
+function orderTarget(row: PhraseRow, actId: string, orderId: string, ruleId: string | undefined, clause: string | undefined): Definition | string {
+  if (clause) return `target "${row.target}": an Order's or rule's clause can't be a target`;
+  const act = codes.actList.find((a) => a.id === actId);
+  const order = act?.orders.find((o) => o.number === orderId);
+  if (!act || !order) return `target "${row.target}": ${actId} has no Order ${orderId}`;
+  let name = codes.orderName(order);
+  let title = order.title_hi;
+  let text = '';
+  if (ruleId !== undefined) {
+    const rule = act.rules.get(`${orderId}-${ruleId}`);
+    if (!rule) return `target "${row.target}": ${actId} has no rule ${orderId}-${ruleId}`;
+    name = codes.ruleName(act, rule);
+    title = rule.title_hi;
+    text = rule.text_hi[0] ?? '';
+  }
+  let hint = clean(`${title.replace(/\s*।$/, '')}${text ? ` — ${text}` : ''}`);
+  if (hint.length > 150) hint = `${hint.slice(0, 150).replace(/\s+\S*$/, '')} …`;
+  return {
+    term: row.phrase,
+    key: termKey(row.phrase),
+    act: actId,
+    section: ruleId === undefined ? `order-${orderId}` : `order-${orderId}/rule-${ruleId}`,
+    para: 0,
+    anchor: '',
+    scope: { kind: 'act' },
+    hint: `${act.short_hi}, ${name}: ${hint}`,
+    phrase: true,
+  };
+}
+
+/** A page's place as a phrase's target or `not` names it: "45", or "order-21/rule-58" for a CPC rule's page. */
+export const placeOf = (page: Page): string | undefined =>
+  page.rule !== undefined ? `order-${page.order}/rule-${page.rule}` : page.order !== undefined ? `order-${page.order}` : page.section;
 
 let phraseTargetsCache: Definition[] | undefined;
 
@@ -610,6 +648,9 @@ function resolve(entry: Entry, actId: string, page: Page): Definition | undefine
 export interface Page {
   section?: string;
   chapter?: string;
+  /** A CPC rule's page: its Order and rule ids ("21", "58"); an Order's page: its Order only. */
+  order?: string;
+  rule?: string;
 }
 
 export interface TermLink {
@@ -644,8 +685,9 @@ export function termLinker(actId: string, page: Page = {}): (text: string) => Pi
       if (!entry || entry.skip || seen.has(entry.key)) continue;
       seen.add(entry.key);
       const def = resolve(entry, actId, page);
-      if (!def || (def.act === actId && def.section === page.section)) continue;
-      if (def.not?.includes(`${actId} ${page.section}`)) continue;
+      // Never the page itself, nor a rule's own Order.
+      if (!def || (def.act === actId && (def.section === placeOf(page) || def.section === `order-${page.order}`))) continue;
+      if (def.not?.includes(`${actId} ${placeOf(page)}`)) continue;
       const path = `/${def.act}/${def.section}/${def.anchor ? `#${def.anchor}` : ''}`;
       if (def.phrase) {
         if (places.has(path)) continue;

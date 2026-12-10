@@ -12,7 +12,7 @@ const NOTE = /\[\^(\d+)\]/g;
 
 /** A function that cuts a page's paragraphs, in order, into the parts its text component renders. */
 export function pageLinker(actId: string, page: Page = {}): (text: string) => Part[] {
-  const cite = citeLinker(actId, page.section);
+  const cite = citeLinker(actId, page);
   const term = termLinker(actId, page);
   const plain = (text: string): Part[] => term(text).map((t) => (typeof t === 'string' ? { kind: 'text' as const, text: t } : t));
 

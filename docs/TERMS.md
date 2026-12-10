@@ -72,6 +72,33 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 - **Suggestions:** each phrase is a row of its own in the topbar box ("दुष्प्रेरण · पद · बीएनएस धारा 45
   (आईपीसी 107)"), unless it is its section's whole title (बलात्संग, BNS 63).
 
+## What is linked (PR C2: the CPC)
+
+- **"आदेश N नियम M" citations** (`src/lib/cites.ts`) → the rule's page; "आदेश N" alone → the Order's:
+  - in the CPC's sections and rules: "आदेश 21 के नियम 50" (CPC 42), "आदेश 6, नियम 15क" (CPC 26),
+    "आदेश 9" (CPC 141), and lists of rules ("नियम 101 या नियम 103", "नियम 6, 7");
+  - a bare "नियम M" on a rule's page is that Order's; after "उस आदेश के" / "उसी आदेश के" it is the Order
+    named last in the paragraph (Order 1 rule 8's "उस आदेश के नियम 1" → Order 23), and it stays
+    unlinked when none was named;
+  - in other Acts only right after the CPC is named ("सिविल प्रक्रिया संहिता, 1908 की प्रथम अनुसूची के
+    आदेश 21": PA 44, LA 5 and 14, TPA 103);
+  - hover: "सीपीसी, आदेश 21 नियम 58: …"; never to the page itself.
+  - Left: "आदेश 6 और 7" (Order 8 rule 9) links Order 6 only: the one list of Orders in the text.
+  - 331 links in the CPC, 4 from other Acts; 5,061 citations in all.
+- **Phrases with `on` = cpc**, in `phrases.csv`: 37 rows (अस्थायी व्यादेश → आदेश 39 नियम 1, लिखित
+  कथन → आदेश 8 नियम 1, वाद-मित्र → आदेश 32 नियम 1, पुनर्विलोकन → धारा 114, प्रारम्भिक डिक्री →
+  धारा 2(2) …), about 350 links. A target can be an Order or a rule: "cpc order-39", "cpc
+  order-39/rule-1"; so can a `not` page ("cpc order-21/rule-69": the adjournment of a sale, not of a
+  hearing). A rule's page never links its own Order.
+- **Left out, after reading their places:** phrases used only in their own section or rule (पूर्व-न्याय,
+  केवियट, अन्तर्निहित शक्ति, एकपक्षीय डिक्री, प्रत्याक्षेप, संक्षिप्त निर्णय inside Order 13A); words with
+  no section that sets them out (वाद-हेतुक, सिविल कारागार); शपथपत्र, which the General Clauses Act
+  defines (its link stays); सारवान् विधि-प्रश्न, which §109 uses of appeals to the Supreme Court.
+- **Candidates:** `node scripts/phrase_candidates.mjs <name> <act…>` lists every 1–5-word run of the
+  section, Order and rule titles that another page's text uses, with samples
+  (`extracted/terms/phrase-candidates-<name>.txt`; read only). The CPC's 1,370 were mostly plain words;
+  the rows above were read one by one.
+
 ## Rules on every page
 
 - Longest match first ("संज्ञेय अपराध" before "अपराध"); every spelling (दण्ड/दंड, a hyphen or a space,
@@ -108,8 +135,7 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 
 ## Next
 
-- **PR B extra, if wanted:** the CPC's "आदेश N नियम M" → its rule page.
-- **PR C2, the CPC's phrases** (अस्थायी व्यादेश → Order 39, अंतराभिवाची वाद → Order 35 …, as rows
-  with `on` = cpc), then **C3, the special Acts'** (their own concepts, and the criminal codes' phrases
-  where their text uses them: `on` may add an Act once its places are read).
+- **PR C3, the special Acts' phrases:** their own concepts (धन-शोधन → PMLA 3, चेक का अनादरण → NI 138 …),
+  and the criminal codes' phrases where their text uses them (`on` may add an Act once its places are
+  read).
 - **Later:** the legal team's spot-check of the targets and `phrases.csv`.

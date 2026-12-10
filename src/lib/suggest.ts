@@ -225,8 +225,14 @@ export function buildSuggest(): SuggestData {
     const eraOf = (d: Definition) => ERA_ORDER[codes.actList.find((a) => a.id === d.act)?.era ?? 'special'];
     const [def, ...others] = [...list].sort((x, y) => eraOf(x) - eraOf(y));
     const act = allActs().get(def!.act)!;
-    if (titleKey(act.sections.get(def!.section)!.title_hi) === titleKey(def!.term)) continue;
-    const printed = act.label(def!.section);
+    // A CPC Order or rule ("order-39/rule-1"): its title and printed name from the Act's Orders.
+    const place = /^order-([^/]+)(?:\/rule-(.+))?$/.exec(def!.section);
+    const full = place ? codes.actOf(def!.act as codes.ActId) : undefined;
+    const order = place ? full!.orders.find((o) => o.number === place[1]) : undefined;
+    const rule = place?.[2] !== undefined ? full!.rules.get(`${place[1]}-${place[2]}`) : undefined;
+    const title = rule?.title_hi ?? order?.title_hi ?? act.sections.get(def!.section)!.title_hi;
+    if (titleKey(title) === titleKey(def!.term)) continue;
+    const printed = rule ? codes.ruleName(full!, rule) : order ? codes.orderName(order) : act.label(def!.section);
     const old = others.map((d) => sectionEntry.get(`${d.act}/${d.section}`)).find((e) => e !== undefined);
     add([
       KIND.phrase,

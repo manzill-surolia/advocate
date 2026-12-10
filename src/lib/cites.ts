@@ -13,10 +13,14 @@
  * - A law on the site named without a section ("दहेज प्रतिषेध अधिनियम, 1961 (1961 का 28)") links to its
  *   home page, once a page.
  * - A section the site doesn't have (a number inside a range entry, a repealed Act) is left plain.
+ * - The CPC's Orders and rules: "आदेश 21 के नियम 58" (also "का", "," or nothing between, and lists:
+ *   "आदेश 39 नियम 1 और 2") links to the rule's page, "आदेश 39" alone to the Order's. In the CPC's own
+ *   text always; in another Act only right after the CPC's name ("सिविल प्रक्रिया संहिता, 1908 की प्रथम
+ *   अनुसूची के आदेश 21 …"). A bare "नियम 58" on a rule's or an Order's page is that Order's rule.
  */
 import * as codes from './data';
 import * as special from './special/data';
-import { allActs, termKey, termPattern, W } from './terms';
+import { allActs, termKey, termPattern, W, type Page } from './terms';
 
 export interface ActName {
   id: string;
@@ -84,6 +88,16 @@ const OF = /^\s*(?:की|के)(?:\s*,?\s*यथास्थिति\s*,?|\s+
 /** A law named but not on the site, or "उक्त संहिता": "… अधिनियम, 1939 (1939 का 4) की". */
 const OTHER_LAW = new RegExp(`(\\S+)\\s+(?:संहिता|अधिनियम|अधिनियमिति|अधिनियमितियों)(?:,\\s*\\d{4})?\\s*(?:\\(\\d{4}\\s+का\\s*[^)]+\\))?\\s+(?:की|के)\\s*\\(?\\s*$`);
 
+/** "आदेश 21 के नियम 58", "आदेश 39 नियम 1 और 2", "आदेश 3, नियम 4", "आदेश 39": the Order, then the rules. */
+const ORDERS = new RegExp(
+  `(?<![${W}])आदेश\\s+(\\d+[${LETTERS}]?)(?![\\d${W}])(?:(\\s*(?:का|के|की|,)?\\s*)(?:नियम|नियमों|नियमो)\\s+(${NUMBER}(?:(?:${JOIN})(?:${NUMBER})(?![\\d${W}]))*)(?![\\d${W}]))?`,
+  'g',
+);
+/** A bare "नियम 58", "नियमों 6, 7 और 8": a rule of the Order whose page this is. */
+const RULES = new RegExp(`(?<![${W}])(?:नियम|नियमों|नियमो)\\s+(${NUMBER}(?:(?:${JOIN})(?:${NUMBER})(?![\\d${W}]))*)(?![\\d${W}])`, 'g');
+/** Between the CPC's name and an Order: "की प्रथम अनुसूची के", "की अनुसूची 1,", "के", "की प्रथम अनुसूची में". */
+const TO_ORDER = /^\s*(?:की|के|का)?\s*(?:(?:प्रथम\s+अनुसूची|पहली\s+अनुसूची|अनुसूची\s*1)\s*(?:के|का|की|में|,)?)?\s*$/;
+
 export interface Cite {
   kind: 'cite';
   /** The words as printed: "धारा 124क", or "389" in a list. */
@@ -127,9 +141,12 @@ interface Mention {
  * A function that finds a page's paragraphs' citations and law names, in order, without overlaps. It
  * remembers which Acts it has linked by name, so each is linked once a page.
  */
-export function citeLinker(actId: string, self?: string): (text: string) => Cut[] {
+export function citeLinker(actId: string, page: Page | string = {}): (text: string) => Cut[] {
   const acts = allActs();
   const linkedActs = new Set<string>();
+  const self = typeof page === 'string' ? page : page.section;
+  const where = typeof page === 'string' ? {} : page;
+  const cpc = codes.actOf('cpc');
   return (text: string) => {
     const mentions: Mention[] = [];
     for (const m of text.matchAll(names().regex)) {
@@ -187,6 +204,63 @@ export function citeLinker(actId: string, self?: string): (text: string) => Cut[
         });
       }
     }
+    // The CPC's Orders and rules.
+    if (cpc) {
+      const label = (order: string, rule?: string) => {
+        const o = cpc.orders.find((x) => x.number === order);
+        const r = rule ? cpc.rules.get(`${order}-${rule}`) : undefined;
+        const name = `आदेश ${o?.label ?? order}${r ? ` नियम ${r.label ?? r.rule}` : ''}`;
+        return `${actId === 'cpc' ? '' : `${cpc.short_hi}, `}${name}: ${(r ?? o)!.title_hi}`;
+      };
+      const ruleCuts = (order: string, list: string, listStart: number, from: number) => {
+        let first = true;
+        for (const n of list.matchAll(ONE_NUMBER)) {
+          const id = sectionId(n[0]);
+          const start = first ? from : listStart + n.index!;
+          const end = listStart + n.index! + n[0].length;
+          first = false;
+          if (!cpc.rules.has(`${order}-${id}`) || (actId === 'cpc' && where.order === order && where.rule === id)) continue;
+          cuts.push({ start, end, piece: { kind: 'cite', text: text.slice(start, end), act: 'cpc', id: `order-${order}/rule-${id}`, path: codes.rulePath('cpc', order, id), hint: label(order, id) } });
+        }
+      };
+      const orderEnds: { order: string; end: number }[] = [];
+      for (const m of text.matchAll(ORDERS)) {
+        const start = m.index!;
+        const order = sectionId(m[1]!);
+        if (!cpc.orders.some((o) => o.number === order)) continue;
+        if (actId !== 'cpc') {
+          const mention = mentions.filter((x) => x.end <= start).at(-1);
+          if (mention?.act?.id !== 'cpc' || !TO_ORDER.test(text.slice(mention.end, start))) continue;
+          followed.add(mention);
+        }
+        const end = start + m[0].length;
+        orderEnds.push({ order, end });
+        if (!m[3]) {
+          if (!(actId === 'cpc' && where.order === order && !where.rule)) {
+            cuts.push({ start, end, piece: { kind: 'cite', text: m[0], act: 'cpc', id: `order-${order}`, path: codes.orderPath('cpc', order), hint: label(order) } });
+          }
+          continue;
+        }
+        ruleCuts(order, m[3], end - m[3].length, start);
+      }
+      // Bare rules: on an Order's or a rule's page, or right after "आदेश N के नियम …".
+      if (actId === 'cpc') {
+        for (const m of text.matchAll(RULES)) {
+          const start = m.index!;
+          if (cuts.some((c) => c.start <= start && start < c.end)) continue;
+          const lastOrder = orderEnds.filter((o) => o.end <= start).at(-1);
+          const before = lastOrder && RUN.test(text.slice(lastOrder.end, start)) ? lastOrder.order : undefined;
+          // "उस आदेश के नियम 1": the Order named last, not this page's.
+          const that = /(?:उस|उसी|उक्त)\s+आदेश\s+(?:के|का|की)\s*$/.test(text.slice(0, start));
+          if (that && !lastOrder) continue;
+          const order = that ? lastOrder!.order : (before ?? where.order);
+          if (!order) continue;
+          const end = start + m[0].length;
+          ruleCuts(order, m[1]!, end - m[1]!.length, start);
+        }
+      }
+    }
+
     // A law's name: linked to its home page when no section follows it, once a page; never term-linked.
     for (const x of mentions) {
       const name = x.act;
