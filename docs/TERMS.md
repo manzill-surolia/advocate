@@ -81,5 +81,6 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 - **PR C, legal phrases:** a curated `content/terms/phrases.csv` (phrase, Acts, target, why): अनुरोध
   पत्र → BNSS 112, दुष्प्रेरण → BNS 45 / IPC 107, आपराधिक अभित्रास → BNS 351 … Three batches: the
   criminal codes, the CPC, the special Acts.
-- **Later:** autocomplete in the search box, a trie built from the same index; the legal team's
-  spot-check of the targets.
+- **Suggestions as you type** (PR #35, [SUGGEST.md](SUGGEST.md)) use `definitionsOf()`'s terms; once
+  `phrases.csv` exists, add its rows to `src/lib/suggest.ts` as a kind of their own.
+- **Later:** the legal team's spot-check of the targets.

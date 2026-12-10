@@ -1,0 +1,92 @@
+# Suggestions as you type (सुझाव)
+
+The topbar's box, on every page, suggests from all 40 Acts as the reader types: Google-style, from one static file. It is not a full-text search: it knows titles, names and defined terms. PR #35.
+
+## The parts
+
+| File | What |
+|---|---|
+| `src/lib/suggest.ts` | `buildSuggest()`, at build time: the entries, the words' trie, the Roman trie, the glossary rows |
+| `src/pages/suggest.json.ts` | Writes it to `/suggest.json` (1.4 MB, 257 KB gzipped at zlib's default level; the test fails over 300 KB. GitHub Pages compresses more lightly and serves it at 293 KB) |
+| `src/lib/suggest-query.ts` | `Suggester`: `query()`, `convertWord()`, `convertPhrase()`. Plain TypeScript, used by the browser and the tests |
+| `src/lib/roman.ts` | Hindi ↔ Roman spellings: `hindiToRoman`, `fineKey`, `coarseKey`, `romanToHindi` |
+| `content/terms/english.csv` | The glossary: `english,hindi,written` (below) |
+| `src/components/SiteSearch.astro`, `src/scripts/suggest.ts` | The box (ARIA combobox and listbox), the "अ/A" switch, the phone button; the script fetches the file when the reader comes to the box |
+| `src/lib/suggest.test.ts` | `node --test src/lib/suggest.test.ts` after a build (`SITE_DIST`, default `dist`); in the checks |
+
+## What it holds
+
+- **Acts:** 40. Their names: `name_hi` without the year, `short_hi`, `aka_hi` and `name_en` for the special Acts, the codes' `ALIASES` from `mcp/src/law.ts` ("ipc", "indian penal code"), and `NICKNAMES` in `suggest.ts` ("ni act", "posco", "dowry act").
+- **Sections, Orders, rules, forms:** by title. A new section and its old one with the same title are one row ("दहेज मृत्यु · बीएनएस 80 (आईपीसी 304ख)"); each section lists its pair's entries, so "ipc 302" gives BNS 103 next.
+- **Defined terms:** 865, from `src/lib/terms.ts` (`definitionsOf`). Each is kept once per Act, linked to its clause (`#clause-q`, `#para-1`).
+  - A term that is its section's whole title (IPC 29 "दस्तावेज") is left to the section.
+  - A definition that only sends the reader to another Act ("का वही अर्थ", BNS 80's दहेज) is marked `r` and ranks below the one it sends to.
+- **Phrases:** not yet. PR C of the word and phrase links writes `content/terms/phrases.csv`; add its rows as a kind when it lands.
+
+## How a query is read
+
+1. **Act names** narrow to that Act ("ipc chori").
+2. **References:**
+   - a number with an Act ("302 ipc", "ni act 138") is that section, then its pair;
+   - a bare number ("धारा 302", "dhara 302") is the page's own Act first, then the catalogue's order;
+   - "आदेश 39 नियम 1", "order 39 rule 1" and "o39 r1" are the CPC's rule.
+3. **Hindi words:** each is a prefix in the words' trie ("दहे" → दहेज). The words are normalized as the MCP connector does (`mcp/src/words.ts`: दण्ड = दंड, nukta, ँ).
+4. **Roman words, in this order:**
+   1. a word to drop ("the", "section", "kab");
+   2. an English phrase ("breach of trust"; one still being typed, "breach of tr", too);
+   3. an English word ("murder"; while typing, the words it begins);
+   4. Hindi in Roman letters, through the Roman trie;
+   5. a Latin word of the index (an Act's English name).
+5. **Ranking:** the entries that the most words find (all of them, if any entry has them all). Within those:
+   - a title starting with the first word;
+   - a shorter title (counted as the index spells it);
+   - Act, then term, then section or Order, then rule, then form;
+   - new, then unchanged, then special, then old.
+6. **What is shown:** at most 8 rows.
+   - Each place once.
+   - A title at most twice; a defined term once.
+   - A section that only defines a term already shown ("“दहेज” की परिभाषा") is left out.
+   - One letter still being typed shows nothing yet.
+
+## Hinglish
+
+- **The Roman trie:** every Hindi word of the index, plus the filler words (की, धारा …), sits under a loose key of its Roman spelling (`coarseKey(hindiToRoman(word))`), with how often it occurs.
+- **The loose key:**
+  - vowel length dropped;
+  - w/v, z/j, q/k, c/k, ph/f made one;
+  - doubled letters made single;
+  - no "a" after the first letter;
+  - "chh" kept apart from "ch" until the last step.
+- **Picking the word:** a typed word's candidates are ranked:
+  1. the same spelling (`fineKey`);
+  2. then, by frequency, the same loose key and the longer words it begins;
+  3. the rest only if nothing else.
+  - So "dhara" → धारा, "nyay" → न्याय (not नया), "apradh" → अपराध.
+- **In the box:** a Roman word turns Hindi when a space ends it (`convertWord`), not letter by letter, because phone keyboards compose a word and break if it changes under them.
+  - English words, English phrase words and the special Acts' English names stay as typed.
+  - A word nothing knows is written by plain rules (`romanToHindi`).
+  - Two words that are one Hindi phrase become it ("gujara bhatta" → गुजारा भत्ता, `convertPhrase`).
+  - Backspace right after a conversion brings the Roman word back, and that word then stays Roman.
+  - Words typed before the file arrived are converted when it does.
+- **The switch:** "अ/A" turns conversion off. It is remembered in `localStorage` (`suggest-hindi`).
+
+## The glossary (`content/terms/english.csv`)
+
+`english,hindi,written`, one row a word or phrase.
+
+- **`english`:** what is typed in Roman letters: English ("murder", "attempt to murder") or a Hindi word the statute doesn't use ("balatkar").
+- **`hindi`:** the statute's own words, not a dictionary's. One or more ways separated by "|", each one or more words, all of which an entry must have ("हत्या प्रयत्न" → हत्या करने का प्रयत्न). Empty: a word to drop.
+- **`written`:** for a Hindi word, how it is written ("बलात्कार", "कब").
+  - The box shows it.
+  - Typed in Hindi, it finds the statute's word.
+  - With an empty `hindi`, it is dropped too.
+- **Rules:**
+  - Every row must find something (the test).
+  - It is the site's own list, a search aid, not a statement of law, and it can be shown to the legal team like the change lines.
+  - Act nicknames belong in `NICKNAMES`, not here.
+
+## Changing it
+
+- **A wrong or missing suggestion:** add a glossary row, a nickname, or a ranking case to `suggest.test.ts`. Then run `npm run build && node --test src/lib/suggest.test.ts`.
+- **Quicker, without a full build:** run `buildSuggest()` through Vite's `runnerImport` (as `scripts/export_mcp.mjs` loads `data.ts`), write the JSON, and query it with `Suggester` in Node.
+- **Size:** the entries are about 150 KB gzipped, the words' trie 68 KB, the Roman trie 30 KB. The words' postings are stored as distances from the id before; `under()` adds them back.

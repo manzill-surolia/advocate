@@ -34,11 +34,14 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typing(document.activeElement)) return;
   if (e.key === '/') {
-    const filter = document.getElementById('navFilter') as HTMLInputElement | null;
-    if (filter) {
+    // The topbar's box (on a phone, behind its button).
+    const box = document.getElementById('siteSearch') as HTMLInputElement | null;
+    if (box) {
       e.preventDefault();
-      filter.focus();
-      filter.select();
+      const opener = document.getElementById('searchToggle');
+      if (!box.offsetParent && opener?.getAttribute('aria-expanded') === 'false') opener.click();
+      box.focus();
+      box.select();
     }
   } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     // ←/→ step through sections, as CCAF's pager does.
