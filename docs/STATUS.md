@@ -275,7 +275,14 @@ How it works: [TERMS.md](TERMS.md).
   - a named law with no section → the Act's home page, once a page; a hover names the Act, section and title;
   - 4,730 links (`extracted/terms/citations.txt`); with the links masked, only 122 special-Act pages differ from the base, each in its right rail (the same reader: lists read in full, other laws' sections left out).
 - ⬜ CPC "आदेश N नियम M" citations → the rule page (if wanted).
-- ⬜ PR C: legal phrases → the section that sets them out (अनुरोध पत्र → BNSS 112, दुष्प्रेरण → BNS 45 / IPC 107 …), from the title candidates read one by one (`content/terms/phrases.csv`). Three batches: criminal codes, CPC, special Acts.
+- ✅ PR C1: legal phrases in the criminal codes → the section that sets them out (PR #37; `content/terms/phrases.csv`, [TERMS.md](TERMS.md)):
+  - 46 phrases in 81 rows, one row per law: दुष्प्रेरण → BNS 45 / IPC 107, अनुरोध पत्र → BNSS 112 / CrPC 166A, सामान्य आशय → BNS 3(5) / IPC 34, प्रतिपरीक्षा → BSA 142 / IEA 137 …;
+  - candidates from the six codes' section titles; every place each would link read, and rows kept to the Acts where it means one thing (उद्घोषणा, कुर्की, डायरी alone left out; "मानव दुर्व्यापार" on the BNS); a `not` column for other senses (BSA 63, 169's स्वीकृति);
+  - a phrase comes after the Act's own definition and before the fallback laws (दुष्प्रेरण on the CrPC → IPC 107, not GCA 3(1)); it counts toward the 8 links; a section two phrases lead to is linked once;
+  - 568 links on 468 pages of the six codes; with the links masked, no page differs from the base;
+  - the report checks every row (target, clause, Acts, an Act that defines the phrase itself).
+- ⬜ PR C2: the CPC's phrases (अस्थायी व्यादेश → Order 39 …).
+- ⬜ PR C3: the special Acts' phrases, and the criminal codes' phrases where their text uses them.
 - ⬜ The legal team's spot-check of the term targets and phrases.
 - ✅ Suggestions as you type, from the same term index, Act names and section titles (PR #35; see Site-wide).
 
@@ -299,7 +306,7 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ Hinglish: "dahej ki dhara" becomes "दहेज की धारा" in the box, word by word (a Roman trie of every index word; Backspace brings a word back; an "अ/A" switch turns it off; phone keyboards' composition left alone);
   - ✅ English: "attempt to murder section" → हत्या करने का प्रयत्न (BNS 109), through `content/terms/english.csv` (318 rows → the statute's own Hindi; also Hindi words the statute doesn't use: बलात्कार → बलात्संग, अग्रिम जमानत → BNSS 482);
   - ✅ the Act's own filter in the left rail on desktop; on phones a "खोजें" button opens the box full width;
-  - ⬜ phrases (PR C's `content/terms/phrases.csv`) as a kind of their own, once it exists;
+  - ✅ phrases as a kind of their own (PR C1, #37): 34 rows, "दुष्प्रेरण · पद · बीएनएस धारा 45 (आईपीसी 107)"; a phrase that is its section's whole title is left to the section's row;
   - ⬜ English section titles from the official English texts ("Attempt to murder"), so English search is exact: needs the 40 Acts' English PDFs (own PR);
   - ⬜ a search results page on the same index, if wanted;
   - ⬜ the legal team's look at the English glossary (a search aid, the site's own list).
