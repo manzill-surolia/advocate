@@ -234,7 +234,17 @@ export function buildSuggest(): SuggestData {
     spellings.set(key, set);
   }
   const eraOf = (id: string) => ERA_ORDER[codes.actList.find((a) => a.id === id)?.era ?? 'special'];
+  // The codes' targets are one entry, the new law's section with its old pair; a special Act's own
+  // target is an entry of its own, named by its Act (विशेष न्यायालय: IBC 236, NDPS 36 …), and never
+  // shown as a code's pair (दुष्प्रेरण: BNS 45 (IPC 107), and POCSO 16 apart).
+  const isCode = (id: string) => codes.actList.some((a) => a.id === id);
+  const groups: [string, Definition[]][] = [];
   for (const [key, list] of targets) {
+    const inCodes = list.filter((d) => isCode(d.act));
+    if (inCodes.length) groups.push([key, inCodes]);
+    for (const d of list) if (!isCode(d.act)) groups.push([key, [d]]);
+  }
+  for (const [key, list] of groups) {
     const [first, ...others] = [...list].sort((x, y) => eraOf(x.act) - eraOf(y.act));
     let at = { act: first!.act, section: first!.section, anchor: first!.anchor };
     let old = others.map((d) => sectionEntry.get(`${d.act}/${d.section}`)).find((e) => e !== undefined);

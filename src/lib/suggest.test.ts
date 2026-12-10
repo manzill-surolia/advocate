@@ -97,7 +97,12 @@ test('phrases (content/terms/phrases.csv): the section that sets each out', () =
   assert.equal(injunction?.sub, 'पद · सीपीसी आदेश 39 नियम 1');
   // One that is its rule's whole title is left to the rule's own row.
   assert.equal(s.query('लिखित कथन').suggestions[0]?.kind, KIND.rule);
-  assert.ok(data.counts.phrases! >= 30, `only ${data.counts.phrases} phrases`);
+  // A special Act's phrase: on its own section, named by its Act, never a code's pair (POCSO 16's
+  // दुष्प्रेरण is a row of its own, BNS 45's stays with IPC 107).
+  assert.ok(paths('दुष्प्रेरण').includes('/pocso/16/'), paths('दुष्प्रेरण').join(' '));
+  assert.ok(paths('दिवाला वृत्तिक').includes('/ibc/3/#clause-19'), paths('दिवाला वृत्तिक').join(' '));
+  for (const p of ['/ndps/36/', '/ea/153/']) assert.ok(paths('विशेष न्यायालय').includes(p), paths('विशेष न्यायालय').join(' '));
+  assert.ok(data.counts.phrases! >= 250, `only ${data.counts.phrases} phrases`);
 });
 
 test('Hinglish: each word in Hindi in the box', () => {
