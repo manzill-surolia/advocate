@@ -292,10 +292,10 @@ How it works: [TERMS.md](TERMS.md).
 - ✅ Rules for adding an Act (PR #9): [ADDING-AN-ACT.md](ADDING-AN-ACT.md), linked from CLAUDE.md. It covers the stages (text, pairing, change lines), the records never to touch, consistency with the BNSS/BNS work, and the sample and sanity checks before every PR.
 - ✅ ADDING-AN-ACT has a part on an Act with no pair (no pairing or change-line stages, the card, the switcher group) and one on checking one copy against another (PR #16), and one on a schedule of rules (PR #17).
 - ✅ ADDING-AN-ACT: forms grouped in Appendices, pages printed sideways, tables from ruling lines (PR #18).
-- ✅ Suggestions as you type (सुझाव, PR #35, [SUGGEST.md](SUGGEST.md)):
+- ✅ Suggestions as you type (सुझाव, PR #35, [SUGGEST.md](SUGGEST.md); live and checked on the site 2026-12-10):
   - ✅ the topbar box on every page suggests from all 40 Acts: Act names and popular names, section, Order, rule and form titles, and 865 defined terms (each opening at its clause); "दहे" → दहेज, दहेज मृत्यु (बीएनएस 80), दहेज प्रतिषेध अधिनियम;
   - ✅ references: "ipc 302", "302 ipc", "धारा 302" (the page's Act first), "आदेश 39 नियम 1", "o39 r1", "ni act 138";
-  - ✅ one static file, `/suggest.json` (a trie; 256 KB gzipped, budget 300), fetched as the reader comes to the box; built by `src/lib/suggest.ts`, read by `src/lib/suggest-query.ts`, tested in the checks (`src/lib/suggest.test.ts`);
+  - ✅ one static file, `/suggest.json` (a trie; 257 KB gzipped at zlib's default, budget 300; GitHub Pages serves it at 293 KB, its lighter compression), fetched as the reader comes to the box; built by `src/lib/suggest.ts`, read by `src/lib/suggest-query.ts`, tested in the checks (`src/lib/suggest.test.ts`);
   - ✅ Hinglish: "dahej ki dhara" becomes "दहेज की धारा" in the box, word by word (a Roman trie of every index word; Backspace brings a word back; an "अ/A" switch turns it off; phone keyboards' composition left alone);
   - ✅ English: "attempt to murder section" → हत्या करने का प्रयत्न (BNS 109), through `content/terms/english.csv` (318 rows → the statute's own Hindi; also Hindi words the statute doesn't use: बलात्कार → बलात्संग, अग्रिम जमानत → BNSS 482);
   - ✅ the Act's own filter in the left rail on desktop; on phones a "खोजें" button opens the box full width;

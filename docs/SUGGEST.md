@@ -7,7 +7,7 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
 | File | What |
 |---|---|
 | `src/lib/suggest.ts` | `buildSuggest()`, at build time: the entries, the words' trie, the Roman trie, the glossary rows |
-| `src/pages/suggest.json.ts` | Writes it to `/suggest.json` (1.4 MB, 256 KB gzipped; the test fails over 300 KB) |
+| `src/pages/suggest.json.ts` | Writes it to `/suggest.json` (1.4 MB, 257 KB gzipped at zlib's default level; the test fails over 300 KB. GitHub Pages compresses more lightly and serves it at 293 KB) |
 | `src/lib/suggest-query.ts` | `Suggester`: `query()`, `convertWord()`, `convertPhrase()`. Plain TypeScript, used by the browser and the tests |
 | `src/lib/roman.ts` | Hindi ↔ Roman spellings: `hindiToRoman`, `fineKey`, `coarseKey`, `romanToHindi` |
 | `content/terms/english.csv` | The glossary: `english,hindi,written` (below) |
