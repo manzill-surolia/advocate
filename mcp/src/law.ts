@@ -91,7 +91,7 @@ const LETTERS = 'कखगघङचछजझञटठ';
 const latin = (s: string) => s.replace(/[कखगघङचछजझञटठ]/g, (ch) => String.fromCharCode(97 + LETTERS.indexOf(ch)));
 
 /** Names an Act goes by, in queries: each with the Acts it may mean. Matched as whole words. */
-const ALIASES: [string, string[]][] = [
+export const ALIASES: [string, string[]][] = [
   ['bnss', ['bnss']], ['बीएनएसएस', ['bnss']], ['भारतीय नागरिक सुरक्षा संहिता', ['bnss']], ['नागरिक सुरक्षा संहिता', ['bnss']],
   ['nagarik suraksha sanhita', ['bnss']], ['bharatiya nagarik suraksha sanhita', ['bnss']],
   ['bns', ['bns']], ['बीएनएस', ['bns']], ['भारतीय न्याय संहिता', ['bns']], ['न्याय संहिता', ['bns']],
@@ -108,7 +108,7 @@ const ALIASES: [string, string[]][] = [
 ];
 
 /** Words a query may carry that say what kind of item it means, not what it is about. */
-const FILLER = new Set(
+export const FILLER = new Set(
   [
     'धारा', 'धाराएं', 'धाराओं', 'section', 'sections', 'sec', 'u/s', 'उपधारा', 'की', 'के', 'का', 'में', 'से', 'को', 'और', 'या',
     'है', 'हैं', 'पर', 'अधीन', 'अंतर्गत', 'तहत', 'of', 'the', 'and', 'or', 'in', 'under', 'what', 'is', 'क्या', 'कौन', 'सी',
