@@ -13,6 +13,12 @@
 1. Update `docs/HANDOVER.md`: what was done, what is half-done, the exact next command, anything learned. Add a line to its session log.
 2. Update `docs/STATUS.md`: flip ✅/🔄/⬜, and add new findings.
 3. Commit and push, even unfinished work (put "WIP" in the message). Never leave work only in the container: it is deleted when the session ends.
+4. End with a summary for the user, in bullets, in three parts (the user's standing ask, 2026-12-10):
+   - **Done by me:** what this session finished, with its PRs and what was checked live;
+   - **Pending on my side:** what is left for a session to do, and what it waits on;
+   - **Pending for you:** only what the user alone can do (their own logins: Search Console, claude.ai, another repo's settings), each with "Go to … then …" steps and why a session can't do it.
+
+   Do as much as possible end to end in the session; a step goes to the user only when the session has no access to it.
 
 ## Plans and PRs
 
