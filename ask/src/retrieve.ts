@@ -1,0 +1,56 @@
+// The sections a question is answered from, all read through the MCP connector: the page the reader
+// is on, the entries the site's own suggestions found for the question (they know the English
+// glossary and Hinglish), then the connector's search.
+import { callTool, type FetchedItem, type Fetcher, type SearchHit } from './mcp.ts';
+
+export interface Source {
+  /** The connector's id: "bns/80", "cpc/order-39/rule-1", "ndps/37". */
+  id: string;
+  /** "बीएनएस धारा 80 — दहेज मृत्यु" */
+  title: string;
+  /** "बीएनएस धारा 80": what a link in the answer reads. */
+  label: string;
+  /** Its page on the site: "/bns/80/". */
+  path: string;
+  /** The connector's text: the section, its counterpart and what changed. */
+  text: string;
+}
+
+export interface Question {
+  q: string;
+  /** The reader's page: "/bns/80/". */
+  page?: string;
+  /** Pages the site's suggestions found for the question. */
+  hints?: string[];
+}
+
+/** At most this many sections go to the model, each cut to PER_SOURCE characters. */
+export const MAX_SOURCES = 5;
+export const PER_SOURCE = 3000;
+const SEARCH_LIMIT = 6;
+
+/** An item page ("/bns/80/", "/cpc/order-39/rule-1/"), not an Act's home page or another page. */
+const isItemPath = (path: string) => /^\/[a-z0-9-]+\/[^/]+/.test(path);
+
+export async function retrieve(mcp: Fetcher, question: Question, ip: string): Promise<Source[]> {
+  const read = (id: string) => callTool<FetchedItem>(mcp, 'fetch', { id }, ip);
+  const first = [question.page, ...(question.hints ?? []).slice(0, 2)].filter((p): p is string => !!p && isItemPath(p));
+  const [fetched, found] = await Promise.all([
+    Promise.all(first.map(read)),
+    callTool<{ results: SearchHit[] }>(mcp, 'search', { query: question.q, limit: SEARCH_LIMIT }, ip),
+  ]);
+  const items: FetchedItem[] = [];
+  const add = (item: FetchedItem | undefined) => {
+    if (item && items.length < MAX_SOURCES && !items.some((i) => i.id === item.id)) items.push(item);
+  };
+  fetched.forEach(add);
+  const more = (found?.results ?? []).filter((hit) => !items.some((i) => i.id === hit.id)).slice(0, MAX_SOURCES - items.length);
+  (await Promise.all(more.map((hit) => read(hit.id)))).forEach(add);
+  return items.map(toSource);
+}
+
+function toSource(item: FetchedItem): Source {
+  const url = new URL(item.url);
+  const cut = item.text.length > PER_SOURCE ? `${item.text.slice(0, PER_SOURCE)} …` : item.text;
+  return { id: item.id, title: item.title, label: item.title.split(' — ')[0]!, path: url.pathname + url.hash, text: cut };
+}

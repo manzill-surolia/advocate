@@ -42,6 +42,7 @@
 | `acts/<id>.json` | The special Acts (from advocate1: the MV Act, NDPS, POCSO and 30 more): everything about one Act (names, category, edition note, its PDF, the reader's settings). Their text comes from the PDFs' text layer: `scripts/build_text.py`, `pdftext.py`, `glyphs/*.tsv`; fixes in `extracted/<id>/fixes.csv`; gate `scripts/gate_special.sh`; docs in `docs/special/` |
 | `mcp/`, `scripts/export_mcp.mjs`, `docs/MCP.md` | The MCP connector: a Cloudflare Worker serving the site's data to AI assistants (search, read, compare), all 40 Acts; its data exported from `src/lib/data.ts` and `src/lib/special/data.ts` (the special Acts' Roman nicknames, shared with the suggestions: `src/lib/special/nicknames.ts`). Its public pages: `src/pages/connector.astro` (documentation) and `src/pages/privacy.astro` (privacy policy, kept true to the code) |
 | `src/lib/terms.ts`, `src/lib/cites.ts`, `src/lib/links.ts`, `content/terms/`, `docs/TERMS.md` | Word and phrase links inside the text: a term an Act defines links to its definition (BNSS 113's "दस्तावेज" → BNS 2(8)); a citation links to the section it names (BNSS 21's "भारतीय न्याय संहिता, 2023 की धारा 64" → BNS 64); the hand-written lists (`fallback.csv`, `skip.csv`); legal phrases → the section that sets them out (`phrases.csv`: BNSS's "दुष्प्रेरण" → BNS 45); the reports `extracted/terms/report.txt` and `citations.txt` |
+| `ask/`, `docs/ASSISTANT.md` | The AI सहायक's Worker (`advocate-ask`): a question → sections through the MCP connector (a service binding) → one Gemini request → an answer in simple Hindi with links; the sections alone when Gemini can't answer; deployed by `.github/workflows/deploy-ask.yml` with the repo secret `GEMINI_API_KEY` |
 | `src/lib/suggest.ts`, `src/lib/suggest-query.ts`, `src/lib/roman.ts`, `content/terms/english.csv`, `docs/SUGGEST.md` | The topbar box's suggestions as you type, from every Act (`/suggest.json`, a trie): Hindi, Hinglish ("dahej" → दहेज in the box) and English through the glossary ("murder" → हत्या); the box is `src/components/SiteSearch.astro` with `src/scripts/suggest.ts`; tests `src/lib/suggest.test.ts` |
 | `public/robots.txt`, `docs/GOING-LIVE.md` | Hosting (private repo, GitHub Pro, GitHub Pages), the sitemap and Search Console, which crawlers may read the site |
 
@@ -78,6 +79,8 @@ python3 scripts/compare_copies.py cpc && python3 scripts/compare_copies.py cpc -
 python3 scripts/check_rules.py cpc
 # The MCP connector: export its data from the site's (after npm ci), test it against the built site, bundle it without deploying:
 node scripts/export_mcp.mjs && cd mcp && npm ci && SITE_DIST=../dist npm test && npm run check
+# The AI सहायक's Worker: tests (connector and Gemini faked) and bundle; end to end locally (docs/ASSISTANT.md, "Trying it"):
+cd ask && npm ci && npm test && npm run check
 # … and serve it locally, then call every tool over HTTP:
 npx wrangler dev   # in mcp/; then: NO_PROXY=localhost node test/smoke.mjs
 # The suggestions, after a build: the file's size, the queries, every suggestion's page and clause:

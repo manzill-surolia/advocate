@@ -1,0 +1,49 @@
+name: Deploy the AI सहायक
+
+# The AI सहायक's Worker (ask/, docs/ASSISTANT.md) reads the law through the MCP connector's Worker
+# (a service binding to advocate-mcp) and asks Gemini. It is deployed whenever its code changes on the
+# site's branch. Secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, as for the connector, and
+# GEMINI_API_KEY (from Google AI Studio), which is put on the Worker as a secret of the same name.
+# Until GEMINI_API_KEY exists, the Worker answers with the matching sections alone.
+on:
+  push:
+    branches: [main, claude/upbeat-tesla-rm4vy8]
+    paths:
+      - 'ask/**'
+      - '.github/workflows/deploy-ask.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ask
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ask/package-lock.json
+
+      - name: Test and deploy
+        working-directory: ask
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          npm ci
+          npm test
+          npx wrangler deploy
+          if [ -n "$GEMINI_API_KEY" ]; then
+            printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY
+          else
+            echo "::warning::GEMINI_API_KEY is not set: the AI सहायक answers with the sections alone."
+          fi

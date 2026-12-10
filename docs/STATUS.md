@@ -187,7 +187,7 @@ Brought in from advocate1@af54c57 (PR B of the merge plan): `acts/<id>.json`, `s
 - ✅ A Schedule that is a long table is left to the PDF: the home page shows its title and links to its pages (`source.schedule_pages`, PMLA) (PR #5)
 - ✅ Acts in Parts with chapters inside them (Arbitration, Specific Relief): a Part heading above its chapters, "भाग 1, अध्याय 3" labels, Part and chapter counts; chapters repealed whole shown as notes (Contract Act); repealed section ranges as one section ("86–90", TPA) (PR #8)
 - ⬜ Going live: Pages, DNS for advocate1.manzill.com, Search Console (user)
-- ⬜ AI assistant backend · OCR reader for scanned PDFs · Schedule/forms pages (when needed)
+- 🔄 AI assistant backend (the AI सहायक, see Site-wide) · ⬜ OCR reader for scanned PDFs · Schedule/forms pages (when needed)
 
 ### Acts
 
@@ -337,15 +337,31 @@ How it works: [TERMS.md](TERMS.md).
   - ⬜ English section titles from the official English texts ("Attempt to murder"), so English search is exact: needs the 40 Acts' English PDFs (own PR);
   - ⬜ a search results page on the same index, if wanted;
   - ⬜ the legal team's look at the English glossary (a search aid, the site's own list).
-- ⬜ AI assistant backend:
-  - Claude API behind a Cloudflare Worker, key kept server-side;
-  - answers that link to sections (the panel already renders links);
-  - rate limits;
-  - "not legal advice" notice;
-  - privacy (DPDP Act, 2023);
-  - then in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click.
-  - The MCP connector's lookup and search code (`mcp/src/law.ts`) can serve as its tools.
-  - A vector search ("describe your problem → the sections") belongs here, on the Worker, not in the site's box.
+- 🔄 The AI सहायक (the right rail's assistant), on Gemini's free tier (the user's decision, 2026-12-10; [ASSISTANT.md](ASSISTANT.md)):
+  - 🔄 PR A, the Worker `advocate-ask` (`ask/`):
+    - the law comes only through the MCP connector's `search` and `fetch`, over a service binding;
+    - one Gemini request a question, with a model fallback (`MODELS`);
+    - links only to the sections the connector gave;
+    - the matching sections alone when the day's free quota is used up, Gemini fails, there is no key yet, or the reader is in the EEA, UK or Switzerland (the free tier's terms);
+    - a rate limit of 6 a minute per IP; phone, Aadhaar, PAN and other long numbers masked;
+    - `placement.region` so Gemini sees a supported location;
+    - deployed by `deploy-ask.yml`, tested in the checks; tried end to end locally through the real connector;
+  - ⬜ PR B, the panel:
+    - a taller card in the rail, with the box turned on;
+    - the topbar box's Hindi, Hinglish and English typing, with suggestions of phrases and whole questions;
+    - answers in simple Hindi with links;
+    - "सुनें" (read aloud, on the device) and a mic;
+    - a one-time notice (DPDP Act);
+    - `/privacy/` and `/about/` updated;
+    - `robots.txt`: the major AI companies' crawlers welcome;
+  - ⬜ the Gemini API key as the repo secret `GEMINI_API_KEY` (the user);
+  - ⬜ the legal team's look at the assistant's rules and a sample of its answers;
+  - ⬜ later:
+    - billing on, for higher limits (Google then no longer uses the questions);
+    - an answer cache for suggested questions;
+    - in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click;
+    - a vector search ("describe your problem → the sections") on the Worker.
+- ⬜ Pamphlets (red and black, Hindi, a QR code to the site; `print/`): an A4 handout for lawyers, a 12 × 36 inch pole poster and an A5 flyer for the public.
 - ✅ MCP connector ([MCP.md](MCP.md), PR #20), live at https://advocate-mcp.manzill-surolia.workers.dev/mcp since 2026-11-06:
   - ✅ a Cloudflare Worker, `advocate-mcp` on workers.dev, open to anyone without sign-in (the user's choice), stateless (`createMcpHandler`, MCP SDK v2);
   - ✅ five read-only tools: `list_acts`, `contents`, `search`, `fetch`, `compare`; one item per call, at most 20 search results, 300 requests a minute per IP;
