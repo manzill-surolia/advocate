@@ -9,23 +9,20 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - The 33 special Acts from advocate1 (विशेष अधिनियम): their pages as advocate1 showed them, in every page's switcher by category, and a catalogue at `/acts/`.
   - Every page pretty-printed line by line and validated (html-validate).
   - Everything proofread by the user's legal team (2026-12-07): every section, rule and form "सत्यापित", the change lines and pairings checked.
-- **MCP connector:** live (PR #20, [MCP.md](MCP.md)); on all 40 Acts once PR #45 is merged (the 33 special Acts' sections and Schedules, with their edition notes). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
+- **MCP connector:** live (PR #20, [MCP.md](MCP.md)); on all 40 Acts since PR #45 (the 33 special Acts' sections and Schedules, with their edition notes). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
 - **Word and phrase links:** defined terms (PR #33) and citations (PR #34) link inside every Act's text; legal phrases in the six criminal codes (PR #37, `content/terms/phrases.csv`: दुष्प्रेरण → BNS 45 / IPC 107 …), with the fixes from its review (PR #39); the CPC's "आदेश N नियम M" citations and its phrases (PR #38: अस्थायी व्यादेश → आदेश 39 नियम 1 …); the special Acts' phrases (PR #42, C3: दिवाला वृत्तिक → IBC 3(19), दावा अधिकरण → MVA 165(1), दुष्प्रेरण → IPC 107 …); more criminal-code phrases (C1b: उद्दापन → BNS 308(1) / IPC 383, उद्घोषित अपराधी → BNSS 84(4) …).
 - **Suggestions as you type (सुझाव):** the box in the middle of the top bar, up to 560 px wide (PR #40, the user's ask). Live since PR #35 (2026-12-10, [SUGGEST.md](SUGGEST.md)): the topbar box on every page suggests from all 40 Acts, in Hindi, Hinglish ("dahej ki dhara" → "दहेज की धारा" in the box) and English through the glossary. Checked on the live site: "दहे", "dahej ki dhara", "attempt to murder", "ipc 302" and Enter, no console errors.
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `fe0c608` (PR #44's merge, C1b) before PR #45. Deploys: Pages and the MCP connector green on every merge since #27.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `eb1b0c8` (PR #45's merge, the connector on the special Acts). Deploys: Pages and the MCP connector green on every merge since #27.
 - **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
 ## In progress
 
-- **The MCP connector serves the special Acts** (PR #45, branch `claude/serene-feynman-13z9pv`, session_01GDnwPzaL8h1BkGo5K9gYwS):
-  - `scripts/export_mcp.mjs` also exports `src/lib/special/data.ts`: 2,495 sections and 41 Schedules (`<act>/schedule-N`, at `/<act>/#schedule-N`), after the codes' items; 6,228 items in all;
-  - each Act's names as references: `acts/<id>.json`'s names and the Roman nicknames, moved from `suggest.ts` to `src/lib/special/nicknames.ts` (`/suggest.json` unchanged);
-  - `mcp/src/law.ts`: Schedules by number or ordinal ("UAPA पहली अनुसूची"), a named Act scopes word search ("NDPS जमानत"), "संस्करण" in every special item, Parts and repealed chapters in `contents`, `list_acts` by category; the ranking reworked to visit only matched items (same answers, checked on 54 queries);
-  - measured: 21.4 MB uncompressed (3.3 MB gzipped, no longer a limit), startup 109 ms locally, searches 1–3 ms, the worst about 5.4 ms;
-  - `/connector/`, MCP.md (with a new listing description to paste), the deploy's paths (`acts/**`).
-  - Checked: the connector's tests (with the built site), the smoke test over HTTP, the site build and html-validate, the suggestions' tests, the term links, both gates; only `/connector/` differs from the base.
-  - Left: merge once green, then the deploy's startup time and the live smoke test.
+- **The AI सहायक on Gemini's free tier** ([ASSISTANT.md](ASSISTANT.md); session_01GDnwQ3YRPGwzgXkax1me2s, branch `claude/sharp-cannon-03o24x`). The user's decisions (2026-12-10): Gemini's free tier; the law only through the MCP connector; a taller card in the rail with the topbar box's typing and suggestions of phrases and whole questions; "सुनें" and a mic; `robots.txt` welcomes the major AI companies' crawlers (OpenAI, Anthropic, Google, Apple, Meta), not the low-cost Chinese ones; then pamphlets (A4 for lawyers, a 12 × 36 inch pole poster and an A5 flyer for the public, red and black). Three PRs:
+  - **PR A, the Worker `advocate-ask` (`ask/`):** a question → the connector's `fetch`/`search` over a service binding (≤ 5 sections) → one Gemini request → `[[id]]` links only to those sections; the sections alone when Gemini can't answer (quota, no key, error, EEA/UK/CH); `placement.region` against Gemini's location refusals; `deploy-ask.yml`; a step in the checks. Tried end to end locally through the real connector with a stub Gemini (`ask/test/smoke.mjs`).
+  - **PR B, the panel:** next. The shared Hinglish code (`src/scripts/hinglish.ts`), `src/lib/ask-suggest.ts`, `src/scripts/assistant.ts`'s submit and rendering, read-aloud and mic, the one-time notice, `/privacy/#assistant`, `/about/`, `robots.txt`.
+  - **Pamphlets:** after PR B is live (`print/`).
+  - Waiting on the user: the repo secret `GEMINI_API_KEY`. Until then the live Worker answers in `sections` mode.
 
 - **Word and phrase links (शब्द और पद), [TERMS.md](TERMS.md):** the user's ask (2026-12-09): inside the text, a word or phrase links straight to the page that explains it (BNSS 113's "दस्तावेज" → BNS 2(8)), for readers and for SEO. The approved plan has three PRs:
   - **PR A, defined terms** (PR #33, branch `claude/compassionate-clarke-zmq88b`): merged, deployed, checked live.
@@ -53,6 +50,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Gotchas
 
+- **A Worker's entry module may export only handlers.** `export const MAX_BODY` beside `export default` failed `wrangler dev` ("Incorrect type for map entry"): `ask/src/index.ts` exports the handler alone, and the rest is in `ask/src/ask.ts`.
+- **The connector takes a bare `tools/call`.** It is stateless (`createMcpHandler`), so `ask/src/mcp.ts` sends no `initialize`, and reads the answer as one server-sent event. Two Workers run together locally with `wrangler dev -c ask/wrangler.jsonc -c ../mcp/wrangler.jsonc` (`npm run dev` in `ask/`).
 - **Cloudflare's Worker limits changed on 2026-09-04:** no compressed-size limit any more; 64 MiB uncompressed on every plan, 1 s startup, 128 MB memory, 10 ms CPU a request on Free. The connector's data stays in the bundle; watch the deploy log's "Worker Startup Time" (MCP.md, "If it outgrows the Free plan").
 - **A special Act's Roman nickname** ("ni act", "posco") goes in `src/lib/special/nicknames.ts`: the suggestions and the connector both read it. The connector's test fails if one name leads to two Acts. `ALIASES` in `mcp/src/law.ts` stays the codes' list: `suggest.ts` imports it, so changing it changes `/suggest.json`.
 - **The connector's items keep their order:** the special Acts' come after the codes', so the codes' ids, the index's item numbers and every earlier answer stay as they were.
@@ -175,6 +174,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | Date | Session | Work | PR |
 |---|---|---|---|
 | 2026-12-10 | https://claude.ai/code/session_01GDnwPzaL8h1BkGo5K9gYwS | The MCP connector serves the 33 special Acts: their sections and Schedules with edition notes, names and nicknames as references, Schedules by ordinal, search scoped by a named Act, `list_acts` by category; faster ranking with the same answers; `/connector/` and MCP.md for Cloudflare's new limits | #45 |
+| 2026-12-10 | https://claude.ai/code/session_01GDnwQ3YRPGwzgXkax1me2s | The AI सहायक planned (Gemini's free tier, through the MCP connector; the user's choices: a taller rail card, read-aloud and mic, the major AI crawlers welcome, pamphlets after); Cloudflare checked; PR A: the Worker `advocate-ask`, tried locally through the real connector | PR A |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #38 (C2) merged and checked live; PR C3: the special Acts' phrases, 284 rows from a proposer and skeptic pass over 11 groups of Acts, suggestions split so a special Act's phrase is never a code's pair; C1b's rows finalized by a workflow; #42 merged; C1b: 87 rows and 9 widened, from the workflow's rows with hand decisions | #42, #44 |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | The box checked live on phones (iPhone 13, Pixel 5, Galaxy S8, iPhone SE: खोजें, the list, a tap opens the page); CLAUDE.md: every session ends with a three-part summary (done, pending on the session's side, pending for the user), the user's ask | — |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | The site-wide box moved to the middle of the top bar and widened (the user's ask, from a screenshot): two top-bar sides, the box at the page's centre from 1281 px; browser checks at 13 widths and on all 40 Acts; merged as PR #40 and checked live | — |

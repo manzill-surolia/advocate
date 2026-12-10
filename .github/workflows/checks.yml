@@ -9,7 +9,9 @@ name: Checks
 #   that differs (scripts/dist_diff.py), in the check's summary;
 # - mcp: exports the MCP connector's data from the same build inputs, runs its tests (every page it
 #   links to must be in the site's sitemap) and bundles the Worker without deploying it, which fails
-#   if the bundle is too big. See docs/MCP.md.
+#   if the bundle is too big. See docs/MCP.md;
+# - ask: the AI सहायक's Worker, tested with the connector and Gemini faked, and bundled without
+#   deploying it. See docs/ASSISTANT.md.
 on:
   pull_request:
     branches: [main, claude/upbeat-tesla-rm4vy8]
@@ -96,6 +98,15 @@ jobs:
           cd mcp
           npm ci
           SITE_DIST=../dist npm test
+          npm run check
+
+      # The AI सहायक's Worker (ask/, docs/ASSISTANT.md): its tests, with the connector and Gemini
+      # faked, and its bundle without deploying it.
+      - name: AI सहायक Worker
+        run: |
+          cd ask
+          npm ci
+          npm test
           npm run check
 
       - name: Build the base
