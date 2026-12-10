@@ -4,7 +4,7 @@
 import Shell from '../layouts/Shell.astro';
 import { actList, acts, isPaired, overviewPath } from '../lib/data';
 import * as special from '../lib/special/data';
-import { OFFICIAL_SOURCES, SITE_NAME, SPECIAL_NAME } from '../lib/site.mjs';
+import { LEGAL_AID_HELPLINE, OFFICIAL_SOURCES, SITE_NAME, SPECIAL_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
 const status = actList
@@ -239,6 +239,24 @@ const specialVerified = specialSections.filter((s) => s.verified).length;
         दबाएं, तो रोमन शब्द लौट आता है; "अ/A" बटन यह बदलाव बंद कर देता है। अंग्रेज़ी में लिखें ("attempt to murder"), तो शब्द
         अधिनियम के अपने हिंदी शब्दों से मिलाए जाते हैं (murder → हत्या, rape → बलात्संग, cheque bounce → चेक का अनादरण)। यह
         शब्द-सूची इस साइट की अपनी है, खोज में मदद के लिए; यह कानून का कथन नहीं है।
+      </p>
+    </div>
+
+    <h2 class="doc-h" id="assistant">AI सहायक</h2>
+    <div class="prose">
+      <p>
+        हर पृष्ठ के दाएं (फ़ोन पर "सहायक" बटन में) AI सहायक है: अपनी बात हिंदी, Hinglish या English में लिखें या बोलें, तो वह
+        बहुत आसान हिंदी में बताता है कि कौन-सी धाराएं लागू हो सकती हैं, उन धाराओं के लिंक के साथ। लिखते समय वह शब्द और पूरे
+        प्रश्न सुझाता है, और "सुनें" दबाने पर उत्तर पढ़कर सुनाता है।
+      </p>
+      <p>
+        वह धाराओं का पाठ इसी साइट से लेता है (नीचे के MCP कनेक्टर से), और उत्तर Google Gemini की मुफ़्त सेवा लिखती है: केवल
+        उन्हीं धाराओं से, और केवल उन्हीं के लिंक के साथ। मुफ़्त सेवा की दिन की सीमा पूरी हो जाए, तो सहायक केवल मिलती धाराएं
+        दिखाता है। प्रश्न में अपना नाम, फ़ोन, पता या आधार न लिखें: <a href={href('/privacy/#assistant')}>गोपनीयता नीति</a>।
+      </p>
+      <p>
+        उत्तर कानूनी सलाह नहीं हैं, और AI गलती कर सकता है: धारा का पाठ लिंक खोलकर पढ़ें। अपने मामले के लिए किसी अधिवक्ता से
+        मिलें; मुफ़्त कानूनी सहायता के लिए अपने ज़िले के विधिक सेवा प्राधिकरण से, या राष्ट्रीय हेल्पलाइन {LEGAL_AID_HELPLINE} पर।
       </p>
     </div>
 

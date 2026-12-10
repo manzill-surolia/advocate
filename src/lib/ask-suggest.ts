@@ -1,0 +1,194 @@
+/**
+ * What the AI सहायक's box suggests as the reader types (src/scripts/assistant.ts), from the same index
+ * as the topbar's box (/suggest.json, src/lib/suggest-query.ts). Plain TypeScript, tested by
+ * src/lib/ask-suggest.test.ts. Three kinds of row:
+ * - a phrase: the words being typed, completed with a title, term or phrase of the index ("दहे" →
+ *   "दहेज मृत्यु"); picking one replaces only those words;
+ * - a question: a whole sentence about the best match of what is typed, by its Act and kind ("दहेज
+ *   मृत्यु की सज़ा क्या है?"); picking one replaces the box's text;
+ * - a starter, when the box is empty: about the page being read, and three questions people often ask.
+ */
+import { KIND, type Suggester, type Suggestion } from './suggest-query.ts';
+
+export type CompletionKind = 'phrase' | 'question' | 'starter';
+
+export interface Completion {
+  kind: CompletionKind;
+  /** What the row shows, and what goes into the box. */
+  text: string;
+  /** The row's second line: where the phrase comes from ("बीएनएस धारा 80"). */
+  sub?: string;
+  /** The part of the box's text it replaces: the words being typed, or all of it. */
+  from: number;
+  to: number;
+}
+
+/** The page being read, when it is an item of the index (a section, rule, form or Act's home). */
+export interface PageItem {
+  suggestion: Suggestion;
+  actId: string;
+  era: string;
+}
+
+const MAX = 8;
+const MAX_PHRASES = 4;
+const MAX_QUESTIONS = 4;
+/** Questions people often ask, for the empty box. */
+export const COMMON = ['पुलिस FIR दर्ज न करे तो क्या करें?', 'अग्रिम जमानत कैसे मिलती है?', 'मुफ़्त सरकारी वकील कैसे मिलता है?'];
+const PUNISHING = new Set(['bns', 'ipc']);
+const PROCEDURE = new Set(['bnss', 'crpc']);
+const EVIDENCE = new Set(['bsa', 'iea']);
+/** Kinds a phrase row may come from: not forms or Orders, whose titles aren't words one writes. */
+const PHRASE_KINDS = new Set<number>([KIND.term, KIND.phrase, KIND.section, KIND.act]);
+const WORD = /[\p{L}\p{M}\p{N}]+$/u;
+
+/** The index's entry for a path on the site ("/bns/80/"), if it has one. */
+export function pageItem(s: Suggester, path: string): PageItem | undefined {
+  const clean = path.replace(/#.*$/, '').replace(/\/?$/, '/');
+  for (let e = 0; e < s.data.e.length; e++) {
+    const [kind] = s.data.e[e]!;
+    if (kind === KIND.term || kind === KIND.phrase) continue;
+    const suggestion = s.suggestion(e);
+    if (suggestion.path === clean) {
+      const act = s.data.acts[s.data.e[e]![1]]!;
+      return { suggestion, actId: act.id, era: act.era };
+    }
+  }
+  return undefined;
+}
+
+/** "बीएनएस धारा 80", from a row's second line ("बीएनएस धारा 80 (आईपीसी 304ख)", "परिभाषा · …"). */
+function labelOf(sub: string): string {
+  return sub
+    .replace(/^(परिभाषा|पद) · /, '')
+    .replace(/ \([^)]*\)$/, '')
+    .trim();
+}
+
+/** The old section a new one replaced, from its second line: "आईपीसी 304ख". */
+function pairOf(sub: string): string | undefined {
+  return /\(([^)]+)\)$/.exec(sub)?.[1];
+}
+
+/** A title short enough to put in a question ("दहेज मृत्यु"), or nothing. */
+function shortTitle(title: string): string | undefined {
+  const t = title.replace(/[।.]$/, '');
+  return t.split(/\s+/).length <= 4 && !/[,;:—]/.test(t) ? t : undefined;
+}
+
+/** Whole questions about an entry of the index. A long title is named by its section instead. */
+export function questionsFor(s: Suggester, x: Suggestion): string[] {
+  const [, a] = s.data.e[x.entry]!;
+  const act = s.data.acts[a]!;
+  const title = shortTitle(x.title);
+  const label = labelOf(x.sub);
+  const explain = `${label} आसान भाषा में समझाएं।`;
+  const out: string[] = [];
+  switch (x.kind) {
+    case KIND.act:
+      return [`${x.title} किन मामलों पर लागू होता है?`, `${x.title} में शिकायत कैसे करें?`];
+    case KIND.term:
+    case KIND.phrase:
+      return title ? [`${title} का मतलब क्या है?`, `${title} के बारे में आसान भाषा में बताएं।`] : [explain];
+    case KIND.rule:
+    case KIND.order:
+      if (title) out.push(`${title} के लिए आवेदन कैसे करें?`);
+      return [...out, explain];
+    case KIND.form:
+      return title ? [`${title} कैसे भरें?`] : [`${label} कैसे भरें?`];
+  }
+  if (act.era === 'old') out.push(`${label} अब नए कानून में कौन-सी धारा है?`);
+  if (PUNISHING.has(act.id)) {
+    out.push(title ? `${title} की सज़ा क्या है?` : `${label} में सज़ा क्या है?`);
+    out.push(title ? `${title} में जमानत मिलती है या नहीं?` : `${label} में जमानत मिलती है या नहीं?`);
+  } else if (PROCEDURE.has(act.id) && title) out.push(`${title} के लिए क्या करना होगा?`, explain);
+  else if (EVIDENCE.has(act.id) && title) out.push(explain, `${title} कब साबित माना जाता है?`);
+  else if (title) out.push(explain, `${title} के लिए क्या करना होगा?`);
+  else out.push(explain);
+  if (act.era === 'new' && pairOf(x.sub)) out.push(`${label} में पुराने कानून से क्या बदला?`);
+  return out;
+}
+
+/** For the empty box: about the page, then the common questions. */
+export function starters(s: Suggester, page?: PageItem): string[] {
+  const out: string[] = [];
+  const x = page?.suggestion;
+  if (x && x.kind === KIND.act) out.push(`${x.title} किन मामलों पर लागू होता है?`);
+  else if (x && x.kind !== KIND.form) {
+    const label = labelOf(x.sub);
+    out.push(`${label} आसान भाषा में समझाएं।`);
+    if (PUNISHING.has(page!.actId) && x.kind === KIND.section) out.push('इसमें सज़ा क्या है?');
+    if (page!.era === 'new' && pairOf(x.sub)) out.push('पुराने कानून से क्या बदला?');
+    if (page!.era === 'old') out.push(`${label} अब नए कानून में कौन-सी धारा है?`);
+  }
+  return [...out, ...COMMON];
+}
+
+/** The words typed just before the caret, and where they start: at most three, within the sentence. */
+function tail(text: string, caret: number, n: number): { from: number; words: string } | undefined {
+  const before = text.slice(0, caret);
+  if (!WORD.test(before)) return undefined;
+  const sentence = before.slice(Math.max(...['।', '?', '.', '!', '\n', ','].map((p) => before.lastIndexOf(p))) + 1);
+  const offset = before.length - sentence.length;
+  const parts = [...sentence.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
+  if (parts.length < n) return undefined;
+  const first = parts[parts.length - n]!;
+  return { from: offset + first.index!, words: sentence.slice(first.index!) };
+}
+
+/** Phrase rows: the last word (or two) being typed, completed with a title from the index. */
+function phrases(s: Suggester, text: string, caret: number, act?: string): Completion[] {
+  const out: Completion[] = [];
+  const seen = new Set<string>();
+  for (const n of [2, 1]) {
+    const t = tail(text, caret, n);
+    if (!t) continue;
+    const typed = t.words.trim();
+    if ([...typed].length < 2 || /^\d/.test(typed)) continue;
+    const result = s.query(typed, act, 12);
+    const reading = (result.reading ?? typed).split(/\s+/);
+    if (reading.length !== n) continue;
+    for (const x of result.suggestions) {
+      if (!PHRASE_KINDS.has(x.kind) || seen.has(x.title)) continue;
+      const title = x.title.replace(/[।.]$/, '');
+      // The title must go on from what was typed: each word begins with the word typed there.
+      const words = title.split(/\s+/);
+      if (!reading.every((w, i) => words[i]?.startsWith(w))) continue;
+      if (title === typed || title.length > 60) continue;
+      seen.add(x.title);
+      out.push({ kind: 'phrase', text: title, sub: x.kind === KIND.act ? 'अधिनियम' : labelOf(x.sub), from: t.from, to: caret });
+      if (out.length >= MAX_PHRASES) return out;
+    }
+  }
+  return out;
+}
+
+/** The rows for the box's text and caret. `page`: the page being read, which also narrows a bare
+ * "धारा 302" to its Act. */
+export function completions(s: Suggester, text: string, caret = text.length, page?: PageItem): Completion[] {
+  if (!text.trim()) return starters(s, page).slice(0, MAX).map((q) => ({ kind: 'starter', text: q, from: 0, to: text.length }));
+  // The last word still being typed: complete it. A word just ended: suggest questions only.
+  const typing = WORD.test(text.slice(0, caret));
+  const rows: Completion[] = typing ? phrases(s, text, caret, page?.actId) : [];
+  const best = s
+    .query(text, page?.actId, 4)
+    .suggestions.filter((x) => x.kind !== KIND.form || text.includes('प्ररूप'))
+    .slice(0, 2);
+  const questions = new Set<string>();
+  for (const x of best) for (const q of questionsFor(s, x)) questions.add(q);
+  for (const q of [...questions].slice(0, MAX_QUESTIONS)) {
+    if (q !== text.trim()) rows.push({ kind: 'question', text: q, from: 0, to: text.length });
+  }
+  return rows.slice(0, MAX);
+}
+
+/** The pages most likely meant, sent with the question so the Worker reads them too (an English
+ * question reaches the statute's Hindi through the glossary: "attempt to murder" → BNS 109). */
+export function hintsFor(s: Suggester, text: string, act?: string): string[] {
+  return s
+    .query(text, act, 6)
+    .suggestions.filter((x) => x.kind === KIND.section || x.kind === KIND.rule || x.kind === KIND.phrase || x.kind === KIND.term)
+    .map((x) => x.path.replace(/#.*$/, ''))
+    .filter((p, i, all) => all.indexOf(p) === i)
+    .slice(0, 3);
+}

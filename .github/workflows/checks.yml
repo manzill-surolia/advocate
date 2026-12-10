@@ -5,7 +5,7 @@ name: Checks
 # - text: scripts/gate.sh reruns every split and review step for all seven Acts and fails if
 #   content/ or extracted/ comes out differently from what the PR commits;
 # - site: builds the site, fails if the build fails, a page's HTML isn't valid (npm run check:html) or the
-#   suggestions' tests fail (src/lib/suggest.test.ts), then builds the PR's base and lists every page
+#   suggestions' tests fail (src/lib/suggest.test.ts, src/lib/ask-suggest.test.ts), then builds the PR's base and lists every page
 #   that differs (scripts/dist_diff.py), in the check's summary;
 # - mcp: exports the MCP connector's data from the same build inputs, runs its tests (every page it
 #   links to must be in the site's sitemap) and bundles the Worker without deploying it, which fails
@@ -88,9 +88,10 @@ jobs:
           node scripts/check_term_links.mjs
 
       # The topbar box's suggestions (src/lib/suggest.test.ts): /suggest.json within its size, the
-      # queries that must give what they give, and every suggestion a page and clause that exist.
+      # queries that must give what they give, and every suggestion a page and clause that exist; and
+      # the AI सहायक box's phrases and questions (src/lib/ask-suggest.test.ts).
       - name: Suggestions
-        run: node --test src/lib/suggest.test.ts
+        run: node --test src/lib/suggest.test.ts src/lib/ask-suggest.test.ts
 
       - name: MCP connector
         run: |

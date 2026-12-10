@@ -6,7 +6,7 @@ A Hindi website with every section of the BNSS 2023, linked to the matching sect
 
 | Left | Middle | Right |
 |---|---|---|
-| Index: chapters (अध्याय), then sections, with search | The section's text | The matching section of the other code (link + one or two lines on what changed), then the AI assistant (placeholder) |
+| Index: chapters (अध्याय), then sections, with search | The section's text | The matching section of the other code (link + one or two lines on what changed), then the AI सहायक |
 
 Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle and, on the right, that BNSS 173 replaced it), because many lawyers search by the old section number.
 
@@ -25,7 +25,7 @@ What is done and what is pending, for these and the other Acts: [docs/STATUS.md]
   - **Centre:** the section's text, with ←/→ for previous/next.
   - **Right rail** (474px, 1.5× CCAF's 316px):
     - The counterpart card: which section of the other code this one replaced or was replaced by, linked, and in a line or two what changed (`content/mapping/changes.csv`).
-    - Below it, the AI assistant. It is a placeholder for now (the box is disabled), but its plumbing works: the conversation is kept for the browser tab, so opening a link from an answer shows the same chat on the next page. `window.advocateAssistant.addMessage()` (`src/scripts/assistant.ts`) is the entry point the agent will use.
+    - Below it, the AI सहायक: a question in Hindi, Hinglish or English, typed or spoken, answered in simple Hindi with links to the sections, through the Worker `advocate-ask` (`ask/`, [docs/ASSISTANT.md](docs/ASSISTANT.md)). Its box suggests phrases and whole questions as you type (`src/lib/ask-suggest.ts`), and an answer can be read aloud. The conversation is kept for the browser tab, so opening a link from an answer shows the same chat on the next page (`src/scripts/assistant.ts`).
   - **Below 1280px:** the right rail becomes a drawer, opened by the "सहायक" button in the topbar, and the counterpart card moves under the section's title. Below 980px the left rail becomes a drawer too.
 - **Text:** the full Hindi text of all 531 BNSS sections and all 534 CrPC sections (lettered ones like 41क included), with chapters, chapter parts, the compounding tables (BNSS 359, CrPC 320) and the CrPC's amendment footnotes.
   - The official PDFs have no usable text layer, so the text is rebuilt with OCR, checked by two OCR models, and every doubtful word was checked against the PDF. See [docs/TEXT-PIPELINE.md](docs/TEXT-PIPELINE.md).

@@ -34,6 +34,22 @@ the rail's box ──POST /ask──▶ advocate-ask (ask/)
   - end with the advice to see a lawyer, or to get free legal aid from the जिला विधिक सेवा प्राधिकरण or helpline 15100 (NALSA's, checked on nalsa.gov.in).
 - **Nothing is stored.** The Worker logs only the mode, the reason, the model, the number of links and the time taken.
 
+## The panel (the site's side)
+
+- **The box** (`src/components/AssistantPanel.astro`, `src/scripts/assistant.ts`, `src/styles/advocate.css`): a taller card in the right rail (the drawer under 1280 px), a 17 px box of six lines that grows to about twelve; Enter sends, Shift+Enter makes a new line.
+- **Typing:** the topbar box's Hindi, Hinglish and English typing, from the same code (`src/scripts/hinglish.ts`: Roman words into Hindi as each ends, Backspace to undo, the shared "अ/A" switch; `src/scripts/suggest-data.ts`: one fetch of `/suggest.json` a page for both boxes).
+- **Suggestions** (`src/lib/ask-suggest.ts`, tested by `src/lib/ask-suggest.test.ts` in the checks):
+  - a phrase: the word or two being typed, completed with a title, term or phrase ("दहे" → दहेज मृत्यु); it replaces only those words;
+  - a question: whole sentences about the best match, by its Act and kind ("दहेज मृत्यु की सज़ा क्या है?", "आईपीसी धारा 498क अब नए कानून में कौन-सी धारा है?"); a long title is named by its section;
+  - starters in the empty box: about the page, then three common questions.
+  - ↑/↓ choose, Enter fills the box, Tab takes the first phrase, Esc closes.
+- **What is sent:** the question with its numbers masked (`ask/src/mask.ts`, the same file the Worker uses), the page's path, up to 3 hints (the paths of the question's best matches in `/suggest.json`, so an English question reaches the statute's Hindi) and the last 4 turns.
+- **Answers:** `[[id]]` markers become links in the text, built with the DOM; the cited sections are listed under it. `sections` mode shows its one-line reason. The green dot means an AI answer came back.
+- **"सुनें":** the device's own Hindi voice (`speechSynthesis`), shown only where one exists; nothing leaves the device.
+- **"बोलें":** the browser's speech recognition in Hindi (`webkitSpeechRecognition`), shown only where there is one; Chrome sends the voice to Google, as the button's tooltip and `/privacy/#assistant` say.
+- **The notice:** the first question in a browser shows what is sent to Google and asks for an OK, kept in `localStorage` (`ask-consent`): the notice and consent the DPDP Act asks for. `/privacy/#assistant` and `/about/#assistant` say the same.
+- **The address:** `ASK_URL` in `src/lib/site.mjs`; a build can point elsewhere with `PUBLIC_ASK_URL` (with `http://localhost:4321` in the Worker's `ALLOWED_ORIGINS`, as `.dev.vars` sets).
+
 ## The parts
 
 | File | What |
