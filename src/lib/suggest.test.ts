@@ -102,6 +102,12 @@ test('phrases (content/terms/phrases.csv): the section that sets each out', () =
   assert.ok(paths('दुष्प्रेरण').includes('/pocso/16/'), paths('दुष्प्रेरण').join(' '));
   assert.ok(paths('दिवाला वृत्तिक').includes('/ibc/3/#clause-19'), paths('दिवाला वृत्तिक').join(' '));
   for (const p of ['/ndps/36/', '/ea/153/']) assert.ok(paths('विशेष न्यायालय').includes(p), paths('विशेष न्यायालय').join(' '));
+  // C1b: a phrase on its clause, with the old pair; one that is its section's whole title is left to the section's row.
+  assert.equal(paths('मृत्युकालिक कथन')[0], '/bsa/26/#clause-a');
+  assert.equal(paths('उद्घोषित अपराधी')[0], '/bnss/84/#clause-4');
+  const [extortion] = s.query('उद्दापन').suggestions;
+  assert.equal(extortion?.path, '/bns/308/');
+  assert.match(extortion!.sub, /आईपीसी 383/);
   assert.ok(data.counts.phrases! >= 250, `only ${data.counts.phrases} phrases`);
 });
 

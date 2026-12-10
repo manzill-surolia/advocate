@@ -140,6 +140,33 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 - **Suggestions:** a special Act's phrase is a row of its own, named by its Act ("विशेष न्यायालय · पद ·
   एनडीपीएस अधिनियम धारा 36"); it is never shown as a code's pair.
 
+## What is linked (PR C1b: more phrases in the criminal codes)
+
+- **87 more rows** in `phrases.csv` with `on` = the six criminal codes, 54 phrases, and 9 rows widened
+  (सबूत का भार|साबित करने का भार on the BNS, BNSS, IPC and CrPC too; गिरफ्तारी का वारंट's printed forms;
+  संक्षिप्त विचारण|संक्षेपतः विचारित; स्वीकृति|स्वीकृतियां): 630 more phrase links (3,045 in all).
+- **Offences → the section that defines them, not the one that punishes:** उद्दापन → BNS 308(1) / IPC
+  383, रिष्टि → BNS 324(1), स्वेच्छया उपहति → BNS 115(1) / IPC 321, स्वेच्छया घोर उपहति → BNS 117(1) /
+  IPC 322, चुराई हुई संपत्ति → IPC 410, लोक न्यूसेंस → BNS 270 / IPC 268, प्रच्छन्न गृह-अतिचार, गृह-भेदन,
+  दंगा, सिक्का, बैंक नोट, कूटरचित दस्तावेज, सम्पत्ति-चिह्न, रिश्वत का अपराध (elections).
+- **Offices and procedure:** मुख्य न्यायिक मजिस्ट्रेट → BNSS 10 / CrPC 12, अपर सेशन न्यायाधीश → BNSS
+  8(3) / CrPC 9(3), कार्यपालक मजिस्ट्रेट → BNSS 14 / CrPC 20, उपखंड मजिस्ट्रेट → 14(4) / 20(4), सहायक
+  लोक अभियोजक, उद्घोषित अपराधी → BNSS 84(4) / CrPC 82(4), वारंट के बिना गिरफ्तारी → BNSS 35 / CrPC 41,
+  अजमानतीय अपराध, समन की तामील, अभियुक्त की परीक्षा, क्षमा-दान, लघुकरण → BNSS 474 / CrPC 433, परिहार,
+  मृत्यु दंडादेश की पुष्टि; मृत्युकालिक कथन → BSA 26(क) / IEA 32(1).
+- **How the rows were made:** 85 phrases that three readers had each let through in C1's candidate pass;
+  per slice, one reader wrote the rows after reading every place (both code families, clause targets,
+  `|` forms, the 8-link budget run with the site's own linker), and a second, told to refute, kept,
+  changed or dropped each (9 changed, 1 dropped). Hand decision: लघुकरण on the new codes → BNSS 474,
+  as the old → CrPC 433 (BNS 5 itself sends the reader to 474).
+- **Printed forms kept as printed:** "उद्दीपन" for उद्दापन (CrPC 181, 211; BNSS 246), "न्यूसेन्स".
+- **What gave way:** with the links masked, no page differs from C3's build but `/suggest.json`; 530
+  pages of the codes gain links. 130 links gave way, nearly all to the longer phrase that holds them
+  (स्वेच्छया and उपहति inside "स्वेच्छया उपहति"), the rest on pages already at 8 links, where one
+  offence in a list replaces another (CrPC 39, 110; BNSS 129). The skeptics added `not` pages where a
+  better link would go (CrPC 39 for सबूत का भार, BNSS 129 and CrPC 110 for कार्यपालक मजिस्ट्रेट, IPC
+  311's stray sub-heading for गर्भपात).
+
 ## Rules on every page
 
 - Longest match first ("संज्ञेय अपराध" before "अपराध"); every spelling (दण्ड/दंड, a hyphen or a space,
@@ -176,6 +203,4 @@ nothing is guessed, and the official text is unchanged (only how the linked word
 
 ## Next
 
-- **PR C1b:** about 85 more phrases in the criminal codes (उद्दापन → BNS 308 / IPC 383, मृत्युकालिक
-  कथन → BSA 26, अपर सेशन न्यायाधीश → BNSS 8(3) / CrPC 9(3) …).
 - **Later:** the legal team's spot-check of the targets and `phrases.csv`.
