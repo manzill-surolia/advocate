@@ -293,7 +293,13 @@ How it works: [TERMS.md](TERMS.md).
   - 35 CPC phrase rows (अस्थायी व्यादेश → आदेश 39 नियम 1, लिखित कथन → आदेश 8 नियम 1, वाद-मित्र → आदेश 32 नियम 1, पुनर्विलोकन → धारा 114, प्रारम्भिक डिक्री → धारा 2(2) …), about 350 links; a target or a `not` page can be an Order or a rule (`cpc order-39/rule-1`), and a rule's page never links its own Order;
   - the suggestions show a CPC phrase with its rule ("अस्थायी व्यादेश · पद · सीपीसी आदेश 39 नियम 1");
   - `scripts/phrase_candidates.mjs` lists candidates from an Act's titles (read only).
-- ⬜ PR C3: the special Acts' phrases, and the criminal codes' phrases where their text uses them.
+- ✅ PR C3: the special Acts' phrases (PR #42, [TERMS.md](TERMS.md)):
+  - 284 rows, 267 phrases on 31 of the 33 Acts, 954 more phrase links (2,415 in all); each proposed by reading every place it would link, then checked by a second reader told to refute it (30 dropped, 11 changed);
+  - an Act's own concepts → the section that sets them out: दिवाला वृत्तिक → IBC 3(19), लेनदारों की समिति → IBC 21, दावा अधिकरण → MV Act 165(1), धन-शोधन का अपराध → PMLA 3, बंधक → TPA 58(क), विशेष न्यायालय → each Act's own (IBC 236, EA 153, FSSA 74, NDPS 36);
+  - the criminal codes' phrases where a special Act uses them: दुष्प्रेरण → IPC 107 (POCSO's own → POCSO 16), लोक सेवक → IPC 21, घोर उपहति → IPC 320, संज्ञेय → CrPC 2(ग), संक्षिप्त विचारण → CrPC 260;
+  - no page of the seven codes changes; with the links masked, no page differs from the base but `/suggest.json`; 182 term links on the special Acts' pages gave way, mostly to a longer phrase or a better target;
+  - suggestions: a special Act's phrase is a row of its own, named by its Act, never a code's pair.
+- 🔄 PR C1b: about 85 more phrases in the criminal codes (उद्दापन → BNS 308 / IPC 383, मृत्युकालिक कथन → BSA 26, अपर सेशन न्यायाधीश → BNSS 8(3) / CrPC 9(3) …), each read at every place it links and checked by a second reader.
 - ⬜ The legal team's spot-check of the term targets and phrases.
 - ✅ Suggestions as you type, from the same term index, Act names and section titles (PR #35; see Site-wide).
 
@@ -319,6 +325,7 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ the Act's own filter in the left rail on desktop; on phones a "खोजें" button opens the box full width;
   - ✅ the box in the middle of the top bar and wider, as the user asked on seeing it at the far right (PR #40, checked live 2026-12-10): up to 560 px with a search icon, at the page's centre from 1281 px where the Act's name leaves room, and giving way before the name is cut; the list opens under it; phones unchanged;
   - ✅ phrases as a kind of their own (PR C1, #37): 33 rows, "दुष्प्रेरण · पद · बीएनएस धारा 45 (आईपीसी 107)", each on the new law with its old pair (बल्वा → बीएनएस 191 (आईपीसी 146)); the printed spellings and the words joined (भरणपोषण, मुख्यपरीक्षा) find it; a phrase that is its section's whole title is left to the section's row;
+  - ✅ the special Acts' phrases (PR C3, #42): each a row of its own, on its own section and named by its Act ("विशेष न्यायालय · पद · एनडीपीएस अधिनियम धारा 36"); 269 phrase rows, `/suggest.json` 268 KB gzipped;
   - ⬜ English section titles from the official English texts ("Attempt to murder"), so English search is exact: needs the 40 Acts' English PDFs (own PR);
   - ⬜ a search results page on the same index, if wanted;
   - ⬜ the legal team's look at the English glossary (a search aid, the site's own list).
