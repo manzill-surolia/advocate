@@ -1,6 +1,8 @@
 # The MCP connector
 
-An MCP server for the site, so an AI assistant (Claude, ChatGPT, any MCP client) can search the seven Acts, read a section, rule or form, and give its old or new counterpart and what changed, citing the site's pages. Decided with the user on 2026-11-06:
+An MCP server for the site, so an AI assistant (Claude, ChatGPT, any MCP client) can search all 40 Acts, read a section, rule, form or Schedule, and give its old or new counterpart and what changed, citing the site's pages.
+- The 40 Acts: the seven codes, and since PR #45 the 33 special Acts (NDPS, POCSO, PMLA, the MV Act …).
+- Decided with the user on 2026-11-06:
 - open to anyone, with no sign-in;
 - a Cloudflare Worker on the user's account;
 - deployed by a GitHub Action.
@@ -13,11 +15,14 @@ An MCP server for the site, so an AI assistant (Claude, ChatGPT, any MCP client)
   - `src/index.ts`: the Worker and the tools;
   - `src/law.ts`: lookups, search and the text of each answer; pure functions, tested in Node;
   - `src/words.ts`: how text is cut into words.
-- **Data:** `build/mcp/data.txt`, not committed. `scripts/export_mcp.mjs` writes it by loading `src/lib/data.ts` through Vite, as the site's build does, so the connector's labels, counterparts, change lines, verified flags and page paths are the site's own. It holds:
-  - every section, CPC Order, rule, form, Appendix, the उपाबंध and First Schedule page (3,692 items);
-  - a word index built ahead of time.
-  
-  It is bundled into the Worker: about 1.9 MB gzipped, under the Free plan's 3 MB.
+- **Data:** `build/mcp/data.txt`, not committed. `scripts/export_mcp.mjs` writes it by loading `src/lib/data.ts` and `src/lib/special/data.ts` through Vite, as the site's build does, so the connector's labels, counterparts, change lines, verified flags, edition notes and page paths are the site's own. It holds 6,228 items and a word index built ahead of time:
+  - the seven codes (3,692 items): every section, CPC Order, rule, form, Appendix, the उपाबंध and First Schedule page;
+  - the special Acts (2,536 items, added after the codes', so the codes' items keep their places): 2,495 sections, and 41 Schedules;
+    - a Schedule is the text its Act's home page prints, at `/<act>/#schedule-N`;
+    - a Schedule left to the PDF (NDPS, PMLA, the Limitation Act, the TPA, the ECA) is the home page's sentence with its PDF page;
+  - each special Act's names, as references may give them: its Hindi name, short name, `aka_hi`, English name and id from `acts/<id>.json`, and its Roman nicknames from `src/lib/special/nicknames.ts`, which the suggestions use too ("ni act", "posco", "sc st act").
+
+  It is bundled into the Worker: 21.4 MB uncompressed (3.3 MB gzipped), under Cloudflare's 64 MiB. The startup profile (`npx wrangler check startup`) is 109 ms active locally, against the 1 s limit; with the seven codes alone it was 89 ms locally and 60 ms deployed.
 
 ## Tools
 
@@ -25,11 +30,11 @@ All five are read-only.
 
 | Tool | Does |
 |---|---|
-| `list_acts` | The seven Acts, their ids, pairs, counts and pages |
-| `contents` | An Act's chapters (Parts), or one chapter's sections, the CPC's Orders, an Order's rules, its Appendices, the forms, the First Schedule's pages. Titles and ids only |
-| `search` | By reference ("IPC 302", "BNSS 173", "CrPC 41A", "आदेश 39 नियम 1", "प्ररूप 2", "परिशिष्ट ख 4क"), or by Hindi words in the text, titles and change lines. A section found by reference brings its counterpart next. At most 20 results |
-| `fetch` | One item in full: the Hindi text, footnotes, caution note, counterparts and change line (worded as on the site's counterpart card), the savings line, its page and PDF page, "सत्यापित" or "अभी सत्यापित नहीं" |
-| `compare` | A section and each of its counterparts in full |
+| `list_acts` | The seven codes, their ids, pairs, counts and pages; then the special Acts by category, a line each |
+| `contents` | An Act's chapters (Parts), or one chapter's sections, the CPC's Orders, an Order's rules, its Appendices, the forms, the First Schedule's pages. For a special Act, also: its Part headings, chapters repealed whole, edition, source and Schedules (`part: "schedules"`). Titles and ids only |
+| `search` | By reference ("IPC 302", "BNSS 173", "CrPC 41A", "आदेश 39 नियम 1", "प्ररूप 2", "परिशिष्ट ख 4क", "NDPS 37", "NI Act 138", "UAPA पहली अनुसूची"), or by Hindi words in the text, titles and change lines. A section found by reference brings its counterpart next. A query that names an Act ("NDPS जमानत") looks for its words in that Act only. At most 20 results |
+| `fetch` | One item in full: the Hindi text, footnotes, caution note, counterparts and change line (worded as on the site's counterpart card), the savings line, a special Act's edition ("संस्करण"), its page and PDF page, "सत्यापित" or "अभी सत्यापित नहीं" |
+| `compare` | A section and each of its counterparts in full; an Act with no counterpart (the CPC, the special Acts) gives the section alone |
 
 `search` and `fetch` also return `structuredContent` in the shape ChatGPT's connectors expect: `{results: [{id, title, url, snippet}]}` and `{id, title, text, url, metadata}`.
 
@@ -39,6 +44,7 @@ The server's instructions tell the assistant:
 - the text was proofread against the PDF by a legal team, and the change lines and pairings reviewed (2026-12-07);
 - the savings sections;
 - the CrPC and IEA copies predate their 2018/2019 amendments;
+- the special Acts, by English name and id, generated from the data; many of their copies are older editions, and each item names what its edition leaves out;
 - this is not legal advice.
 
 **Search:** a reference is matched first; then words, where a word also finds its longer forms (हत्या → हत्याओं). Rarer words count more, and a title counts three times its text. Both the index and the query are normalised (`words.ts`):
@@ -50,7 +56,11 @@ The server's instructions tell the assistant:
 **Limits:**
 - a rate limit of 300 requests a minute per IP. claude.ai and ChatGPT call from their own servers, so many readers share an IP: this only stops runaway scripts;
 - the Free plan's 100k requests a day;
-- 10 ms of CPU per request: the worst search measured takes about 4 ms, and a fetch is one lookup.
+- 10 ms of CPU per request; a fetch is one lookup. Searches, timed in Node over 35 queries (PR #45):
+  - most take 1–3 ms;
+  - the worst, a 15-word sentence, about 5.4 ms, the same as with the seven codes alone (5.2 ms);
+  - PR #45 made the ranking visit only the items a word is in, and normalised each paragraph once for snippets, with the same answers;
+  - a bare "धारा 302" (every Act) no longer scans every item.
 
 ## Adding it to an assistant
 
@@ -84,7 +94,7 @@ The server's instructions tell the assistant:
   3. **The secrets:** in the GitHub repo, Settings → Secrets and variables → Actions → New repository secret: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (the ID).
   4. **The first deploy:** merge the PR (mark it ready first), or run "Deploy the MCP connector" from the Actions tab. The "Run workflow" button shows only once the workflow is on the repo's default branch. The run's log prints the Worker's URL.
   5. **If it fails with an authorization error** while creating the Worker, edit the token and give it Workers **Admin**. Under Cloudflare's newer Workers roles, creating a Worker that doesn't exist yet takes product-level Admin. The legacy "Workers Scripts: Edit" has kept the old behaviour so far, and later deploys of the existing Worker need only Editor.
-- **Afterwards:** `.github/workflows/deploy-mcp.yml` deploys on every push to the site's branch that touches `content/`, `extracted/*/verified.csv`, `src/lib/`, `mcp/` or the export. A merged content fix reaches the connector a few minutes later, as it reaches the site.
+- **Afterwards:** `.github/workflows/deploy-mcp.yml` deploys on every push to the site's branch that touches `content/`, `acts/` (a special Act's names or edition note), `extracted/*/verified.csv`, `src/lib/`, `mcp/` or the export. A merged content fix reaches the connector a few minutes later, as it reaches the site.
 - **Every PR** (`checks.yml`, the site job) exports the data, runs `mcp/test` with the built site (every item's page must be in the sitemap), and bundles the Worker without deploying it (`npm run check`). The bundle step fails if it is over the size limit.
 
 ## The Claude directory listing
@@ -117,7 +127,7 @@ The table below was the suggestion; where the submitted listing differs, the sub
 | 1 Connection | Add custom connector | name `नई–पुरानी धारा`, URL `https://advocate-mcp.manzill-surolia.workers.dev/mcp`; "Users connect to different URLs" unchecked |
 | 3 Listing | Name | `नई–पुरानी धारा · Indian Bare Acts in Hindi (BNS, BNSS, BSA, IPC, CrPC, CPC)` (submitted: **Indian-Bare-Acts-in-Hindi**) |
 | | Slug (permanent) | `nai-purani-dhara` (submitted: `indian-bare-acts`) |
-| | One-liner | `Official Hindi text of India's new criminal laws (BNS, BNSS, BSA) and the laws they replaced (IPC, CrPC, Evidence Act), each section linked to its counterpart, plus the CPC.` |
+| | One-liner | `Official Hindi text of India's new criminal laws (BNS, BNSS, BSA) and the laws they replaced (IPC, CrPC, Evidence Act), each section linked to its counterpart, plus the CPC.` Since PR #45, to paste: `Official Hindi text of 40 Indian Acts: the new criminal laws (BNS, BNSS, BSA), each section linked to the old one it replaced (IPC, CrPC, Evidence Act), the CPC, and 33 special Acts such as NDPS, POCSO and the NI Act.` |
 | | Description | below |
 | | Categories | Legal (and Research / Education / Reference if offered) |
 | | Author, Author URL | the user's name or `manzill.com`; `https://advocate.manzill.com` |
@@ -132,7 +142,23 @@ The table below was the suggestion; where the submitted listing differs, the sub
 | 8 Test & launch | instructions | below; tick "self-tested" after running each tool in a claude.ai chat |
 | 9 Compliance | 7 acknowledgements, notes | all true for this server; notes below |
 
-**Description:**
+**Description, to paste over the submitted one** (since PR #45; the submitted text, kept below it, says the text is "not yet proofread by a person" and names only the seven codes). Go to https://claude.ai/directory/manage/indian-bare-acts, then edit the listing, then paste it in the Description field:
+
+> Nai–Purani Dhara (advocate.manzill.com) gives Claude the official Hindi text of 40 Indian Acts, section by section: India's criminal laws, old and new, each section linked to its counterpart, the Code of Civil Procedure, and 33 special Acts.
+>
+> Covers:
+> • the new laws in force from 1 July 2024: Bharatiya Nagarik Suraksha Sanhita (BNSS), Bharatiya Nyaya Sanhita (BNS) and Bharatiya Sakshya Adhiniyam (BSA), 2023;
+> • the laws they replaced: Code of Criminal Procedure 1973 (CrPC), Indian Penal Code 1860 (IPC) and Indian Evidence Act 1872;
+> • the Code of Civil Procedure 1908 (CPC): sections, the First Schedule's Orders and rules, and the Appendices' forms;
+> • 33 special Acts, with their Schedules: NDPS, POCSO, PMLA, UAPA, the Motor Vehicles Act, the Negotiable Instruments Act, the Dowry Prohibition and Domestic Violence Acts, the SC/ST Act, the Arms Act, the Hindu Marriage Act, the Contract Act, the Transfer of Property Act, the Arbitration Act, the IBC, the Limitation Act and more.
+>
+> Each new criminal-law section is paired with the old sections it replaced, and back, with a short summary in Hindi of what changed. Ask "IPC 420 is now which BNS section, and what changed?" and Claude reads both texts. Many of the special Acts' official Hindi copies are older editions; every answer from one names the amendments its edition leaves out.
+>
+> Five read-only tools: list_acts; contents (tables of contents); search (by reference such as "IPC 302", "Order 39 Rule 1", "NDPS 37" or "NI Act 138", or by Hindi words); fetch (one section, rule, form or Schedule in full, with footnotes, counterpart, what changed, and links to the page and the official PDF page); compare (a section beside its counterparts).
+>
+> Free, no sign-in, no account. The text comes from the official Government of India Hindi PDFs (the codes read by OCR, the special Acts from the PDFs' text layer), checked by scripts, and proofread against the PDFs by a legal team; the change summaries and pairings are the site's own, also reviewed by that team. Answers link the official PDF page. Not legal advice.
+
+**The previous description**, for the seven codes (PR #27's wording; the one submitted on 2026-11-06 said the text was not yet proofread by a person):
 
 > Nai–Purani Dhara (advocate.manzill.com) gives Claude the official Hindi text of India's criminal laws, old and new, section by section, with each section linked to its counterpart.
 >
@@ -171,8 +197,11 @@ NO_PROXY=localhost node test/smoke.mjs         # call every tool over HTTP; also
 
 ## If it outgrows the Free plan
 
-- **The bundle passes 3 MB gzipped** (it is 1.9 MB with seven Acts). Move the items into Workers static assets, one JSON per Act (not public: `run_worker_first`), and load an Act on its first call. Keep the word index in the bundle.
-- **Searches pass 10 ms of CPU.** First check the vocabulary scan in `Law.rank()`. Workers Paid ($5 a month) raises the limit to 30 s.
+- **Cloudflare's limits:** on 2026-09-04 Cloudflare dropped the compressed limit (3 MB on Free); since then only the uncompressed bundle counts, 64 MiB on every plan.
+  - **Watch the startup.** It must stay under 1 s: the deploy log's "Worker Startup Time", or `npx wrangler check startup` locally. The data is parsed once per isolate, at startup.
+  - **Watch the memory,** 128 MB: the data takes about 58 MB of heap in Node.
+- **If startup or memory runs short:** move the items' text into Workers static assets, one JSON per Act (not public: `run_worker_first`), and load an Act on its first call. Keep the word index and the items' titles in the bundle.
+- **If searches pass 10 ms of CPU:** look first at the short terms' prefix walk in `Law.rank()` ("प्र" walks 632 words) and at the snippets. Workers Paid ($5 a month) raises the limit to 30 s.
 
 ## Not done
 

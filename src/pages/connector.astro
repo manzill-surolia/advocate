@@ -4,22 +4,26 @@
 // the text. Hindi first, then the same in English. See docs/MCP.md.
 import Shell from '../layouts/Shell.astro';
 import { actList } from '../lib/data';
+import * as special from '../lib/special/data';
 import { MCP_URL, SITE_NAME, SUPPORT_EMAIL } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
 const CLAUDE_CODE = `claude mcp add --transport http --scope user advocate ${MCP_URL}`;
+// The special Acts the connector serves too (scripts/export_mcp.mjs), by category as on /acts/.
+const specialActs = special.actList;
 ---
 
 <Shell
   title={`AI सहायकों के लिए कनेक्टर (MCP) — ${SITE_NAME}`}
-  description="नई–पुरानी धारा का MCP कनेक्टर: Claude, ChatGPT या किसी भी MCP क्लाइंट में जोड़ें और भारतीय न्याय संहिता, भारतीय नागरिक सुरक्षा संहिता, भारतीय साक्ष्य अधिनियम, IPC, CrPC, साक्ष्य अधिनियम और CPC का आधिकारिक हिंदी पाठ, जोड़ीदार धारा और बदलाव के साथ पाएं। मुफ़्त, बिना लॉग-इन।"
+  description="नई–पुरानी धारा का MCP कनेक्टर: Claude, ChatGPT या किसी भी MCP क्लाइंट में जोड़ें और भारतीय न्याय संहिता, भारतीय नागरिक सुरक्षा संहिता, भारतीय साक्ष्य अधिनियम, IPC, CrPC, साक्ष्य अधिनियम और CPC का आधिकारिक हिंदी पाठ, जोड़ीदार धारा और बदलाव के साथ पाएं; साथ में NDPS, POCSO, PMLA, मोटर यान अधिनियम जैसे विशेष अधिनियम भी। मुफ़्त, बिना लॉग-इन।"
 >
   <article class="doc about connector">
     <h1 class="doc-title">AI सहायकों के लिए कनेक्टर (MCP)</h1>
     <p class="lede">
       इस साइट का MCP कनेक्टर Claude, ChatGPT या किसी दूसरे AI सहायक को यहां के कानूनों का आधिकारिक हिंदी पाठ पढ़ने देता है।
       सहायक कोई धारा खोज सकता है, उसका पूरा पाठ पढ़ सकता है, और बता सकता है कि नई संहिता में उसकी जगह कौन सी धारा आई और
-      क्या बदला। हर उत्तर में इस साइट के पृष्ठ और आधिकारिक PDF के पृष्ठ का लिंक होता है।
+      क्या बदला। NDPS, POCSO, PMLA, मोटर यान अधिनियम जैसे {specialActs.length} विशेष अधिनियम भी इसमें हैं। हर उत्तर में इस साइट के
+      पृष्ठ और आधिकारिक PDF के पृष्ठ का लिंक होता है।
     </p>
 
     <h2 class="doc-h" id="address">पता</h2>
@@ -61,16 +65,20 @@ const CLAUDE_CODE = `claude mcp add --transport http --scope user advocate ${MCP
       <table>
         <thead><tr><th>टूल</th><th>काम</th></tr></thead>
         <tbody>
-          <tr><td><code>list_acts</code></td><td>सातों अधिनियम: नया या पुराना, उसकी जोड़ी, धाराओं की संख्या, पृष्ठ।</td></tr>
-          <tr><td><code>contents</code></td><td>किसी अधिनियम की विषय-सूची: अध्याय और धाराएं; CPC के आदेश, नियम, परिशिष्ट और प्ररूप। केवल शीर्षक।</td></tr>
-          <tr><td><code>search</code></td><td>संदर्भ से ("IPC 302", "BNSS 173", "CrPC 41A", "आदेश 39 नियम 1") या हिंदी शब्दों से खोज; अधिकतम 20 परिणाम।</td></tr>
-          <tr><td><code>fetch</code></td><td>एक धारा, नियम या प्ररूप पूरा: पाठ, पाद-टिप्पणियां, जोड़ीदार धारा, क्या बदला, इस साइट और आधिकारिक PDF का लिंक।</td></tr>
+          <tr><td><code>list_acts</code></td><td>सभी अधिनियम: नया या पुराना, उसकी जोड़ी, धाराओं की संख्या, पृष्ठ; विशेष अधिनियम विषय के अनुसार।</td></tr>
+          <tr><td><code>contents</code></td><td>किसी अधिनियम की विषय-सूची: भाग, अध्याय और धाराएं; CPC के आदेश, नियम, परिशिष्ट और प्ररूप; विशेष अधिनियमों की अनुसूचियां। केवल शीर्षक।</td></tr>
+          <tr><td><code>search</code></td><td>संदर्भ से ("IPC 302", "BNSS 173", "CrPC 41A", "आदेश 39 नियम 1", "NDPS 37", "NI Act 138") या हिंदी शब्दों से खोज; अधिकतम 20 परिणाम।</td></tr>
+          <tr><td><code>fetch</code></td><td>एक धारा, नियम, प्ररूप या अनुसूची पूरी: पाठ, पाद-टिप्पणियां, जोड़ीदार धारा, क्या बदला, विशेष अधिनियम का संस्करण, इस साइट और आधिकारिक PDF का लिंक।</td></tr>
           <tr><td><code>compare</code></td><td>एक धारा और उसकी जोड़ीदार धाराएं साथ-साथ, पूरे पाठ के साथ।</td></tr>
         </tbody>
       </table>
     </div>
     <div class="prose">
       <p>अधिनियम: {actList.map((act) => act.name_hi).join('; ')}।</p>
+      <p>
+        विशेष अधिनियम ({specialActs.length}, <a href={href('/acts/')}>पूरी सूची</a>): {specialActs.map((act) => act.name_hi).join('; ')}। इनका कोई
+        जोड़ीदार नहीं; कई की प्रति पुराने संस्करण की है, और हर उत्तर बताता है कि उसमें कौन से बाद के संशोधन नहीं हैं।
+      </p>
     </div>
 
     <h2 class="doc-h" id="examples">पूछकर देखें</h2>
@@ -81,6 +89,8 @@ const CLAUDE_CODE = `claude mcp add --transport http --scope user advocate ${MCP
         <li>हत्या की सज़ा BNS में क्या है? (धारा 103)</li>
         <li>Evidence Act 65B अब BSA में कहां है? (भारतीय साक्ष्य अधिनियम, 2023 की धारा 63)</li>
         <li>CPC Order 39 Rule 1 पढ़कर बताओ।</li>
+        <li>NDPS की धारा 37 में जमानत की शर्तें क्या हैं?</li>
+        <li>चेक बाउंस होने पर NI Act की धारा 138 क्या कहती है?</li>
       </ul>
       <p>पाठ हिंदी में है, इसलिए खोज में कानून के अपने शब्द काम आते हैं: "धोखाधड़ी" नहीं, "छल"। AI सहायक प्रायः यह स्वयं कर लेता है।</p>
     </div>
@@ -124,7 +134,9 @@ const CLAUDE_CODE = `claude mcp add --transport http --scope user advocate ${MCP
         text of India's new criminal laws (Bharatiya Nagarik Suraksha Sanhita, Bharatiya Nyaya Sanhita and Bharatiya Sakshya
         Adhiniyam, 2023, in force from 1 July 2024), the laws they replaced (Code of Criminal Procedure 1973, Indian Penal Code
         1860, Indian Evidence Act 1872), and the Code of Civil Procedure 1908. Each section is linked to its counterpart in the
-        other law, with a short summary of what changed.
+        other law, with a short summary of what changed. It also serves {specialActs.length} special and civil Acts (the NDPS Act,
+        POCSO, PMLA, UAPA, the Motor Vehicles Act, the Negotiable Instruments Act, the Contract Act and more), section by section,
+        each with a note on what its edition leaves out.
       </p>
       <ul>
         <li><strong>Address:</strong> <code>{MCP_URL}</code> (Streamable HTTP). Free, no account, no sign-in; read-only.</li>
@@ -135,7 +147,7 @@ const CLAUDE_CODE = `claude mcp add --transport http --scope user advocate ${MCP
         </li>
         <li>
           <strong>Tools:</strong> <code>list_acts</code> (the Acts and their pairs), <code>contents</code> (tables of contents),
-          <code>search</code> (by reference such as "IPC 302" or "Order 39 Rule 1", or by Hindi words; up to 20 results),
+          <code>search</code> (by reference such as "IPC 302", "Order 39 Rule 1" or "NDPS 37", or by Hindi words; up to 20 results),
           <code>fetch</code> (one section, rule or form in full, with its counterpart, what changed, and links to this site and
           the official PDF page), <code>compare</code> (a section beside its counterparts).
         </li>

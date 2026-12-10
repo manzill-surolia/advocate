@@ -8,6 +8,7 @@ on:
     branches: [main, claude/upbeat-tesla-rm4vy8]
     paths:
       - 'content/**'
+      - 'acts/**'
       - 'extracted/*/verified.csv'
       - 'src/lib/**'
       - 'scripts/export_mcp.mjs'

@@ -309,10 +309,14 @@ How it works: [TERMS.md](TERMS.md).
 ## Site-wide
 
 - ✅ The legal team's review (2026-12-07, PR #27): every section, rule, form and Schedule page of the seven Acts is "सत्यापित"; the change chip reads "बदलाव का सार जांचा गया"; `/about/`, `/connector/`, the MCP connector's instructions and answers say the team proofread the text and reviewed the change lines and pairings.
-- ⬜ The Claude directory listing's description still says "not yet proofread by a person": the user edits it (claude.ai/directory/manage/indian-bare-acts). The new wording is in [MCP.md](MCP.md).
+- ⬜ The Claude directory listing's description still says "not yet proofread by a person", and names only the seven codes: the user edits it (claude.ai/directory/manage/indian-bare-acts). The new wording, with the special Acts, is in [MCP.md](MCP.md).
 - ✅ advocate1 (विशेष अधिनियम, 33 special Acts) merged into this site (2026-12-09): pretty-printed HTML (PR #28), the import (PR #29), the special Acts' pages (PR #30: matched to advocate1's own build by the visible text of all 2,528 pages and by screenshots, desktop, phone and dark), the switcher, `/acts/` and `/about/#special` (PR #31). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13).
 - ⬜ The user: Search Console, change of address from advocate1.manzill.com to advocate.manzill.com; then archive advocate1 (Settings → General → Danger Zone → Archive this repository).
-- ⬜ The MCP connector serves the special Acts too (its own PR; the bundle must stay under 3 MB).
+- 🔄 The MCP connector serves the special Acts too (PR #45):
+  - their 2,495 sections and 41 Schedules, each with its edition note;
+  - the Acts' names and nicknames as references ("NDPS 37", "NI Act 138", "UAPA पहली अनुसूची");
+  - `list_acts` by category; `/connector/` and [MCP.md](MCP.md) updated.
+  - Cloudflare dropped the 3 MB compressed limit on 2026-09-04 (now 64 MiB uncompressed, 1 s startup), so the data stays in the bundle.
 - ✅ Every page pretty-printed line by line and valid, as advocate1's (PR #28): `formatHtml` in `astro.config.mjs` (`src/lib/format-html.mjs`), JS unminified, `npm run check:html` (html-validate) in the checks and the deploy. A base build formatted the same way (`scripts/format_dist.mjs`) differs from it in no page; 30 screenshots (15 pages, desktop and phone) are pixel-identical. The validator's findings fixed: the topbar button's `type`, the counterpart card's duplicate landmark name, the forms' blanks (`role="img"`), two inline margins (`.group--first`).
 - ✅ Session handover: [CLAUDE.md](../CLAUDE.md), loaded at the start of every session, and [HANDOVER.md](HANDOVER.md), the live state. Every session ends with a summary for the user in three parts: done, pending on the session's side, pending for the user (PR #43).
 - ✅ This checklist is in every session's context: CLAUDE.md imports it (`@docs/STATUS.md`), and every plan ends with a full copy of it (PR #6).
@@ -345,7 +349,7 @@ How it works: [TERMS.md](TERMS.md).
 - ✅ MCP connector ([MCP.md](MCP.md), PR #20), live at https://advocate-mcp.manzill-surolia.workers.dev/mcp since 2026-11-06:
   - ✅ a Cloudflare Worker, `advocate-mcp` on workers.dev, open to anyone without sign-in (the user's choice), stateless (`createMcpHandler`, MCP SDK v2);
   - ✅ five read-only tools: `list_acts`, `contents`, `search`, `fetch`, `compare`; one item per call, at most 20 search results, 300 requests a minute per IP;
-  - ✅ its data exported from `src/lib/data.ts` by `scripts/export_mcp.mjs` (through Vite), so it matches the site: 3,692 items; a word index built ahead of time (the IPC's "दण्ड" matches "दंड"), so a search stays within the Free plan's CPU (about 4 ms at worst); 1.9 MB gzipped, under the 3 MB limit;
+  - 🔄 its data exported by `scripts/export_mcp.mjs` (through Vite), so it matches the site: `src/lib/data.ts`'s seven codes (3,692 items) and, with PR #45, `src/lib/special/data.ts`'s 33 Acts (6,228 items in all). A word index is built ahead of time (the IPC's "दण्ड" matches "दंड"), so a search stays within the Free plan's CPU: 1–3 ms, about 5.4 ms at worst. 21.4 MB uncompressed, under Cloudflare's 64 MiB; startup 109 ms locally;
   - ✅ tested in every PR's checks (`mcp/test`; every item's page in the sitemap; the bundle by a dry run), and locally over HTTP (`mcp/test/smoke.mjs`, an older protocol version, the 429);
   - ✅ deployed on every merge that touches its data or code (`.github/workflows/deploy-mcp.yml`);
   - ✅ the deploy token (a custom token: Workers Scripts Edit, Account Settings Read, User Memberships and Details Read, one account, no IP filter) and the Account ID are repo secrets; the first deploy ran green on PR #20's merge, and `mcp/test/smoke.mjs` passes against the live URL;
@@ -361,6 +365,7 @@ How it works: [TERMS.md](TERMS.md).
     - ⬜ the review's outcome. The listing's icon shows a placeholder "I"; the user chose to leave it as it is;
     - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
   - ⬜ later, if wanted: ChatGPT's app directory (a verified OpenAI account) and the official MCP Registry (`server.json`).
+  - ⬜ later, if wanted: the citations each item makes (NDPS 36A → CrPC 439), as the site's right rail lists them, in `fetch`'s answer.
 - ✅ Going live (PR #15):
   - the repo is private, on GitHub Pro, so GitHub Pages serves it (CLAUDE.md, [GOING-LIVE.md](GOING-LIVE.md));
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;

@@ -19,16 +19,21 @@ interface Env {
 // Parsed once per isolate, at startup.
 const law = new Law(JSON.parse(raw) as Data);
 
-const ACTS = ['bnss', 'bns', 'bsa', 'crpc', 'ipc', 'iea', 'cpc'] as const;
+// Every Act's id: the seven codes, then the special Acts (acts/<id>.json on the site).
+const ACTS = law.acts.map((a) => a.id) as [string, ...string[]];
 const act = z.enum(ACTS);
+const SPECIAL = law.acts.filter((a) => a.era === 'special');
 
 const INSTRUCTIONS = `नई–पुरानी धारा (${law.site}) has the official Hindi text of India's new criminal laws, in force from 1 July 2024 — the Bharatiya Nagarik Suraksha Sanhita (bnss), Bharatiya Nyaya Sanhita (bns) and Bharatiya Sakshya Adhiniyam (bsa), all of 2023 — and of the laws they replaced: the Code of Criminal Procedure 1973 (crpc), Indian Penal Code 1860 (ipc) and Indian Evidence Act 1872 (iea). Each section is linked to its counterpart in the other law, with a line on what changed. It also has the Code of Civil Procedure 1908 (cpc), which the 2023 laws left unchanged: its sections, the First Schedule's Orders and rules, and its Appendices' forms.
 
-- The text is Hindi. Search matches the statute's own Hindi words (छल rather than धोखाधड़ी; हत्या; जमानत; अस्थायी व्यादेश) and references such as "IPC 302", "BNSS 173" or "आदेश 39 नियम 1".
+It also has ${SPECIAL.length} special and civil Acts, section by section, with their Schedules; the 2023 laws did not replace them, so they have no counterpart: ${SPECIAL.map((a) => `${a.name_en ?? a.name} (${a.id})`).join('; ')}.
+
+- The text is Hindi. Search matches the statute's own Hindi words (छल rather than धोखाधड़ी; हत्या; जमानत; अस्थायी व्यादेश; चेक अनादरण) and references such as "IPC 302", "BNSS 173", "आदेश 39 नियम 1", "NDPS 37" or "NI Act 138".
 - Each result gives its page on advocate.manzill.com and, for exact wording, its page in the official PDF.
-- The text was read from the official PDFs by OCR, checked by scripts, and proofread against the PDF by a legal team: every section, rule and form is marked "सत्यापित". The "what changed" lines (क्या बदला) and the section pairings are the site's own, written by comparing the two texts, and also reviewed by that team.
+- The text was read from the official PDFs (by OCR for the seven codes, from the PDF's own text layer for the special Acts), checked by scripts, and proofread against the PDF by a legal team: every section, rule and form is marked "सत्यापित". The "what changed" lines (क्या बदला) and the section pairings are the site's own, written by comparing the two texts, and also reviewed by that team.
 - Matters from before 1 July 2024 can still fall under the old law, as each new law's savings section says (BNSS 531, BNS 358, BSA 170).
 - The CrPC copy predates its 2018 amendment, and the Evidence Act copy its 2018 and 2019 changes.
+- Many special Acts' copies are older editions that leave out later amendments (the Motor Vehicles Act's of 2019, POCSO's of 2019 …). Each of their items gives its edition (संस्करण): say so when an answer depends on a later amendment.
 - The content is legal information, not legal advice; the text published in the Gazette of India prevails.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -50,8 +55,7 @@ function createServer() {
     'list_acts',
     {
       title: 'The Acts',
-      description:
-        'List the seven Acts: the new criminal laws of 2023 (bnss, bns, bsa), the old laws they replaced (crpc, ipc, iea) and the Code of Civil Procedure (cpc), which they left unchanged. Gives each Act\'s id, its pair, its counts and its page.',
+      description: `List the Acts: the new criminal laws of 2023 (bnss, bns, bsa), the old laws they replaced (crpc, ipc, iea), the Code of Civil Procedure (cpc), which they left unchanged, and ${SPECIAL.length} special and civil Acts by subject (ndps, pocso, pmla, mva, nia, ica, tpa …). Gives each Act's id, its pair if it has one, its counts and its page.`,
       annotations: READ_ONLY,
     },
     async () => text(law.listActs()),
@@ -62,10 +66,10 @@ function createServer() {
     {
       title: 'Table of contents',
       description:
-        'An Act\'s table of contents, titles and ids only. Without `part`: its chapters (the CPC\'s Parts) with their section ranges, and what else it has. With `part`: one chapter\'s sections ("16"), the CPC\'s Orders ("orders"), one Order\'s rules ("order-21"), its Appendices ("appendices", "appendix-B"), a Second Schedule\'s forms ("forms"), or the pages of the First Schedule, the classification of offences ("schedule-1").',
+        'An Act\'s table of contents, titles and ids only. Without `part`: its chapters (the CPC\'s Parts; a special Act\'s Parts and chapters) with their section ranges, and what else it has; for a special Act, also its edition and Schedules. With `part`: one chapter\'s sections ("16", "1-3"), the CPC\'s Orders ("orders"), one Order\'s rules ("order-21"), its Appendices ("appendices", "appendix-B"), a Second Schedule\'s forms ("forms"), the pages of the First Schedule, the classification of offences ("schedule-1"), or a special Act\'s Schedules ("schedules").',
       inputSchema: z.object({
         act: act.describe('The Act\'s id'),
-        part: z.string().max(40).optional().describe('A chapter number, "orders", "order-21", "appendices", "appendix-B", "forms" or "schedule-1"'),
+        part: z.string().max(40).optional().describe('A chapter number, "orders", "order-21", "appendices", "appendix-B", "forms", "schedule-1" or "schedules"'),
       }),
       annotations: READ_ONLY,
     },
@@ -77,7 +81,7 @@ function createServer() {
     {
       title: 'Search',
       description:
-        'Find sections, CPC rules, forms and First Schedule pages. The text is the official Hindi, so search with the statute\'s Hindi words (हत्या, छल, जमानत, गिरफ्तारी, अस्थायी व्यादेश), not English or everyday words; a word also finds its longer forms. A query can instead be a reference: "IPC 302", "धारा 173 BNSS", "CrPC 41A", "Order 39 Rule 1", "आदेश 21 नियम 58", "प्ररूप 2", "परिशिष्ट ख 4क". A section found by reference comes first, then its counterpart in the other Act. Returns each result\'s id, title, page link and a snippet.',
+        'Find sections, CPC rules, forms, Schedules and First Schedule pages, in every Act or one. The text is the official Hindi, so search with the statute\'s Hindi words (हत्या, छल, जमानत, गिरफ्तारी, अस्थायी व्यादेश, चेक अनादरण), not English or everyday words; a word also finds its longer forms. A query that names an Act ("NDPS जमानत") looks in that Act only. A query can instead be a reference: "IPC 302", "धारा 173 BNSS", "CrPC 41A", "NDPS 37", "NI Act 138", "POCSO धारा 4", "Order 39 Rule 1", "आदेश 21 नियम 58", "प्ररूप 2", "परिशिष्ट ख 4क", "UAPA पहली अनुसूची". A section found by reference comes first, then its counterpart in the other Act. Returns each result\'s id, title, page link and a snippet.',
       inputSchema: z.object({
         query: z.string().min(1).max(300).describe('Hindi words, or a reference'),
         act: act.optional().describe('Only this Act'),
@@ -101,7 +105,7 @@ function createServer() {
     {
       title: 'Read an item',
       description:
-        'Read one item in full, by its id ("bns/103", "ipc/302", "crpc/41A", "cpc/order-21/rule-58", "bnss/forms/2", "cpc/forms/B-4A", "bnss/schedule-1/223") or by a reference ("IPC 302"). Gives the official Hindi text with its footnotes; its counterpart in the other Act (the new section that replaced an old one, or the old ones a new section replaced) and what changed; the page on advocate.manzill.com and in the official PDF; and whether a person has proofread it.',
+        'Read one item in full, by its id ("bns/103", "ipc/302", "crpc/41A", "cpc/order-21/rule-58", "bnss/forms/2", "cpc/forms/B-4A", "bnss/schedule-1/223", "ndps/37", "uapa/schedule-1") or by a reference ("IPC 302", "NDPS 37"). Gives the official Hindi text with its footnotes; its counterpart in the other Act (the new section that replaced an old one, or the old ones a new section replaced) and what changed; for a special Act, what its edition leaves out; the page on advocate.manzill.com and in the official PDF; and whether a person has proofread it.',
       inputSchema: z.object({ id: z.string().min(1).max(200).describe('An id, or a reference') }),
       outputSchema: z.object({
         id: z.string(),
@@ -143,7 +147,7 @@ function createServer() {
     {
       title: 'Compare with the counterpart',
       description:
-        'A section beside its counterparts in the other Act, each in full, with what changed: act "ipc", section "420" gives IPC 420 and BNS 318, which merged it with 415, 417 and 418. Works from either side: a new section (bnss, bns, bsa) with the old ones it replaced, or an old one (crpc, ipc, iea) with the new ones that replaced it.',
+        'A section beside its counterparts in the other Act, each in full, with what changed: act "ipc", section "420" gives IPC 420 and BNS 318, which merged it with 415, 417 and 418. Works from either side: a new section (bnss, bns, bsa) with the old ones it replaced, or an old one (crpc, ipc, iea) with the new ones that replaced it. An Act with no counterpart (the CPC, the special Acts) gives the section alone.',
       inputSchema: z.object({
         act: act.describe('The Act\'s id'),
         section: z.string().min(1).max(20).describe('The section number as printed or as an id: "302", "41A", "41क"'),
@@ -167,7 +171,7 @@ const HOME = `<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="v
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png">
 <body style="font:16px/1.6 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem">
 <h1>नई–पुरानी धारा — MCP कनेक्टर</h1>
-<p>यह <a href="${law.site}">${law.site.replace('https://', '')}</a> का MCP सर्वर है: Claude या किसी दूसरे AI सहायक में इसे जोड़ें, तो वह सातों कानूनों में खोज सकता है, धारा पढ़ सकता है, और उसकी नई या पुरानी जोड़ीदार धारा और क्या बदला, बता सकता है।</p>
+<p>यह <a href="${law.site}">${law.site.replace('https://', '')}</a> का MCP सर्वर है: Claude या किसी दूसरे AI सहायक में इसे जोड़ें, तो वह ${law.acts.length} कानूनों में खोज सकता है, धारा पढ़ सकता है, और उसकी नई या पुरानी जोड़ीदार धारा और क्या बदला, बता सकता है।</p>
 <p>पता: <code>https://&lt;यह-पता&gt;/mcp</code></p>
 <p>This is the MCP server for ${law.site}. Add <code>/mcp</code> on this host as a custom connector (Streamable HTTP, no sign-in).</p>
 <p><a href="${law.site}/connector/">जोड़ने का तरीका / How to add it</a> · <a href="${law.site}/privacy/">गोपनीयता नीति / Privacy policy</a></p>

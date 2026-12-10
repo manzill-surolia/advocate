@@ -54,7 +54,8 @@ export interface ActData {
   id: string;
   name: string;
   short: string;
-  era: 'new' | 'old' | 'unchanged';
+  /** "special": one of the special Acts (acts/<id>.json), with no counterpart. */
+  era: 'new' | 'old' | 'unchanged' | 'special';
   pair?: string;
   savings?: string;
   savings_hi?: string;
@@ -63,12 +64,22 @@ export interface ActData {
   url: string;
   source?: string;
   pdf: string;
-  chapters: { number: string; name: string; sections: string[] }[];
+  /** A Part's heading above its first chapter; a chapter repealed whole, with no sections. */
+  chapters: { number: string; name: string; sections: string[]; part?: string; note?: string }[];
   orders: string[];
   appendices: string[];
   schedule: string[];
   forms: number;
   counts: { sections: number; rules: number; forms: number; verified: number };
+  /** A special Act's subject ("परिवहन"), English name, and what its edition leaves out. */
+  category?: string;
+  name_en?: string;
+  edition?: string;
+  /** A special Act's other names, as a query may give them; and the year in its name. */
+  aliases?: string[];
+  year?: string;
+  /** A special Act's Schedules, in print order: "ndps/schedule-1". */
+  schedules?: string[];
 }
 
 export interface Data {
@@ -116,7 +127,8 @@ export const FILLER = new Set(
   ].map(normalize),
 );
 
-/** The years Acts are known by: which Acts a year after a name may mean. */
+/** The years the codes are known by: which Acts a year after a name may mean (the special Acts'
+ * years come with their data). */
 const YEARS: Record<string, string[]> = {
   '1860': ['ipc'], '1872': ['iea'], '1973': ['crpc'], '1908': ['cpc'], '2023': ['bnss', 'bns', 'bsa'],
 };
@@ -132,6 +144,16 @@ const kw = (alternatives: string) => `(?<![\\p{L}\\p{M}])(?:${alternatives})`;
 
 const KIND_ORDER: Record<Kind, number> = { section: 0, rule: 0, annex: 1, form: 2, order: 3, appendix: 3, schedule: 4 };
 
+/** A special Act's Schedule by its ordinal ("पहली अनुसूची", "second schedule"); the index is its number less 1. */
+const ORDINALS = [
+  'पहली|प्रथम|first|1st', 'दूसरी|द्वितीय|second|2nd', 'तीसरी|तृतीय|third|3rd', 'चौथी|चतुर्थ|fourth|4th', 'पांचवीं|पांचवी|पंचम|fifth|5th',
+  'छठी|षष्ठ|sixth|6th', 'सातवीं|सातवी|सप्तम|seventh|7th', 'आठवीं|आठवी|अष्टम|eighth|8th', 'नवीं|नवी|नवम|ninth|9th',
+  'दसवीं|दसवी|दशम|tenth|10th', 'ग्यारहवीं|ग्यारहवी|एकादश|eleventh|11th',
+].map((alternatives) => new RegExp(`${kw(alternatives)}(?![\\p{L}\\p{M}])`, 'u'));
+
+/** The word "Schedule", singular or plural, as a whole word ("अनुसूचित" is not it). */
+const SCHEDULE_WORD = new RegExp(`${kw('अनुसूची|अनुसूचियां|अनुसूचियों|schedules?')}(?![\\p{L}\\p{M}])`, 'u');
+
 export class Law {
   readonly site: string;
   readonly built: string;
@@ -141,6 +163,9 @@ export class Law {
   private readonly byKey = new Map<string, Item>();
   private readonly index: Data['index'];
   private readonly aliases: { words: string[]; acts: string[] }[];
+  private readonly years: Record<string, string[]>;
+  /** Entries printed for several sections ("68–72"), for `entry()`. */
+  private readonly ranges: Item[];
 
   constructor(data: Data) {
     this.site = data.site;
@@ -152,7 +177,18 @@ export class Law {
       this.byId.set(item.id, item);
       this.byKey.set(latin(normalize(item.id)), item);
     });
-    this.aliases = ALIASES.map(([alias, acts]) => ({ words: tokens(alias), acts })).sort((a, b) => b.words.length - a.words.length);
+    // The codes' names (ALIASES), then each special Act's own; a name two Acts share means both.
+    const byName = new Map<string, string[]>();
+    const name = (alias: string, acts: string[]) => {
+      const key = tokens(alias).join(' ');
+      if (key) byName.set(key, [...new Set([...(byName.get(key) ?? []), ...acts])]);
+    };
+    for (const [alias, acts] of ALIASES) name(alias, acts);
+    for (const act of data.acts) for (const alias of act.aliases ?? []) name(alias, [act.id]);
+    this.aliases = [...byName].map(([key, acts]) => ({ words: key.split(' '), acts })).sort((a, b) => b.words.length - a.words.length);
+    this.ranges = data.items.filter((item) => item.range);
+    this.years = { ...YEARS };
+    for (const act of data.acts) if (act.year && act.era === 'special') this.years[act.year] = [...(this.years[act.year] ?? []), act.id];
   }
 
   act(id: string): ActData | undefined {
@@ -188,6 +224,7 @@ export class Law {
     if (direct) return [direct];
     const { named, rest } = this.parse(reference);
     const acts = named.length ? named : act ? [act] : this.acts.map((a) => a.id);
+    const scoped = named.length > 0 || act !== undefined;
     const text = rest.join(' ');
     const out: Item[] = [];
     const push = (id: string) => {
@@ -241,6 +278,21 @@ export class Law {
       push('cpc/annex');
       return out;
     }
+    // A special Act's Schedules: "NDPS अनुसूची", "UAPA पहली अनुसूची", "SMA schedule 2"; all of
+    // them without a number. Only for an Act named, or given.
+    const withSchedules = scoped ? acts.flatMap((a) => this.act(a)?.schedules ?? []) : [];
+    if (withSchedules.length && SCHEDULE_WORD.test(text)) {
+      const numbered = new RegExp(`${SCHEDULE_WORD.source}\\s*(\\d+)|(\\d+)\\s*${SCHEDULE_WORD.source}`, 'u').exec(text);
+      const ordinal = ORDINALS.findIndex((re) => re.test(text));
+      const n = numbered ? Number(numbered[1] ?? numbered[2]) : ordinal + 1;
+      for (const a of acts) {
+        const list = this.act(a)?.schedules ?? [];
+        if (n > 0) {
+          if (list[n - 1]) push(list[n - 1]!);
+        } else list.forEach(push);
+      }
+      return out;
+    }
     // A section, by its number.
     const section = new RegExp(num, 'u').exec(text);
     if (section) {
@@ -267,7 +319,7 @@ export class Law {
       let drop = alias.words.length;
       if (year && /^(18|19|20)\d\d$/.test(year)) {
         drop++;
-        const by = YEARS[year];
+        const by = this.years[year];
         if (acts.length > 1 && by) acts = acts.filter((a) => by.includes(a));
       }
       if (!named.length) named = acts;
@@ -290,7 +342,7 @@ export class Law {
   private entry(act: string, n: string): Item | undefined {
     if (!/^\d+$/.test(n)) return undefined;
     const k = Number(n);
-    return this.items.find((item) => item.act === act && item.kind === 'section' && item.range && item.range[0] <= k && k <= item.range[1]);
+    return this.ranges.find((item) => item.act === act && item.kind === 'section' && item.range![0] <= k && k <= item.range![1]);
   }
 
   /**
@@ -302,7 +354,8 @@ export class Law {
     const terms = this.terms(query);
     // A number among other words ("7 वर्ष कारावास") isn't a reference: one is, with an Act's name or
     // a word such as धारा, आदेश, प्ररूप, or alone.
-    const reference = !terms.length || this.parse(query).named.length > 0 || REFERENCE_WORD.test(normalize(query)) || this.direct(query) !== undefined;
+    const { named } = this.parse(query);
+    const reference = !terms.length || named.length > 0 || REFERENCE_WORD.test(normalize(query)) || this.direct(query) !== undefined;
     const exact = reference ? this.resolve(query, act).filter((item) => !act || item.act === act) : [];
     const found: Item[] = [];
     for (const item of exact) {
@@ -310,7 +363,8 @@ export class Law {
       if (exact.length === 1) for (const p of this.pairItems(item)) if (!found.includes(p)) found.push(p);
     }
     if (terms.length) {
-      for (const i of this.rank(terms, act)) {
+      // Words are looked for in the Act given, or else in the Acts the query names ("NDPS जमानत").
+      for (const i of this.rank(terms, act ? [act] : named)) {
         if (found.length >= limit) break;
         const item = this.items[i]!;
         if (!found.includes(item)) found.push(item);
@@ -331,27 +385,32 @@ export class Law {
   }
 
   /** Items by how well they match all the terms: rarer words count more, titles three times. */
-  private rank(terms: string[], act?: string): number[] {
+  private rank(terms: string[], acts: string[] = []): number[] {
     const n = this.items.length;
     const score = new Float64Array(n);
     const matched = new Uint8Array(n);
     const { words: vocab, body, title } = this.index;
+    // Each term's best weight in each item; only the items a term touches are visited again.
+    const best = new Float64Array(n);
+    const touched: number[] = [];
     for (const term of terms) {
-      const best = new Float64Array(n);
       for (let w = lowerBound(vocab, term); w < vocab.length && vocab[w]!.startsWith(term); w++) {
         const weight = (vocab[w] === term ? 1 : 0.7) * Math.log(1 + n / body[w]!.length);
-        for (const i of body[w]!) best[i] = Math.max(best[i]!, weight);
-        for (const i of title[w]!) best[i] = Math.max(best[i]!, 3 * weight);
-      }
-      for (let i = 0; i < n; i++) {
-        if (best[i]! > 0) {
-          score[i] += best[i]!;
-          matched[i]++;
+        for (const i of body[w]!) {
+          if (best[i] === 0) touched.push(i);
+          if (weight > best[i]!) best[i] = weight;
         }
+        for (const i of title[w]!) if (3 * weight > best[i]!) best[i] = 3 * weight;
       }
+      for (const i of touched) {
+        score[i] += best[i]!;
+        matched[i]++;
+        best[i] = 0;
+      }
+      touched.length = 0;
     }
     const order: number[] = [];
-    for (let i = 0; i < n; i++) if (matched[i] && (!act || this.items[i]!.act === act)) order.push(i);
+    for (let i = 0; i < n; i++) if (matched[i] && (!acts.length || acts.includes(this.items[i]!.act))) order.push(i);
     return order.sort(
       (a, b) =>
         matched[b]! - matched[a]! ||
@@ -373,6 +432,8 @@ export class Law {
     out.push(`पेज: ${this.url(item)}`);
     const pdf = this.pdfUrl(item);
     if (pdf) out.push(`आधिकारिक PDF, पृष्ठ ${item.pdf}: ${pdf}`);
+    // A special Act's edition: what its copy leaves out, as every page of it says.
+    if (act.edition) out.push(`संस्करण: ${act.edition}`);
     out.push('');
     if (item.note) out.push(`> ${item.note}`, '');
     if (item.provision) out.push(item.provision, '');
@@ -437,6 +498,7 @@ export class Law {
   compare(item: Item): string {
     const act = this.act(item.act)!;
     if (act.era === 'unchanged') return `${this.render(item)}\n\n(${act.name} 2023 के नए कानूनों से नहीं बदला: इसका कोई जोड़ीदार नहीं।)`;
+    if (act.era === 'special') return `${this.render(item)}\n\n(${act.name}: 2023 के नए कानूनों ने इसे प्रतिस्थापित नहीं किया, और इस साइट पर इसका कोई जोड़ीदार नहीं।)`;
     const pairs = this.pairItems(item);
     const parts = [this.render(item)];
     for (const p of pairs) parts.push(this.render(p));
@@ -452,14 +514,26 @@ export class Law {
     const line = (item: Item | undefined) => (item ? `- ${item.name} — ${item.title} (${item.id})` : '');
     const items = (ids: string[]) => ids.map((id) => line(this.byId.get(id))).filter(Boolean);
     if (!part) {
-      const out = [`## ${act.name} (${act.short})`, `पेज: ${this.url(act)}`, ''];
-      out.push(`**${act.unit}** (part = संख्या):`);
+      const out = [`## ${act.name}${act.name.startsWith(act.short) ? '' : ` (${act.short})`}`, `पेज: ${this.url(act)}`];
+      if (act.era === 'special') {
+        out.push(`आधिकारिक PDF: ${this.site}${act.pdf}${act.source ? `; स्रोत: ${act.source}` : ''}`);
+        if (act.edition) out.push(`संस्करण: ${act.edition}`);
+      }
+      out.push('', `**${act.unit}** (part = संख्या):`);
       for (const c of act.chapters) {
+        // A Part's heading above its first chapter (the Arbitration Act's "भाग 1 — माध्यस्थम्").
+        if (c.part) out.push(`**${c.part}**`);
+        if (!c.sections.length && c.note) {
+          out.push(`- ${c.number}: ${c.name} — ${c.note}`);
+          continue;
+        }
         const first = c.sections[0];
         const last = c.sections[c.sections.length - 1];
-        const span = first ? ` — धाराएं ${this.byId.get(`${act.id}/${first}`)?.name.replace('धारा ', '')}–${this.byId.get(`${act.id}/${last}`)?.name.replace('धारा ', '')}` : '';
+        const label = (n: string | undefined) => this.byId.get(`${act.id}/${n}`)?.name.replace('धारा ', '');
+        const span = !first ? '' : first === last ? ` — धारा ${label(first)}` : ` — धाराएं ${label(first)}–${label(last)}`;
         out.push(`- ${c.number}: ${c.name}${span} (${c.sections.length})`);
       }
+      if (act.schedules?.length) out.push('', `**अनुसूचियां** (part = "schedules"):`, ...items(act.schedules));
       if (act.orders.length) out.push('', `**प्रथम अनुसूची:** ${act.orders.length} आदेश, ${act.counts.rules} नियम (part = "orders", या "order-21")`);
       if (act.appendices.length) out.push(`**परिशिष्ट:** ${act.appendices.length}, ${act.counts.forms} प्ररूप (part = "appendices", या "appendix-B")`);
       if (act.forms) out.push(`**प्ररूप:** ${act.forms} (part = "forms")`);
@@ -472,6 +546,7 @@ export class Law {
     if (chapter) return [`## ${act.short} ${chapter.name}`, ...items(chapter.sections.map((n) => `${act.id}/${n}`))].join('\n');
     if (p === 'orders') return [`## ${act.short} — प्रथम अनुसूची के आदेश`, ...items(act.orders.map((o) => `${act.id}/order-${o}`))].join('\n');
     if (p === 'appendices') return [`## ${act.short} — परिशिष्ट`, ...items(act.appendices.map((a) => `${act.id}/appendix-${a}`))].join('\n');
+    if (/^(schedules|अनुसूचियां|अनुसूची)$/.test(p) && act.schedules?.length) return [`## ${act.short} — अनुसूचियां`, ...items(act.schedules)].join('\n');
     if (p === 'forms') return [`## ${act.short} — प्ररूप`, ...items(this.items.filter((i) => i.act === act.id && i.kind === 'form').map((i) => i.id))].join('\n');
     if (p === 'schedule-1' || p === 'schedule') {
       return [
@@ -490,10 +565,11 @@ export class Law {
     return `${act.short} में "${part}" नाम का कोई भाग नहीं। part के बिना पूछें तो सूची मिलेगी।`;
   }
 
-  /** The Acts, in a few lines each. */
+  /** The Acts, in a few lines each; the special Acts by subject, a line each. */
   listActs(): string {
-    const era = { new: 'नया (1 जुलाई 2024 से लागू)', old: 'पुराना (निरसित)', unchanged: 'बदला नहीं' };
-    return this.acts
+    const era = { new: 'नया (1 जुलाई 2024 से लागू)', old: 'पुराना (निरसित)', unchanged: 'बदला नहीं', special: 'विशेष अधिनियम' };
+    const codes = this.acts
+      .filter((a) => a.era !== 'special')
       .map((a) => {
         const pair = a.pair ? this.act(a.pair) : undefined;
         const c = a.counts;
@@ -508,6 +584,20 @@ export class Law {
         return lines.join('\n');
       })
       .join('\n\n');
+    const special = this.acts.filter((a) => a.era === 'special');
+    if (!special.length) return codes;
+    const groups = new Map<string, ActData[]>();
+    for (const a of special) groups.set(a.category ?? '', [...(groups.get(a.category ?? '') ?? []), a]);
+    const out = [codes, '', `# विशेष अधिनियम (${special.length}): 2023 के नए कानूनों ने इन्हें प्रतिस्थापित नहीं किया, और इनका कोई जोड़ीदार नहीं`];
+    for (const [category, list] of groups) {
+      out.push('', `## ${category}`);
+      for (const a of list) {
+        const names = [...(a.name.startsWith(a.short) ? [] : [a.short]), ...(a.name_en ? [a.name_en] : [])].join('; ');
+        const schedules = a.schedules?.length ? `, ${a.schedules.length} अनुसूची` : '';
+        out.push(`- ${a.id}: ${a.name}${names ? ` (${names})` : ''} — ${a.counts.sections} धाराएं${schedules}; सत्यापित: ${a.counts.verified}; ${this.url(a)}`);
+      }
+    }
+    return out.join('\n');
   }
 }
 
@@ -572,16 +662,18 @@ function snippet(item: Item, terms: string[], width = 220): string {
   const paras = [...(item.text ?? []), ...(item.tables ?? []).flatMap((t) => t.rows.map((r) => r.join(' · ')))];
   if (!terms.length || !paras.length) return (paras[0] ?? '').slice(0, width);
   let best = paras[0]!;
+  let bestNormal = '';
   let bestCount = -1;
   for (const para of paras) {
     const n = normalize(para);
     const count = terms.filter((t) => n.includes(t)).length;
     if (count > bestCount) {
       best = para;
+      bestNormal = n;
       bestCount = count;
     }
   }
-  const at = Math.max(0, ...terms.map((t) => normalize(best).indexOf(t)).filter((k) => k >= 0).slice(0, 1));
+  const at = Math.max(0, ...terms.map((t) => bestNormal.indexOf(t)).filter((k) => k >= 0).slice(0, 1));
   const start = Math.max(0, at - width / 3);
   const cut = best.slice(start, start + width);
   return `${start > 0 ? '…' : ''}${cut}${start + width < best.length ? '…' : ''}`;

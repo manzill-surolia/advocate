@@ -1,8 +1,8 @@
 // Writes build/mcp/data.txt, the data the MCP connector (mcp/) serves: every page with text
 // (sections, the CPC's Orders, rules, forms, Appendices and उपाबंध, the First Schedule's pages), its
-// counterparts and change line, and a word index for search. It loads src/lib/data.ts through Vite,
-// as the site's build does, so the connector shows what the site shows. Run from the repo root,
-// after `npm ci`:
+// counterparts and change line, the special Acts' sections and Schedules, and a word index for
+// search. It loads src/lib/data.ts and src/lib/special/data.ts through Vite, as the site's build
+// does, so the connector shows what the site shows. Run from the repo root, after `npm ci`:
 //   node scripts/export_mcp.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,6 +12,8 @@ import { runnerImport } from 'vite';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = async (path) => (await runnerImport(join(root, path), { root, configFile: false, logLevel: 'warn' })).module;
 const d = await load('src/lib/data.ts');
+const special = await load('src/lib/special/data.ts');
+const { NICKNAMES } = await load('src/lib/special/nicknames.ts');
 const { OFFICIAL_SOURCES } = await load('src/lib/site.mjs');
 const { words } = await load('mcp/src/words.ts');
 
@@ -174,6 +176,95 @@ for (const act of d.actList) {
   }
 }
 
+// The special Acts (acts/*.json), after the codes, so the codes' items keep their places: their
+// sections, and the Schedules their home pages print (or name, when a long table is left to the PDF).
+const specialPages = special.sectionPages();
+const schedulesOf = new Map();
+for (const act of special.actList) {
+  for (const { section, chapter } of specialPages.filter((p) => p.act.id === act.id)) {
+    const run = /^(\d+)–(\d+)$/.exec(section.label ?? '');
+    add({
+      id: `${act.id}/${section.number}`,
+      kind: 'section',
+      act: act.id,
+      number: section.number,
+      name: `धारा ${special.labelOf(act.id, section.number)}`,
+      title: section.title_hi,
+      group: special.chapterHeading(act.id, chapter),
+      text: section.text_hi,
+      footnotes: section.footnotes,
+      note: section.note_hi,
+      verified: section.verified,
+      pdf: pdfPage(section.source),
+      url: special.sectionPath(act.id, section.number),
+      range: run ? [Number(run[1]), Number(run[2])] : undefined,
+    });
+  }
+  const ids = [];
+  (act.front?.schedules_hi ?? []).forEach((schedule, i) => {
+    const id = `${act.id}/schedule-${i + 1}`;
+    const name = schedule.title_hi.replace(/[[\]]/g, '').trim();
+    const pages = schedule.pdf_pages;
+    // Its first line that isn't "(धारा 245 देखिए)" says what it is.
+    const first = schedule.text_hi.find((line) => !/देखिए/.test(line) && line.length < 150);
+    ids.push(id);
+    add({
+      id,
+      kind: 'schedule',
+      act: act.id,
+      number: String(i + 1),
+      name,
+      title: pages ? `सारणी, आधिकारिक PDF के पृष्ठ ${pages[0]}–${pages[1]} पर` : (first ?? name),
+      group: 'अनुसूचियां',
+      // As the Act's home page says it (src/components/special/ActHome.astro).
+      text: pages ? [`यह अनुसूची एक लंबी सारणी है, जो इस साइट पर अभी नहीं है। इसे आधिकारिक PDF के पृष्ठ ${pages[0]}–${pages[1]} पर देखें।`] : schedule.text_hi,
+      pdf: pages?.[0],
+      url: `${special.overviewPath(act.id)}#schedule-${i + 1}`,
+    });
+  });
+  schedulesOf.set(act.id, ids);
+}
+
+/** "Motor Vehicles Act, 1988" → "Motor Vehicles Act". */
+const undated = (name) => name?.replace(/,\s*\d{4}$/, '');
+
+const specialActs = special.actList.map((act) => ({
+  id: act.id,
+  name: act.name_hi,
+  short: act.short_hi,
+  era: 'special',
+  category: act.category_hi,
+  name_en: act.name_en,
+  edition: act.edition_hi,
+  // The names a query may give it, as whole words: the connector adds them to its ALIASES.
+  aliases: [
+    ...new Set(
+      [undated(act.name_hi), act.short_hi, ...(act.aka_hi ?? []), undated(act.name_en), act.id, ...(NICKNAMES[act.id] ?? [])]
+        .filter(Boolean)
+        // Written with a space for the hyphen or slash ("धन शोधन", "एससी एसटी"), and "sc/st" for "sc st".
+        .flatMap((name) => [name, name.replace(/[-/]/g, ' '), name.replace(/^sc st\b/, 'sc/st')]),
+    ),
+  ],
+  year: /,\s*(\d{4})$/.exec(act.name_hi)?.[1],
+  unit: special.unitOf(act.id),
+  url: special.overviewPath(act.id),
+  source: act.source.url ?? undefined,
+  pdf: special.pdfPath(act.id),
+  chapters: act.chapters.map((c) => ({
+    number: c.number,
+    name: special.chapterHeading(act.id, c),
+    sections: c.sections.filter((n) => act.sections.has(n)),
+    part: c.part_hi,
+    note: c.note_hi,
+  })),
+  orders: [],
+  appendices: [],
+  schedule: [],
+  schedules: schedulesOf.get(act.id),
+  forms: 0,
+  counts: { sections: act.sections.size, rules: 0, forms: 0, verified: [...act.sections.values()].filter((s) => s.verified).length },
+}));
+
 const acts = d.actList.map((act) => {
   const info = d.infoOf(act.id);
   return {
@@ -196,7 +287,7 @@ const acts = d.actList.map((act) => {
     forms: act.appendices.length ? 0 : act.forms.length,
     counts: { sections: act.sections.size, rules: act.rules.size, forms: act.forms.length, verified: [...act.sections.values()].filter((s) => s.verified).length },
   };
-});
+}).concat(specialActs);
 
 // The word index: each word, the items it is in (by position in `items`), and the items whose title
 // or name has it.

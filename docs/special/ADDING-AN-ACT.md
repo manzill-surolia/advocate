@@ -2,7 +2,7 @@
 
 > **The special Acts** (`acts/*.json`: the MV Act, NDPS, POCSO and 30 more), brought in from advocate1 (विशेष अधिनियम) in December 2026. Their text is rebuilt from the PDFs' own text layer, not by OCR; their gate is `sh scripts/gate_special.sh`. The seven codes' pipeline is in [../TEXT-PIPELINE.md](../TEXT-PIPELINE.md) and [../ADDING-AN-ACT.md](../ADDING-AN-ACT.md).
 
-An Act is one file, `acts/<id>.json`, plus its official PDF. The site, the sitemap, the PDF links, `/about/` and the text gate all loop over `acts/`, so no code names an Act.
+An Act is one file, `acts/<id>.json`, plus its official PDF. The site, the sitemap, the PDF links, `/about/`, the suggestions, the MCP connector and the text gate all loop over `acts/`, so no code names an Act.
 
 ## 1. The PDF
 
@@ -77,6 +77,9 @@ node scripts/copy-pdfs.mjs && npm run build && npm run check:html
   - **Schedules and forms:** `src/lib/data.ts` (`Form`, `Schedule`, `formPages`), `pages/[act]/forms/`, `pages/[act]/schedule-1.astro`, and its `split_forms.py` for the text.
   - **Parts as groups:** `unit_hi`, for an Act whose Parts hold sections directly (the Electricity Act). An Act with chapters inside its Parts (the Arbitration Act) needs nothing: the pipeline finds them.
   - **A pair:** an Act that replaced one that is also here. Set `pair` in both `acts/` files, and add `content/mapping/<a>-<b>.csv` (advocate's `pair_sections.py`). `Counterpart.astro` then shows the counterpart.
+- **The suggestions and the MCP connector** take the Act by themselves: its names (`name_hi`, `short_hi`, `aka_hi`, `name_en`), sections, Schedules and edition note.
+  - The names readers type in Roman letters ("ni act", "posco", "sc st act") go in `src/lib/special/nicknames.ts`, which both read.
+  - Then check the connector ([MCP.md](../MCP.md)): `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test`. The test fails if one name leads to two Acts. Then try a reference such as "<short name> 5" in `mcp/test/law.test.ts`.
 
 ## 6. Hand over
 
