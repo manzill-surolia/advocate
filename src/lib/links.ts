@@ -13,7 +13,9 @@ const NOTE = /\[\^(\d+)\]/g;
 /** A function that cuts a page's paragraphs, in order, into the parts its text component renders. */
 export function pageLinker(actId: string, page: Page = {}): (text: string) => Part[] {
   const cite = citeLinker(actId, page);
-  const term = termLinker(actId, page);
+  // The pages the citations link: a phrase doesn't link one of them again.
+  const places = new Set<string>();
+  const term = termLinker(actId, page, places);
   const plain = (text: string): Part[] => term(text).map((t) => (typeof t === 'string' ? { kind: 'text' as const, text: t } : t));
 
   return (text: string) => {
@@ -35,6 +37,7 @@ export function pageLinker(actId: string, page: Page = {}): (text: string) => Pa
       .map((c) => ({ start: at[c.start]!, end: at[c.end - 1]! + 1, piece: c.piece }))
       // A citation with a footnote marker inside it is left as printed.
       .filter((c) => !notes.some((n) => n.start >= c.start && n.start < c.end));
+    for (const c of cuts) if (c.piece.kind === 'cite') places.add(c.piece.path);
 
     const marks = [...notes.map((n) => ({ start: n.start, end: n.end, part: { kind: 'note', n: n.n } as Part })), ...cuts.map((c) => ({ start: c.start, end: c.end, part: c.piece as Part }))].sort(
       (a, b) => a.start - b.start,

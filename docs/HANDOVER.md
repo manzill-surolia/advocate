@@ -10,9 +10,9 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - Every page pretty-printed line by line and validated (html-validate).
   - Everything proofread by the user's legal team (2026-12-07): every section, rule and form "सत्यापित", the change lines and pairings checked.
 - **MCP connector:** live, on the seven codes (PR #20, [MCP.md](MCP.md)). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
-- **Word and phrase links:** defined terms (PR #33) and citations (PR #34) link inside every Act's text; legal phrases in the six criminal codes (PR #37, `content/terms/phrases.csv`: दुष्प्रेरण → BNS 45 / IPC 107 …); the CPC's "आदेश N नियम M" citations and its phrases (PR #38: अस्थायी व्यादेश → आदेश 39 नियम 1 …).
+- **Word and phrase links:** defined terms (PR #33) and citations (PR #34) link inside every Act's text; legal phrases in the six criminal codes (PR #37, `content/terms/phrases.csv`: दुष्प्रेरण → BNS 45 / IPC 107 …), with the fixes from its review (PR #39); the CPC's "आदेश N नियम M" citations and its phrases (PR #38: अस्थायी व्यादेश → आदेश 39 नियम 1 …).
 - **Suggestions as you type (सुझाव):** live since PR #35 (2026-12-10, [SUGGEST.md](SUGGEST.md)): the topbar box on every page suggests from all 40 Acts, in Hindi, Hinglish ("dahej ki dhara" → "दहेज की धारा" in the box) and English through the glossary. Checked on the live site: "दहे", "dahej ki dhara", "attempt to murder", "ipc 302" and Enter, no console errors.
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `37b45c9` (PR #37's merge) before PR #38. Deploys: Pages and the MCP connector green on every merge since #27.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `8bf2bd8` (PR #39's merge) before PR #38. Deploys: Pages and the MCP connector green on every merge since #27.
 - **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
@@ -22,7 +22,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - **PR A, defined terms** (PR #33, branch `claude/compassionate-clarke-zmq88b`): merged, deployed, checked live.
   - **PR B, citations** (PR #34, same branch): "धारा N" in every Act's text, citations of other laws by name, Act names → the Act's home page (`src/lib/cites.ts`, `src/lib/links.ts`); merged.
   - **PR C1, phrases in the criminal codes** (PR #37, branch `claude/gifted-volta-a0jm5n`): `content/terms/phrases.csv`, 46 phrases in 81 rows, 568 links on 468 pages; phrases in the suggestions too. Merged by the session once green (the user's word).
-  - **PR C2, the CPC** (PR #38, branch `claude/compassionate-clarke-zmq88b`): "आदेश N नियम M" citations → the rule's page (335 links), and 37 CPC phrase rows (about 350 links), with Orders and rules as targets (`cpc order-39/rule-1`). Merged by the session once green.
+  - **C1's follow-up** (PR #39, same branch): the confirmed findings of an eight-agent review of #37 (STATUS.md lists them): more `not` pages, printed spellings as "|" forms, citation places, the hover rule, BNSS 115/116's OCR slips; 82 rows, 576 links. Merged.
+  - **PR C2, the CPC** (PR #38, branch `claude/compassionate-clarke-zmq88b`): "आदेश N नियम M" citations → the rule's page (335 links), and 35 CPC phrase rows (about 350 links), with Orders and rules as targets (`cpc order-39/rule-1`). Merged by the session once green.
   - **PR C3, the special Acts:** next, the same way ([TERMS.md](TERMS.md), "Changing it"; candidates with `scripts/phrase_candidates.mjs`).
   - **Two sessions worked on this plan on 2026-12-10:** session_01GDnwQ2BSnUiHh9M1GMz5Zr (suggestions, C1) and session_01GDnwQ13W1rTCqnDrog3jyk (A, B, C2). The second merged #37 and took C2 and C3, and told the first so. Before starting a PR, check the open PRs (`gh api 'repos/manzill-surolia/advocate/pulls?state=open'`).
   - The user asked not to use a vector database: the links come from the Acts' own text. The suggestions (PR #35) use the same term index.
@@ -52,6 +53,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **`decisions.csv` corrects titles too.** Use a whole phrase as the word, so it can't match the section's text.
 - **BNSS margin headings can start at the foot of the previous page** (530). A scan of every title found no other case.
 - **Diff-based checks hide number words.** A word-diff of the two Hindi texts drops short swaps; keep number words ("छह" → "तीन") visible. This is how BNSS 242 and 417 were caught.
+- **A phrase can be printed more than one way.** `phrases.csv`'s phrase cell takes "|" alternatives: the first is the phrase, the rest the spellings an Act prints (`दुष्प्रेरण|दुप्रेरण`, `बल्वा|बल्वे`); each is linked and indexed for the suggestions. A row on an Act whose `skip.csv` lists the word fails the report.
+- **A phrase doesn't link a section a citation on the page already links:** `pageLinker()` passes the citations' paths to `termLinker(act, page, places)`.
 - **A phrase list row is read in every place before it goes in.** A legal word often has a second sense on some page (BNSS 153's उद्घोषणा is a notification's, BSA 63's स्वीकृति is admitting into evidence): keep `on` to the Acts where it means one thing, or name the pages in `not`. The scratch way to read them: `pageLinker()` over every section, printing each link whose `def.phrase` is set, with its context.
 - **Citations: a bare "धारा N" after another law's name is left unlinked.** `citeLinker()` gives it to the citing Act only if no other law was named earlier in the paragraph; widen `RUN`/`OF` in `src/lib/cites.ts` for a new joiner, and read `extracted/terms/citations.txt`'s diff.
 - **No type checker.** `astro check` isn't installed (it would need `@astrojs/check`, and waits at an install prompt); `npm run build` is the check.
@@ -156,6 +159,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 | Date | Session | Work | PR |
 |---|---|---|---|
+| 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | PR #37 merged; an eight-agent review of it, each finding checked; C1's follow-up: `not` pages, printed forms ("|"), citation places, hover rule, BNSS 115/116 OCR slips, suggestions on the new law; C2/C3 left to the other session | C1 follow-up |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #34 merged and checked live; found PR #37 (C1, the other session's) green and merged it, dropping this session's own C1 draft; PR C2: the CPC's "आदेश N नियम M" citations and 37 phrase rows, Orders and rules as phrase targets, in the suggestions too | #38 |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | PR #36 merged; PR C1: legal phrases in the six criminal codes (`phrases.csv`, 46 phrases, 81 rows, each place read; `not` column; clause targets), report section and checks; phrases in the suggestions | #37 |
 | 2026-10-19/20 | earlier sessions | OCR, sections, Schedules, forms, verified badge, `/about/` | #1 |

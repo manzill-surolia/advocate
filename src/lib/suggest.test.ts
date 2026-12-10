@@ -84,6 +84,12 @@ test('phrases (content/terms/phrases.csv): the section that sets each out', () =
   assert.equal(paths('अनुरोध पत्र')[0], '/bnss/112/');
   assert.equal(paths('सामान्य आशय')[0], '/bns/3/#clause-5');
   assert.equal(paths('प्रतिपरीक्षा')[0], '/bsa/142/');
+  // As the Acts print it, in one word: BNSS 144's भरणपोषण, BSA 142's मुख्यपरीक्षा.
+  assert.ok(paths('भरणपोषण').includes('/bnss/144/'), paths('भरणपोषण').join(' '));
+  assert.equal(paths('मुख्यपरीक्षा')[0], '/bsa/142/');
+  // A phrase only the old law's rows give, on the new section that replaced it.
+  assert.ok(paths('दुर्व्यापार')[0]?.startsWith('/bns/'), paths('दुर्व्यापार').join(' '));
+  assert.equal(paths('न्यायिक अवेक्षा')[0], '/bsa/52/');
   // A CPC phrase whose target is a rule: the row names the rule.
   const [injunction] = s.query('अस्थायी व्यादेश').suggestions;
   assert.equal(injunction?.kind, KIND.phrase);

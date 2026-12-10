@@ -468,7 +468,9 @@ export class Suggester {
         .map(([e]) => {
           const [kind, a, , title, x] = this.data.e[e]!;
           const first = words(title).find((w) => !this.stop.has(w)) ?? '';
-          const starts = firsts.some((f) => first.startsWith(f)) ? 0 : 1;
+          // The title's words run together count too, as the Acts print some in one word ("भरण-पोषण", भरणपोषण).
+          const joined = words(title).join('');
+          const starts = firsts.some((f) => first.startsWith(f) || joined.startsWith(f)) ? 0 : 1;
           const weight = x?.r ? KIND_WEIGHT[KIND.section]! + 0.5 : (KIND_WEIGHT[kind] ?? 9);
           // Its length as the index spells it: "दण्ड" and "दंड" are one length.
           return { e, starts, length: [...titleKey(title)].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };

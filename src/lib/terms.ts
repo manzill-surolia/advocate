@@ -184,6 +184,9 @@ export interface Definition {
   phrase?: boolean;
   /** A phrase's pages where its words mean something else ("bsa 63"). */
   not?: string[];
+  /** A phrase's other printed spellings, matched in the text as it is: the CrPC's "दुप्रेरण", the
+   * oblique "बलवे". */
+  forms?: string[];
 }
 
 /** A paragraph without its footnote markers and amendment brackets. */
@@ -443,7 +446,10 @@ export const isSkipped = (key: string, actId: string): boolean => {
 };
 
 export interface PhraseRow {
+  /** The phrase, and the suggestions' spelling of it. */
   phrase: string;
+  /** Other spellings the text prints, matched as the phrase: "दुष्प्रेरण|दुप्रेरण" in the file. */
+  forms: string[];
   /** The Acts whose pages link it. */
   on: string[];
   /** "bns 45", or a clause: "bns 3(5)". */
@@ -455,7 +461,8 @@ export interface PhraseRow {
 
 /** content/terms/phrases.csv: legal phrases and the section that sets each out, by the Acts whose pages link it. */
 export const phraseRows: PhraseRow[] = csvRows(phrasesCsv).map(([phrase, on, target, not, why]) => ({
-  phrase: phrase ?? '',
+  phrase: (phrase ?? '').split('|')[0]!.trim(),
+  forms: (phrase ?? '').split('|').slice(1).map((form) => form.trim()).filter(Boolean),
   on: (on ?? '').split(/\s+/).filter(Boolean),
   target: target ?? '',
   not: (not ?? '').split(/\s*[,;]\s*/).filter(Boolean),
@@ -475,7 +482,18 @@ export function phraseTarget(row: PhraseRow): Definition | string {
   if (!section) return `target "${row.target}": ${actId} has no section ${number}`;
   let para = 0;
   let anchor = '';
-  if (clause) {
+  if (!clause) {
+    // The hint: the section's first paragraph, unless neither it nor the title names the phrase's
+    // last word; then the first paragraph that names the phrase (BSA 142's प्रतिपरीक्षा is its (2),
+    // not the मुख्य परीक्षा of its (1); BNSS 192's केस डायरी stays on its (1), on the डायरी).
+    const spellings = [row.phrase, ...row.forms];
+    const head = new RegExp(spellings.map((s) => termPattern(s.split(SEPARATORS).at(-1)!)).join('|'));
+    const uses = new RegExp(spellings.map(termPattern).join('|'));
+    const names = (text: string) => head.test(clean(text)) || uses.test(clean(text));
+    if (!names(section.title_hi) && !names(section.text_hi[0] ?? '')) {
+      para = Math.max(0, section.text_hi.findIndex((p) => uses.test(clean(p))));
+    }
+  } else {
     para = section.text_hi.findIndex((p) => LABEL.exec(p)?.[1] === clause);
     if (para < 0) return `target "${row.target}": ${actId} ${number} has no clause (${clause})`;
     // The clause's id: a definition's, where it has one, else its own.
@@ -492,8 +510,10 @@ export function phraseTarget(row: PhraseRow): Definition | string {
     para,
     anchor,
     scope: { kind: 'act' },
-    hint: hintOf(act, number, `${title} — ${section.text_hi[para] ?? ''}`),
+    // A paragraph of its own, as a definition's hint, when it isn't the section's first.
+    hint: hintOf(act, number, clause || para === 0 ? `${title} — ${section.text_hi[para] ?? ''}` : (section.text_hi[para] ?? '')),
     phrase: true,
+    ...(row.forms.length ? { forms: row.forms } : {}),
   };
 }
 
@@ -526,6 +546,7 @@ function orderTarget(row: PhraseRow, actId: string, orderId: string, ruleId: str
     scope: { kind: 'act' },
     hint: `${act.short_hi}, ${name}: ${hint}`,
     phrase: true,
+    ...(row.forms.length ? { forms: row.forms } : {}),
   };
 }
 
@@ -612,16 +633,20 @@ export function tableOf(actId: string): TermTable | undefined {
     tableCache.set(actId, null);
     return undefined;
   }
+  // Each entry's spellings: its term, and a phrase's other printed forms ("दुप्रेरण", "बलवे").
+  const spellings = (entry: Entry) => [entry.term, ...new Set(entry.defs.flatMap((def) => def.forms ?? []))];
   const byKey = new Map<string, Entry>();
   for (const entry of entries) {
-    for (const form of [entry.term, ...pluralForms(plainForm(entry.term))]) {
-      const key = termKey(form);
-      if (!byKey.has(key)) byKey.set(key, entry);
+    for (const spelling of spellings(entry)) {
+      for (const form of [spelling, ...pluralForms(plainForm(spelling))]) {
+        const key = termKey(form);
+        if (!byKey.has(key)) byKey.set(key, entry);
+      }
     }
   }
   const sources = entries
-    .map((entry) => ({ entry, source: termPattern(entry.term) }))
-    .sort((a, b) => termKey(b.entry.term).length - termKey(a.entry.term).length || a.source.localeCompare(b.source))
+    .flatMap((entry) => spellings(entry).map((spelling) => ({ key: termKey(spelling), source: termPattern(spelling) })))
+    .sort((a, b) => b.key.length - a.key.length || a.source.localeCompare(b.source))
     .map((x) => x.source);
   const table = { regex: new RegExp(sources.join('|'), 'g'), byKey, entries };
   tableCache.set(actId, table);
@@ -667,13 +692,13 @@ export type Piece = string | TermLink;
 
 /**
  * A function that cuts a page's paragraphs, in order, into text and term links. It remembers what it
- * has linked: a term once per page, MAX_LINKS terms in all, never the page's own definitions.
+ * has linked: a term once per page, MAX_LINKS terms in all, never the page's own definitions. `places`
+ * holds the pages the page's citations have linked already (src/lib/links.ts): a phrase that sets out
+ * one of them isn't linked again ("धारा 142 … मुख्य परीक्षा", BNSS 183).
  */
-export function termLinker(actId: string, page: Page = {}): (text: string) => Piece[] {
+export function termLinker(actId: string, page: Page = {}, places = new Set<string>()): (text: string) => Piece[] {
   const table = tableOf(actId);
   const seen = new Set<string>();
-  // The places phrases have linked: two phrases that set out one section (मुख्य परीक्षा, प्रतिपरीक्षा) link it once.
-  const places = new Set<string>();
   let count = 0;
   return (text: string) => {
     if (!table || count >= MAX_LINKS) return [text];
@@ -689,6 +714,8 @@ export function termLinker(actId: string, page: Page = {}): (text: string) => Pi
       if (!def || (def.act === actId && (def.section === placeOf(page) || def.section === `order-${page.order}`))) continue;
       if (def.not?.includes(`${actId} ${placeOf(page)}`)) continue;
       const path = `/${def.act}/${def.section}/${def.anchor ? `#${def.anchor}` : ''}`;
+      // The places phrases link go in `places` too: two phrases that set out one section (मुख्य परीक्षा,
+      // प्रतिपरीक्षा) link it once.
       if (def.phrase) {
         if (places.has(path)) continue;
         places.add(path);

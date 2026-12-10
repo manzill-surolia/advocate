@@ -5,7 +5,8 @@
 // `npm ci`:
 //   node scripts/terms_report.mjs
 // It exits 1 on an error: a fallback to an Act not on the site, a skip.csv term no Act defines, a
-// phrases.csv row whose target isn't on the site or whose phrase an Act it names already defines.
+// phrases.csv row whose target isn't on the site, whose phrase an Act it names already defines, or that
+// skip.csv skips on one of its Acts.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,8 +88,7 @@ for (const [act, froms] of t.fallbacks) {
   for (const from of froms) if (!acts.has(from)) errors.push(`fallback.csv: ${act} → ${from}, which is not on the site`);
 }
 const definedKeys = new Set([...acts.keys()].flatMap((id) => t.definitionsOf(id).map((def) => def.key)));
-const phraseKeys = new Set(t.phraseRows.map((row) => t.termKey(row.phrase)));
-for (const key of t.skipped.keys()) if (!definedKeys.has(key) && !phraseKeys.has(key)) errors.push(`skip.csv: "${key}" is defined by no Act`);
+for (const key of t.skipped.keys()) if (!definedKeys.has(key)) errors.push(`skip.csv: "${key}" is defined by no Act`);
 const phraseOn = new Set();
 for (const row of t.phraseRows) {
   const target = t.phraseTarget(row);
@@ -104,6 +104,7 @@ for (const row of t.phraseRows) {
     if (!acts.has(act)) errors.push(`phrases.csv: ${row.phrase}: ${act} is not on the site`);
     if (phraseOn.has(`${t.termKey(row.phrase)}|${act}`)) errors.push(`phrases.csv: ${row.phrase}: ${act} twice`);
     phraseOn.add(`${t.termKey(row.phrase)}|${act}`);
+    if (t.isSkipped(t.termKey(row.phrase), act)) errors.push(`phrases.csv: ${row.phrase}: in skip.csv for ${act}, so never linked there`);
     const own = t.definitionsOf(act).find((def) => def.key === t.termKey(row.phrase) && def.scope.kind === 'act');
     if (own) errors.push(`phrases.csv: ${row.phrase}: ${act} defines it itself, at ${where(own)}`);
   }
@@ -144,7 +145,7 @@ out.push('## Phrases (phrases.csv): phrase [Acts] → target: links by Act');
 for (const row of t.phraseRows) {
   const target = t.phraseTarget(row);
   const counts = row.on.map((act) => `${act} ${links.get(`${act}|${t.termKey(row.phrase)}`)?.def.phrase ? links.get(`${act}|${t.termKey(row.phrase)}`).count : 0}`);
-  out.push(`- ${row.phrase} [${row.on.join(' ')}] → ${typeof target === 'string' ? '?' : where(target).replace(' (पद)', '')}: ${counts.join(', ')}${row.not.length ? `; not on ${row.not.join(', ')}` : ''}`);
+  out.push(`- ${[row.phrase, ...row.forms].join(' | ')} [${row.on.join(' ')}] → ${typeof target === 'string' ? '?' : where(target).replace(' (पद)', '')}: ${counts.join(', ')}${row.not.length ? `; not on ${row.not.join(', ')}` : ''}`);
 }
 
 out.push('');
