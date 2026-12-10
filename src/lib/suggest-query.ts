@@ -18,7 +18,7 @@
 import { normalize, words } from '../../mcp/src/words.ts';
 import { coarseKey, fineKey, hindiToRoman, romanToHindi } from './roman.ts';
 
-export const KIND = { act: 0, term: 1, section: 2, order: 3, rule: 4, form: 5 } as const;
+export const KIND = { act: 0, term: 1, section: 2, order: 3, rule: 4, form: 5, phrase: 6 } as const;
 
 /** A trie: one character a level; `$` holds what ends there (in the words' trie, entry ids, each
  * as its distance from the one before). */
@@ -86,7 +86,7 @@ export interface Result {
   reading?: string;
 }
 
-const KIND_WEIGHT = [0, 1, 2, 2, 3, 4];
+const KIND_WEIGHT = [0, 1, 2, 2, 3, 4, 1];
 const LETTERS = 'कखगघङचछजझञटठ';
 const hindiId = (id: string) => id.replace(/[A-L]/g, (ch) => LETTERS[ch.charCodeAt(0) - 65]!);
 const latinId = (id: string) =>
@@ -424,9 +424,10 @@ export class Suggester {
       if (seen.has(s.path)) return;
       const key = titleKey(s.title);
       const count = titleCount.get(key) ?? 0;
-      if (count >= 2 || (count && s.kind === KIND.term)) return;
+      const term = s.kind === KIND.term || s.kind === KIND.phrase;
+      if (count >= 2 || (count && term)) return;
       const page = s.path.replace(/#.*$/, '');
-      if (s.kind === KIND.term) termsOnPage.set(page, [...(termsOnPage.get(page) ?? []), key]);
+      if (term) termsOnPage.set(page, [...(termsOnPage.get(page) ?? []), key]);
       else if (termsOnPage.get(page)?.includes(this.defines(s.title))) return;
       seen.add(s.path);
       titleCount.set(key, count + 1);
@@ -529,6 +530,13 @@ export class Suggester {
       .join(' ');
   }
 
+  /** The old law's section shown beside the new one's: " (आईपीसी 304ख)". */
+  private besides(o: number | undefined): string {
+    if (o === undefined) return '';
+    const [, oa, on, , ox] = this.data.e[o]!;
+    return ` (${this.data.acts[oa]!.s} ${ox?.p ?? hindiId(on)})`;
+  }
+
   private actEntry(a: number): number {
     return this.data.e.findIndex(([kind, act]) => kind === KIND.act && act === a);
   }
@@ -549,6 +557,10 @@ export class Suggester {
         sub = `परिभाषा · ${act.s} धारा ${printed}`;
         path = `/${act.id}/${n}/${x?.h ? `#${x.h}` : ''}`;
         break;
+      case KIND.phrase:
+        sub = `पद · ${act.s} धारा ${printed}${this.besides(x?.o)}`;
+        path = `/${act.id}/${n}/${x?.h ? `#${x.h}` : ''}`;
+        break;
       case KIND.order:
         sub = `${act.s} ${printed}`;
         path = `/${act.id}/order-${n}/`;
@@ -564,11 +576,7 @@ export class Suggester {
         path = `/${act.id}/forms/${n}/`;
         break;
       default: {
-        sub = `${act.s} धारा ${printed}`;
-        if (x?.o !== undefined) {
-          const [, oa, on, , ox] = this.data.e[x.o]!;
-          sub += ` (${this.data.acts[oa]!.s} ${ox?.p ?? hindiId(on)})`;
-        }
+        sub = `${act.s} धारा ${printed}${this.besides(x?.o)}`;
         path = `/${act.id}/${n}/`;
       }
     }

@@ -74,6 +74,19 @@ test('Hindi words', () => {
   assert.equal(paths('अग्रिम जमानत')[0], '/bnss/482/');
 });
 
+test('phrases (content/terms/phrases.csv): the section that sets each out', () => {
+  const [first] = s.query('दुष्प्रेरण').suggestions;
+  assert.equal(first?.kind, KIND.phrase);
+  assert.equal(first?.path, '/bns/45/');
+  assert.match(first!.sub, /बीएनएस धारा 45 \(आईपीसी 107\)/);
+  // The General Clauses Act's definition, which only sends the reader to the IPC, is left out.
+  assert.ok(!paths('दुष्प्रेरण').some((p) => p.startsWith('/gca/')));
+  assert.equal(paths('अनुरोध पत्र')[0], '/bnss/112/');
+  assert.equal(paths('सामान्य आशय')[0], '/bns/3/#clause-5');
+  assert.equal(paths('प्रतिपरीक्षा')[0], '/bsa/142/');
+  assert.ok(data.counts.phrases! >= 30, `only ${data.counts.phrases} phrases`);
+});
+
 test('Hinglish: each word in Hindi in the box', () => {
   const box = (text: string) => text.split(' ').map((w) => s.convertWord(w) ?? w).join(' ');
   assert.equal(box('dahej ki dhara'), 'दहेज की धारा');
