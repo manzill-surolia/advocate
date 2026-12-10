@@ -54,6 +54,18 @@ check('compare', ['आईपीसी धारा 415', 'आईपीसी ध
 r = await call('contents', { act: 'cpc', part: 'order-39' });
 check('contents', r.text.includes('cpc/order-39/rule-1'));
 
+// The special Acts.
+r = await call('list_acts', {});
+check('list_acts: the special Acts', r.text.includes('मोटर यान अधिनियम, 1988') && r.text.includes('विशेष अधिनियम'));
+r = await call('fetch', { id: 'NDPS 37' });
+check('fetch a special Act', r.result.structuredContent?.id === 'ndps/37' && r.text.includes('संस्करण:'));
+r = await call('search', { query: 'NI Act 138' });
+check('search a special Act', r.result.structuredContent?.results?.[0]?.id === 'nia/138', r.result.structuredContent?.results?.slice(0, 3).map((x) => x.id).join(' '));
+r = await call('contents', { act: 'uapa', part: 'schedules' });
+check('contents: Schedules', r.text.includes('uapa/schedule-1'));
+r = await call('compare', { act: 'mva', section: '185' });
+check('compare: no counterpart', r.text.includes('कोई जोड़ीदार नहीं'));
+
 await client.close();
 if (fail.length) {
   console.error(`${fail.length} failed`);

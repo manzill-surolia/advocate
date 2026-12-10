@@ -20,6 +20,7 @@ import { normalize, words } from '../../mcp/src/words.ts';
 import * as codes from './data';
 import { coarseKey, hindiToRoman } from './roman.ts';
 import * as special from './special/data';
+import { NICKNAMES } from './special/nicknames';
 import { allActs, definitionsOf, phraseRows, phraseTarget, termKey, type Definition } from './terms';
 import { KIND, type Entry, type SuggestData, type Trie } from './suggest-query.ts';
 
@@ -47,43 +48,6 @@ function englishRows(): { english: string; hindi: string[][]; written: string }[
   }
   return rows;
 }
-
-/** Names the special Acts go by in Roman letters, besides their English name and id. */
-const NICKNAMES: Record<string, string[]> = {
-  arb: ['arbitration act'],
-  arms: ['arms act'],
-  dpa: ['dowry act'],
-  ea: ['electricity act'],
-  eca: ['workmen compensation act', 'employees compensation act'],
-  epa: ['environment protection act'],
-  esa: ['explosive substances act'],
-  fssa: ['fss act', 'food safety act'],
-  gca: ['general clauses act'],
-  gwa: ['guardians and wards act', 'guardian and wards act'],
-  hma: ['hindu marriage act'],
-  ibc: ['insolvency code', 'bankruptcy code'],
-  ica: ['contract act'],
-  jj: ['jj act', 'juvenile justice act'],
-  la: ['limitation act'],
-  mva: ['mv', 'mv act', 'motor vehicle act'],
-  mwpsca: ['senior citizens act', 'maintenance of parents act'],
-  ndps: ['ndps act'],
-  nia: ['ni', 'ni act'],
-  pa: ['partnership act'],
-  pca: ['pc act', 'corruption act'],
-  pcma: ['child marriage act'],
-  pdppa: ['public property act'],
-  pmla: ['pmla act', 'money laundering act'],
-  poa: ['probation act'],
-  pocso: ['posco', 'pocso act', 'posco act'],
-  pwdva: ['dv act', 'domestic violence act'],
-  rega: ['registration act'],
-  scst: ['sc st', 'sc st act', 'atrocities act', 'atrocity act'],
-  sma: ['special marriage act'],
-  sra: ['specific relief act'],
-  tpa: ['tp act', 'transfer of property act'],
-  uapa: ['uapa act'],
-};
 
 function addToTrie(trie: Trie, key: string, value: unknown) {
   let node = trie;

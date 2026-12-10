@@ -2,7 +2,7 @@
   "name": "advocate-mcp",
   "private": true,
   "type": "module",
-  "description": "The MCP connector for advocate.manzill.com: search and read the seven Acts, with their counterparts and change lines.",
+  "description": "The MCP connector for advocate.manzill.com: search and read 40 Acts in Hindi, the seven codes with their counterparts and change lines, and 33 special Acts.",
   "scripts": {
     "data": "cd .. && node scripts/export_mcp.mjs",
     "test": "node --test test/law.test.ts",
