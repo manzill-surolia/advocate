@@ -11,8 +11,8 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - Everything proofread by the user's legal team (2026-12-07): every section, rule and form "सत्यापित", the change lines and pairings checked.
 - **MCP connector:** live, on the seven codes (PR #20, [MCP.md](MCP.md)). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
 - **Word and phrase links:** defined terms (PR #33) and citations (PR #34) link inside every Act's text; legal phrases in the six criminal codes (PR #37, `content/terms/phrases.csv`: दुष्प्रेरण → BNS 45 / IPC 107 …), with the fixes from its review (PR #39); the CPC's "आदेश N नियम M" citations and its phrases (PR #38: अस्थायी व्यादेश → आदेश 39 नियम 1 …).
-- **Suggestions as you type (सुझाव):** live since PR #35 (2026-12-10, [SUGGEST.md](SUGGEST.md)): the topbar box on every page suggests from all 40 Acts, in Hindi, Hinglish ("dahej ki dhara" → "दहेज की धारा" in the box) and English through the glossary. Checked on the live site: "दहे", "dahej ki dhara", "attempt to murder", "ipc 302" and Enter, no console errors.
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `8bf2bd8` (PR #39's merge) before PR #38. Deploys: Pages and the MCP connector green on every merge since #27.
+- **Suggestions as you type (सुझाव):** the box in the middle of the top bar, up to 560 px wide (PR #40, the user's ask). Live since PR #35 (2026-12-10, [SUGGEST.md](SUGGEST.md)): the topbar box on every page suggests from all 40 Acts, in Hindi, Hinglish ("dahej ki dhara" → "दहेज की धारा" in the box) and English through the glossary. Checked on the live site: "दहे", "dahej ki dhara", "attempt to murder", "ipc 302" and Enter, no console errors.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `5e025ea` (PR #40's merge). Deploys: Pages and the MCP connector green on every merge since #27.
 - **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
@@ -43,6 +43,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Gotchas
 
+- **The top bar's children are inside `.topbar-side` wrappers,** which are `display: contents` up to 1280 px: a rule written `.topbar > …` no longer matches them, and a new top-bar control goes inside a side. The box's flex-shrink is 1,000,000 on purpose, so the Act's name isn't cut while the box can still give way.
 - **`compressHTML` is on here, off on advocate1.** In a special component a line break between inline tags gives no space: write `{' '}`. Check against advocate1's build by the visible text of `<main>` and the right rail, not by the HTML.
 - **A script imported by two components is no longer inlined:** Astro moves it to a shared file, and every page changes. Give one component a prop instead (`AssistantPanel special`).
 - **Pages can stall in `syncing_files` for over 10 minutes** (runs #35 and #39, both on 2026-11-06, while GitHub's status page read "operational"). Since PR #26, `deploy.yml` waits 30 minutes.
@@ -159,6 +160,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 | Date | Session | Work | PR |
 |---|---|---|---|
+| 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | The site-wide box moved to the middle of the top bar and widened (the user's ask, from a screenshot): two top-bar sides, the box at the page's centre from 1281 px; browser checks at 13 widths and on all 40 Acts; merged as PR #40 and checked live | — |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | PR #37 merged; an eight-agent review of it, each finding checked; C1's follow-up: `not` pages, printed forms ("|"), citation places, hover rule, BNSS 115/116 OCR slips, suggestions on the new law; C2/C3 left to the other session | C1 follow-up |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #34 merged and checked live; found PR #37 (C1, the other session's) green and merged it, dropping this session's own C1 draft; PR C2: the CPC's "आदेश N नियम M" citations and 37 phrase rows, Orders and rules as phrase targets, in the suggestions too | #38 |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | PR #36 merged; PR C1: legal phrases in the six criminal codes (`phrases.csv`, 46 phrases, 81 rows, each place read; `not` column; clause targets), report section and checks; phrases in the suggestions | #37 |
