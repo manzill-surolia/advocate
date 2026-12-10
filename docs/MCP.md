@@ -22,7 +22,7 @@ An MCP server for the site, so an AI assistant (Claude, ChatGPT, any MCP client)
     - a Schedule left to the PDF (NDPS, PMLA, the Limitation Act, the TPA, the ECA) is the home page's sentence with its PDF page;
   - each special Act's names, as references may give them: its Hindi name, short name, `aka_hi`, English name and id from `acts/<id>.json`, and its Roman nicknames from `src/lib/special/nicknames.ts`, which the suggestions use too ("ni act", "posco", "sc st act").
 
-  It is bundled into the Worker: 21.4 MB uncompressed (3.3 MB gzipped), under Cloudflare's 64 MiB. The startup profile (`npx wrangler check startup`) is 109 ms active locally, against the 1 s limit; with the seven codes alone it was 89 ms locally and 60 ms deployed.
+  It is bundled into the Worker: 21.4 MB uncompressed (3.3 MB gzipped), under Cloudflare's 64 MiB. Startup is 185 ms deployed (PR #45's deploy log, "Worker Startup Time"), against the 1 s limit; the local profile (`npx wrangler check startup`) is 109 ms active. With the seven codes alone it was 60 ms deployed (89 ms locally).
 
 ## Tools
 

@@ -9,23 +9,23 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - The 33 special Acts from advocate1 (विशेष अधिनियम): their pages as advocate1 showed them, in every page's switcher by category, and a catalogue at `/acts/`.
   - Every page pretty-printed line by line and validated (html-validate).
   - Everything proofread by the user's legal team (2026-12-07): every section, rule and form "सत्यापित", the change lines and pairings checked.
-- **MCP connector:** live (PR #20, [MCP.md](MCP.md)); on all 40 Acts once PR #45 is merged (the 33 special Acts' sections and Schedules, with their edition notes). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
+- **MCP connector:** live (PR #20, [MCP.md](MCP.md)), on all 40 Acts since PR #45 (2026-12-10): the 33 special Acts' sections and Schedules, with their edition notes. Startup 185 ms deployed; the smoke test passes against the live URL. Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
 - **Word and phrase links:** defined terms (PR #33) and citations (PR #34) link inside every Act's text; legal phrases in the six criminal codes (PR #37, `content/terms/phrases.csv`: दुष्प्रेरण → BNS 45 / IPC 107 …), with the fixes from its review (PR #39); the CPC's "आदेश N नियम M" citations and its phrases (PR #38: अस्थायी व्यादेश → आदेश 39 नियम 1 …); the special Acts' phrases (PR #42, C3: दिवाला वृत्तिक → IBC 3(19), दावा अधिकरण → MVA 165(1), दुष्प्रेरण → IPC 107 …); more criminal-code phrases (C1b: उद्दापन → BNS 308(1) / IPC 383, उद्घोषित अपराधी → BNSS 84(4) …).
 - **Suggestions as you type (सुझाव):** the box in the middle of the top bar, up to 560 px wide (PR #40, the user's ask). Live since PR #35 (2026-12-10, [SUGGEST.md](SUGGEST.md)): the topbar box on every page suggests from all 40 Acts, in Hindi, Hinglish ("dahej ki dhara" → "दहेज की धारा" in the box) and English through the glossary. Checked on the live site: "दहे", "dahej ki dhara", "attempt to murder", "ipc 302" and Enter, no console errors.
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `fe0c608` (PR #44's merge, C1b) before PR #45. Deploys: Pages and the MCP connector green on every merge since #27.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `eb1b0c8` (PR #45's merge), plus this docs follow-up. Deploys: Pages and the MCP connector green on every merge since #27.
 - **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
 ## In progress
 
-- **The MCP connector serves the special Acts** (PR #45, branch `claude/serene-feynman-13z9pv`, session_01GDnwPzaL8h1BkGo5K9gYwS):
+- **The MCP connector serves the special Acts** (PR #45, branch `claude/serene-feynman-13z9pv`, session_01GDnwPzaL8h1BkGo5K9gYwS): merged and deployed 2026-12-10.
   - `scripts/export_mcp.mjs` also exports `src/lib/special/data.ts`: 2,495 sections and 41 Schedules (`<act>/schedule-N`, at `/<act>/#schedule-N`), after the codes' items; 6,228 items in all;
   - each Act's names as references: `acts/<id>.json`'s names and the Roman nicknames, moved from `suggest.ts` to `src/lib/special/nicknames.ts` (`/suggest.json` unchanged);
   - `mcp/src/law.ts`: Schedules by number or ordinal ("UAPA पहली अनुसूची"), a named Act scopes word search ("NDPS जमानत"), "संस्करण" in every special item, Parts and repealed chapters in `contents`, `list_acts` by category; the ranking reworked to visit only matched items (same answers, checked on 54 queries);
   - measured: 21.4 MB uncompressed (3.3 MB gzipped, no longer a limit), startup 109 ms locally, searches 1–3 ms, the worst about 5.4 ms;
   - `/connector/`, MCP.md (with a new listing description to paste), the deploy's paths (`acts/**`).
   - Checked: the connector's tests (with the built site), the smoke test over HTTP, the site build and html-validate, the suggestions' tests, the term links, both gates; only `/connector/` differs from the base.
-  - Left: merge once green, then the deploy's startup time and the live smoke test.
+  - After the merge: "Deploy the MCP connector" green (Worker Startup Time 185 ms), `mcp/test/smoke.mjs` passes against the live URL; the Pages deploy (run 48572388781) was still building at this commit. Nothing else is left on the session's side; the listing's description is the user's (Next, 1).
 
 - **Word and phrase links (शब्द और पद), [TERMS.md](TERMS.md):** the user's ask (2026-12-09): inside the text, a word or phrase links straight to the page that explains it (BNSS 113's "दस्तावेज" → BNS 2(8)), for readers and for SEO. The approved plan has three PRs:
   - **PR A, defined terms** (PR #33, branch `claude/compassionate-clarke-zmq88b`): merged, deployed, checked live.
