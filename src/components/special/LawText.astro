@@ -1,9 +1,10 @@
 ---
-// A section's text, as on advocate, with two additions: "धारा 112" links to that section's page,
-// and a footnote's marker, printed where the amendment is, links to its note below the text.
-import { sectionPath, type Act, type Section } from '../../lib/special/data';
-import { segments } from '../../lib/special/refs';
-import { anchorsOf, termLinker, withTerms } from '../../lib/terms';
+// A section's text, as on advocate, with its links: "धारा 112" to that section's page (of this Act, or
+// of the law the text names), a term the Act defines to its definition, and a footnote's marker,
+// printed where the amendment is, to its note below the text.
+import type { Act, Section } from '../../lib/special/data';
+import { pageLinker } from '../../lib/links';
+import { anchorsOf } from '../../lib/terms';
 import { href } from '../../lib/url';
 
 interface Props {
@@ -13,9 +14,9 @@ interface Props {
 
 const { act, section } = Astro.props;
 
-// A term the Act defines links to its definition, once a page; a defining clause gets the id those
-// links land on (src/lib/terms.ts).
-const link = termLinker(act.id, { section: section.number, chapter: section.chapter });
+// "धारा 41" links to its section, a law named to its page, and a term the Act defines to its
+// definition (src/lib/links.ts); a defining clause gets the id those links land on.
+const link = pageLinker(act.id, { section: section.number, chapter: section.chapter });
 const anchors = anchorsOf(act.id, section.number);
 
 // Indent clauses "(क)", sub-clauses "(i)", and provisos/explanations so the structure of the Act
@@ -41,13 +42,13 @@ const markerId = (n: number) => {
 <div class="law">
   {
     section.text_hi.map((text, i) => (
-      <p class={paragraphClass(text)} id={anchors.get(i)}>{withTerms(segments(text, act, section.number), link).map((part) =>
-          part.kind === 'text' ? (
+      <p class={paragraphClass(text)} id={anchors.get(i)}>{link(text).map((part) =>
+          part.kind === 'text' || part.kind === 'name' ? (
             part.text
           ) : part.kind === 'term' ? (
             <a class="term-ref" href={href(part.path)} title={part.hint}>{part.text}</a>
-          ) : part.kind === 'ref' ? (
-            <a class="law-ref" href={href(sectionPath(act.id, part.id))}>{part.text}</a>
+          ) : part.kind === 'cite' || part.kind === 'act' ? (
+            <a class="law-ref" href={href(part.path)} title={part.hint}>{part.text}</a>
           ) : (
             <sup class="fn-ref"><a href={`#fn-${part.n}`} id={markerId(part.n)} aria-label={`संशोधन टिप्पणी ${part.n}`}>{part.n}</a></sup>
           ),

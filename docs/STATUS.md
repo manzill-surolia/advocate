@@ -179,7 +179,7 @@ Brought in from advocate1@af54c57 (PR B of the merge plan): `acts/<id>.json`, `s
 - ✅ Landing page in advocate's three columns: Acts by category in the left rail with a filter, the site's counts and the assistant in the right rail (advocate1 PR #12); here it is `/acts/` (PR D), and `/about/#special` says how their text was made
 - ✅ Text from the PDF's text layer (glyph table) (PR #1)
 - ✅ Right rail: cited sections, amendments, AI placeholder (PR #1)
-- ⬜ Cross-law links: IPC/CrPC/IEA/CPC citations → advocate.manzill.com (with the BNS/BNSS/BSA counterpart); other Acts on this site → their sections (PR B of the word and phrase links)
+- ✅ Cross-law links (PR B of the word and phrase links, PR #34): a citation of another law by name links to its section on this site (NDPS → CrPC, POCSO → IPC, BNSS 21 → BNS 64); the old codes' pages carry their counterpart card
 - ✅ Official-source links: direct Hindi PDFs for 46 of the 52 pending Acts in [SOURCES.md](SOURCES.md); the 34 on the Legislative Department's server download and are checked, India Code's don't download from here
 - ✅ Network: the owner set this environment's network access to Full; the Legislative Department's server is reachable, India Code's PDFs are not
 - ✅ Acts without chapters: their sections form one group ("धाराएं"), and the chapter count is left out when it is 0 (PR #4)
@@ -269,7 +269,12 @@ How it works: [TERMS.md](TERMS.md).
   - very common words skipped (`content/terms/skip.csv`, 61);
   - 9,434 links on 3,933 of 5,710 pages, at most 8 a page; a hover shows the definition, and links land on the clause (`#clause-…`), highlighted;
   - the report (`extracted/terms/report.txt`) and a link check (`scripts/check_term_links.mjs`) run in the checks; with the links masked, no page differs from the base.
-- ⬜ PR B: citations. "धारा N" in the seven codes' text (about 2,088), and citations of other laws by name (about 218, e.g. BNS 80 → दहेज प्रतिषेध अधिनियम धारा 2).
+- ✅ PR B: citations (PR #34; `src/lib/cites.ts`, `src/lib/links.ts`):
+  - "धारा N" in every Act's text → that section, every number of a list or range ("धाराएं 59, 107 और 123");
+  - citations of other laws by name (BNS 80 → दहेज प्रतिषेध अधिनियम धारा 2, BNSS 21 → BNS 64–71, CrPC 154 → IPC 354–509), "उक्त संहिता" → the law last named; a bare "धारा N" after another law's name is left unlinked, not guessed;
+  - a named law with no section → the Act's home page, once a page; a hover names the Act, section and title;
+  - 4,730 links (`extracted/terms/citations.txt`); with the links masked, only 122 special-Act pages differ from the base, each in its right rail (the same reader: lists read in full, other laws' sections left out).
+- ⬜ CPC "आदेश N नियम M" citations → the rule page (if wanted).
 - ⬜ PR C: legal phrases → the section that sets them out (अनुरोध पत्र → BNSS 112, दुष्प्रेरण → BNS 45 / IPC 107 …), from the title candidates read one by one (`content/terms/phrases.csv`). Three batches: criminal codes, CPC, special Acts.
 - ⬜ The legal team's spot-check of the term targets and phrases.
 - ⬜ Autocomplete in the search box (a trie built from the same term index, Act names and section titles), when the user asks.
