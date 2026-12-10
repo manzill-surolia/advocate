@@ -21,7 +21,7 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
 - **Defined terms:** 865, from `src/lib/terms.ts` (`definitionsOf`). Each is kept once per Act, linked to its clause (`#clause-q`, `#para-1`).
   - A term that is its section's whole title (IPC 29 "दस्तावेज") is left to the section.
   - A definition that only sends the reader to another Act ("का वही अर्थ", BNS 80's दहेज) is marked `r` and ranks below the one it sends to.
-- **Phrases:** the legal phrases of `content/terms/phrases.csv` ([TERMS.md](TERMS.md), PR C1), a kind of their own (`KIND.phrase`, ranked with the terms): one row a phrase, on the new law's section with the old one's beside it ("दुष्प्रेरण · पद · बीएनएस धारा 45 (आईपीसी 107)"), unless the phrase is its section's whole title (बलात्संग, BNS 63, which the section's own row stands for). 34 rows; they add under 1 KB gzipped.
+- **Phrases:** the legal phrases of `content/terms/phrases.csv` ([TERMS.md](TERMS.md), PR C1), a kind of their own (`KIND.phrase`, ranked with the terms): one row a phrase, on the new law's section with the old one's beside it ("दुष्प्रेरण · पद · बीएनएस धारा 45 (आईपीसी 107)"), unless the phrase is its section's whole title (बलात्संग, BNS 63, which the section's own row stands for). A phrase only the old law's rows give goes on its section's new pair (न्यायिक अवेक्षा → BSA 52 (IEA 57)). Each is also found by its spellings in one word (भरणपोषण, मुख्यपरीक्षा) and its printed forms (दुप्रेरण), and a title counts as starting with the query when its words run together do ("भरणपोषण" ranks "भरण-पोषण"). 33 rows; they add under 1 KB gzipped.
 
 ## How a query is read
 
