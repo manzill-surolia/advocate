@@ -20,7 +20,7 @@ import { normalize, words } from '../../mcp/src/words.ts';
 import * as codes from './data';
 import { coarseKey, hindiToRoman } from './roman.ts';
 import * as special from './special/data';
-import { allActs, definitionsOf, phraseRows, phraseTarget, type Definition } from './terms';
+import { allActs, definitionsOf, phraseRows, phraseTarget, termKey, type Definition } from './terms';
 import { KIND, type Entry, type SuggestData, type Trie } from './suggest-query.ts';
 
 const ERA_ORDER = { new: 0, unchanged: 1, special: 2, old: 3 } as const;
@@ -93,6 +93,8 @@ function addToTrie(trie: Trie, key: string, value: unknown) {
 
 /** A title's words, as the index compares them. */
 const titleKey = (title: string) => words(title).join(' ');
+/** A section's title without its footnote markers, brackets and closing danda. */
+const bareTitle = (title: string) => title.replace(/\[\^\d+\]/g, '').replace(/[[\]]/g, '').replace(/\s*।\s*$/, '').trim();
 
 export function buildSuggest(): SuggestData {
   const english = englishRows();
@@ -210,8 +212,11 @@ export function buildSuggest(): SuggestData {
     }
   }
 
-  // The phrases, once each: on the new law's section, the old law's beside it. A phrase that is its
-  // section's whole title (बलात्संग, BNS 63) is left to the section's own entry.
+  // The phrases, once each: on the new law's section, the old law's beside it; a phrase only the old
+  // law's rows have (न्यायिक अवेक्षा on the IEA) goes on its section's new pair. A
+  // phrase that is its section's whole title (बलात्संग, BNS 63) is left to the section's own entry. Each
+  // is found by its words and by its spellings written as one word, as the Acts print them (भरणपोषण,
+  // मुख्यपरीक्षा), and by the other forms phrases.csv gives (दुप्रेरण).
   let phraseCount = 0;
   const targets = new Map<string, Definition[]>();
   for (const row of phraseRows) {
@@ -221,20 +226,41 @@ export function buildSuggest(): SuggestData {
     if (!list.some((d) => d.act === def.act && d.section === def.section)) list.push(def);
     targets.set(def.key, list);
   }
-  for (const list of targets.values()) {
-    const eraOf = (d: Definition) => ERA_ORDER[codes.actList.find((a) => a.id === d.act)?.era ?? 'special'];
-    const [def, ...others] = [...list].sort((x, y) => eraOf(x) - eraOf(y));
-    const act = allActs().get(def!.act)!;
-    if (titleKey(act.sections.get(def!.section)!.title_hi) === titleKey(def!.term)) continue;
-    const printed = act.label(def!.section);
-    const old = others.map((d) => sectionEntry.get(`${d.act}/${d.section}`)).find((e) => e !== undefined);
-    add([
-      KIND.phrase,
-      actIndex.get(def!.act)!,
-      def!.section,
-      def!.term,
-      { ...(def!.anchor ? { h: def!.anchor } : {}), ...(printed !== hindiId(def!.section) ? { p: printed } : {}), ...(old !== undefined ? { o: old } : {}) },
-    ]);
+  const spellings = new Map<string, Set<string>>();
+  for (const row of phraseRows) {
+    const key = termKey(row.phrase);
+    const set = spellings.get(key) ?? new Set<string>();
+    for (const spelling of [row.phrase, ...row.forms]) set.add(spelling).add(spelling.replace(/[\s\-‐–]+/g, ''));
+    spellings.set(key, set);
+  }
+  const eraOf = (id: string) => ERA_ORDER[codes.actList.find((a) => a.id === id)?.era ?? 'special'];
+  for (const [key, list] of targets) {
+    const [first, ...others] = [...list].sort((x, y) => eraOf(x.act) - eraOf(y.act));
+    let at = { act: first!.act, section: first!.section, anchor: first!.anchor };
+    let old = others.map((d) => sectionEntry.get(`${d.act}/${d.section}`)).find((e) => e !== undefined);
+    const code = codes.actList.find((a) => a.id === first!.act);
+    const pair = code?.era === 'old' && code.pair ? codes.counterparts(code.id, first!.section)[0] : undefined;
+    if (pair !== undefined) {
+      old = sectionEntry.get(`${first!.act}/${first!.section}`);
+      at = { act: code!.pair!, section: pair, anchor: '' };
+    } else if (old === undefined && code?.era === 'new' && code.pair) {
+      // A phrase only the new law's rows give: its section's old pair beside it (बलवा, BNS 191 (IPC 146)).
+      const was = codes.counterparts(code.id, first!.section)[0];
+      if (was !== undefined) old = sectionEntry.get(`${code.pair}/${was}`);
+    }
+    const act = allActs().get(at.act)!;
+    if (termKey(bareTitle(act.sections.get(at.section)!.title_hi)) === key) continue;
+    const printed = act.label(at.section);
+    add(
+      [
+        KIND.phrase,
+        actIndex.get(at.act)!,
+        at.section,
+        first!.term,
+        { ...(at.anchor ? { h: at.anchor } : {}), ...(printed !== hindiId(at.section) ? { p: printed } : {}), ...(old !== undefined ? { o: old } : {}) },
+      ],
+      [...spellings.get(key)!],
+    );
     phraseCount++;
   }
 
