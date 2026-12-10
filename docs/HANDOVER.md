@@ -10,18 +10,23 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - Every page pretty-printed line by line and validated (html-validate).
   - Everything proofread by the user's legal team (2026-12-07): every section, rule and form "सत्यापित", the change lines and pairings checked.
 - **MCP connector:** live, on the seven codes (PR #20, [MCP.md](MCP.md)). Its Claude directory listing is in review (submitted 2026-11-06 as Indian-Bare-Acts-in-Hindi).
-- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `8156989` (PR #33's merge) before PR #34. Deploys: Pages and the MCP connector green on every merge since #27.
+- **Word and phrase links:** defined terms (PR #33) and citations (PR #34) link inside every Act's text.
+- **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `b7216b2` (PR #34's merge). Deploys: Pages and the MCP connector green on every merge since #27.
 - **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
 ## In progress
 
+- **Suggestions as you type (सुझाव), PR #35** (branch `claude/gifted-volta-a0jm5n`, [SUGGEST.md](SUGGEST.md)): the user's ask (2026-12-09), Google-style suggestions in the topbar box, on a trie, from every Act.
+  - Done: `/suggest.json` (`src/lib/suggest.ts`), the query (`src/lib/suggest-query.ts`), Roman ↔ Hindi (`src/lib/roman.ts`), the box (`src/components/SiteSearch.astro`, `src/scripts/suggest.ts`), the Act's filter in its rail, the phone button, the English glossary (`content/terms/english.csv`, 318 rows), `/about/#suggestions`, tests in the checks (`src/lib/suggest.test.ts`), browser checks (desktop, phone, Android composition, dark).
+  - The user's choices: every page's box suggests from all 40 Acts; the Act's filter goes to the left rail; a phone button opens the box; Hinglish turns Hindi in the box ("dahej ki dhara" → "दहेज की धारा"), with an "अ/A" switch and Backspace to undo; English goes through the glossary to the statute's Hindi; phrases wait for PR C.
+  - Next: the checks, then merge once green (the user's standing word), then check `/suggest.json` and the box live.
 - **Word and phrase links (शब्द और पद), [TERMS.md](TERMS.md):** the user's ask (2026-12-09): inside the text, a word or phrase links straight to the page that explains it (BNSS 113's "दस्तावेज" → BNS 2(8)), for readers and for SEO. The approved plan has three PRs:
   - **PR A, defined terms** (PR #33, branch `claude/compassionate-clarke-zmq88b`): merged, deployed, checked live.
-  - **PR B, citations** (PR #34, same branch): "धारा N" in every Act's text, citations of other laws by name, Act names → the Act's home page (`src/lib/cites.ts`, `src/lib/links.ts`); merged by the session once green.
+  - **PR B, citations** (PR #34, same branch): "धारा N" in every Act's text, citations of other laws by name, Act names → the Act's home page (`src/lib/cites.ts`, `src/lib/links.ts`); merged.
   - **PR C1, phrases in the criminal codes:** next.
   - **PR C, phrases:** a curated `content/terms/phrases.csv`, in three batches.
-  - The user asked not to use a vector database: the links come from the Acts' own text. Autocomplete comes later, as a trie built from the same index.
+  - The user asked not to use a vector database: the links come from the Acts' own text. The suggestions (PR #35) use the same term index.
 - The branch `claude/vibrant-cerf-urc8po-stack` was only a backup of the stack before #27 merged; it can be deleted.
 
 ## Next
@@ -32,8 +37,9 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
    - Edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person". The new text is in MCP.md, "The Claude directory listing".
 2. **The MCP connector serves the special Acts** (its own PR): `scripts/export_mcp.mjs` reads only `src/lib/data.ts`'s seven; add `src/lib/special/data.ts`'s 33, keep the bundle under 3 MB, update the instructions and `/connector/`.
 3. **PR C1 of the word and phrase links** ([TERMS.md](TERMS.md), Next): `content/terms/phrases.csv` (phrase, Acts, target, why) for the criminal codes: list candidate phrases from the section titles of BNSS, BNS, BSA and their old pairs, read each, keep real legal concepts (अनुरोध पत्र → BNSS 112, दुष्प्रेरण → BNS 45 / IPC 107, सौदा अभिवाक् → BNSS 290); add a phrase kind to `src/lib/terms.ts`'s `termLinker()`; then the report, build, link check, masked dist_diff.
-4. **Before every push:** `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base (`--mask` for the switcher's list); `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
-5. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
+4. **Suggestions, next steps** ([SUGGEST.md](SUGGEST.md)): once PR C's `phrases.csv` exists, add its rows as a kind of their own in `src/lib/suggest.ts`; English section titles from the official English PDFs (own PR); a results page, if the user asks.
+5. **Before every push:** `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base (`--mask` for the switcher's list); `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`; `node --test src/lib/suggest.test.ts` after the build. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
+6. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
 
 ## Gotchas
 
@@ -135,6 +141,14 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **CSS minify:** `cssMinify: true` in `astro.config.mjs` (PR #2) minifies the CSS while the HTML stays formatted and the JS unminified. Vite's `cssMinify` follows `minify` unless it is set, so it must stay explicit.
 - **No type checker.** `astro check` isn't installed (it would need `@astrojs/check`); `npm run build` is the check.
 
+- **Suggestions (PR #35, [SUGGEST.md](SUGGEST.md)):**
+  - `/suggest.json` loads when the reader's pointer comes to the box or the box gets focus; words typed before it arrives are converted once it does (`convertTyped()`). A test that types at once must wait for the value to settle.
+  - The box changes a word only when it ends (a space): phone keyboards compose a word, and replacing it mid-word breaks them. Input during composition (`isComposing`) is left alone; `compositionend` converts.
+  - html-validate's `prefer-native-element` exempts `listbox` (`.htmlvalidate.json`): a combobox's list can't be a `<select>`.
+  - `src/lib/suggest.test.ts` reads `dist/`: build first.
+  - `content/terms/english.csv` is `english,hindi,written`: an empty `hindi` makes a stop word; `written` is what the box shows for a Hinglish row (agrim jamanat → अग्रिम जमानत) while the search uses `hindi`. Every row must find something (a test).
+  - Act nicknames in Roman letters ("ni act", "posco", "dv act") are `NICKNAMES` in `src/lib/suggest.ts`, not glossary rows.
+  - The box converts a Roman word in this order (`convertWord()`): an Act alias, a reference word, a glossary row (its `written` form, or kept as typed), a stop word or a word of an English phrase (kept), an exact Hinglish key, an English Act-name word or an index word (kept), then the nearest Hinglish key, else plain rules. After a change to the order, rerun the tests and read a few queries (SUGGEST.md).
 - **Term links (src/lib/terms.ts):** a Devanagari vowel sign can't be made optional on its own in a regex: write `(?:ों)?`, not `ों?` (which makes only the ं optional). The report shows every term's target and samples: read its diff after any change to the matcher or the lists.
 
 ## Session log
@@ -173,5 +187,6 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | 2026-12-07 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | Plan to merge advocate1 into this site (the user's choices); the legal team's proofreading recorded for all seven Acts and every caveat reworded | #27 |
 | 2026-12-09 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | PRs E and B committed (stacked); PR C: the 33 special Acts' pages, matched to advocate1's own build by text and screenshots (AI panel wording, lost spaces fixed); PR #27 green, waiting for the user's merge | C |
 | 2026-12-09 | https://claude.ai/code/session_01GDnwPzHTsmHr7KBwmTGLbY | The merge finished: #27–#31 merged by the session on the user's word, each deploy checked live; advocate1 PR #13 (every page redirects here) merged | #28–#31, #32 |
+| 2026-12-09/10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | Suggestions as you type planned (the user's "दहे" example, Hinglish and English asks) and built: `/suggest.json` trie from all 40 Acts, Hinglish ↔ Hindi in the box, English glossary, the box on every page, the Act's filter in its rail, phone button; paused for PR #34, base merged (no overlap); tests and browser checks | #35 |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #33 merged and checked live; PR B: citations in every Act's text (4,730 links: own sections, other laws by name, "उक्त संहिता", Act names), the special Acts' rail on the same reader; CrPC's "376ड" read as 376ङ | #34 |
 | 2026-12-09 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | Word and phrase links planned (the user's BNSS 113 example; three PRs); PR A: defined terms linked to their definitions in every Act (985 definitions, 9,434 links), fallbacks and skip list, clause anchors, hover, report and link check in the checks | #33 |
