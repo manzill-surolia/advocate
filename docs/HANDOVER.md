@@ -160,6 +160,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 | Date | Session | Work | PR |
 |---|---|---|---|
+| 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | The box checked live on phones (iPhone 13, Pixel 5, Galaxy S8, iPhone SE: खोजें, the list, a tap opens the page); CLAUDE.md: every session ends with a three-part summary (done, pending on the session's side, pending for the user), the user's ask | — |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | The site-wide box moved to the middle of the top bar and widened (the user's ask, from a screenshot): two top-bar sides, the box at the page's centre from 1281 px; browser checks at 13 widths and on all 40 Acts; merged as PR #40 and checked live | — |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | PR #37 merged; an eight-agent review of it, each finding checked; C1's follow-up: `not` pages, printed forms ("|"), citation places, hover rule, BNSS 115/116 OCR slips, suggestions on the new law; C2/C3 left to the other session | C1 follow-up |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #34 merged and checked live; found PR #37 (C1, the other session's) green and merged it, dropping this session's own C1 draft; PR C2: the CPC's "आदेश N नियम M" citations and 37 phrase rows, Orders and rules as phrase targets, in the suggestions too | #38 |
