@@ -27,6 +27,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - **PR C3, the special Acts:** next, the same way ([TERMS.md](TERMS.md), "Changing it"; candidates with `scripts/phrase_candidates.mjs`).
   - **Two sessions worked on this plan on 2026-12-10:** session_01GDnwQ2BSnUiHh9M1GMz5Zr (suggestions, C1) and session_01GDnwQ13W1rTCqnDrog3jyk (A, B, C2). The second merged #37 and took C2 and C3, and told the first so. Before starting a PR, check the open PRs (`gh api 'repos/manzill-surolia/advocate/pulls?state=open'`).
   - The user asked not to use a vector database: the links come from the Acts' own text. The suggestions (PR #35) use the same term index.
+- **The search box, centred** (branch `claude/gifted-volta-a0jm5n`, its own PR): the user found the site-wide box hard to see at the top bar's far right and chose "centre, wider". `Shell.astro` wraps the top bar's two sides (`.topbar-side`); `advocate.css` places the box ([SUGGEST.md](SUGGEST.md)). Merged by the session once green.
 - The branch `claude/vibrant-cerf-urc8po-stack` was only a backup of the stack before #27 merged; it can be deleted.
 
 ## Next
@@ -43,6 +44,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## Gotchas
 
+- **The top bar's children are inside `.topbar-side` wrappers,** which are `display: contents` up to 1280 px: a rule written `.topbar > …` no longer matches them, and a new top-bar control goes inside a side. The box's flex-shrink is 1,000,000 on purpose, so the Act's name isn't cut while the box can still give way.
 - **`compressHTML` is on here, off on advocate1.** In a special component a line break between inline tags gives no space: write `{' '}`. Check against advocate1's build by the visible text of `<main>` and the right rail, not by the HTML.
 - **A script imported by two components is no longer inlined:** Astro moves it to a shared file, and every page changes. Give one component a prop instead (`AssistantPanel special`).
 - **Pages can stall in `syncing_files` for over 10 minutes** (runs #35 and #39, both on 2026-11-06, while GitHub's status page read "operational"). Since PR #26, `deploy.yml` waits 30 minutes.
@@ -159,6 +161,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 | Date | Session | Work | PR |
 |---|---|---|---|
+| 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | The site-wide box moved to the middle of the top bar and widened (the user's ask, from a screenshot): two top-bar sides, the box at the page's centre from 1281 px; browser checks at 13 widths and on all 40 Acts | the search box PR |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | PR #37 merged; an eight-agent review of it, each finding checked; C1's follow-up: `not` pages, printed forms ("|"), citation places, hover rule, BNSS 115/116 OCR slips, suggestions on the new law; C2/C3 left to the other session | C1 follow-up |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #34 merged and checked live; found PR #37 (C1, the other session's) green and merged it, dropping this session's own C1 draft; PR C2: the CPC's "आदेश N नियम M" citations and 37 phrase rows, Orders and rules as phrase targets, in the suggestions too | #38 |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ2BSnUiHh9M1GMz5Zr | PR #36 merged; PR C1: legal phrases in the six criminal codes (`phrases.csv`, 46 phrases, 81 rows, each place read; `not` column; clause targets), report section and checks; phrases in the suggestions | #37 |

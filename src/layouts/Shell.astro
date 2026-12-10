@@ -75,32 +75,36 @@ const ld = (data: Record<string, unknown>) =>
   <body class={isSpecialPage ? 'special' : undefined}>
     <a class="skip-link" href="#content">मुख्य पाठ पर जाएं</a>
     <header class="topbar">
-      {
-        hasLeft && (
-          <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="अध्याय और धाराएं दिखाएं" aria-controls="railLeft" aria-expanded="false">
-            <span class="bars" />
-          </button>
-        )
-      }
-      <div class="brand">
-        <a class="brand-mark" href={href('/')} aria-label={SITE_NAME}>
-          <span class="brand-lead">{SITE_NAME.slice(0, brandCut)}</span>{SITE_NAME.slice(brandCut)}
-        </a>
-        <a class="brand-sub" href="https://manzill.com">manzill.com</a>
+      {/* Two sides of equal width on wide screens, so the box between them sits at the page's centre (advocate.css). */}
+      <div class="topbar-side">
+        {
+          hasLeft && (
+            <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="अध्याय और धाराएं दिखाएं" aria-controls="railLeft" aria-expanded="false">
+              <span class="bars" />
+            </button>
+          )
+        }
+        <div class="brand">
+          <a class="brand-mark" href={href('/')} aria-label={SITE_NAME}>
+            <span class="brand-lead">{SITE_NAME.slice(0, brandCut)}</span>{SITE_NAME.slice(brandCut)}
+          </a>
+          <a class="brand-sub" href="https://manzill.com">manzill.com</a>
+        </div>
+        {act && <ActSwitcher current={act} variant="topbar" />}
       </div>
-      {act && <ActSwitcher current={act} variant="topbar" />}
-      <div class="spacer"></div>
       <SiteSearch act={act} />
-      {
-        rails && (
-          <button class="icon-btn ai-toggle" id="aiToggle" type="button" aria-label="AI सहायक दिखाएं" aria-controls="railRight" aria-expanded="false">
-            सहायक
-          </button>
-        )
-      }
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="थीम बदलें">
-        <span class="sun">☀</span><span class="moon">◑</span>
-      </button>
+      <div class="topbar-side topbar-side--end">
+        {
+          rails && (
+            <button class="icon-btn ai-toggle" id="aiToggle" type="button" aria-label="AI सहायक दिखाएं" aria-controls="railRight" aria-expanded="false">
+              सहायक
+            </button>
+          )
+        }
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="थीम बदलें">
+          <span class="sun">☀</span><span class="moon">◑</span>
+        </button>
+      </div>
     </header>
     <div class="progress"><span id="progressBar"></span></div>
     {

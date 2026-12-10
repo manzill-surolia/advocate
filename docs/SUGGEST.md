@@ -12,6 +12,7 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
 | `src/lib/roman.ts` | Hindi ↔ Roman spellings: `hindiToRoman`, `fineKey`, `coarseKey`, `romanToHindi` |
 | `content/terms/english.csv` | The glossary: `english,hindi,written` (below) |
 | `src/components/SiteSearch.astro`, `src/scripts/suggest.ts` | The box (ARIA combobox and listbox), the "अ/A" switch, the phone button; the script fetches the file when the reader comes to the box |
+| `src/layouts/Shell.astro` (`.topbar-side`), `src/styles/advocate.css` ("the topbar's box") | Where the box sits: between the topbar's two sides. From 1281 px the sides share the free space equally, so the box (up to 560 px) is at the page's centre, or just after the Act's name when that is wider than its share. Narrower, the sides are `display: contents` and the box takes the middle of the free space, shrinking to 240 px before the Act's name is cut. Up to 600 px it opens from the "खोजें" button |
 | `src/lib/suggest.test.ts` | `node --test src/lib/suggest.test.ts` after a build (`SITE_DIST`, default `dist`); in the checks |
 
 ## What it holds
