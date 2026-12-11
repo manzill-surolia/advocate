@@ -17,6 +17,13 @@ export const OFFICIAL_SOURCES = {
 /** The MCP connector (mcp/, docs/MCP.md): the address AI assistants connect to. */
 export const MCP_URL = 'https://advocate-mcp.manzill-surolia.workers.dev/mcp';
 
+/** The AI सहायक's Worker (ask/, docs/ASSISTANT.md): the right rail's box sends its questions here. A
+ * build for trying it locally can point elsewhere with PUBLIC_ASK_URL. */
+export const ASK_URL = 'https://advocate-ask.manzill-surolia.workers.dev/ask';
+
+/** NALSA's free legal aid helpline (nalsa.gov.in), named by the assistant and the pamphlets. */
+export const LEGAL_AID_HELPLINE = '15100';
+
 /** The public contact for readers and connector users: /connector/, /privacy/, and the Claude directory
  * listing's support contact. Not the owner's personal address. Empty, the pages say a contact is coming. */
 export const SUPPORT_EMAIL = 'support@manzill.com';

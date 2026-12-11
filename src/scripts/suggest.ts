@@ -1,7 +1,10 @@
 // The topbar's box (src/components/SiteSearch.astro): suggestions as you type, from /suggest.json, read
 // by src/lib/suggest-query.ts. A word typed in Roman letters turns Hindi when it ends ("dahej " →
-// "दहेज "), unless the "अ/A" switch is off; Backspace right after brings the Roman word back.
-import { Suggester, type Suggestion, type SuggestData } from '../lib/suggest-query';
+// "दहेज "), unless the "अ/A" switch is off; Backspace right after brings the Roman word back
+// (scripts/hinglish.ts, shared with the AI सहायक's box).
+import type { Suggester, Suggestion } from '../lib/suggest-query';
+import { attachHinglish, attachSwitch } from './hinglish';
+import { loadSuggester } from './suggest-data';
 
 const wrap = document.getElementById('siteSearchWrap');
 if (wrap) init(wrap);
@@ -21,104 +24,19 @@ function init(wrap: HTMLElement) {
   let suggester: Suggester | undefined;
   let loading: Promise<void> | undefined;
   const load = () =>
-    (loading ??= fetch(wrap.dataset.src!)
-      .then((response) => response.json() as Promise<SuggestData>)
-      .then((data) => {
-        suggester = new Suggester(data);
-        convertTyped();
+    (loading ??= loadSuggester(wrap.dataset.src!)
+      .then((s) => {
+        suggester = s;
+        hinglish.convertTyped();
         if (input.value.trim()) update();
       })
       .catch(() => {
         loading = undefined;
       }));
 
-  // ---------------------------------------------------------------------------------------------
-  // The "अ/A" switch: Roman words into Hindi, on unless the reader turned it off.
-
-  const KEY = 'suggest-hindi';
-  let toHindi = localStorage.getItem(KEY) !== 'off';
-  const showSwitch = () => scriptToggle.setAttribute('aria-pressed', String(toHindi));
-  showSwitch();
-  scriptToggle.addEventListener('click', () => {
-    toHindi = !toHindi;
-    localStorage.setItem(KEY, toHindi ? 'on' : 'off');
-    showSwitch();
-    input.focus();
-  });
-
-  // ---------------------------------------------------------------------------------------------
-  // A Roman word, once ended by a space, in Hindi.
-
-  interface Converted {
-    start: number;
-    /** Where the Hindi word and its space end. */
-    end: number;
-    roman: string;
-  }
-  let last: Converted | undefined;
-  /** A word put back in Roman letters by Backspace: it stays so. */
-  let kept: { start: number; roman: string } | undefined;
-
-  const convertBeforeCaret = () => {
-    if (!toHindi || !suggester || input.selectionStart !== input.selectionEnd) return;
-    const caret = input.selectionStart ?? input.value.length;
-    const before = input.value.slice(0, caret);
-    const match = /(^|[^A-Za-z])([A-Za-z]+) $/.exec(before);
-    if (!match) return;
-    const roman = match[2]!;
-    const start = caret - roman.length - 1;
-    if (kept && kept.start === start && kept.roman === roman) return;
-    // Two Roman words that are one Hindi phrase ("gujara bhatta" → "गुजारा भत्ता").
-    if (last && last.end === start) {
-      const phrase = suggester.convertPhrase([last.roman, roman]);
-      if (phrase) {
-        input.setRangeText(`${phrase} `, last.start, caret, 'end');
-        last = { start: last.start, end: last.start + phrase.length + 1, roman: `${last.roman} ${roman}` };
-        return;
-      }
-    }
-    const hindi = suggester.convertWord(roman);
-    if (!hindi || hindi === roman) return;
-    input.setRangeText(`${hindi} `, start, caret, 'end');
-    last = { start, end: start + hindi.length + 1, roman };
-  };
-
-  /** The words typed before the suggestions arrived, once they have: each finished Roman word in Hindi. */
-  const convertTyped = () => {
-    if (!toHindi || !suggester || document.activeElement !== input) return;
-    const caret = input.selectionStart ?? input.value.length;
-    const before = input.value.slice(0, caret);
-    const converted = before.replace(/(^|[^A-Za-z])([A-Za-z]+)(?= )/g, (whole, lead: string, roman: string) => `${lead}${suggester!.convertWord(roman) ?? roman}`);
-    if (converted === before) return;
-    input.setRangeText(converted, 0, caret, 'end');
-    last = kept = undefined;
-  };
-
-  input.addEventListener('beforeinput', (event) => {
-    // Backspace right after a conversion: the Roman word, without its space, as Google's input tools do.
-    if (event.inputType === 'deleteContentBackward' && last && input.selectionStart === last.end && input.selectionEnd === last.end) {
-      event.preventDefault();
-      const { start, end, roman } = last;
-      input.setRangeText(roman, start, end, 'end');
-      kept = { start, roman: roman.split(' ').at(-1)! };
-      last = undefined;
-      schedule();
-      return;
-    }
-    // Any other deletion moves the text: what was converted is no longer where it was.
-    if (event.inputType.startsWith('delete')) last = undefined;
-  });
-
-  input.addEventListener('input', (event) => {
-    const e = event as InputEvent;
-    // A word being composed (phone keyboards, IMEs) is left alone until it is done.
-    if (!e.isComposing) convertBeforeCaret();
-    schedule();
-  });
-  input.addEventListener('compositionend', () => {
-    convertBeforeCaret();
-    schedule();
-  });
+  // The "अ/A" switch, and a Roman word, once ended by a space, in Hindi (scripts/hinglish.ts).
+  attachSwitch(scriptToggle, input);
+  const hinglish = attachHinglish(input, () => suggester, () => schedule());
 
   // ---------------------------------------------------------------------------------------------
   // The list.
@@ -219,7 +137,7 @@ function init(wrap: HTMLElement) {
       if (!panel.hidden) open(false);
       else if (input.value) {
         input.value = '';
-        last = kept = undefined;
+        hinglish.reset();
         update();
       } else if (wrap.classList.contains('is-open')) closeOnPhone();
     } else if (event.key === 'Tab') open(false);

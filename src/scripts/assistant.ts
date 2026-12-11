@@ -1,19 +1,32 @@
-// The assistant panel (components/AssistantPanel.astro). The conversation is kept in sessionStorage
-// for this tab and drawn again on every page, scrolled to where it was, so opening a link from an
-// answer keeps the chat. The agent isn't connected yet: addMessage() is the entry point it will use
-// (also on window.advocateAssistant).
+// The AI सहायक (components/AssistantPanel.astro). A question goes to the Worker `advocate-ask`
+// (docs/ASSISTANT.md), which reads the law through the MCP connector and answers in simple Hindi, with
+// [[id]] markers where it cites a section; those become links here. The box completes phrases and
+// suggests whole questions as the reader types (lib/ask-suggest.ts), turns Roman words into Hindi
+// (scripts/hinglish.ts), and can be spoken to; an answer can be read aloud on the device.
+// The conversation is kept in sessionStorage for this tab and drawn again on every page, so opening a
+// link from an answer keeps the chat. addMessage() is also on window.advocateAssistant.
+import { mask } from '../../ask/src/mask.ts';
+import { completions, hintsFor, pageItem, type Completion, type PageItem } from '../lib/ask-suggest';
+import type { Suggester } from '../lib/suggest-query';
 import { href } from '../lib/url';
+import { attachHinglish, attachSwitch } from './hinglish';
+import { loadSuggester } from './suggest-data';
 
 export interface AssistantLink {
+  /** The connector's id: "bns/80". */
+  id?: string;
   /** A path on this site, without the base: "/bnss/173/". */
   path: string;
   label: string;
+  title?: string;
 }
 
 export interface AssistantMessage {
   role: 'user' | 'bot';
   text: string;
   links?: AssistantLink[];
+  /** A bot message that is not an answer: the Worker couldn't be reached. */
+  error?: boolean;
 }
 
 interface Saved {
@@ -21,10 +34,21 @@ interface Saved {
   scroll: number;
 }
 
+interface AskResponse {
+  answer?: string;
+  links?: AssistantLink[];
+  mode?: 'ai' | 'sections';
+  reason?: string;
+}
+
 const KEY = 'advocate-assistant';
+const CONSENT = 'ask-consent';
+const MARKER = /\[\[([^\]]+)\]\]/g;
+const panel = document.getElementById('assistant');
 const log = document.getElementById('aiLog');
 const clear = document.getElementById('aiClear');
 const state: Saved = load();
+let canSpeak = false;
 
 function load(): Saved {
   try {
@@ -45,22 +69,61 @@ function save() {
   }
 }
 
+// -------------------------------------------------------------------------------------------------
+// Messages.
+
+const linkFor = (link: AssistantLink, text = link.label) => {
+  const a = document.createElement('a');
+  a.href = href(link.path);
+  a.textContent = text;
+  if (link.title) a.title = link.title;
+  return a;
+};
+
+/** An answer's text, its [[id]] markers as links to the sections they name. */
+function answerText(message: AssistantMessage): (string | Node)[] {
+  const byId = new Map((message.links ?? []).filter((l) => l.id).map((l) => [l.id!, l]));
+  const out: (string | Node)[] = [];
+  let at = 0;
+  for (const m of message.text.matchAll(MARKER)) {
+    out.push(message.text.slice(at, m.index));
+    const link = byId.get(m[1]!);
+    if (link) out.push(linkFor(link));
+    at = m.index! + m[0].length;
+  }
+  out.push(message.text.slice(at));
+  return out;
+}
+
+/** What "सुनें" reads: the answer with each marker read as its section. */
+function spoken(message: AssistantMessage): string {
+  const byId = new Map((message.links ?? []).filter((l) => l.id).map((l) => [l.id!, l.label]));
+  return message.text.replace(MARKER, (_, id: string) => byId.get(id) ?? '').replace(/[•*#]/g, ' ');
+}
+
 function render(message: AssistantMessage): HTMLElement {
   const el = document.createElement('div');
-  el.className = `ai-msg ${message.role}`;
-  el.textContent = message.text;
+  el.className = `ai-msg ${message.role}${message.error ? ' err' : ''}`;
+  if (message.role === 'bot') el.append(...answerText(message));
+  else el.textContent = message.text;
   if (message.links?.length) {
     const list = document.createElement('ul');
     list.className = 'ai-links';
     for (const link of message.links) {
       const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = href(link.path);
-      a.textContent = link.label;
-      li.append(a);
+      li.append(linkFor(link, link.title ?? link.label));
       list.append(li);
     }
     el.append(list);
+  }
+  if (message.role === 'bot' && !message.error) {
+    const listen = document.createElement('button');
+    listen.type = 'button';
+    listen.className = 'ai-link ai-listen';
+    listen.textContent = 'सुनें';
+    listen.hidden = !canSpeak;
+    listen.addEventListener('click', () => speak(message, listen));
+    el.append(listen);
   }
   return el;
 }
@@ -74,13 +137,327 @@ export function addMessage(message: AssistantMessage) {
 }
 
 export function clearMessages() {
+  window.speechSynthesis?.cancel();
   state.messages = [];
   log?.replaceChildren();
   if (clear) clear.hidden = true;
   save();
 }
 
-if (log) {
+// -------------------------------------------------------------------------------------------------
+// "सुनें": the device's own voice, in Hindi; nothing leaves the device.
+
+let speaking: HTMLButtonElement | undefined;
+
+function hindiVoice(): SpeechSynthesisVoice | undefined {
+  return speechSynthesis.getVoices().find((v) => v.lang.replace('_', '-').toLowerCase().startsWith('hi'));
+}
+
+function speak(message: AssistantMessage, button: HTMLButtonElement) {
+  const was = speaking;
+  speechSynthesis.cancel();
+  if (was) was.textContent = 'सुनें';
+  speaking = undefined;
+  if (was === button) return;
+  const utterance = new SpeechSynthesisUtterance(spoken(message));
+  utterance.lang = 'hi-IN';
+  const voice = hindiVoice();
+  if (voice) utterance.voice = voice;
+  utterance.rate = 0.95;
+  const done = () => {
+    button.textContent = 'सुनें';
+    if (speaking === button) speaking = undefined;
+  };
+  utterance.addEventListener('end', done);
+  utterance.addEventListener('error', done);
+  button.textContent = 'रोकें';
+  speaking = button;
+  speechSynthesis.speak(utterance);
+}
+
+function watchVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const check = () => {
+    canSpeak = !!hindiVoice();
+    log?.querySelectorAll<HTMLButtonElement>('.ai-listen').forEach((b) => (b.hidden = !canSpeak));
+  };
+  check();
+  speechSynthesis.addEventListener('voiceschanged', check);
+}
+
+// -------------------------------------------------------------------------------------------------
+// The box.
+
+function init(panel: HTMLElement) {
+  const form = document.getElementById('aiAsk') as HTMLFormElement;
+  const input = document.getElementById('aiInput') as HTMLTextAreaElement;
+  const listWrap = document.getElementById('aiSuggest')!;
+  const list = document.getElementById('aiSuggestList')!;
+  const status = document.getElementById('aiStatus')!;
+  const send = document.getElementById('aiSend') as HTMLButtonElement;
+  const mic = document.getElementById('aiMic') as HTMLButtonElement;
+  const dot = document.getElementById('aiDot');
+  const consent = document.getElementById('aiConsent')!;
+  const base = panel.dataset.base ?? '';
+  const pagePath = location.pathname.startsWith(base) ? location.pathname.slice(base.length) || '/' : location.pathname;
+
+  let suggester: Suggester | undefined;
+  let page: PageItem | undefined;
+  let loading: Promise<void> | undefined;
+  const load = () =>
+    (loading ??= loadSuggester(panel.dataset.src!)
+      .then((s) => {
+        suggester = s;
+        page = pageItem(s, pagePath);
+        hinglish.convertTyped();
+        if (document.activeElement === input) update();
+      })
+      .catch(() => {
+        loading = undefined;
+      }));
+
+  attachSwitch(document.getElementById('aiScript')!, input);
+  const hinglish = attachHinglish(input, () => suggester, () => {
+    grow();
+    schedule();
+  });
+
+  /** The box grows with its text, up to about twelve lines. */
+  const grow = () => {
+    input.style.height = 'auto';
+    const max = parseFloat(getComputedStyle(input).lineHeight) * 12 + 24;
+    input.style.height = `${Math.min(Math.max(input.scrollHeight + 2, input.offsetHeight), max)}px`;
+  };
+
+  // ---------------------------------------------------------------------------------------------
+  // Suggestions.
+
+  let shown: Completion[] = [];
+  let active = -1;
+  let timer = 0;
+  const schedule = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(update, 80);
+  };
+
+  const open = (yes: boolean) => {
+    listWrap.hidden = !yes;
+    if (!yes) setActive(-1);
+  };
+
+  const setActive = (i: number) => {
+    list.querySelector('[aria-selected="true"]')?.setAttribute('aria-selected', 'false');
+    active = i;
+    const row = i >= 0 ? list.children[i] : undefined;
+    if (row) {
+      row.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', row.id);
+      row.scrollIntoView({ block: 'nearest' });
+    } else input.removeAttribute('aria-activedescendant');
+  };
+
+  function update() {
+    if (!suggester) {
+      void load();
+      return;
+    }
+    const caret = input.selectionStart ?? input.value.length;
+    shown = input.selectionStart === input.selectionEnd ? completions(suggester, input.value, caret, page) : [];
+    list.replaceChildren(...shown.map(row));
+    status.textContent = shown.length ? `${shown.length} सुझाव` : '';
+    setActive(-1);
+    open(shown.length > 0);
+  }
+
+  function row(c: Completion, i: number): HTMLLIElement {
+    const li = document.createElement('li');
+    li.id = `ai-suggest-${i}`;
+    li.className = `ai-row-${c.kind}`;
+    li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', 'false');
+    const title = document.createElement('span');
+    title.className = 'suggest-title';
+    title.textContent = c.text;
+    const sub = document.createElement('span');
+    sub.className = 'suggest-sub';
+    sub.textContent = c.kind === 'phrase' ? `पद · ${c.sub ?? ''}` : 'प्रश्न';
+    li.append(title, sub);
+    li.addEventListener('mousedown', (event) => event.preventDefault());
+    li.addEventListener('click', () => pick(c));
+    return li;
+  }
+
+  const pick = (c: Completion) => {
+    const text = c.kind === 'phrase' ? `${c.text} ` : c.text;
+    input.setRangeText(text, c.from, c.to, 'end');
+    hinglish.reset();
+    input.focus();
+    grow();
+    if (c.kind === 'phrase') update();
+    else open(false);
+  };
+
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    const n = listWrap.hidden ? 0 : shown.length;
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && n) {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      setActive(active < 0 ? (step > 0 ? 0 : n - 1) : (active + step + n) % n);
+    } else if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      if (n && active >= 0) pick(shown[active]!);
+      else form.requestSubmit();
+    } else if (event.key === 'Tab' && !event.shiftKey && n && active < 0 && shown[0]!.kind === 'phrase') {
+      event.preventDefault();
+      pick(shown[0]!);
+    } else if (event.key === 'Escape' && n) {
+      event.preventDefault();
+      event.stopPropagation();
+      open(false);
+    }
+  });
+  input.addEventListener('focus', () => {
+    void load();
+    update();
+  });
+  input.addEventListener('click', schedule);
+  input.addEventListener('blur', () => window.setTimeout(() => open(false), 150));
+  for (const type of ['pointerenter', 'touchstart'] as const) panel.addEventListener(type, () => void load(), { once: true, passive: true });
+
+  // ---------------------------------------------------------------------------------------------
+  // Asking.
+
+  let busy = false;
+
+  const agreed = () => {
+    try {
+      return localStorage.getItem(CONSENT) === '1';
+    } catch {
+      return false;
+    }
+  };
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (busy || !input.value.trim()) return;
+    open(false);
+    if (agreed()) void ask();
+    else {
+      consent.hidden = false;
+      document.getElementById('aiConsentYes')!.focus();
+    }
+  });
+  document.getElementById('aiConsentYes')!.addEventListener('click', () => {
+    try {
+      localStorage.setItem(CONSENT, '1');
+    } catch {
+      /* private mode: asked again next time */
+    }
+    consent.hidden = true;
+    void ask();
+  });
+  document.getElementById('aiConsentNo')!.addEventListener('click', () => {
+    consent.hidden = true;
+    input.focus();
+  });
+
+  async function ask() {
+    const q = mask(input.value.trim()).slice(0, 1000);
+    const history = state.messages
+      .filter((m) => !m.error)
+      .slice(-4)
+      .map((m) => ({ role: m.role, text: m.text }));
+    const hints = suggester ? hintsFor(suggester, q, page?.actId) : [];
+    addMessage({ role: 'user', text: q });
+    input.value = '';
+    hinglish.reset();
+    grow();
+    busy = true;
+    send.disabled = true;
+    const pending = document.createElement('div');
+    pending.className = 'ai-msg bot pending';
+    pending.textContent = 'सोच रहा है…';
+    log?.append(pending);
+    if (log) log.scrollTop = log.scrollHeight;
+    status.textContent = 'सहायक उत्तर लिख रहा है';
+    let reply: AssistantMessage;
+    try {
+      const response = await fetch(panel.dataset.ask!, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q, page: pagePath, hints, history }),
+      });
+      const data = (await response.json().catch(() => ({}))) as AskResponse;
+      if (response.ok && data.answer) {
+        reply = { role: 'bot', text: data.answer, links: data.links ?? [] };
+        if (data.mode === 'ai') dot?.classList.add('live');
+      } else if (data.answer) reply = { role: 'bot', text: data.answer, error: true };
+      else reply = { role: 'bot', text: 'सहायक अभी उत्तर नहीं दे पा रहा। थोड़ी देर बाद फिर पूछें।', error: true };
+    } catch {
+      reply = { role: 'bot', text: 'सहायक से जुड़ नहीं सके। इंटरनेट जांचकर फिर पूछें।', error: true };
+    }
+    pending.remove();
+    addMessage(reply);
+    status.textContent = 'उत्तर आ गया';
+    busy = false;
+    send.disabled = false;
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // The mic: the browser's own speech recognition, in Hindi (Chrome sends the voice to Google).
+
+  type Recognition = {
+    lang: string;
+    interimResults: boolean;
+    continuous: boolean;
+    start(): void;
+    stop(): void;
+    onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
+    onend: (() => void) | null;
+    onerror: (() => void) | null;
+  };
+  const Speech = ((window as unknown as Record<string, unknown>).SpeechRecognition ?? (window as unknown as Record<string, unknown>).webkitSpeechRecognition) as
+    | (new () => Recognition)
+    | undefined;
+  if (Speech) {
+    mic.hidden = false;
+    let recognition: Recognition | undefined;
+    let before = '';
+    const stop = () => {
+      recognition?.stop();
+      recognition = undefined;
+      mic.setAttribute('aria-pressed', 'false');
+      mic.textContent = 'बोलें';
+    };
+    mic.addEventListener('click', () => {
+      if (recognition) return stop();
+      recognition = new Speech();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      before = input.value && !/\s$/.test(input.value) ? `${input.value} ` : input.value;
+      recognition.onresult = (event) => {
+        let heard = '';
+        for (let i = 0; i < event.results.length; i++) heard += event.results[i]![0]!.transcript;
+        input.value = before + heard;
+        grow();
+        schedule();
+      };
+      recognition.onend = stop;
+      recognition.onerror = stop;
+      mic.setAttribute('aria-pressed', 'true');
+      mic.textContent = 'रोकें';
+      input.focus();
+      recognition.start();
+    });
+  }
+}
+
+// -------------------------------------------------------------------------------------------------
+
+if (log && panel) {
+  watchVoices();
   log.replaceChildren(...state.messages.map(render));
   log.scrollTop = state.scroll;
   if (clear) clear.hidden = state.messages.length === 0;
@@ -91,5 +468,6 @@ if (log) {
   });
   window.addEventListener('pagehide', save);
   clear?.addEventListener('click', clearMessages);
+  init(panel);
   (window as unknown as { advocateAssistant: unknown }).advocateAssistant = { addMessage, clearMessages };
 }

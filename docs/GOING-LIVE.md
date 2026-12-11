@@ -20,7 +20,8 @@ How the site is served, how search engines find it, and which crawlers may read 
 
 ## Crawlers (`public/robots.txt`)
 
-- **Blocked:** crawlers that collect text to train AI models: GPTBot (OpenAI), ClaudeBot and anthropic-ai (Anthropic), CCBot (Common Crawl, which many models train on), Google-Extended (Gemini's training; it doesn't affect Google Search or AI Overviews), Applebot-Extended, Bytespider (ByteDance), meta-externalagent (Meta).
+- **Welcome since 2026-12-10** (the user's decision: the site is here to help people, and the AI सहायक runs on Gemini's free tier, which Google may learn from anyway): the major AI companies' training crawlers, GPTBot (OpenAI), ClaudeBot and anthropic-ai (Anthropic), Google-Extended (Gemini), Applebot-Extended (Apple) and meta-externalagent (Meta). Until then they were blocked.
+- **Blocked:** the low-cost Chinese training crawlers, Bytespider (ByteDance), PanguBot (Huawei) and ChatGLM-Spider (Zhipu AI), each user-agent name checked in the crawler directories (Dark Visitors / Known Agents); and CCBot (Common Crawl), whose open dump every model maker trains on, the Chinese labs included. The majors reach the site through their own crawlers above; removing CCBot's line opens it too, if the user wants.
 - **Open:** search engines (Googlebot, Bingbot), and the agents AI assistants use to search and fetch a page while answering a reader: OAI-SearchBot and ChatGPT-User, Claude-SearchBot and Claude-User, PerplexityBot. So assistants can still find the site, quote it and link to it.
 - **robots.txt is a request.** The big AI companies' crawlers honour it; a scraper script need not.
 
