@@ -12,9 +12,9 @@
 //   and not the page or the suggestions' entries, as for a topic.
 // - One with no topic of its own that doesn't point back ("कौन-से कागज़ संभालकर रखूं?") reads its page
 //   and entries first, then the conversation.
-// - A question with a topic of its own starts afresh ("दहेज मांग रहे हैं"), unless it points back
-//   ("इस मामले में …", or a short "क्या उसे जमानत मिलेगी?"): then its topic's sections come first, and the
-//   conversation's after them.
+// - A question with a topic of its own starts afresh ("दहेज मांग रहे हैं"), unless it opens by pointing
+//   back ("इस मामले में क्या मेरे पड़ोसी को जमानत मिल सकती है या नहीं?"), or is short and points back
+//   ("क्या उसे जमानत मिलेगी?"): then its topic's sections come first, and the conversation's after them.
 import { callTool, type FetchedItem, type Fetcher, type SearchHit } from './mcp.ts';
 import { homeAct, scopeIds } from './acts.ts';
 import type { Turn } from './prompt.ts';
@@ -65,16 +65,23 @@ const ABOUT_PAGE = /(^|[^\p{L}\p{M}])(इस|यह|ये|is|yah|yeh|ye|this)\s
 /** An id as the connector writes it: "bns/80", "cpc/order-39/rule-1", "ipc/498A". */
 const ID = /^[a-z0-9-]+(\/[\p{L}\p{N}-]+){1,3}$/u;
 const MARKER = /\[\[([^\]]+)\]\]/g;
-/** Words that point back at the conversation for sure: "इसमें", "इस मामले", "isme", "in this case". */
+/** Words that point back at the conversation's matter: "इसमें", "इस मामले में", "isme", "in this case".
+ * Not "use", the English verb now that English is left as typed. */
 const BACK =
-  /(^|[^\p{L}\p{M}])(इसमें|इसकी|इसके|इसका|इसे|इसको|इस पर|इस मामले|इस केस|ऐसे में|isme|ismein|iski|iske|iska|ise|isko|is case|is mamle|in this|this case|for this|for it)(?![\p{L}\p{M}])/iu;
-/** Pronouns that point back, or at someone in a new story ("मेरे पति ने उसके घर पर …"). Not "use", the
- * English verb now that English is left as typed. */
+  /(^|[^\p{L}\p{M}])(इसमें|इसकी|इसके|इसका|इसे|इसको|इस पर|इस मामले|इस केस|ऐसे में|उसमें|isme|ismein|iski|iske|iska|ise|isko|is case|is mamle|usme|usmein|in this|in that case|this case|for this|for it)(?![\p{L}\p{M}])/iu;
+/** Pronouns that point back at a person of the conversation: "उसे", "उनको", "him". They are as common
+ * in a new story ("my neighbour stole my bike, how do I report him?"). */
 const PRONOUN =
-  /(^|[^\p{L}\p{M}])(उसमें|उसकी|उसके|उसका|उसे|उसको|उन्हें|उनको|उनकी|उनके|usme|usmein|uski|uske|uska|usko|unhe|unko|him|her|them)(?![\p{L}\p{M}])/iu;
-/** A question with a topic of its own points back by a pronoun only when it is short ("क्या उसे जमानत
- * मिलेगी?"); a longer one tells its own story. */
-const SHORT = 6;
+  /(^|[^\p{L}\p{M}])(उसकी|उसके|उसका|उसे|उसको|उन्हें|उनको|उनकी|उनके|uski|uske|uska|usko|unhe|unko|him|her|them)(?![\p{L}\p{M}])/iu;
+/** A question with a topic of its own points back when it opens with BACK's words, however long ("इस
+ * मामले में क्या मेरे पड़ोसी को जमानत मिल सकती है या नहीं?"), or when it is short, as follow-ups are: up
+ * to SHORT words with BACK's words, up to SHORT_PRONOUN with a pronoun ("क्या उसे जमानत मिलेगी?"). A
+ * longer one tells its own story, where the same words point inside it ("… ने पहले मुझे गाली दी, इसके
+ * बाद लाठी से हमला किया …", "… उसके घर पर …", "… how do I report him?"). */
+const SHORT = 10;
+const SHORT_PRONOUN = 6;
+/** BACK's words open the question: within its first OPENING words ("क्या इस मामले में …"). */
+const OPENING = 4;
 
 /** What a follow-up reads from the conversation: the ids the last answer cited, in its order, then the
  * sections of the reader's latest earlier question that matched a topic. Empty when the history has
@@ -96,13 +103,17 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
   const scored = scoredTopics(question.q);
   const topics = scored.map((s) => s.topic);
   const fromTopics = topicIds(topics, MAX_TOPIC_SOURCES, scored.map((s) => s.score));
-  // A follow-up reads the conversation: a question that points back ("इसमें", "इस मामले"; by a pronoun,
-  // "उसे", one with a topic of its own only when short), or one with no topic of its own, after its
-  // page and hints. Nothing to point back at (a first question, "इसमें सज़ा क्या है?" on a section's
-  // page): the page and hints as for any question.
+  // A follow-up reads the conversation: a question that points back ("इसमें", "उसे"; one with a topic
+  // of its own only when short), or one with no topic of its own, after its page and hints. Nothing to
+  // point back at (a first question, "इसमें सज़ा क्या है?" on a section's page): the page and hints as
+  // for any question.
   const past = fromHistory(question.history);
-  const short = question.q.trim().split(/\s+/).length <= SHORT;
-  const back = past.length > 0 && (BACK.test(question.q) || (PRONOUN.test(question.q) && (!topics.length || short)));
+  const words = question.q.trim().split(/\s+/);
+  const opens = BACK.test(words.slice(0, OPENING).join(' '));
+  const pointsBack = topics.length
+    ? opens || (words.length <= SHORT && BACK.test(question.q)) || (words.length <= SHORT_PRONOUN && PRONOUN.test(question.q))
+    : BACK.test(question.q) || PRONOUN.test(question.q);
+  const back = past.length > 0 && pointsBack;
   const earlier = !topics.length || back ? past : [];
   const asId = (path: string) => path.replace(/^\/|\/$/g, '');
   const act = homeAct(question.page);

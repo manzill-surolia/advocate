@@ -18,7 +18,7 @@ and the AI सहायक then found no section for the garbled words (PR I).
 | `src/transliterate/chips.ts` | "did you mean": a row of the word's other forms under the box. |
 | `src/transliterate/english.ts` | English left as typed (PR J): a hand-written list of about 180 common English words that are never Hinglish (`ENGLISH`), `isEnglishWord`, `isEnglishSentence`. |
 | `src/transliterate/sentences.tsv` | The yardstick: 62 everyday sentences in Roman, each with the Hindi it should become, written by hand. |
-| `src/transliterate/english.tsv` | 22 English sentences that must come out exactly as typed (PR J). |
+| `src/transliterate/english.tsv` | 28 English sentences that must come out exactly as typed (PR J, PR K). |
 | `src/transliterate/google-fixture.json` | Google's saved answers for every request the yardstick makes, so the checks run offline. |
 | `src/transliterate/yardstick.ts`, `engine.test.ts` | The scoring and the tests (in the checks' Suggestions step). |
 | `src/transliterate/refresh.mjs` | Refreshes the fixture from the live endpoint. |
@@ -78,10 +78,11 @@ diya": निकल → निकाल). A word the site's lists wrote is never
   written with it, and a mark ends the run of words Google reads together. Not every mark ends a word
   wherever it is typed (from the review of PR J):
   - , ? ! ; । and an ellipsis (".." or "…") end a word only when it stands on its own (after a space, a
-    quote or a bracket), so "a,b" and "x?y" are left alone, and "kya karu... koi" is written;
+    quote, a bracket or an ellipsis), so "a,b" and "x?y" are left alone, and "kya karu... koi" and
+    "sir...mujhe...bail" are written;
   - "." and ":" end it only once a space or a new line follows, so "www.google.com", "3:30" and
-    "Rs. 5000" stay as typed; nor after an abbreviation (Mr, Dr, Rs, Smt, Shri, no, sec, etc …), also
-    when it is the last word of a question sent;
+    "Rs. 5000" stay as typed; nor after an abbreviation (Mr, Dr, Rs, Smt, Shri, no, sec, etc …), before
+    "." or an ellipsis ("etc..."), also when it is the last word of a question sent;
   - a word glued to a digit, ".", ":", "@", "/", "_" or "-" stays as typed ("498A", "a@b.in",
     "e-mail"), but not after the dots of an ellipsis ("nahi...kya" is written); a single "." with no
     space after it ("hai.ab") is read as part of an address, and stays;
@@ -92,14 +93,27 @@ diya": निकल → निकाल). A word the site's lists wrote is never
 - **English stays as typed** (PR J; the user typed "also when typing in english it is not translating in
   hindi" and got "अल्सो व्हेन ट्यपिंग in एंग्लिश …"):
   - a word on the list (`english.ts`) is never converted;
-  - a sentence is English when:
+  - a sentence is never English when it begins in Devanagari ("मेरे पति ने कहा that …") or has a Roman
+    word that is Hindi only (`HINGLISH` in `english.ts`: hai, ne, ko, mera, meri, kya, nahi, kar, diya
+    … about 100 function words and common verb forms): "mera husband … hai and … what to do", "kya koi
+    solution hai for this", "meri will kaise banaye" are Hinglish, whatever English they mix in. Not
+    "ji", which follows names and titles in English sentences too ("Sir ji how can I get bail for my
+    son"), and not a capitalised word after the first, a name ("My son Abhi was arrested yesterday",
+    "Gaya", "Diya") (PR K);
+  - else it is English when:
     - its first word is a strong word of the list (a question word, a pronoun, an auxiliary or a verb:
       "how", "my", "can"; not a connector Hinglish mixes in, such as "and", "but", "also", "already");
-    - or its second word is an auxiliary ("we have …", "police should …"; not "will", a noun on a law
-      site: "meri will kaise banaye" is Hinglish);
+    - or its second word is an auxiliary ("we have …", "my husband is …");
+    - or a subject is followed by an auxiliary, "will", "is", "are", "has" … anywhere ("Now he will kill
+      me", "So he will kill me", "it is my land"). "will" alone is weak (PR K): "Papa will likh kar gaye
+      the", "police will case darj karegi kya" are Hinglish, "will" there the document;
     - or two of its words are on the list, one of them strong ("But my husband hit me", "Today police
       arrested my son"; not two connectors, "but already …");
-    - a sentence begun in Devanagari is never English ("मेरे पति ने कहा that …");
+  - a sentence that started English and then gets a Hindi word ("my husband ne mujhe ghar se nikal
+    diya") is Hinglish from that word on, and the words the box left as typed while it looked English
+    are written in Hindi then, with the context (PR K): "husband" → हसबैंड; a word of the English list
+    stays ("my", "this");
+  - the rule is checked on a labelled set of mixed sentences from PR J's reviews (`engine.test.ts`);
   - the box then puts back, as typed, every word it wrote in that sentence, and converts nothing more
     until the sentence ends (". ? ! ।", a new line) or the box is emptied;
   - words that are also Hinglish stay off the list: the (थे), to (तो), is (इस), in, me (में), he (है),
@@ -140,8 +154,8 @@ answers:
 The engine's two slips: "tana" → तना (ताना), "ki" → की (कि). PR J added four sentences ("mere bhai ne
 mujhe hit kiya"; "police ne fir nahi likhi, ab kya karu?", with its marks; "mere father ne meri mother
 ko mara" and "meri daughter ko pareshan karte hain", nouns Hinglish borrows) and the English set:
-`english.tsv`'s 22 sentences come out exactly as typed (22/22), and no Hinglish sentence holds a
-word of the English list.
+`english.tsv`'s sentences come out exactly as typed (28/28 since PR K), and no Hinglish sentence holds
+a word of the English list.
 
 The test fails if the engine falls below 97% or below either source alone, if the reader's
 sentence of 2026-12-11 isn't exact, or if an English sentence is changed.

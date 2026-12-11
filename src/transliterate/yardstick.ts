@@ -4,8 +4,8 @@
  * engine.test.ts (Google's answers from google-fixture.json, so the checks run offline) and by
  * refresh.ts (Google live, to refresh that file).
  */
-import { REVISE, transliterate, type Source, type Sources } from './engine.ts';
-import { isEnglishSentence } from './english.ts';
+import { CONTEXT, REVISE, transliterate, type Source, type Sources } from './engine.ts';
+import { isEnglishSentence, isEnglishWord } from './english.ts';
 
 export interface Sentence {
   roman: string[];
@@ -38,6 +38,8 @@ export async function typeSentence(roman: string[], sources: Sources, english = 
   const out: string[] = [];
   const from: (Source | undefined)[] = [];
   let run: string[] = [];
+  /** Words left as typed while the sentence looked English. */
+  let left = 0;
   const letters = (w: string) => w.replace(/[,.?!;:।]+$/, '');
   for (const [i, typed] of roman.entries()) {
     if (english && isEnglishSentence(roman.slice(0, i + 1).map(letters))) {
@@ -45,8 +47,22 @@ export async function typeSentence(roman: string[], sources: Sources, english = 
       out.push(typed);
       from.splice(0, from.length, ...out.map(() => undefined));
       run = [];
+      left = out.length;
       continue;
     }
+    // As the box does: a sentence that looked English shows itself Hinglish ("my husband ne …"), and
+    // the words left as typed are written, but those of the English list.
+    for (let k = 0; k < left; k++) {
+      const word = letters(out[k]!);
+      if (!/^[A-Za-z]+$/.test(word) || isEnglishWord(word)) continue;
+      const context = roman.slice(0, k).map(letters).filter((w) => /^[A-Za-z]+$/.test(w)).slice(-CONTEXT);
+      const again = await transliterate([...context, word], sources, false);
+      if (again.hindi) {
+        out[k] = again.hindi + out[k]!.slice(word.length);
+        from[k] = again.source;
+      }
+    }
+    left = 0;
     // A word ends at its mark too ("karu?"): the word is written, the mark kept.
     const word = letters(typed);
     const mark = typed.slice(word.length);

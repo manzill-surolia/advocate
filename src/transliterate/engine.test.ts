@@ -9,7 +9,7 @@ import { Suggester, type SuggestData } from '../lib/suggest-query.ts';
 import { transliterate, type Sources } from './engine.ts';
 import { googleSource, googleUrl, parseGoogle, type Remote } from './google.ts';
 import { localSources } from './local.ts';
-import { ENGLISH, isEnglishSentence, isEnglishWord } from './english.ts';
+import { ENGLISH, HINGLISH, isEnglishSentence, isEnglishWord } from './english.ts';
 import { percent, readSentences, score, typeSentence } from './yardstick.ts';
 
 const dist = process.env.SITE_DIST ?? 'dist';
@@ -163,6 +163,21 @@ test("the site's converter: hamla, maar, chaku, gaon, per", () => {
   assert.equal(suggester.convertWord('per'), 'पर');
 });
 
+test('a sentence that looked English and shows itself Hinglish is written, but its words of the English list', async () => {
+  // Google stands in as the site's converter here, so no saved answer is needed.
+  const stub: Remote = async (words) => [words.map((w) => suggester.convertWord(w) ?? w)];
+  const roman = (w: string) => /[A-Za-z]/.test(w);
+  // The words before the Hindi word: those left as typed while it looked English.
+  for (const [q, upTo, kept] of [
+    ['my husband ne mujhe ghar se nikal diya', 2, ['my']],
+    ['this case me kya hoga', 3, ['this']],
+    ['Papa will likh kar gaye the', 3, ['will']],
+  ] as const) {
+    const out = await typeSentence(q.split(' '), engine(stub));
+    assert.deepEqual(out.slice(0, upTo).filter(roman), [...kept], `${q} → ${out.join(' ')}`);
+  }
+});
+
 test('English stays as typed: every sentence of english.tsv, exactly; the Hinglish ones still in Hindi', async () => {
   const english = readFileSync(new URL('english.tsv', here), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
   assert.ok(english.length >= 20);
@@ -192,16 +207,54 @@ test('English: a word of the list is never converted; a sentence is English by i
   // A weak first word and a strong one later: English ("But my husband hit me", the review of PR J).
   assert.ok(isEnglishSentence(['But', 'my', 'husband', 'hit', 'me']));
   assert.ok(isEnglishSentence(['Today', 'police', 'arrested', 'my']));
-  // "will" is a noun on a law site (वसीयत): weak, not an auxiliary.
+  // "will": an auxiliary ("He will kill me"), and a noun on a law site ("meri will", वसीयत), which
+  // the Hindi word before it tells.
   assert.ok(!isEnglishSentence(['meri', 'will', 'kaise', 'banaye']));
   assert.ok(!isEnglishSentence(['kya', 'will', 'ka', 'registration', 'zaruri', 'hai']));
   assert.ok(isEnglishSentence(['will', 'he', 'get', 'bail']));
+  assert.ok(isEnglishSentence(['He', 'will', 'kill', 'me']));
   // A curly apostrophe (iOS) as the straight one.
   assert.ok(isEnglishWord('don’t'));
   assert.ok(isEnglishSentence(['I', 'don’t']));
   assert.ok(isEnglishSentence(['police', 'is', 'not', 'registering', 'my']));
   assert.ok(!isEnglishSentence(['police', 'is', 'not']));
   assert.ok(!isEnglishSentence([]));
+  // A labelled set from the reviews of PR J: Hinglish that mixes in English words of the list is
+  // Hinglish (a Hindi word of `HINGLISH` decides it); English with no Hindi word is English.
+  const hinglish = [
+    'mera husband roz marta hai and dahej mangta hai what to do',
+    'kya koi solution hai for this',
+    'pati every month kharcha nahi deta because uski dusri shaadi hai',
+    'bhai ne 2 saal ago zameen par kabza kar liya any idea',
+    'sir mujhe bail chahiye but kaise milegi any idea',
+    'mera registration already done hai',
+    'but police ne kuch nahi kiya',
+    'meri will kaise banaye',
+    // The review of PR K: "will" second is a will (वसीयत) here; a Hindi word later decides the rest.
+    'Papa will likh kar gaye the',
+    'Dadaji will bana kar gaye the par chacha nahi maan rahe',
+    'police will case darj karegi kya',
+    'Mummy will banana chahti hai',
+    'my husband ne mujhe ghar se nikal diya',
+    'this case me kya hoga',
+    'Abhi police ne meri complaint nahi likhi',
+  ];
+  const english = [
+    'He will kill me', 'We will file a case', 'my husband will divorce me', 'he will beat me again',
+    // The review of PR K: a subject and an auxiliary anywhere; "ji" and names typed with a capital.
+    'Now he will kill me', 'So he will kill me', 'He is beating me', 'it is my land',
+    'Sir ji how can I get bail for my son', 'My landlord Sharma ji is not returning my security deposit',
+    'My son Abhi was arrested yesterday', 'I live in Gaya and my husband beats me',
+    'My daughter Diya was harassed at school', 'Namaste ji what should I do if police is not filing my FIR',
+    'But my husband hit me', 'Today police arrested my son', 'Yesterday my husband hit me',
+    'police is not registering my complaint', 'we have a land dispute with our relatives',
+  ];
+  for (const q of hinglish) assert.ok(!isEnglishSentence(q.split(' ')), q);
+  // "will" second, before the Hindi word comes: not English yet ("Papa will …").
+  for (const q of ['Papa will', 'Papa will likh', 'police will case darj', 'Dadaji will bana']) assert.ok(!isEnglishSentence(q.split(' ')), q);
+  for (const q of english) assert.ok(isEnglishSentence(q.split(' ')), q);
+  // Every word of HINGLISH is Hindi only: none is on the English list, none in an English sentence.
+  assert.deepEqual([...HINGLISH].filter((w) => ENGLISH.has(w)), []);
   // Nouns Hinglish borrows stay Hinglish: "mere father ne" is Hindi, not English.
   assert.ok(!isEnglishSentence(['mere', 'father', 'ne', 'meri', 'mother', 'ko', 'mara']));
   assert.ok(!isEnglishSentence(['meri', 'daughter', 'ko', 'pareshan', 'karte', 'hain']));

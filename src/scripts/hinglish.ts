@@ -14,7 +14,7 @@
 import type { Suggester } from '../lib/suggest-query';
 import { chipRow, type ChipRow } from '../transliterate/chips';
 import { CONTEXT, REVISE, transliterate, type Source } from '../transliterate/engine';
-import { isEnglishSentence, SENTENCE_END } from '../transliterate/english';
+import { isEnglishSentence, isEnglishWord, SENTENCE_END } from '../transliterate/english';
 import { googleSource } from '../transliterate/google';
 import { localSources } from '../transliterate/local';
 import { loadWords } from './suggest-data';
@@ -72,6 +72,9 @@ interface Word {
   source?: Source;
   /** The reader picked it from the chips: Google's second look leaves it. */
   picked?: boolean;
+  /** Left as typed, or put back, because its sentence looked English: written after all if a Hindi word
+   * shows the sentence is Hinglish ("my husband ne …"). */
+  english?: boolean;
 }
 
 const LETTERS = /[A-Za-z]/;
@@ -200,13 +203,29 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
           if (w.start >= from && w.start < start && w.text !== w.typed && present(w)) {
             start += replace(w, w.typed);
             w.source = undefined;
+            w.english = true;
           }
         }
       }
-      remember({ start, text: typed, typed });
+      remember({ start, text: typed, typed, english });
       row?.hide();
       changed();
       return start + typed.length;
+    }
+
+    // A sentence that looked English shows itself Hinglish ("my husband ne …", "Papa will likh kar …"):
+    // the words left as typed in it are written now, in order, but those of the English list ("my",
+    // "will").
+    for (const w of all.filter((w) => w.english && w.start >= from && w.start < start)) {
+      w.english = false;
+      if (!present(w) || w.text !== w.typed || !/^[A-Za-z]+$/.test(w.typed) || isEnglishWord(w.typed)) continue;
+      const context = typedWords(from, w.start).filter((x) => /^[A-Za-z]+$/.test(x)).slice(-CONTEXT);
+      const again = await transliterate([...context, w.typed], localSources(s, google), false);
+      if (!toHindi || !still()) return start + typed.length;
+      if (present(w) && w.text === w.typed && again.hindi && again.hindi !== w.typed) {
+        start += replace(w, again.hindi);
+        w.source = again.source;
+      }
     }
 
     // Two Roman words that are one Hindi phrase ("gujara bhatta" → "गुजारा भत्ता").
@@ -302,8 +321,10 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     // A word ends with a space or a line break in a box of several lines, or with a mark after a word
     // that stands alone ("likhi,", "karu?", "karu.."); "." and ":" only once a space follows
     // ("karu. "), so a link, an e-mail or "I.P.C." stays as typed.
-    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before) ?? /(^|[\s"'(“‘])([A-Za-z]+)([,?!;।…]|\.\.)$/.exec(before);
-    if (roman) {
+    // A word after an ellipsis stands alone too ("nahi...kya?"); an abbreviation before one doesn't end
+    // ("etc...").
+    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before) ?? /(^|[\s"'(“‘…]|\.\.)([A-Za-z]+)([,?!;।…]|\.\.)$/.exec(before);
+    if (roman && !(/^(\.\.|…)$/.test(roman[3]!) && ABBREVIATION.test(roman[2]!))) {
       const typed = roman[2]!;
       const mark = roman[3]!;
       void later(caret - typed.length - mark.length, (start) => writeWord(start, typed, mark[0]!));
@@ -344,8 +365,10 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
         const typed = match[2]!;
         // A Roman word that ends at a mark is a word only if it stands alone, as onWordEnd reads it.
         const end = field.value[start + typed.length] ?? '';
-        const ellipsis = end === '…' || field.value.startsWith('..', start + typed.length);
-        if (LETTERS.test(typed) && !/[ \n]/.test(end) && (!/^$|[\s"'(“‘]/.test(match[1]!) || (end === '.' && !ellipsis && ABBREVIATION.test(typed)))) {
+        // After an ellipsis, a word stands alone too ("nahi...kya?"); an abbreviation stays, before "." or
+        // an ellipsis ("etc.", "etc...").
+        const alone = /^$|[\s"'(“‘…]/.test(match[1]!) || (match[1] === '.' && field.value[start - 2] === '.');
+        if (LETTERS.test(typed) && !/[ \n]/.test(end) && (!alone || ((end === '.' || end === '…') && ABBREVIATION.test(typed)))) {
           from = start + typed.length;
           continue;
         }
@@ -414,7 +437,7 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
       const caret = field.selectionStart ?? field.value.length;
       const match = /(^|[^A-Za-z])([A-Za-z]+)([,.?!;:।…]*)$/.exec(field.value.slice(0, caret));
       // Not an abbreviation ("etc.", "Rs."), as when typed on.
-      if (match && toHindi && suggester() && field.selectionStart === field.selectionEnd && !(match[3] === '.' && ABBREVIATION.test(match[2]!))) {
+      if (match && toHindi && suggester() && field.selectionStart === field.selectionEnd && !(/^(\.+|…)$/.test(match[3]!) && ABBREVIATION.test(match[2]!))) {
         const typed = match[2]!;
         const mark = match[3]!;
         void later(caret - mark.length - typed.length, (start) => writeWord(start, typed, mark.slice(0, 1)));

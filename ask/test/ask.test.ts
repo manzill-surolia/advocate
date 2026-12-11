@@ -9,7 +9,7 @@ import { mask, MASK } from '../src/mask.ts';
 import { fromHistory, MAX_HISTORY_SOURCES, PER_SOURCE, PER_TOPIC_SOURCE, retrieve, type Source } from '../src/retrieve.ts';
 import { fold, scoredTopics, TOPICS, topicIds, topicsFor } from '../src/topics.ts';
 import { ACTS, homeAct, scopeIds } from '../src/acts.ts';
-import { RULES } from '../src/prompt.ts';
+import { opening, questionTurn, roman, RULES } from '../src/prompt.ts';
 import { existsSync, readFileSync } from 'node:fs';
 
 const SITE = 'https://advocate.manzill.com';
@@ -364,11 +364,29 @@ test('a follow-up reads the conversation: the last answer\'s sections, then the 
   // क्या है?" on a section's page): its page and hints.
   assert.deepEqual(ids(await fetched('इसमें सज़ा क्या है?', [], '/bns/80/', ['/bns/81/'])).slice(0, 2), ['bns/80', 'bns/81']);
   assert.deepEqual(ids(await fetched('what is the punishment for them?', [], '/bns/80/', ['/bns/81/'])).slice(0, 2), ['bns/80', 'bns/81']);
-  // Words that surely point back do, however long the question: "इस मामले में …".
+  // A follow-up of up to ten words points back with its own topic: "इस मामले में …".
   const long = ids(await fetched('इस मामले में क्या उसे जमानत मिल सकती है?', [hit, answer]));
   assert.equal(long[0], bailIds[0]);
   assert.ok(long.includes('bns/115'), long.join(' '));
   assert.ok(ids(await fetched('in this case can he get bail from the court?', [hit, answer])).includes('bns/115'));
+  // A longer new story with its own topic starts afresh, though "इसके बाद", "इसका" or "in this" point
+  // inside it (the review of PR J).
+  const cheque = [{ role: 'user' as const, text: 'चेक बाउंस होने पर क्या करें?' }, { role: 'bot' as const, text: '[[nia/138]] [[nia/142]]' }];
+  for (const q of [
+    'मेरे पड़ोसी ने पहले मुझे गाली दी, इसके बाद लाठी से हमला किया, क्या करूं?',
+    'मेरे पति दहेज के लिए मुझे परेशान करते हैं, इसके लिए कौन सी धारा लगेगी?',
+    'Someone stole my phone yesterday from the bus, what should I do in this situation?',
+    'मेरी पत्नी ने तलाक का केस किया है, इसका जवाब कैसे दूं?',
+  ]) {
+    assert.ok(!ids(await fetched(q, cheque)).includes('nia/138'), q);
+  }
+  // A longer question that opens by pointing back is a follow-up whatever its length; a pronoun deep in a
+  // new story of ten words is not (the review of PR K).
+  assert.ok(ids(await fetched('इस मामले में पुलिस ने अभी तक कुछ नहीं किया, आगे मैं क्या करूं?', [hit, answer])).includes('bns/115'));
+  const divorce = [{ role: 'user' as const, text: 'तलाक कैसे लें?' }, { role: 'bot' as const, text: '[[hma/13]]' }];
+  const bike = ids(await fetched('my neighbour stole my bike, how do I report him?', divorce));
+  assert.ok(!bike.includes('hma/13'), bike.join(' '));
+  assert.equal(bike[0], TOPICS.find((t) => t.name === 'चोरी')!.ids[0]);
 });
 
 test('topics: English words one letter away from a hitting word are not hitting; a vehicle that struck someone is an accident, an assault in a vehicle is not', () => {
@@ -384,9 +402,15 @@ test('topics: English words one letter away from a hitting word are not hitting;
   assert.equal(first('I was hit by a truck'), 'सड़क दुर्घटना का मुआवज़ा');
   assert.equal(first('a truck knocked me down on the road'), 'सड़क दुर्घटना का मुआवज़ा');
   assert.equal(first('ट्रक ने मुझे टक्कर मारी'), 'सड़क दुर्घटना का मुआवज़ा');
-  for (const q of ['my husband hit me in the car', 'he hit me in the bus', 'the bus conductor hit me on the head', 'my neighbour hit me with his car keys']) {
-    assert.ok(!topicsFor(q).some((t) => t.name === 'सड़क दुर्घटना का मुआवज़ा'), q);
+  // A vehicle that hit someone on a road, active or passive.
+  for (const q of ['a truck hit me on the road, how do I get compensation?', 'a bus hit my father while he was crossing the road', 'a car hit my son']) {
+    assert.equal(first(q), 'सड़क दुर्घटना का मुआवज़ा', q);
   }
+  // An assault in a vehicle is not a road accident first (the review of PR J).
+  for (const q of ['my husband hit me in the car', 'he hit me in the bus', 'the bus conductor hit me on the head', 'my neighbour hit me with his car keys', 'I was hit by my husband in the car']) {
+    assert.notEqual(first(q), 'सड़क दुर्घटना का मुआवज़ा', q);
+  }
+  assert.equal(first('I was hit by my husband in the car'), 'घरेलू हिंसा');
   assert.equal(first('he hit me in the bus'), 'मारपीट');
   // The chest and the mouth are where a blow lands, not "cheat".
   assert.equal(first('he kicked my chest'), 'मारपीट');
@@ -397,11 +421,81 @@ test('topics: English words one letter away from a hitting word are not hitting;
   assert.equal(first('पुलिस मेरी बात नहीं सुनती'), 'FIR दर्ज न होना');
   assert.equal(first('मेरे बेटे को पुलिस ने पकड़ लिया, जमानत की सुनवाई कब होगी?'), 'जमानत');
   assert.ok(!topicsFor('पुलिस ने सुनील को गिरफ्तार कर लिया').some((t) => t.name === 'FIR दर्ज न होना'));
+  assert.ok(!topicsFor('Police arrested my brother Suneel, how can I get him bail?').some((t) => t.name === 'FIR दर्ज न होना'));
+  // English words a hitting word begins, or one letter from one, are not hitting (exact words, "$").
+  for (const [q, topic] of [
+    ['Marital dispute going on for 6 months, how to get divorce?', 'तलाक'],
+    ['We have marital problems since 3 months and my wife wants divorce', 'तलाक'],
+    ['My brother was caught with marijuana and is in jail for 2 months, how to get bail?', 'जमानत'],
+    ['The mechanic fixed a puncture and cheated, charged 5000', 'धोखाधड़ी'],
+    ['My boss took kickbacks and cheated the company', 'धोखाधड़ी'],
+  ]) {
+    assert.ok(!topicsFor(q).some((t) => t.name === 'मारपीट'), q);
+    assert.equal(first(q), topic, q);
+  }
 });
 
-test('the rules: a question in English or Roman letters is answered in Hindi, opening on the question in Hindi', () => {
-  assert.match(RULES, /आपका प्रश्न: /);
-  assert.match(RULES, /देवनागरी में हो तो यह पंक्ति न लिखें/);
+test('topics: the words of the reviews of PR K, Roman and English, find their situation; words that only look alike do not', () => {
+  const names = (q: string) => scoredTopics(q).map((t) => t.topic.name);
+  for (const [q, topic] of [
+    ['usne mujhe chaku maar diya', 'हथियार से हमला'],
+    ['padosi ne lathi maar di', 'हथियार से हमला'],
+    ['he hit me with a stick', 'हथियार से हमला'],
+    ['the truck driver hit my brother with a rod', 'हथियार से हमला'],
+    ['padosi mujhe roz maarta hai', 'मारपीट'],
+    ['padosi ne mujhe peet diya', 'मारपीट'],
+    ['sasur mujhe maarte hain', 'मारपीट'],
+    ['he hitted me on my head', 'मारपीट'],
+    ['he slaped me in front of everyone', 'मारपीट'],
+    ['the bus driver hit me when I asked for my change', 'मारपीट'],
+    ['my husband hit me while driving the car', 'घरेलू हिंसा'],
+    ['police nahi sunegi to kya karein', 'FIR दर्ज न होना'],
+    ['police is not listening to me', 'FIR दर्ज न होना'],
+    ['my son was hit by a car and broke his leg', 'सड़क दुर्घटना का मुआवज़ा'],
+    ['a hit and run case killed my father', 'सड़क दुर्घटना का मुआवज़ा'],
+    ['truck ne takkar maar di', 'सड़क दुर्घटना का मुआवज़ा'],
+    ['what is the time limit for filing a case?', 'मुकदमे की समय-सीमा'],
+    ['pita ji ki zameen par kabza', 'ज़मीन-मकान पर कब्ज़ा'],
+    ['mere papa mar gaye, chacha ne zameen par kabza kar liya', 'ज़मीन-मकान पर कब्ज़ा'],
+  ]) {
+    assert.equal(names(q)[0], topic, `${q} → ${names(q).join(', ')}`);
+  }
+  // "mar gaye" is a death, not a blow; "case" is not caste, "filing" is not firing, a care-taker's
+  // "career" is not care.
+  assert.deepEqual(names('mere papa mar gaye'), []);
+  assert.ok(!names('mere papa mar gaye, chacha ne zameen par kabza kar liya').includes('मारपीट'));
+  assert.ok(!names('what is the time limit for filing a case?').some((n) => /जाति|गोली/.test(n)));
+  assert.ok(!names('my career is ruined').some((n) => /माता-पिता|वरिष्ठ/.test(n)));
+  // English words that share a beginning with a trigger, or are one letter from one, find nothing.
+  for (const q of ['what is the punishment', 'is it right', 'how do I create a will', 'the patient died in hospital']) {
+    assert.ok(!names(q).some((n) => /पुलिस|FIR|धोखा|पति|माता-पिता/.test(n)), `${q} → ${names(q).join(', ')}`);
+  }
+});
+
+test('a question in English or Roman letters is answered in Hindi, opening on the question in Hindi; a Hindi one is not', () => {
+  assert.match(RULES, /रोमन हिंदी में हो, तब भी उत्तर हिंदी/);
+  assert.doesNotMatch(RULES, /आपका प्रश्न/);
+  // The opening line is asked for in the question's turn, and only for a question in Roman letters.
+  const src = [{ id: 'bns/115', title: 'धारा 115', label: 'धारा 115', path: '/bns/115/', text: 'पाठ' }];
+  for (const q of ['my brother hit me on the head', 'mere bhai ne mujhe sir per mara', 'police is not registering my FIR']) {
+    assert.ok(roman(q), q);
+    assert.match(questionTurn(q, src), /आपका प्रश्न: /, q);
+  }
+  for (const q of ['मेरे भाई ने मुझे सिर पर मारा', 'पुलिस मेरी FIR दर्ज नहीं कर रही', 'IPC 302 क्या है?', 'मेरा मोबाइल चोरी हो गया']) {
+    assert.ok(!roman(q), q);
+    assert.doesNotMatch(questionTurn(q, src), /आपका प्रश्न/, q);
+    assert.ok(!questionTurn(q, src).endsWith('\n'), q);
+  }
+  // And if the model writes it anyway for a Hindi question, the Worker drops that line.
+  const answer = 'आपका प्रश्न: मेरा मोबाइल चोरी हो गया\n\n• सबसे पहले थाने जाएं [[bns/303]]।';
+  assert.equal(opening(answer, 'मेरा मोबाइल चोरी हो गया'), '• सबसे पहले थाने जाएं [[bns/303]]।');
+  assert.equal(opening(answer, 'mera mobile chori ho gaya'), answer);
+  assert.equal(opening('• सबसे पहले थाने जाएं।', 'मेरा मोबाइल चोरी हो गया'), '• सबसे पहले थाने जाएं।');
+});
+
+test('the rules: the section that applies directly first, a special case after it', () => {
+  assert.match(RULES, /सीधे लागू होती है/);
+  assert.match(RULES, /"अगर …" कहकर/);
 });
 
 test("every topic: its sections are the connector's, and each row is complete", () => {

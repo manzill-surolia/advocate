@@ -7,7 +7,7 @@ import { generate, type Reason } from './gemini.ts';
 import { cite, linkOf, type Link } from './links.ts';
 import { mask } from './mask.ts';
 import type { Fetcher } from './mcp.ts';
-import { history, questionTurn, RULES, type Turn } from './prompt.ts';
+import { history, opening, questionTurn, RULES, type Turn } from './prompt.ts';
 import { retrieve } from './retrieve.ts';
 
 export interface Env {
@@ -105,7 +105,7 @@ export async function ask(body: Body, env: Env, ip: string, country?: string): P
     base: env.GEMINI_BASE,
   });
   if (!result.text) return sectionsOnly(result.reason ?? 'error');
-  return { ...cite(result.text, sources), mode: 'ai', model: result.model };
+  return { ...cite(opening(result.text, q), sources), mode: 'ai', model: result.model };
 }
 
 /** The request's JSON, or what is wrong with it. */
