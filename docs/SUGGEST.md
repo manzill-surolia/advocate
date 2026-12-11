@@ -7,8 +7,10 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
 | File | What |
 |---|---|
 | `src/lib/suggest.ts` | `buildSuggest()`, at build time: the entries, the words' trie, the Roman trie, the glossary rows |
-| `src/pages/suggest.json.ts` | Writes it to `/suggest.json` (1.4 MB, 257 KB gzipped at zlib's default level; the test fails over 300 KB. GitHub Pages compresses more lightly and serves it at 293 KB) |
-| `src/lib/suggest-query.ts` | `Suggester`: `query()`, `convertWord()`, `convertPhrase()`. Plain TypeScript, used by the browser and the tests |
+| `src/pages/suggest.json.ts` | Writes it to `/suggest.json` (1.5 MB, 275 KB gzipped at zlib's default level; the test fails over 300 KB. GitHub Pages compresses more lightly and serves it at 293 KB) |
+| `src/lib/suggest-query.ts` | `Suggester`: `query()`, `convertWord()`, `convertPhrase()`, `correctWord()`. Plain TypeScript, used by the browser and the tests |
+| `content/terms/hindi-words.txt` | Everyday Hindi words no title uses (मेरी, बेटी, झगड़ा, ज़मीन …), and slips to fix ("नहीं नही"): in the Roman trie and the autocorrect (below) |
+| `src/pages/hindi-words.txt.ts` | `/hindi-words.txt` (`buildHindiWords()`): every word the Acts' text uses twice or more, with the everyday list; 31 KB gzipped, fetched only once a Hindi word is typed (`loadWords`, `src/scripts/suggest-data.ts`) |
 | `src/lib/roman.ts` | Hindi ↔ Roman spellings: `hindiToRoman`, `fineKey`, `coarseKey`, `romanToHindi` |
 | `content/terms/english.csv` | The glossary: `english,hindi,written` (below) |
 | `src/components/SiteSearch.astro`, `src/scripts/suggest.ts` | The box (ARIA combobox and listbox), the "अ/A" switch, the phone button; the script fetches the file when the reader comes to the box |
@@ -69,7 +71,23 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
   - Two words that are one Hindi phrase become it ("gujara bhatta" → गुजारा भत्ता, `convertPhrase`).
   - Backspace right after a conversion brings the Roman word back, and that word then stays Roman.
   - Words typed before the file arrived are converted when it does.
-- **The switch:** "अ/A" turns conversion off. It is remembered in `localStorage` (`suggest-hindi`).
+- **Everyday words** (`content/terms/hindi-words.txt`, PR G): the Roman trie also holds about 400 everyday words no title uses, as people write them, so "meri" → मेरी, "beti" → बेटी, "marta" → मारता, "jhagda" → झगड़ा, "zameen" → ज़मीन (before: "मर्ता", "झग्दा", "बेती").
+- **English in mixed typing** (PR G): an everyday English word turns into its everyday Hindi as it ends, through the glossary's `written` column: "police ne meri complaint nahi likhi" → "पुलिस ने मेरी शिकायत नहीं लिखी", "court me case" → "अदालत में केस". English words with several everyday meanings ("fine", "charge", "sentence", "attempt", "record" …: 42 of them) have no `written` form and stay as typed.
+- **The switch:** "अ/A" turns conversion off, and the autocorrect with it. It is remembered in `localStorage` (`suggest-hindi`).
+
+## Hindi autocorrect (PR G, the user's choice: fixed automatically)
+
+- **When:** a Hindi word ends (a space or a line break), in both boxes (`src/scripts/hinglish.ts`), as a Roman word is converted; Backspace right after brings back what was typed, and that word is then left alone. A word being composed (IME) is left until it is done.
+- **What is fixed** (`Suggester.correctWord`):
+  - the same letters but for a nukta, a halant, a nasal sign or a vowel's length, when only one known word is spelled so: "नही" → नहीं, "गिरफतारी" → गिरफ्तारी, "पुलीस" → पुलिस, "मे" → में, "दवारा" → द्वारा;
+  - in a word of 5 letters and signs or more (once folded), one letter added, dropped or changed, when only one known word is so near: "शिक्यायत" → शिकायत, "अदालात" → अदालत, "कबजा" → कब्ज़ा.
+- **What is never fixed:**
+  - a word of `/hindi-words.txt`: every word the Acts use twice or more (a much rarer spelling of a commoner word, 20 times rarer, is taken as a slip, unless it ends in a nasal sign: थीं, करें), the everyday list and the glossary's written forms. The test checks that none of them changes;
+  - names ("रमेश"), and a word two known words are equally near;
+  - another form of a word: an ending added or changed ("शिकायतें", "लड़को").
+- **Known words, the targets:** the index's words, the everyday list and the glossary's written forms; a slip the index itself prints ("नही", "मे", "सरंक्षक") is listed after its word in `hindi-words.txt`, and fixed.
+- **Before `/hindi-words.txt` arrives, nothing is fixed;** once it does, the words typed so far are. Without it, edit distance alone "fixed" 11% of the Acts' own words (परंतु → "परतर").
+- **To change:** a word wrongly fixed → add it to `hindi-words.txt`; a slip not fixed → add it after its word there. Then `npm run build && node --test src/lib/suggest.test.ts`.
 
 ## The glossary (`content/terms/english.csv`)
 
@@ -81,6 +99,7 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
   - The box shows it.
   - Typed in Hindi, it finds the statute's word.
   - With an empty `hindi`, it is dropped too.
+- **Everyday English** (PR G): about 280 rows have a `written` form in everyday Hindi (complaint → शिकायत, court → अदालत, bail → जमानत, evidence → सबूत, land → ज़मीन, dying declaration → मृत्युकालिक कथन); the box shows it, the search still uses `hindi`. A few with nothing in the index to find have an empty `hindi` and are dropped from the query (daughter → बेटी, rent → किराया).
 - **Everyday words** (2026-12-11, for the AI सहायक's box): "shikayat" → शिकायत (finds परिवाद), "nahi" → नहीं, "police" → पुलिस, "case" → केस (not "कसे"), "vakil" → वकील, "adalat" → अदालत, "gujara" → गुजारा, "sasural" → ससुराल, "naukri" → नौकरी, "chahiye" → चाहिए … Their `hindi` is never empty, so none becomes a word the index drops. "fir" finds the cognizable-information sections ("संज्ञेय सूचना|संज्ञेय इत्तिला"), not every "सूचना" (CPC notices).
 - **Rules:**
   - Every row must find something (the test).
