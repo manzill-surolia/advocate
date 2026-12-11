@@ -701,3 +701,12 @@ test('the ninth review: both readings when a question reads both ways; a dowry k
   for (const q of ['patwari ghus ke paise maang raha hai', 'bina ghus ke kaam nahi hota', 'patwari ghuskhor hai, kya karu']) assert.equal(ids(q)[0], 'pca/7', q);
 });
 
+test('the tenth review: a beating "ko … mara gaya" beside another topic is read too; gaadi and plural vehicles', () => {
+  const ids = (q: string) => { const s = scoredTopics(q); return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score)); };
+  for (const q of ['chori ke shak me mere bhai ko mara gaya', 'chori ke ilzam me naukar ko mara gaya', 'ladki ke saath chhedkhani ka virodh kiya to mere bhai ko mara gaya', 'दहेज के लिए मेरी बहन को मारा गया', 'पुलिस हिरासत में मेरे भाई को मारा गया'])
+    assert.ok(ids(q).includes('bns/115'), q);
+  assert.equal(ids('दहेज के लिए मेरी बहन को मारा गया')[0], 'bns/80');
+  assert.equal(ids('हाईवे पर एक्सीडेंट में मेरे पिता मारे गए')[0], 'mva/166');
+  for (const q of ['my father was hit by a gaadi', 'my son was hit by two bikes', 'I got hit by vehicles on highway']) assert.equal(ids(q)[0], 'mva/166', q);
+});
+

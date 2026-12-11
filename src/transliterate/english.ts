@@ -111,7 +111,11 @@ const BEFORE_SUBJECT = new Set('so sir please ok okay'.split(' '));
 const ARTICLES = new Set('a an the for of by at with from on'.split(' '));
 /** More words after which "mere" is English: "upon mere suspicion", "as mere formality". Not "in" (इन
  * मेरे) nor "to" alone (तो मेरे). */
-const MERE_AFTER = new Set('upon under as like over against than about into beyond without'.split(' '));
+const MERE_AFTER = new Set('upon under as like over against than about into beyond without be or'.split(' '));
+/** Hindi words that are only particles: an English sentence may carry one ("my father ki property …"). */
+const PARTICLES = new Set(
+  'ka ki ke ko se mera meri mere tera teri tere uska uski uske unka unki unke apna apni apne hamara hamari hamare humara humari'.split(' '),
+);
 /** Where a clause ends: what comes after starts another (", ; :"). */
 const CLAUSE_END = /[,;:]$/;
 
@@ -154,7 +158,7 @@ function hindiWord(w: string, before: string | undefined, before2?: string): boo
   if (before !== undefined && /^[A-Z]/.test(w)) return false;
   if (before === undefined && key(w) === 'hai') return false;
   const b = before === undefined ? '' : key(before);
-  const due = b === 'to' && /^(due|owing|according|subject|prior|equal|limited|restricted|reduced|amounts?|amounted|tantamount)$/.test(key(before2 ?? ''));
+  const due = b === 'to' && /^(due|owing|according|subject|prior|equal|limited|restricted|reduced|amounts?|amounted|tantamount|apply|applies|applied|applicable|lead|leads|led|extend|extends)$/.test(key(before2 ?? ''));
   if (key(w) === 'mere' && (ARTICLES.has(b) || ENGLISH.has(b) || AFTER_SUBJECT.has(b) || MERE_AFTER.has(b) || due)) return false;
   if (key(w) === 'se' && (b === 'per' || b === 'inter')) return false;
   return true;
@@ -190,6 +194,18 @@ export function englishFrom(words: string[]): number | null {
   for (const c of clauses) {
     const only = c.hindi === 0 && key(c.letters[0]!) === 'mere' && !c.letters.slice(1).some((w, k) => hindiWord(w, c.letters[k], c.letters[k - 1]));
     if (only && c.letters.length > 2 && englishForm(c.letters.slice(1), true)) c.hindi = -1;
+  }
+  // A sentence clearly English whose only Hindi words are particles ("my wife ke parents are threatening
+  // me, what should I do"; "meri mother passed away last month how can I get her pension"): as typed,
+  // all of it, as the live site had it. Two strong words of the list, twice as many of its words as
+  // Hindi ones, and no Hindi verb, "ne", "hai" …: "police ne FIR nahi likhi so what should I do" keeps
+  // its Hindi.
+  const all = clauses.flatMap((c) => c.letters);
+  const hindis = all.filter((w, k) => hindiWord(w, all[k - 1], all[k - 2]));
+  if (hindis.length && hindis.every((w) => PARTICLES.has(key(w)))) {
+    const strongs = all.filter((w) => roman(w) && strong(w)).length;
+    const listed = strongs + all.filter((w) => roman(w) && weak(w)).length;
+    if (roman(all[0]!) && strongs >= 2 && listed >= 2 * hindis.length) return 0;
   }
   const last = clauses.at(-1)!;
   if (last.hindi >= 0) {

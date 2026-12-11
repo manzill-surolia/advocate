@@ -130,6 +130,10 @@ diya": निकल → निकाल). A word the site's lists wrote is never
     the case" keeps "how can I file the case"; but "pati ne mara, my saas bhi …" and "kya koi solution
     hai for this" stay Hinglish ("my" and "for this" are never converted, being on the list);
   - "jab" and "tab" are not on `HINGLISH` (a jab, a tab);
+  - a sentence clearly English whose only Hindi words are particles (ka, ki, ke, ko, se, mera, meri,
+    mere …: `PARTICLES`), with two strong words of the list and twice as many of its words as Hindi
+    ones, stays as typed, all of it, as on the live site: "my wife ke parents are threatening me, what
+    should I do", "meri mother passed away last month how can I get her pension" (PR K's tenth review);
   - the last clause alone, after one that isn't English, by the same stricter form: "Sir, my husband
     roz maarpeet karta hai" and "please help, my bhai jail me hai" are Hinglish (PR K's ninth review);
   - "hai" opening a clause is "hi" ("hai sir how can i get bail"); "mere" after "due to", "reduced

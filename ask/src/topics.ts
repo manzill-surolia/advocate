@@ -75,7 +75,7 @@ const CRASH = 'टक्कर|ठोक|कुचल|takkar|thok|kuchal|knock|c
 /** A vehicle that hit someone, by the word order: the vehicle right before "hit" ("a truck hit me", "a
  * bus suddenly hit my father", "car ne mujhe hit kiya"), or right after "hit by" ("hit by a speeding
  * bus"), and "hit and run"; not "my husband hit me in the car", "hit by my husband in the car", "the bus driver hit me". */
-const ROAD_VEHICLE = '(?:car|cars|bus|truck|lorry|bike|motorbike|motorcycle|scooter|scooty|tractor|vehicle|jeep|van|tempo|dumper|auto)';
+const ROAD_VEHICLE = '(?:cars?|bus|buses|trucks?|lorry|lorries|bikes?|motorbikes?|motorcycles?|scooters?|scooty|tractors?|vehicles?|jeeps?|vans?|tempos?|dumpers?|autos?|gadi|gaadi|gaadiyan|gadiyan)';
 /** A quarrel: with one, a vehicle's driver who hit someone hit them himself. */
 const FIGHT = '(?:argument|argued|arguing|quarrel|quarrelled|jhagda|jhagde|jhagra|ladai|abused|abusing|slapped|punched|beat|beaten)\\b';
 /** A person, not his vehicle: "hit by my husband in the car" ("my neighbour's car" is the car). */
@@ -572,7 +572,16 @@ export function scoredTopics(text: string): { topic: Topic; score: number }[] {
     DIED.lastIndex = 0;
     const died = scoreText(nfc.replace(DIED, ' '));
     // "मेरा बेटा मारा गया" (no "को"): died, and no topic says more.
-    if (died.length || !/(?<![\p{L}\p{M}])(?:को|ko)(?![\p{L}\p{M}])/iu.test(nfc)) return died;
+    if (!/(?<![\p{L}\p{M}])(?:को|ko)(?![\p{L}\p{M}])/iu.test(nfc)) return died;
+    // With "को" it may be either: the topics the question has without it ("chori ke shak me", "दहेज के
+    // लिए", "हिरासत में") and the beating, no higher than they score, so both are read.
+    if (died.length) {
+      const cap = Math.max(...died.map((d) => d.score));
+      const names = new Set(died.map((d) => d.topic.name));
+      return scoreText(nfc)
+        .map((t) => (names.has(t.topic.name) ? t : { ...t, score: Math.min(t.score, cap) }))
+        .sort((a, b) => Number(!!a.topic.generic) - Number(!!b.topic.generic) || b.score - a.score || TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic));
+    }
   }
   return scoreText(nfc);
 }
