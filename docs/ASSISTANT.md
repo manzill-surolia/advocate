@@ -130,7 +130,7 @@ The panel sends the last 4 turns with every question, and Gemini always read the
 | `ask/src/retrieve.ts` | The sections: a matched topic's (up to 3, each cut to 6,000 characters), the page, up to 2 hints, then search hits, at most 6, each cut to 3,000 |
 | `ask/src/prompt.ts` | The rules, the question turn, the history (4 turns, 1,500 characters each) |
 | `ask/src/gemini.ts` | `generate()`: `models/{model}:generateContent`, each model of `MODELS` in turn; Gemma gets the rules in the first turn (it takes no system instruction); a server error (500, 502, 503, 504) or a timeout is tried once more on the same model, 800 ms later; every failed attempt is logged as `{gemini, attempt, status, detail}` (Google's message, never the question), an empty answer as `{gemini, status, finish, block}` |
-| `ask/src/links.ts` | `cite()`: `[[id]]` markers checked against the sections given (case aside), markdown dropped |
+| `ask/src/links.ts` | `cite()`: `[[id]]` markers checked against the sections given (case aside), markdown dropped; a marker a bracket short (`[[bnss/173],`) or with a clause (`bnss/173(4)`) read as its section, never a bracket the text prints (`[भारत]`) |
 | `ask/src/mask.ts` | Phone numbers, emails, Aadhaar, PAN and any run of 9+ digits → "[हटाया]". The site's script uses it too, before a question leaves the page |
 | `ask/wrangler.jsonc` | `advocate-ask` on workers.dev; `placement.region` `gcp:us-central1`; the service binding; the rate limit; `MODELS`, `ALLOWED_ORIGINS` |
 | `ask/test/ask.test.ts` | `npm test`: connector and Gemini faked |
