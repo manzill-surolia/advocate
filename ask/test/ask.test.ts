@@ -7,7 +7,7 @@ import { generate } from '../src/gemini.ts';
 import { cite } from '../src/links.ts';
 import { mask, MASK } from '../src/mask.ts';
 import { PER_SOURCE, PER_TOPIC_SOURCE, retrieve, type Source } from '../src/retrieve.ts';
-import { fold, TOPICS, topicIds, topicsFor } from '../src/topics.ts';
+import { fold, scoredTopics, TOPICS, topicIds, topicsFor } from '../src/topics.ts';
 import { ACTS, homeAct, scopeIds } from '../src/acts.ts';
 import { RULES } from '../src/prompt.ts';
 import { existsSync, readFileSync } from 'node:fs';
@@ -94,8 +94,9 @@ test('only the ids of the sections given become links; made-up ones are dropped'
   const { answer, links } = cite('**दहेज मृत्यु** [[bns/80]] और [[ipc/498a]], पर [[bns/9999]] नहीं।', sources);
   assert.equal(answer, 'दहेज मृत्यु [[bns/80]] और [[ipc/498A]], पर नहीं।');
   assert.deepEqual(links.map((l) => l.id), ['bns/80', 'ipc/498A']);
-  // An answer that cites nothing still lists the sections it was given.
-  assert.deepEqual(cite('कोई हवाला नहीं', sources).links.map((l) => l.id), ['bns/80', 'ipc/498A']);
+  // An answer that cites nothing lists nothing: the sections it was given didn't fit (2026-12-11, an
+  // attack asked on BNSS 14 listed six unrelated sections).
+  assert.deepEqual(cite('कोई हवाला नहीं', sources).links, []);
 });
 
 test('a question is answered from the connector, once, by the first model', async () => {
@@ -112,11 +113,12 @@ test('a question is answered from the connector, once, by the first model', asyn
   assert.equal(seen.length, 1, 'one Gemini request a question');
   const prompt = JSON.stringify(seen[0]!.body);
   assert.ok(!prompt.includes('9876543210'), 'the phone number never reaches Gemini');
-  assert.ok(prompt.includes('[[bnss/173]]') && prompt.includes('[[bns/80]]') && prompt.includes('[[ipc/498A]]'), 'the page, then the search hits');
+  assert.ok(prompt.includes('[[bns/80]]') && prompt.includes('[[ipc/498A]]'), "the topic's sections, then the search hits");
+  assert.ok(!prompt.includes('[[bnss/173]]'), 'a question with a topic is not about the page it is asked on');
   assert.ok(seen[0]!.body.systemInstruction, 'Gemini models get the rules as a system instruction');
   // The connector: the search, and one fetch per section (the dowry topic's three, of which the fake
-  // knows only BNS 80, the page and the search's new hit); the reader's IP goes with each call.
-  assert.deepEqual(calls.map((c) => c.name).sort(), ['fetch', 'fetch', 'fetch', 'fetch', 'fetch', 'search']);
+  // knows only BNS 80, and the search's new hit); the reader's IP goes with each call.
+  assert.deepEqual(calls.map((c) => c.name).sort(), ['fetch', 'fetch', 'fetch', 'fetch', 'search']);
   assert.ok(calls.every((c) => c.ip === '203.0.113.9'));
   assert.ok(!String(calls.find((c) => c.name === 'search')!.args.query).includes('9876543210'));
 });
@@ -261,6 +263,52 @@ test('everyday questions find their situation, typos and all; a question of comm
   assert.equal(fold('ज़मानत'), fold('जमानत'));
   // Two topics: their first sections in turn.
   assert.deepEqual(topicIds(topicsFor('ऑनलाइन धोखा, FIR नहीं लिखी'), 3).length, 3);
+});
+
+test('attacks: जानलेवा हमला, with a weapon, a threat to life; the most specific topic leads', () => {
+  const ids = (q: string) => {
+    const scored = scoredTopics(q);
+    return topicIds(scored.map((t) => t.topic), 3, scored.map((t) => t.score));
+  };
+  // The reader's question of 2026-12-11, as it was meant and as the box wrote it.
+  assert.deepEqual(ids('मेरा भाई ने मुझ पर जान लेवा हमला किया'), ['bns/109', 'bns/118', 'bns/117']);
+  assert.deepEqual(ids('mera bhai ne mujh per jan leva hamla kiya'), ['bns/109', 'bns/118', 'bns/117']);
+  assert.deepEqual(ids('भाई ने जानलेवा हमला किया'), ['bns/109', 'bns/118', 'bns/117']);
+  assert.equal(topicsFor('मुझे जान से मारने की कोशिश की')[0]?.name, 'जानलेवा हमला');
+  assert.equal(topicsFor('उसने लाठी से सिर फोड़ दिया')[0]?.name, 'हथियार से हमला');
+  assert.equal(topicsFor('पड़ोसी ने गोली चलाई')[0]?.name, 'हथियार से हमला');
+  assert.equal(topicsFor('chaku se hamla kiya')[0]?.name, 'हथियार से हमला');
+  assert.equal(topicsFor('मेरी जान को खतरा है')[0]?.name, 'धमकी');
+  assert.equal(topicsFor('जान से मारने की धमकी मिल रही है')[0]?.name, 'धमकी');
+  assert.equal(topicsFor('रास्ते में हमला हुआ')[0]?.name, 'मारपीट');
+  // Hitting, in the reader's words (2026-12-11, on /bnss/: "मेरे भाई ने मुझे सिर पेर मारा" got BNSS 183).
+  assert.deepEqual(ids('मेरे भाई ने मुझे सिर पेर मारा'), ['bns/115', 'bns/117', 'bns/118']);
+  assert.deepEqual(ids('mere bhai ne mujhe sir per mara'), ['bns/115', 'bns/117', 'bns/118']);
+  assert.equal(topicsFor('पड़ोसी ने मुझे थप्पड़ मारा')[0]?.name, 'मारपीट');
+  assert.equal(topicsFor('उसने मुझे लात घूंसों से पीटा')[0]?.name, 'मारपीट');
+  assert.equal(topicsFor('he slapped me')[0]?.name, 'मारपीट');
+  assert.equal(topicsFor('मेरे भाई को मार डाला')[0]?.name, 'हत्या');
+  assert.equal(topicsFor('जान से मारने की धमकी दी')[0]?.name, 'धमकी', '"मारने" is no hitting');
+  assert.deepEqual(topicsFor('मेरे पिता ने जमीन बेच दी').map((t) => t.name).filter((n) => n === 'मारपीट'), [], '"पिता" is no "पीटा"');
+  assert.deepEqual(topicsFor('वारंट कैसे निकलता है'), [], '"वार" is no attack');
+});
+
+test("the page's own section: when no topic matched, or when the question is about it; the suggestions' entries only when no topic matched", async () => {
+  const fetched = async (q: string, page: string, hints: string[] = []) => {
+    const calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = [];
+    await retrieve(fakeMcp(calls), { q, page, hints }, 'ip');
+    return calls.filter((c) => c.name === 'fetch').map((c) => String(c.args.id));
+  };
+  // The reader's question, asked on BNSS 14 with the suggestions' entries of a garbled word.
+  const attack = await fetched('मेरा भाई ने मुझ पर जान लेवा हमला किया', '/bnss/14/', ['/cpc/order-8/rule-6/', '/ibc/173/']);
+  assert.deepEqual(attack.slice(0, 3), ['bns/109', 'bns/118', 'bns/117']);
+  assert.ok(!attack.includes('bnss/14') && !attack.includes('cpc/order-8/rule-6') && !attack.includes('ibc/173'), attack.join(' '));
+  // About the page: it is read, topic or not.
+  assert.ok((await fetched('इस धारा में जमानत कब मिलती है?', '/bnss/480/')).includes('bnss/480'));
+  assert.ok((await fetched('is dhara me jamanat kab milti hai', '/bnss/480/')).includes('bnss/480'));
+  // No topic: the page and the suggestions' entries, as before.
+  const plain = await fetched('यह किस पर लागू होता है?', '/bns/80/', ['/bns/81/']);
+  assert.deepEqual(plain.slice(0, 2), ['bns/80', 'bns/81']);
 });
 
 test("every topic: its sections are the connector's, and each row is complete", () => {

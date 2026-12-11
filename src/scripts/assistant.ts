@@ -217,10 +217,15 @@ function init(panel: HTMLElement) {
       }));
 
   attachSwitch(document.getElementById('aiScript')!, input);
-  const hinglish = attachHinglish(input, () => suggester, () => {
-    grow();
-    schedule();
-  });
+  const hinglish = attachHinglish(
+    input,
+    () => suggester,
+    () => {
+      grow();
+      schedule();
+    },
+    document.getElementById('aiChips') ?? undefined,
+  );
 
   /** The box grows with its text, up to about twelve lines. */
   const grow = () => {
@@ -329,6 +334,8 @@ function init(panel: HTMLElement) {
   // Asking.
 
   let busy = false;
+  /** The question's last words are being written in Hindi before it is sent. */
+  let settling = false;
 
   const agreed = () => {
     try {
@@ -338,10 +345,14 @@ function init(panel: HTMLElement) {
     }
   };
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (busy || !input.value.trim()) return;
+    if (busy || settling || !input.value.trim()) return;
     open(false);
+    // The last word, typed without a space after it, in Hindi too, as the box shows it.
+    settling = true;
+    await hinglish.settle();
+    settling = false;
     if (agreed()) void ask();
     else {
       consent.hidden = false;

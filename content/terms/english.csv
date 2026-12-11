@@ -5,8 +5,14 @@ act,,
 acts,,
 an,,
 and,,
+baccha,,बच्चा
+bacche,,बच्चे
+bacchi,,बच्ची
+bacchon,,बच्चों
 by,,
 daughter,,बेटी
+fasa,,फंसा
+fasaya,,फंसाया
 for,,
 free,,मुफ़्त
 hai,,है
@@ -20,6 +26,8 @@ is,,
 kab,,कब
 kahan,,कहां
 kaise,,कैसे
+karu,,करूं
+karun,,करूं
 kaun,,कौन
 kitna,,कितना
 kitne,,कितने
@@ -29,15 +37,24 @@ kyon,,क्यों
 kyu,,क्यों
 law,,
 laws,,
+bahar,बाहर,बाहर
 main,,मैं
+marta,,मारता
+marte,,मारते
+marti,,मारती
 me,,में
 meaning,,
 mein,,में
 milegi,,मिलेगी
 milta,,मिलता
 milti,,मिलती
+muj,,मुझ
 on,,
 or,,
+pareshan,,परेशान
+pe,,पे
+per,,पर
+phasa,,फंसा
 rent,,किराया
 sec,,
 section,,
@@ -84,8 +101,10 @@ award,पंचाट,
 bail,जमानत,जमानत
 bailable,जमानतीय,जमानती
 balatkar,बलात्संग,बलात्कार
+bank,बैंक,बैंक
 bankruptcy,दिवाला,दिवालिया
 beat,उपहति,मारपीट
+beta,पुत्र,बेटा
 bigamy,पुनः विवाह,
 bill of exchange,विनिमय-पत्र,विनिमय-पत्र
 bond,बंधपत्र,
@@ -197,6 +216,8 @@ force,बल,
 forgery,कूटरचना,जालसाज़ी
 fraud,कपट,धोखाधड़ी
 ganja,कैनेबिस,गांजा
+gaon,ग्राम,गांव
+gav,ग्राम,गांव
 gift,दान,दान
 girl,बालिका,लड़की
 government,सरकार,सरकार
@@ -244,6 +265,8 @@ juvenile,किशोर,किशोर
 karein,करें,करें
 kidnap,व्यपहरण,अपहरण
 kidnapping,व्यपहरण,अपहरण
+kiraydar,किरायेदार|पट्टेदार,किरायेदार
+kirayedar,किरायेदार|पट्टेदार,किरायेदार
 koshish,प्रयत्न,कोशिश
 land,भूमि,ज़मीन
 lawyer,अधिवक्ता|प्लीडर,वकील
@@ -254,7 +277,9 @@ license,अनुज्ञप्ति,लाइसेंस
 life imprisonment,आजीवन कारावास,उम्रकैद
 likh,लेखबद्ध,लिख
 limitation,परिसीमा,
+liye,लिए,लिए
 loan,ऋण,कर्ज़
+maa,माता,मां
 maarpeet,उपहति,मारपीट
 magistrate,मजिस्ट्रेट,मजिस्ट्रेट
 maintenance,भरणपोषण|भरण-पोषण,गुज़ारा भत्ता
@@ -319,6 +344,7 @@ punishment,दंड,सज़ा
 rape,बलात्संग,बलात्कार
 record,अभिलेख,
 registration,रजिस्ट्रीकरण,रजिस्ट्री
+registry,रजिस्ट्रीकरण,रजिस्ट्री
 report,रिपोर्ट,रिपोर्ट
 res judicata,पूर्व-न्याय,पूर्व-न्याय
 restitution,प्रत्यास्थापन|प्रत्यास्थापना,प्रत्यास्थापन
@@ -366,6 +392,8 @@ temporary injunction,अस्थायी व्यादेश,अस्था
 tenant,किरायेदार|पट्टेदार,किरायेदार
 terrorism,आतंकवादी,आतंकवाद
 terrorist,आतंकवादी,आतंकवादी
+thana,थाना,थाना
+thane,थाने,थाने
 theft,चोरी,चोरी
 theft of electricity,बिजली चोरी,बिजली चोरी
 threat,धमकी,धमकी

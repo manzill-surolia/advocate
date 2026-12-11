@@ -2,14 +2,16 @@
 // The privacy policy for the site and its MCP connector: what is and isn't collected, by whom, and for
 // how long. Keep it true to the code: no cookies or analytics (src/), the theme and the assistant chat
 // in the reader's own browser (src/scripts/), the connector's Cloudflare logs (mcp/wrangler.jsonc), and
-// what the AI सहायक sends to Google Gemini (ask/, src/scripts/assistant.ts, docs/ASSISTANT.md).
+// what the AI सहायक sends to Google Gemini (ask/, src/scripts/assistant.ts, docs/ASSISTANT.md), and the
+// Roman words the boxes send to Google's transliteration (src/transliterate/, docs/TRANSLITERATE.md).
 // The Claude directory listing links here (docs/MCP.md).
 import Shell from '../layouts/Shell.astro';
 import { ASK_URL, MCP_URL, SITE_NAME, SUPPORT_EMAIL } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
-const UPDATED_HI = '10 दिसंबर 2026';
-const UPDATED_EN = '10 December 2026';
+const UPDATED_HI = '11 दिसंबर 2026';
+const UPDATED_EN = '11 December 2026';
+const GOOGLE_PRIVACY = 'https://policies.google.com/privacy';
 const GEMINI_TERMS = 'https://ai.google.dev/gemini-api/terms';
 const GITHUB_PRIVACY = 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
 const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/';
@@ -27,7 +29,8 @@ const askHost = new URL(ASK_URL).host;
     <p class="lede">
       यह नीति {SITE_NAME} (advocate.manzill.com), उसके AI सहायक ({askHost}) और MCP कनेक्टर ({host}) पर लागू होती है।
       संक्षेप में: हम कोई खाता नहीं बनाते, कुकी, एनालिटिक्स या विज्ञापन नहीं लगाते, और आपकी बातचीत या प्रश्न नहीं सहेजते।
-      पर AI सहायक में पूछा गया प्रश्न उत्तर बनाने के लिए Google Gemini को भेजा जाता है: <a href="#assistant">नीचे देखें</a>।
+      पर AI सहायक में पूछा गया प्रश्न उत्तर बनाने के लिए Google Gemini को भेजा जाता है (<a href="#assistant">नीचे देखें</a>), और
+      रोमन अक्षरों में लिखे शब्द हिंदी में बदलने के लिए Google की लिप्यंतरण सेवा को (<a href="#typing">नीचे देखें</a>)।
     </p>
 
     <h2 class="doc-h" id="site">वेबसाइट</h2>
@@ -48,6 +51,14 @@ const askHost = new URL(ASK_URL).host;
           Google आपका IP पता देखता है; इस पर <a href={GOOGLE_FONTS_PRIVACY} target="_blank" rel="noopener noreferrer">Google Fonts की नीति</a> लागू होती है।
         </li>
         <li>Google Search Console से हमें केवल खोज के कुल आंकड़े दिखते हैं, जैसे कोई पृष्ठ खोज में कितनी बार दिखा; किसी व्यक्ति की जानकारी नहीं।</li>
+        <li id="typing">
+          खोज-बॉक्स या AI सहायक में रोमन अक्षरों में हिंदी लिखें ("mera bhai"), तो हर पूरा हुआ शब्द हिंदी में बदलने के लिए आपके
+          ब्राउज़र से सीधे Google की लिप्यंतरण सेवा (inputtools.google.com) को जाता है, उससे पहले के अधिकतम चार रोमन शब्दों के
+          साथ, ताकि वाक्य के हिसाब से सही शब्द चुना जाए। अंक वाले शब्द, अधिनियमों के नाम और साइट की अपनी शब्द-सूची के शब्द
+          (जैसे complaint, fir) नहीं भेजे जाते। साथ में कोई कुकी, खाता या आप किस पृष्ठ पर हैं, यह नहीं जाता; Google आपका IP पता
+          देखता है, और इस पर <a href={GOOGLE_PRIVACY} target="_blank" rel="noopener noreferrer">Google की गोपनीयता नीति</a> लागू होती है।
+          Google जवाब न दे, तो साइट अपने शब्दों से बदलती है। "अ/A" बटन से यह बदलाव बंद करें, तो कुछ नहीं भेजा जाता।
+        </li>
       </ul>
     </div>
 
@@ -126,7 +137,8 @@ const askHost = new URL(ASK_URL).host;
       <p>
         This policy covers {SITE_NAME} (advocate.manzill.com), its AI assistant ({askHost}) and its MCP connector ({host}).
         In short: no accounts, no cookies, no analytics or ads, and no conversations or questions are stored; but a question
-        asked of the AI assistant is sent to Google Gemini to write the answer.
+        asked of the AI assistant is sent to Google Gemini to write the answer, and Roman words typed in the boxes go to
+        Google's transliteration service to be written in Hindi.
       </p>
       <ul>
         <li>
@@ -138,6 +150,15 @@ const askHost = new URL(ASK_URL).host;
           come from Google Fonts, so your browser connects to Google's servers, which see your IP address
           (<a href={GOOGLE_FONTS_PRIVACY} target="_blank" rel="noopener noreferrer">Google Fonts privacy</a>). Google Search
           Console shows us only aggregate search statistics.
+        </li>
+        <li>
+          <strong>Typing Hindi in Roman letters:</strong> when you type Hindi in Roman letters ("mera bhai") in the search box
+          or the assistant's box, each finished word goes from your browser straight to Google's transliteration service
+          (inputtools.google.com), with up to four Roman words before it so the right word is chosen for the sentence. Words
+          with digits, Act names and the site's own word list (such as complaint, fir) are not sent. No cookie, account or
+          page address goes with it; Google sees your IP address, and
+          <a href={GOOGLE_PRIVACY} target="_blank" rel="noopener noreferrer">Google's privacy policy</a> applies. If Google
+          does not answer, the site converts the word itself. Turning the conversion off with the "अ/A" switch sends nothing.
         </li>
         <li>
           <strong>AI assistant:</strong> when you press "पूछें", your question, the address of the page you are on, the

@@ -55,6 +55,7 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
         autocapitalize="off"
         spellcheck="false"
         enterkeyhint="send"></textarea>
+      <div class="xl-chips" id="aiChips" role="group" hidden></div>
       <div class="ai-suggest" id="aiSuggest" hidden>
         <ul class="suggest-list" id="aiSuggestList" role="listbox" aria-label="सुझाव"></ul>
       </div>
@@ -71,7 +72,7 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
   </form>
   <div class="ai-consent" id="aiConsent" hidden>
     <p>
-      आपका प्रश्न Google Gemini की मुफ़्त सेवा को भेजा जाएगा, जिसे Google अपनी सेवाएं सुधारने में इस्तेमाल कर सकता है। इसमें अपना या किसी और का नाम, फ़ोन, पता, आधार या खाता नंबर न लिखें। <a href={href('/privacy/#assistant')}>पूरी जानकारी</a>
+      आपका प्रश्न Google Gemini की मुफ़्त सेवा को भेजा जाएगा, जिसे Google अपनी सेवाएं सुधारने में इस्तेमाल कर सकता है। इसमें अपना या किसी और का नाम, फ़ोन, पता, आधार या खाता नंबर न लिखें। रोमन में लिखे शब्द हिंदी में बदलने के लिए Google की लिप्यंतरण सेवा को जाते हैं ("अ/A" से बंद करें)। <a href={href('/privacy/#assistant')}>पूरी जानकारी</a>
     </p>
     <div class="ai-row">
       <button type="button" class="ai-btn primary" id="aiConsentYes">ठीक है, भेजें</button>

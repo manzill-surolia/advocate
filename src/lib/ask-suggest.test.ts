@@ -64,6 +64,8 @@ test('hints: the pages a question most likely means', () => {
   assert.deepEqual(hintsFor(s, 'dahej mrityu'), []);
   // Words of everyday speech alone name no section.
   assert.deepEqual(hintsFor(s, 'मुझे क्या करना चाहिए'), []);
+  // A short slip finds nothing by its prefix (2026-12-11: "मुज" brought CPC Order 8 rule 6's मुजरा).
+  assert.ok(!hintsFor(s, 'भाई ने मुज पेर').some((p) => p.startsWith('/cpc/')), hintsFor(s, 'भाई ने मुज पेर').join(' '));
 });
 
 test('an everyday situation suggests its own question first', () => {

@@ -1,0 +1,64 @@
+# The yardstick (docs/TRANSLITERATE.md): everyday questions typed in Roman letters, as readers type them,
+# and the Hindi each should become in the box, written by hand. Tab-separated: Roman, then Hindi. Where a
+# word may rightly be written two ways, its Hindi gives both, "|" between ("गई|गयी"). A word with a digit
+# stays as typed. Nukta and chandrabindu are compared loosely (ज़मीन = जमीन, गाँव = गांव), as search reads them.
+mera bhai ne mujh per jan leva hamla kiya	मेरा भाई ने मुझ पर जान लेवा हमला किया
+police ne meri complaint nahi likhi	पुलिस ने मेरी शिकायत नहीं लिखी
+thane me fir darj nahi ho rahi	थाने में एफआईआर दर्ज नहीं हो रही
+pati mujhe roj marta hai aur dahej mangta hai	पति मुझे रोज मारता है और दहेज मांगता है
+sasural walon ne ghar se nikal diya	ससुराल वालों ने घर से निकाल दिया
+padosi ne meri zameen par kabja kar liya	पड़ोसी ने मेरी ज़मीन पर कब्ज़ा कर लिया
+mera cheque bounce ho gaya ab kya karu	मेरा चेक बाउंस हो गया अब क्या करूं
+bete ko police utha kar le gayi	बेटे को पुलिस उठा कर ले गई|गयी
+meri beti ke sath gaon ke ladke chhedchhad karte hain	मेरी बेटी के साथ गांव के लड़के छेड़छाड़ करते हैं
+jamanat kaise milegi	जमानत कैसे मिलेगी
+agrim jamanat ke liye kya karna hoga	अग्रिम जमानत के लिए क्या करना होगा
+mere ghar me chori ho gayi	मेरे घर में चोरी हो गई|गयी
+usne mujhe chaku dikha kar dhamki di	उसने मुझे चाकू दिखा कर धमकी दी
+ladki ko bahla fusla kar bhaga le gaya	लड़की को बहला फुसला कर भगा ले गया
+talak ke baad bacche kiske paas rahenge	तलाक के बाद बच्चे किसके पास रहेंगे
+patni ko gujara bhatta kitna milta hai	पत्नी को गुजारा भत्ता कितना मिलता है
+makan malik kiraya badha raha hai	मकान मालिक किराया बढ़ा रहा है
+company ne teen mahine se salary nahi di	कंपनी ने तीन महीने से तनख्वाह नहीं दी
+accident me mera haath toot gaya	दुर्घटना में मेरा हाथ टूट गया
+sadak par ladai me usne lathi se sir phod diya	सड़क पर लड़ाई में उसने लाठी से सिर फोड़ दिया
+gaon ke sarpanch ne meri jameen hadap li	गांव के सरपंच ने मेरी ज़मीन हड़प ली
+bank wale loan ke liye pareshan kar rahe hain	बैंक वाले कर्ज़ के लिए परेशान कर रहे हैं
+mere naam par farji registry kar di	मेरे नाम पर फ़र्ज़ी रजिस्ट्री कर दी
+pita ki property me beti ka hissa kitna hai	पिता की संपत्ति में बेटी का हिस्सा कितना है
+nabalig ladki ki shadi ho rahi hai	नाबालिग लड़की की शादी हो रही है
+sasur ne gali galoch karke ghar se bahar kar diya	ससुर ने गाली गलौच करके घर से बाहर कर दिया
+mujhe jhoothe case me fasa diya	मुझे झूठे केस में फंसा दिया
+thanedar paise maang raha hai	थानेदार पैसे मांग रहा है
+mere bete ka apaharan ho gaya	मेरे बेटे का अपहरण हो गया
+online fraud me paise kat gaye	ऑनलाइन धोखाधड़ी में पैसे कट गए|गये
+bijli vibhag ne galat bill bheja	बिजली विभाग ने गलत बिल भेजा
+budhe maa baap ko beta kharcha nahi deta	बूढ़े मां बाप को बेटा खर्चा नहीं देता
+dukandar ne nakli saman becha	दुकानदार ने नकली सामान बेचा
+ghar ki deewar todkar andar ghus gaye	घर की दीवार तोड़कर अंदर घुस गए|गये
+usne gaali di aur thappad mara	उसने गाली दी और थप्पड़ मारा
+pados ka aadmi goli chala kar bhag gaya	पड़ोस का आदमी गोली चला कर भाग गया
+court me tarikh par tarikh mil rahi hai	अदालत में तारीख पर तारीख मिल रही है
+vakil fees lekar bhi case nahi lad raha	वकील फीस लेकर भी केस नहीं लड़ रहा
+dhara 302 me kitni saja hai	धारा 302 में कितनी सज़ा है
+ipc 420 kya hai	आईपीसी 420 क्या है
+mere pati ne dusri shadi kar li hai	मेरे पति ने दूसरी शादी कर ली है
+saas mujhe khana nahi deti aur tana marti hai	सास मुझे खाना नहीं देती और ताना मारती है
+dost ne udhar liye paise wapas nahi kiye	दोस्त ने उधार लिए पैसे वापस नहीं किए|किये
+gadi ki takkar me mere papa ki maut ho gayi	गाड़ी की टक्कर में मेरे पापा की मौत हो गई|गयी
+school wale fees ke liye bacche ko pareshan karte hain	स्कूल वाले फीस के लिए बच्चे को परेशान करते हैं
+mujhe dhamki mil rahi hai ki jaan se maar denge	मुझे धमकी मिल रही है कि जान से मार देंगे
+chacha ne khet ki mendh tod di	चाचा ने खेत की मेड़|मेंड़ तोड़ दी
+mobile chori ki report kaise likhwaye	मोबाइल चोरी की रिपोर्ट कैसे लिखवाएं|लिखवाए|लिखवाये
+meri behan ko uske pati ne jala diya	मेरी बहन|बहिन को उसके पति ने जला दिया
+zameen ke kagaz me mera naam galat likha hai	ज़मीन के कागज़ में मेरा नाम गलत लिखा है
+naukri ke naam par dhokha hua	नौकरी के नाम पर धोखा हुआ
+pulis wale bina warrant ghar me ghuse	पुलिस वाले बिना वारंट घर में घुसे
+beti ke sasural wale dahej ke liye marte hain	बेटी के ससुराल वाले दहेज के लिए मारते हैं
+hamari gali me roz jhagda hota hai	हमारी गली में रोज़ झगड़ा होता है
+mere upar jhootha mukadma darj hua hai	मेरे ऊपर झूठा मुकदमा दर्ज हुआ है
+bhai ne pita ji ki vasiyat chupa li	भाई ने पिता जी की वसीयत छुपा ली
+pagdi aur talwar lekar aaye the	पगड़ी और तलवार लेकर आए|आये थे
+ladke ne video bana kar blackmail kiya	लड़के ने वीडियो बना कर ब्लैकमेल किया
+kiraydar ghar khali nahi kar raha	किरायेदार घर खाली नहीं कर रहा
+sarkari daftar me rishwat maangi gayi	सरकारी दफ्तर में रिश्वत मांगी गई|गयी

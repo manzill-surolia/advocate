@@ -29,6 +29,18 @@ export interface Topic {
 const POLICE = 'पुलिस|पोलिस|थान|police|pulis|polis|thana|thane|दरोगा|daroga|sho';
 const COMPLAINT = 'शिकायत|रिपोर्ट|रपट|मुकदमा|केस|shikayat|shikayt|report|riport|complaint|case|mukadma';
 const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|registering|lodge|lodging|file|sun';
+/** An attack, in the reader's words ("हमला किया", "सिर फोड़ दिया", "मारा"). */
+const ATTACK = 'हमला|हमले|मारा|मारी|मारे|फोड़|घोंप|hamla|hamle|mara|maara|mari|phod|fod|ghonp|attack|attacked|stab|stabbed';
+/** Hitting someone, in the reader's words ("मुझे मारा", "थप्पड़ मारा", "पीटा"). Not "मार" alone ("मारने
+ * की धमकी"), nor "pita" (पिता). */
+const HIT =
+  'मारा|मारी|मारे|मारकर|पीटा|पीटी|पीटे|पीटकर|थप्पड़|थप्पड|लात|घूंसा|घूँसा|मुक्का|maara|mara|maari|mari|maare|mare|peeta|peeti|peete|thappad|thapad|laat|ghoonsa|ghusa|mukka|slap|slapped|punch|punched|kick|kicked|beat';
+/** Whom or where: the reader, someone close, a part of the body ("मुझे सिर पर मारा"). */
+const WHOM =
+  'मुझे|मुझको|हमें|हमको|उसे|उसको|सिर|सर|हाथ|पैर|टांग|मुंह|मुँह|चेहरा|चेहरे|आंख|आँख|कान|पेट|पीठ|छाती|दांत|नाक|mujhe|mujhko|hame|hume|humko|use|usko|sir|sar|haath|hath|pair|taang|munh|muh|chehra|chehre|aankh|ankh|kaan|pet|peeth|chhati|daant|naak|me|him|her';
+/** What it was done with. */
+const WEAPON =
+  'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|hathiyar|weapon|rod';
 
 export const TOPICS: Topic[] = [
   {
@@ -158,15 +170,34 @@ export const TOPICS: Topic[] = [
     question: 'चोरी होने पर क्या करें और सज़ा क्या है?',
   },
   {
+    name: 'जानलेवा हमला',
+    when: [
+      ['जानलेवा|janleva|jaanleva|jaanlewa|janlewa'],
+      ['जानलेवा|janleva|jaanleva|jaanlewa|janlewa', ATTACK],
+      ['जान|jan|jaan', 'लेवा|leva|lewa'],
+      ['जान|jan|jaan', 'मार|maar|mar', 'कोशिश|प्रयास|koshish|prayas|attempt'],
+    ],
+    ids: ['bns/109', 'bns/118', 'bns/117'],
+    search: 'हत्या करने का प्रयत्न',
+    question: 'जानलेवा हमला होने पर कौन-सी धारा लगती है?',
+  },
+  {
+    name: 'हथियार से हमला',
+    when: [[ATTACK, WEAPON], ['गोली|goli', 'चला|chala|मार|maar|mar'], ['फायरिंग|फ़ायरिंग|firing'], ['फायर|फ़ायर|fire', 'गोली|बंदूक|कट्टा|तमंचा|goli|bandook|banduk|gun|pistol|katta|tamancha']],
+    ids: ['bns/118', 'bns/109', 'bns/115'],
+    search: 'खतरनाक आयुधों या साधनों द्वारा स्वेच्छया उपहति',
+    question: 'चाकू, लाठी या गोली से हमले पर कौन-सी धारा लगती है?',
+  },
+  {
     name: 'मारपीट',
-    when: [['मारपीट|मार-पीट|पिटाई|चोट|marpeet|maarpeet|marpit|pitai|chot|assault|beaten|hurt|injury|injured']],
+    when: [['मारपीट|मार-पीट|पिटाई|चोट|हमला|हमले|marpeet|maarpeet|marpit|pitai|chot|hamla|hamle|assault|attack|attacked|beaten|hurt|injury|injured'], [HIT, WHOM]],
     ids: ['bns/115', 'bns/117', 'bns/118'],
     search: 'स्वेच्छया उपहति कारित करना',
     question: 'मारपीट होने पर कौन-सी धारा लगती है?',
   },
   {
     name: 'धमकी',
-    when: [['धमकी|धमका|dhamki|dhamka|threat|threaten|threatened|threatening']],
+    when: [['धमकी|धमका|dhamki|dhamka|threat|threaten|threatened|threatening'], ['जान|jan|jaan', 'खतरा|ख़तरा|khatra|khatara|danger']],
     ids: ['bns/351'],
     search: 'आपराधिक अभित्रास',
     question: 'जान से मारने की धमकी मिले तो क्या करें?',
@@ -236,7 +267,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'हत्या',
-    when: [['हत्या|कत्ल|क़त्ल|खून|qatl|katl|khoon|khun|murder|killed']],
+    when: [['हत्या|कत्ल|क़त्ल|खून|qatl|katl|khoon|khun|murder|killed'], ['मार|maar', 'डाला|डाली|डाले|dala|daala|dali|daali']],
     ids: ['bns/103', 'bns/101', 'bns/105'],
     search: 'हत्या के लिए दंड',
     question: 'हत्या की सज़ा क्या है?',
@@ -380,8 +411,9 @@ function wordMatches(alternatives: string[], token: string): boolean {
 
 const prepared = TOPICS.map((topic) => ({ topic, when: topic.when.map((trigger) => trigger.map((word) => word.split('|').map(fold))) }));
 
-/** The topics a question matches, the best first: the one whose matching trigger has the most words. */
-export function topicsFor(text: string): Topic[] {
+/** The topics a question matches, the best first: the one whose matching trigger has the most words,
+ * each with that number. */
+export function scoredTopics(text: string): { topic: Topic; score: number }[] {
   const words = tokens(text);
   if (!words.length) return [];
   const scored: { topic: Topic; score: number; order: number }[] = [];
@@ -392,13 +424,22 @@ export function topicsFor(text: string): Topic[] {
     }
     if (score) scored.push({ topic, score, order });
   });
-  return scored.sort((a, b) => b.score - a.score || a.order - b.order).map((s) => s.topic);
+  return scored.sort((a, b) => b.score - a.score || a.order - b.order).map(({ topic, score }) => ({ topic, score }));
 }
 
+/** The topics a question matches, the best first. */
+export const topicsFor = (text: string): Topic[] => scoredTopics(text).map((s) => s.topic);
+
 /** The sections for a question's topics, at most `max`: the best topic's first, then each next
- * topic's first, and so on. */
-export function topicIds(topics: Topic[], max: number): string[] {
+ * topic's first, and so on. A topic that matched more of the question's words than any other
+ * (`scores`: "जान लेवा हमला" over "हमला") gives all its sections first. */
+export function topicIds(topics: Topic[], max: number, scores: number[] = []): string[] {
   const out: string[] = [];
+  if (topics.length > 1 && (scores[0] ?? 0) > (scores[1] ?? 0)) {
+    for (const id of topics[0]!.ids.slice(0, max)) out.push(id);
+    for (const id of topicIds(topics.slice(1), max)) if (out.length < max && !out.includes(id)) out.push(id);
+    return out;
+  }
   const longest = Math.max(0, ...topics.map((t) => t.ids.length));
   for (let k = 0; k < longest && out.length < max; k++) {
     for (const topic of topics) {

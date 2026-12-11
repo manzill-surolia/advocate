@@ -1,16 +1,25 @@
 // Hindi typed in Roman letters, shared by the topbar's box (scripts/suggest.ts) and the AI सहायक's box
 // (scripts/assistant.ts). A word in Roman letters turns Hindi when it ends ("dahej " → "दहेज "), unless
 // the "अ/A" switch is off; Backspace right after brings the Roman word back, as Google's input tools do.
-// A Hindi word with a slip is fixed the same way when it ends ("शिक्यायत " → "शिकायत ", Suggester's
-// `correctWord`), and Backspace brings back what was typed.
+// Who writes the word, in order (src/transliterate/engine.ts, docs/TRANSLITERATE.md): the site's own
+// lists, then Google's transliteration engine with the sentence's earlier words as context, then the
+// site's own converter if Google doesn't answer in time. A row of chips under the box offers the word's
+// other spellings (src/transliterate/chips.ts).
+// A Hindi word with a slip is fixed when it ends ("शिक्यायत " → "शिकायत ", Suggester's `correctWord`),
+// and Backspace brings back what was typed.
 // A word being composed (phone keyboards, IMEs) is left alone until it is done.
 import type { Suggester } from '../lib/suggest-query';
+import { chipRow, type ChipRow } from '../transliterate/chips';
+import { CONTEXT, REVISE, transliterate, type Source } from '../transliterate/engine';
+import { googleSource } from '../transliterate/google';
+import { localSources } from '../transliterate/local';
 import { loadWords } from './suggest-data';
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
 // -----------------------------------------------------------------------------------------------
-// The "अ/A" switch: one setting for every box on the page, kept for the next visit.
+// The "अ/A" switch: one setting for every box on the page, kept for the next visit. Off, nothing is
+// converted and nothing is sent to Google.
 
 const KEY = 'suggest-hindi';
 const switches = new Set<HTMLElement>();
@@ -42,68 +51,157 @@ export function attachSwitch(button: HTMLElement, field: Field) {
   });
 }
 
+/** Google's engine, one for the page: its answers are kept for both boxes. */
+const google = googleSource();
+
 // -----------------------------------------------------------------------------------------------
 // A field.
 
-interface Converted {
+/** A word in the run of words being typed: written by the box, or left as typed. */
+interface Word {
   start: number;
-  /** Where the Hindi word and its space end. */
-  end: number;
-  /** What was typed: the Roman word, or the Hindi word as spelled. */
-  roman: string;
+  /** What is in the box now. */
+  text: string;
+  /** What was typed: the Roman word (two, for a phrase), or the Hindi word as spelled. */
+  typed: string;
+  /** Who wrote it; none: left as typed. */
+  source?: Source;
+  /** The reader picked it from the chips: Google's second look leaves it. */
+  picked?: boolean;
 }
+
+const LETTERS = /[A-Za-z]/;
+const DEVANAGARI = /[\u0900-\u0963\u0970-\u097F]/;
 
 export interface Hinglish {
   /** The words typed before the suggestions arrived, once they have: each finished Roman word in Hindi. */
   convertTyped(): void;
   /** The field's text was replaced: what was converted is no longer where it was. */
   reset(): void;
+  /** Before the text is used (the AI सहायक's question is sent): the last word too, and every word
+   * still waiting for Google; never more than about two seconds. */
+  settle(): Promise<void>;
 }
 
-/** `changed` runs after every edit the reader makes, and after a word is put back by Backspace. */
-export function attachHinglish(field: Field, suggester: () => Suggester | undefined, changed: () => void): Hinglish {
-  let last: Converted | undefined;
-  /** A word put back in Roman letters by Backspace: it stays so. */
-  let kept: { start: number; roman: string } | undefined;
+/** `changed` runs after every edit the reader makes, after a word is written, and after a word is put
+ * back by Backspace. `chips`: where the "did you mean" row goes. */
+export function attachHinglish(field: Field, suggester: () => Suggester | undefined, changed: () => void, chips?: HTMLElement): Hinglish {
+  /** The run of words being typed, each right after the one before; the last few. */
+  let run: Word[] = [];
+  /** A word put back in Roman letters by Backspace, or picked as typed: it stays so. */
+  let kept: { start: number; typed: string } | undefined;
+  let queue: Promise<unknown> = Promise.resolve();
+  /** Words that ended and wait their turn to be written (`later`): where each starts. */
+  const waiting = new Set<{ start: number }>();
 
-  const convertBeforeCaret = () => {
+  const at = (start: number, text: string) => field.value.slice(start, start + text.length) === text;
+  const present = (w: Word) => at(w.start, w.text);
+
+  /** Every change the box makes to the text: the caret stays where the reader has it, and the words
+   * after the change, written or waiting, move with it. Returns how much longer the text got. */
+  const edit = (from: number, to: number, text: string) => {
+    const delta = text.length - (to - from);
+    const caretAtEnd = field.selectionStart === to && field.selectionEnd === to;
+    field.setRangeText(text, from, to, 'preserve');
+    // 'preserve' puts a caret at the changed text's end back at its start: it goes after the new text.
+    if (caretAtEnd) field.setSelectionRange(from + text.length, from + text.length);
+    for (const w of [...run, ...waiting]) if (w.start >= to && w.start > from) w.start += delta;
+    return delta;
+  };
+
+  /** Puts `text` in a word's place. Returns how much longer the text got. */
+  const replace = (word: Word, text: string) => {
+    const delta = edit(word.start, word.start + word.text.length, text);
+    word.text = text;
+    return delta;
+  };
+
+  const row: ChipRow | undefined = chips
+    ? chipRow(chips, (text) => {
+        const word = run.at(-1);
+        if (!word || !present(word)) return;
+        replace(word, text);
+        word.picked = true;
+        if (text === word.typed) {
+          word.source = undefined;
+          kept = { start: word.start, typed: word.typed };
+        }
+        field.focus();
+        changed();
+      })
+    : undefined;
+
+  const remember = (word: Word) => {
+    run.push(word);
+    run = run.slice(-(CONTEXT + 1));
+  };
+
+  /** A Roman word that ends at `start` + its length (followed by `end`, or by nothing for the last word
+   * of a question), written. Returns where the word ends now. */
+  const writeWord = async (start: number, typed: string, end: string): Promise<number> => {
     const s = suggester();
-    if (!toHindi || !s || field.selectionStart !== field.selectionEnd) return;
-    const caret = field.selectionStart ?? field.value.length;
-    const before = field.value.slice(0, caret);
-    // A word ends with a space, or with a line break in a box of several lines.
-    const match = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before);
-    if (!match) {
-      fixHindi(s, before, caret);
-      return;
-    }
-    const roman = match[2]!;
-    const end = match[3]!;
-    const start = caret - roman.length - 1;
-    if (kept && kept.start === start && kept.roman === roman) return;
+    const still = () =>
+      at(start, typed) && (end ? field.value[start + typed.length] === end : !LETTERS.test(field.value[start + typed.length] ?? ''));
+    if (!toHindi || !s || !still() || LETTERS.test(field.value[start - 1] ?? '')) return start + typed.length;
+    // The run goes on only if its last word is still there, just before this one.
+    const last = run.at(-1);
+    if (!last || !present(last) || last.start + last.text.length + 1 !== start) run = [];
+    const before = run.at(-1);
+
     // Two Roman words that are one Hindi phrase ("gujara bhatta" → "गुजारा भत्ता").
-    if (end === ' ' && last && last.end === start) {
-      const phrase = s.convertPhrase([last.roman, roman]);
+    if (before && end !== '\n' && LETTERS.test(before.typed) && !before.typed.includes(' ') && field.value[start - 1] === ' ') {
+      const phrase = s.convertPhrase([before.typed, typed]);
       if (phrase) {
-        field.setRangeText(`${phrase} `, last.start, caret, 'end');
-        last = { start: last.start, end: last.start + phrase.length + 1, roman: `${last.roman} ${roman}` };
-        return;
+        edit(before.start, start + typed.length, phrase);
+        run[run.length - 1] = { start: before.start, text: phrase, typed: `${before.typed} ${typed}`, source: 'list' };
+        row?.hide();
+        changed();
+        return before.start + phrase.length;
       }
     }
-    const hindi = s.convertWord(roman);
-    if (!hindi || hindi === roman) return;
-    field.setRangeText(`${hindi}${end}`, start, caret, 'end');
-    last = end === ' ' ? { start, end: start + hindi.length + 1, roman } : undefined;
+    if (kept && kept.start === start && kept.typed === typed) {
+      remember({ start, text: typed, typed });
+      return start + typed.length;
+    }
+
+    // The earlier Roman words, as context, each with the word of the run it belongs to.
+    const owners: Word[] = [];
+    const context: string[] = [];
+    for (const w of run) {
+      if (!LETTERS.test(w.typed)) continue;
+      for (const part of w.typed.split(' ')) {
+        owners.push(w);
+        context.push(part);
+      }
+    }
+    const afterHindi = DEVANAGARI.test(field.value.slice(0, start).trimEnd().slice(-1));
+    const written = await transliterate([...context, typed], localSources(s, google), afterHindi);
+    if (!toHindi || !still()) return start + typed.length;
+
+    // Google's second look at the words before it, where Google wrote them and they are untouched.
+    const seen = written.context ?? [];
+    for (let back = 1; back <= Math.min(REVISE, seen.length); back++) {
+      const w = owners[owners.length - back];
+      const better = seen[seen.length - back];
+      if (w && w.source === 'google' && !w.picked && !w.typed.includes(' ') && better && better !== w.text && present(w)) {
+        start += replace(w, better);
+      }
+    }
+
+    const word: Word = { start, text: typed, typed, source: written.source };
+    if (written.hindi && written.hindi !== typed) {
+      edit(start, start + typed.length, written.hindi);
+      word.text = written.hindi;
+      row?.show(word.text, written.choices, typed);
+    } else row?.hide();
+    remember(word);
+    changed();
+    return start + word.text.length;
   };
 
   /** A Hindi word just ended: spelled right, if it was a slip. */
-  const fixHindi = (s: Suggester, before: string, caret: number) => {
-    const match = /(^|[^\u0900-\u0963\u0970-\u097F])([\u0900-\u0963\u0970-\u097F]+)([ \n])$/.exec(before);
-    if (!match) return;
-    const typed = match[2]!;
-    const end = match[3]!;
-    const start = caret - typed.length - 1;
-    if (kept && kept.start === start && kept.roman === typed) return;
+  const fixHindi = (s: Suggester, start: number, typed: string) => {
+    if (kept && kept.start === start && kept.typed === typed) return;
     if (!s.canCorrect) {
       // The words come with the first Hindi word; then what was typed so far is fixed too.
       loadWords(s).then(() => {
@@ -113,51 +211,125 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
       return;
     }
     const fixed = s.correctWord(typed);
-    if (!fixed || fixed === typed) return;
-    field.setRangeText(`${fixed}${end}`, start, caret, 'end');
-    last = end === ' ' ? { start, end: start + fixed.length + 1, roman: typed } : undefined;
+    if (!fixed || fixed === typed || !at(start, typed)) return;
+    edit(start, start + typed.length, fixed);
+    remember({ start, text: fixed, typed, source: 'list' });
+    row?.hide();
+  };
+
+  /** Runs one step after the ones before it, so the words are written in the order they were typed. */
+  const enqueue = (step: () => unknown) => {
+    queue = queue.then(step).catch(() => {});
+    return queue;
+  };
+
+  /** A word that ended at `start`, written in its turn, wherever the words before it have moved it. */
+  const later = (start: number, step: (start: number) => unknown) => {
+    const place = { start };
+    waiting.add(place);
+    return enqueue(() => {
+      waiting.delete(place);
+      return step(place.start);
+    });
+  };
+
+  const onWordEnd = () => {
+    const s = suggester();
+    if (!toHindi || !s || field.selectionStart !== field.selectionEnd) return;
+    const caret = field.selectionStart ?? field.value.length;
+    const before = field.value.slice(0, caret);
+    // A word ends with a space, or with a line break in a box of several lines.
+    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before);
+    if (roman) {
+      const typed = roman[2]!;
+      void later(caret - typed.length - 1, (start) => writeWord(start, typed, roman[3]!));
+      return;
+    }
+    const hindi = /(^|[^\u0900-\u0963\u0970-\u097F])([\u0900-\u0963\u0970-\u097F]+)[ \n]$/.exec(before);
+    if (hindi) {
+      const typed = hindi[2]!;
+      void later(caret - typed.length - 1, (start) => fixHindi(s, start, typed));
+    }
   };
 
   const convertTyped = () => {
     const s = suggester();
     if (!toHindi || !s || document.activeElement !== field) return;
-    const caret = field.selectionStart ?? field.value.length;
-    const before = field.value.slice(0, caret);
-    const converted = before
-      .replace(/(^|[^A-Za-z])([A-Za-z]+)(?=[ \n])/g, (whole, lead: string, roman: string) => `${lead}${s.convertWord(roman) ?? roman}`)
-      .replace(/(^|[^\u0900-\u0963\u0970-\u097F])([\u0900-\u0963\u0970-\u097F]+)(?=[ \n])/g, (whole, lead: string, hindi: string) => `${lead}${s.correctWord(hindi) ?? hindi}`);
-    if (converted === before) return;
-    field.setRangeText(converted, 0, caret, 'end');
-    last = kept = undefined;
+    void enqueue(async () => {
+      // Every finished word before the caret, from the first; each one's place is found after the one
+      // before it is written. `from` is where the word before ends: the pattern starts at the space
+      // after it (a word must follow a non-letter).
+      let from = 0;
+      for (;;) {
+        const caret = field.selectionStart ?? field.value.length;
+        const pattern = /(^|[^A-Za-z\u0900-\u0963\u0970-\u097F])([A-Za-z]+|[\u0900-\u0963\u0970-\u097F]+)(?=[ \n])/g;
+        pattern.lastIndex = from;
+        const match = pattern.exec(field.value.slice(0, caret));
+        if (!match) break;
+        const start = match.index + match[1]!.length;
+        const typed = match[2]!;
+        if (LETTERS.test(typed)) from = await writeWord(start, typed, field.value[start + typed.length]!);
+        else {
+          const fixed = s.canCorrect ? s.correctWord(typed) : null;
+          if (fixed && fixed !== typed) edit(start, start + typed.length, fixed);
+          from = start + (fixed ?? typed).length;
+        }
+      }
+    });
   };
 
   field.addEventListener('beforeinput', (event) => {
-    // Backspace right after a conversion: the Roman word, without its space.
-    if (event.inputType === 'deleteContentBackward' && last && field.selectionStart === last.end && field.selectionEnd === last.end) {
+    // Backspace right after a word was written: the Roman word, without its space.
+    const last = run.at(-1);
+    const caret = field.selectionStart;
+    if (
+      event.inputType === 'deleteContentBackward' &&
+      last?.source &&
+      last.text !== last.typed &&
+      caret === field.selectionEnd &&
+      caret === last.start + last.text.length + 1 &&
+      present(last)
+    ) {
       event.preventDefault();
-      const { start, end, roman } = last;
-      field.setRangeText(roman, start, end, 'end');
-      kept = { start, roman: roman.split(' ').at(-1)! };
-      last = undefined;
+      edit(last.start, caret, last.typed);
+      const lastTyped = last.typed.split(' ').at(-1)!;
+      kept = { start: last.start + last.typed.length - lastTyped.length, typed: lastTyped };
+      run.pop();
+      row?.hide();
       changed();
-      return;
     }
-    // Any other deletion moves the text: what was converted is no longer where it was.
-    if (event.inputType.startsWith('delete')) last = undefined;
   });
   field.addEventListener('input', (event) => {
-    if (!(event as InputEvent).isComposing) convertBeforeCaret();
+    if (!(event as InputEvent).isComposing) onWordEnd();
+    // The chips belong to the last word written: they go once it is edited.
+    const last = run.at(-1);
+    if (row?.shown && (!last || !present(last))) row.hide();
     changed();
   });
   field.addEventListener('compositionend', () => {
-    convertBeforeCaret();
+    onWordEnd();
     changed();
+  });
+  field.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && row?.shown) row.hide();
   });
 
   return {
     convertTyped,
     reset: () => {
-      last = kept = undefined;
+      run = [];
+      kept = undefined;
+      row?.hide();
+    },
+    settle: () => {
+      // The last word, if it is Roman and the caret is right after it.
+      const caret = field.selectionStart ?? field.value.length;
+      const match = /(^|[^A-Za-z])([A-Za-z]+)$/.exec(field.value.slice(0, caret));
+      if (match && toHindi && suggester() && field.selectionStart === field.selectionEnd) {
+        const typed = match[2]!;
+        void later(caret - typed.length, (start) => writeWord(start, typed, ''));
+      }
+      return Promise.race([queue.then(() => {}), new Promise<void>((resolve) => setTimeout(resolve, 2600))]);
     },
   };
 }
