@@ -12,6 +12,9 @@ const CASES = [
   { body: { q: 'आईपीसी 498क अब किस धारा में है?' }, links: ['ipc/498A'] },
   { body: { q: 'पुलिस FIR दर्ज न करे तो क्या करें?', hints: ['/bnss/173/'] }, links: ['bnss/173'] },
   { body: { q: 'इस धारा में जमानत कब मिलती है?', page: '/ndps/37/' }, links: ['ndps/37'] },
+  // As a reader typed it on the live site (2026-12-11), misspelt: an everyday situation (src/topics.ts).
+  { body: { q: 'पोलिक्के ने मेरी शिक्यायत नही लिखी', page: '/bnss/' }, links: ['bnss/173'] },
+  { body: { q: 'चेक बाउंस हो गया, क्या करूं?' }, links: ['nia/138'] },
 ];
 
 let ai = 0;

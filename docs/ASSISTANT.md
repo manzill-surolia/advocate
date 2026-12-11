@@ -12,11 +12,12 @@ The user's decisions (2026-12-10):
 the rail's box ──POST /ask──▶ advocate-ask (ask/)
   question, page path,          1. Origin, rate limit (6 a minute per IP), size; numbers masked
   hints from /suggest.json,     2. the MCP connector, over a service binding (env.MCP → advocate-mcp):
-  last turns                       fetch(page) · fetch(hints) · search(question, 6) · fetch(hits) → ≤ 5 sections
+  last turns                       fetch(topics) · fetch(page) · fetch(hints) · search(question, 6) · fetch(hits) → ≤ 6 sections
                                 3. one Gemini request: rules (ask/src/prompt.ts) + sections + question
   ◀── {answer, links, mode} ──  4. [[id]] markers kept only for the sections given; other ids dropped
 ```
 
+- **Everyday situations first** (`ask/src/topics.ts`; see Topics below): the Acts rarely use the words readers do, so "पुलिस ने मेरी शिकायत नहीं लिखी" finds BNSS 173 through the table, not through search.
 - **One Gemini request a question**, so the free quota goes furthest. The Worker chooses the sections itself, so the model makes no tool calls.
 - **When Gemini doesn't answer, the reader still gets the matching sections** (`mode: "sections"`), with a one-line `reason`:
   - `quota`: the day's free limit is used up;
@@ -33,6 +34,16 @@ the rail's box ──POST /ask──▶ advocate-ask (ask/)
   - for a reader's own case, the sections that may apply and the next step, never a verdict;
   - end with the advice to see a lawyer, or to get free legal aid from the जिला विधिक सेवा प्राधिकरण or helpline 15100 (NALSA's, checked on nalsa.gov.in).
 - **Nothing is stored.** The Worker logs only the mode, the reason, the model, the number of links and the time taken.
+
+## Topics (`ask/src/topics.ts`)
+
+Readers ask in their own words ("शिकायत", "FIR", "तलाक", "चेक बाउंस"), which the Acts rarely use: the statute says सूचना, इत्तिला, परिवाद, विवाह-विच्छेद, अनादरण. A word search on the reader's words then finds noise; on the live site, "पोलिक्के ने मेरी शिक्यायत नही लिखी" (as typed) found BSA 2 and Contract Act 185 by their "नहीं" (2026-12-11). So the Worker keeps a short table of the situations people ask about most, about 40 rows:
+
+- **A row:** its triggers (words in Hindi, Hinglish and English, all of which must be in the question), its sections (the most useful first; a new-law section brings its old pair and what changed), the statute's words for the connector's search, and the question the panel suggests.
+- **Matching** is loose on purpose: no nukta, anusvara, halant, long ई/ऊ; a word matches the start of a word ("गिरफ्तार" → गिरफ्तारी), and from five letters a word one letter away ("शिक्यायत" → शिकायत). A Roman word or number of up to three letters, or a Hindi word of two, must match exactly ("fir", "138", "ले"). A trigger never rests on a word every question has (नहीं, मेरी, पुलिस alone).
+- **In the answer:** the best topic's sections first (at most 3 from topics, the best topic's first section, then the next topic's first, …), then the page, the hints and the search, which uses the topic's statute words in place of the reader's: 6 sections at most.
+- **In the panel:** the topic's question is the first suggestion ("पुलिस FIR दर्ज न करे तो क्या करें?"), and no index hints are sent with a question a topic matched (`src/lib/ask-suggest.ts`, which imports the same table).
+- **Adding a row:** read the sections it names first; then `node scripts/export_mcp.mjs && cd ask && npm test`, which checks every id against the connector's data and the sample questions. The table is the site's own aid, not a statement of law, and the legal team can review it like the change lines.
 
 ## The panel (the site's side)
 

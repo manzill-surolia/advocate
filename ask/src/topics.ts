@@ -1,0 +1,411 @@
+// The situations readers ask about most, in their own words, and the sections each leads to. The
+// Acts' text rarely uses everyday words ("शिकायत", "FIR", "तलाक", "चेक बाउंस"), so the connector's
+// word search alone finds the wrong sections for them; a question that matches a topic gets the
+// topic's sections first (src/retrieve.ts), and the panel suggests its question
+// (src/lib/ask-suggest.ts). Shared by the Worker and the site's panel: keep it plain data.
+//
+// A row:
+// - `when`: triggers. A trigger is a list of words, all of which must be in the question; a word is
+//   alternatives joined by "|" (Hindi, Hinglish, English). A word matches a word of the question
+//   that starts with it ("गिरफ्तार" → गिरफ्तारी), or, from five letters, one a letter away
+//   ("शिकायत" → "शिक्यायत"); a Roman word or number of three letters or less, or a Hindi word of
+//   two, must match exactly ("fir", "ले"). Never a word every question has (नहीं, मेरी, पुलिस alone).
+// - `ids`: the connector's ids, the most useful first. A new-law section brings its old pair and
+//   what changed with it, so the old law is rarely listed.
+// - `search`: the statute's own words, sent to the connector's search in place of the reader's.
+// - `question`: what the panel suggests when the topic matches.
+//
+// Every id is checked against the connector's data by test/ask.test.ts. Add a row only after reading
+// the sections it names; docs/ASSISTANT.md, "Topics".
+
+export interface Topic {
+  name: string;
+  when: string[][];
+  ids: string[];
+  search: string;
+  question: string;
+}
+
+const POLICE = 'पुलिस|पोलिस|थान|police|pulis|polis|thana|thane|दरोगा|daroga|sho';
+const COMPLAINT = 'शिकायत|रिपोर्ट|रपट|मुकदमा|केस|shikayat|shikayt|report|riport|complaint|case|mukadma';
+const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|registering|lodge|lodging|file|sun';
+
+export const TOPICS: Topic[] = [
+  {
+    name: 'FIR दर्ज न होना',
+    when: [['fir|एफआईआर|एफ़आईआर|ऍफ़आईआर'], ['प्रथम', 'इत्तिला|सूचना'], [COMPLAINT, NOT_TAKEN], [POLICE, COMPLAINT], ['zero|जीरो', 'fir|एफआईआर']],
+    ids: ['bnss/173', 'bnss/175', 'bnss/174'],
+    search: 'संज्ञेय मामलों में सूचना पुलिस थाने का भारसाधक अधिकारी',
+    question: 'पुलिस FIR दर्ज न करे तो क्या करें?',
+  },
+  {
+    name: 'अग्रिम जमानत',
+    when: [['अग्रिम|agrim|anticipatory|advance', 'जमानत|ज़मानत|jamanat|zamanat|bail'], ['गिरफ्तारी|giraftari|arrest', 'आशंका|डर|dar|fear']],
+    ids: ['bnss/482', 'bnss/478', 'bnss/480'],
+    search: 'गिरफ्तारी की आशंका करने वाले व्यक्ति की जमानत',
+    question: 'अग्रिम जमानत कैसे मिलती है?',
+  },
+  {
+    name: 'जमानत',
+    when: [['जमानत|ज़मानत|jamanat|zamanat|bail']],
+    ids: ['bnss/478', 'bnss/480', 'bnss/483'],
+    search: 'जमानत जमानतीय अजमानतीय अपराध',
+    question: 'जमानत कब और कैसे मिलती है?',
+  },
+  {
+    name: 'महिला की रात में गिरफ्तारी',
+    when: [['महिला|औरत|स्त्री|mahila|aurat|woman|women|lady', 'गिरफ्तार|giraftar|arrest', 'रात|सूर्यास्त|raat|rat|night|sunset']],
+    ids: ['bnss/43', 'bnss/35'],
+    search: 'महिला सूर्यास्त के पश्चात् गिरफ्तार',
+    question: 'क्या किसी महिला को रात में गिरफ्तार किया जा सकता है?',
+  },
+  {
+    name: 'गिरफ्तारी और उसके अधिकार',
+    when: [['गिरफ्तार|गिरफतार|giraftar|giraftaar|arrest|arrested|हिरासत|hirasat|custody']],
+    ids: ['bnss/35', 'bnss/47', 'bnss/58'],
+    search: 'गिरफ्तारी के आधारों और जमानत के अधिकार की सूचना चौबीस घंटे',
+    question: 'गिरफ्तारी पर मेरे क्या अधिकार हैं?',
+  },
+  {
+    name: 'मुफ़्त वकील',
+    when: [['मुफ्त|मुफ़्त|फ्री|निःशुल्क|सरकारी|muft|free|sarkari', 'वकील|अधिवक्ता|vakil|wakil|lawyer|advocate'], ['कानूनी|विधिक|kanooni|kanuni|legal', 'सहायता|मदद|sahayata|madad|aid|help']],
+    ids: ['bnss/341'],
+    search: 'अभियुक्त को राज्य के व्यय पर विधिक सहायता',
+    question: 'मुफ़्त सरकारी वकील कैसे मिलता है?',
+  },
+  {
+    name: 'दहेज',
+    when: [['दहेज|dahej|dahez|dowry']],
+    ids: ['bns/80', 'dpa/3', 'dpa/4', 'bns/85'],
+    search: 'दहेज मृत्यु दहेज लेने देने मांगने के लिए शास्ति',
+    question: 'दहेज मांगने पर क्या कार्रवाई होती है?',
+  },
+  {
+    name: 'ससुराल में क्रूरता',
+    when: [['ससुराल|sasural|inlaws|in-laws|सास|saas', 'मार|पीट|तंग|परेशान|ताने|क्रूर|maar|peet|tang|pareshan|harass|torture|cruel'], ['क्रूरता|cruelty', 'पति|husband|pati']],
+    ids: ['bns/85', 'bns/86', 'pwdva/12'],
+    search: 'महिला के पति या पति के नातेदार द्वारा क्रूरता',
+    question: 'ससुराल वाले परेशान करें तो क्या करें?',
+  },
+  {
+    name: 'घरेलू हिंसा',
+    when: [['घरेलू|gharelu|domestic', 'हिंसा|hinsa|violence'], ['पति|pati|husband', 'मार|पीट|maar|mar|peet|beat|beats|hit']],
+    ids: ['pwdva/12', 'pwdva/18', 'pwdva/19', 'pwdva/3'],
+    search: 'घरेलू हिंसा संरक्षण आदेश मजिस्ट्रेट को आवेदन',
+    question: 'घरेलू हिंसा होने पर कहाँ और कैसे आवेदन करें?',
+  },
+  {
+    name: 'माता-पिता और बुजुर्गों का भरणपोषण',
+    when: [['माता|पिता|मां|माँ|बाप|बुजुर्ग|बुज़ुर्ग|वरिष्ठ|parents|mata|pita|maa|baap|buzurg|bujurg|senior|elderly', 'भरण|खर्च|गुजारा|देखभाल|निकाल|bharan|kharcha|gujara|guzara|maintenance|care|nikal']],
+    ids: ['mwpsca/5', 'mwpsca/23', 'bnss/144'],
+    search: 'वरिष्ठ नागरिक माता-पिता भरणपोषण के लिए आवेदन',
+    question: 'बुजुर्ग माता-पिता बच्चों से खर्चा कैसे ले सकते हैं?',
+  },
+  {
+    name: 'पत्नी और बच्चों का भरणपोषण',
+    when: [['भरणपोषण|भरण-पोषण|गुजारा|गुज़ारा|खर्चा|bharan|gujara|guzara|kharcha|maintenance|alimony']],
+    ids: ['bnss/144', 'hma/24', 'hma/25'],
+    search: 'पत्नी संतान माता-पिता भरणपोषण के लिए आदेश',
+    question: 'पत्नी और बच्चों को गुजारा भत्ता कैसे मिलता है?',
+  },
+  {
+    name: 'तलाक',
+    when: [['तलाक|talaq|talak|divorce|विवाह-विच्छेद']],
+    ids: ['hma/13', 'hma/13B', 'hma/25'],
+    search: 'विवाह-विच्छेद पारस्परिक सम्मति',
+    question: 'तलाक किन कारणों से और कैसे मिलता है?',
+  },
+  {
+    name: 'चेक बाउंस',
+    when: [['चेक|cheque|check|chek', 'बाउंस|bounce|bounced|अनादर|वापस|return|returned|dishonour|dishonor'], ['138']],
+    ids: ['nia/138', 'nia/142'],
+    search: 'अपर्याप्त निधियों के कारण चेक का अनादरण',
+    question: 'चेक बाउंस होने पर क्या करें?',
+  },
+  {
+    name: 'धोखाधड़ी',
+    when: [['धोखा|धोखाधड़ी|धोखाधडी|ठगी|ठग|dhokha|dhokhadhadi|thagi|thag|fraud|cheat|cheated|cheating|scam|420']],
+    ids: ['bns/318', 'bns/319', 'bns/316'],
+    search: 'छल बेईमानी से उत्प्रेरित',
+    question: 'धोखाधड़ी होने पर कौन-सी धारा लगती है?',
+  },
+  {
+    name: 'ऑनलाइन ठगी',
+    when: [['ऑनलाइन|ओनलाइन|साइबर|online|cyber|upi|otp|ओटीपी|यूपीआई']],
+    ids: ['bns/318', 'bns/319', 'bnss/173'],
+    search: 'छल प्रतिरूपण द्वारा छल',
+    question: 'ऑनलाइन ठगी होने पर क्या करें?',
+  },
+  {
+    name: 'बिजली चोरी',
+    when: [['बिजली|bijli|electricity|meter|मीटर', 'चोरी|chori|theft|छेड़छाड़|tamper']],
+    ids: ['ea/135', 'ea/138'],
+    search: 'बिजली की चोरी',
+    question: 'बिजली चोरी का आरोप लगे तो क्या होता है?',
+  },
+  {
+    name: 'झपटमारी',
+    when: [['झपट|छीन|chheen|chhin|jhapat|snatch|snatched|snatching']],
+    ids: ['bns/304', 'bns/303', 'bns/309'],
+    search: 'झपटमारी',
+    question: 'मोबाइल या चेन छीनने पर कौन-सी धारा लगती है?',
+  },
+  {
+    name: 'चोरी',
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|steal']],
+    ids: ['bns/303', 'bns/305', 'bns/306'],
+    search: 'चोरी',
+    question: 'चोरी होने पर क्या करें और सज़ा क्या है?',
+  },
+  {
+    name: 'मारपीट',
+    when: [['मारपीट|मार-पीट|पिटाई|चोट|marpeet|maarpeet|marpit|pitai|chot|assault|beaten|hurt|injury|injured']],
+    ids: ['bns/115', 'bns/117', 'bns/118'],
+    search: 'स्वेच्छया उपहति कारित करना',
+    question: 'मारपीट होने पर कौन-सी धारा लगती है?',
+  },
+  {
+    name: 'धमकी',
+    when: [['धमकी|धमका|dhamki|dhamka|threat|threaten|threatened|threatening']],
+    ids: ['bns/351'],
+    search: 'आपराधिक अभित्रास',
+    question: 'जान से मारने की धमकी मिले तो क्या करें?',
+  },
+  {
+    name: 'बदनामी',
+    when: [['मानहानि|बदनाम|badnam|badnaam|defamation|defame|defamed']],
+    ids: ['bns/356'],
+    search: 'मानहानि',
+    question: 'कोई बदनाम करे तो क्या करें?',
+  },
+  {
+    name: 'बलात्कार',
+    when: [['बलात्कार|बलात्संग|balatkar|rape|raped']],
+    ids: ['bns/64', 'bns/63', 'bnss/184'],
+    search: 'बलात्संग के लिए दंड',
+    question: 'बलात्कार के मामले में क्या करें?',
+  },
+  {
+    name: 'छेड़छाड़ और पीछा',
+    when: [['छेड़|छेड|chhed|chhedchhad|molest|molested|molestation|eveteasing|harass|harassment|उत्पीड़न|utpidan'], ['पीछा|peecha|picha|stalk|stalking']],
+    ids: ['bns/74', 'bns/75', 'bns/78', 'bns/79'],
+    search: 'महिला की लज्जा भंग लैंगिक उत्पीड़न पीछा करना',
+    question: 'छेड़छाड़ या पीछा करने पर कौन-सी धारा लगती है?',
+  },
+  {
+    name: 'बच्चों से यौन अपराध',
+    when: [['पॉक्सो|पोक्सो|pocso|poxo'], ['बच्च|बालक|बालिका|नाबालिग|लड़की|लडकी|bachch|bacch|bachi|nabalig|child|minor|girl', 'यौन|लैंगिक|गलत|बलात्कार|छेड़|छेड|yaun|sexual|rape|molest|abuse|touch']],
+    ids: ['pocso/4', 'pocso/3', 'pocso/19'],
+    search: 'प्रवेशन लैंगिक हमला बालक',
+    question: 'बच्चे के साथ यौन अपराध हो तो क्या करें?',
+  },
+  {
+    name: 'बाल विवाह',
+    when: [['बाल|child|nabalig|नाबालिग', 'विवाह|शादी|shadi|shaadi|vivah|marriage']],
+    ids: ['pcma/9', 'pcma/3', 'pcma/2'],
+    search: 'बाल-विवाह',
+    question: 'बाल विवाह पर क्या सज़ा है?',
+  },
+  {
+    name: 'जाति के आधार पर अत्याचार',
+    when: [['जाति|जातिसूचक|दलित|आदिवासी|jati|jaati|caste|casteist|dalit|adivasi|sc/st|scst|एससी/एसटी'], ['एससी|sc', 'एसटी|st']],
+    ids: ['scst/3', 'scst/4', 'scst/18'],
+    search: 'अत्याचार के अपराधों के लिए दंड',
+    question: 'जाति के आधार पर अपमान या अत्याचार हो तो क्या करें?',
+  },
+  {
+    name: 'सड़क दुर्घटना का मुआवज़ा',
+    when: [['दुर्घटना|एक्सीडेंट|हादसा|accident|hadsa|haadsa'], ['मुआवज़ा|मुआवजा|muavza|muavja|compensation|claim', 'गाड़ी|गाडी|वाहन|सड़क|gadi|gaadi|vehicle|road']],
+    ids: ['mva/166', 'mva/165', 'mva/140'],
+    search: 'दावा अधिकरण प्रतिकर के लिए आवेदन',
+    question: 'सड़क दुर्घटना में मुआवज़ा कैसे मिलता है?',
+  },
+  {
+    name: 'काम पर चोट का मुआवज़ा',
+    when: [['मजदूर|मज़दूर|कर्मचारी|श्रमिक|mazdoor|majdoor|worker|labour|labor|employee', 'चोट|दुर्घटना|मौत|मृत्यु|chot|accident|injury|death|died']],
+    ids: ['eca/3'],
+    search: 'प्रतिकर के लिए नियोजक का दायित्व',
+    question: 'काम करते हुए चोट लगने पर मुआवज़ा कैसे मिलता है?',
+  },
+  {
+    name: 'हत्या का प्रयत्न',
+    when: [['हत्या|कत्ल|क़त्ल|जान|qatl|katl|jaan|jan|murder|kill', 'प्रयत्न|प्रयास|कोशिश|prayas|koshish|attempt|attempted']],
+    ids: ['bns/109', 'bns/103'],
+    search: 'हत्या करने का प्रयत्न',
+    question: 'हत्या की कोशिश पर कौन-सी धारा लगती है?',
+  },
+  {
+    name: 'हत्या',
+    when: [['हत्या|कत्ल|क़त्ल|खून|qatl|katl|khoon|khun|murder|killed']],
+    ids: ['bns/103', 'bns/101', 'bns/105'],
+    search: 'हत्या के लिए दंड',
+    question: 'हत्या की सज़ा क्या है?',
+  },
+  {
+    name: 'अपहरण',
+    when: [['अपहरण|अगवा|apharan|agwa|kidnap|kidnapped|kidnapping|abduct|abducted']],
+    ids: ['bns/137', 'bns/140'],
+    search: 'व्यपहरण अपहरण',
+    question: 'अपहरण होने पर कौन-सी धारा लगती है?',
+  },
+  {
+    name: 'ज़मीन-मकान पर कब्ज़ा',
+    when: [['जमीन|ज़मीन|मकान|प्लॉट|घर|संपत्ति|zameen|jameen|jamin|makan|plot|land|house|property|sampatti', 'कब्जा|कब्ज़ा|स्टे|रोक|विवाद|kabza|kabja|qabza|stay|injunction|dispute|vivad|occupy|occupied']],
+    ids: ['cpc/order-39/rule-1', 'sra/6', 'bns/329'],
+    search: 'अस्थायी व्यादेश स्थावर संपत्ति से बेकब्जा',
+    question: 'ज़मीन पर कोई कब्ज़ा करे तो क्या करें?',
+  },
+  {
+    name: 'रजिस्ट्री',
+    when: [['रजिस्ट्री|रजिस्ट्रेशन|बैनामा|registry|registration|bainama|sale-deed|saledeed']],
+    ids: ['rega/17', 'tpa/54'],
+    search: 'दस्तावेजें जिनका रजिस्ट्रीकरण अनिवार्य है विक्रय',
+    question: 'किन कागज़ों की रजिस्ट्री ज़रूरी है?',
+  },
+  {
+    name: 'मुकदमे की समय-सीमा',
+    when: [['समय-सीमा|समयसीमा|परिसीमा|मियाद|limitation|miyad|time-limit']],
+    ids: ['la/3'],
+    search: 'परिसीमा द्वारा वर्जन',
+    question: 'मुकदमा कितने समय के भीतर करना होता है?',
+  },
+  {
+    name: 'नशीले पदार्थ',
+    when: [['ड्रग|गांजा|अफीम|चरस|स्मैक|नशीले|नशा|एनडीपीएस|drug|drugs|ganja|afeem|charas|smack|ndps|nasha']],
+    ids: ['ndps/20', 'ndps/21', 'ndps/8'],
+    search: 'स्वापक ओषधि कैनेबिस उल्लंघन के लिए दंड',
+    question: 'नशीले पदार्थ रखने पर क्या सज़ा है?',
+  },
+  {
+    name: 'हथियार',
+    when: [['बंदूक|पिस्तौल|हथियार|कट्टा|रिवॉल्वर|bandook|banduk|pistol|hathiyar|katta|gun|weapon|revolver|arms']],
+    ids: ['arms/3', 'arms/25'],
+    search: 'अग्न्यायुधों के अर्जन और कब्जे के लिए अनुज्ञप्ति',
+    question: 'बिना लाइसेंस हथियार रखने पर क्या सज़ा है?',
+  },
+  {
+    name: 'रिश्वत',
+    when: [['रिश्वत|घूस|rishwat|rishvat|ghoos|ghus|bribe|bribery|corruption|भ्रष्टाचार']],
+    ids: ['pca/7', 'pca/8'],
+    search: 'लोक सेवक द्वारा परितोषण लिया जाना',
+    question: 'रिश्वत मांगने पर क्या करें?',
+  },
+  {
+    name: 'मिलावटी खाना',
+    when: [['मिलावट|milawat|milavat|adulteration|adulterated']],
+    ids: ['fssa/59'],
+    search: 'असुरक्षित खाद्य के लिए दंड',
+    question: 'खाने में मिलावट की शिकायत कैसे करें?',
+  },
+  {
+    name: 'अपील',
+    when: [['अपील|appeal']],
+    ids: ['bnss/415', 'bnss/413'],
+    search: 'दोषसिद्धि से अपील',
+    question: 'सज़ा के ख़िलाफ़ अपील कैसे करें?',
+  },
+  {
+    name: 'FIR रद्द कराना',
+    when: [['रद्द|खारिज|quash|cancel', 'fir|एफआईआर|केस|मुकदमा|case']],
+    ids: ['bnss/528'],
+    search: 'उच्च न्यायालय की अन्तर्निहित शक्तियों की व्यावृत्ति',
+    question: 'झूठी FIR रद्द कैसे होती है?',
+  },
+  {
+    name: 'बच्चे की कस्टडी',
+    when: [['कस्टडी|संरक्षक|custody|guardian|guardianship']],
+    ids: ['gwa/7', 'gwa/17'],
+    search: 'संरक्षकता के बारे में न्यायालय की आदेश करने की शक्ति',
+    question: 'बच्चे की कस्टडी किसे मिलती है?',
+  },
+];
+
+// ---------------------------------------------------------------------------------------------
+// Matching.
+
+/** A word as matching compares it: lower case, no nukta, no anusvara or candrabindu, no halant,
+ * long ई and ऊ as short. Loose on purpose: readers type "शिक्यायत", "नही", "गिरफतार". */
+export function fold(word: string): string {
+  return word
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[‌‍़ंँ्]/g, '')
+    .replace(/ी/g, 'ि')
+    .replace(/ू/g, 'ु')
+    .replace(/ई/g, 'इ')
+    .replace(/ऊ/g, 'उ');
+}
+
+/** The question's words, folded; a word with "-" or "/" also as its parts ("बाल-विवाह", "sc/st"). */
+const tokens = (text: string) =>
+  (text.normalize('NFC').match(/[\p{L}\p{M}\p{N}/-]+/gu) ?? [])
+    .flatMap((w) => (/[-/]/.test(w) ? [w, ...w.split(/[-/]+/)] : [w]))
+    .map(fold)
+    .filter(Boolean);
+
+/** At most one letter added, dropped or changed. */
+function nearby(a: string, b: string): boolean {
+  const x = [...a];
+  const y = [...b];
+  if (Math.abs(x.length - y.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < x.length && j < y.length) {
+    if (x[i] === y[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    if (++edits > 1) return false;
+    if (x.length > y.length) i++;
+    else if (y.length > x.length) j++;
+    else {
+      i++;
+      j++;
+    }
+  }
+  return edits + (x.length - i) + (y.length - j) <= 1;
+}
+
+function wordMatches(alternatives: string[], token: string): boolean {
+  return alternatives.some((alt) => {
+    const n = [...alt].length;
+    if (n <= 2 || (n <= 3 && /^[a-z0-9/]+$/.test(alt))) return token === alt;
+    if (token.startsWith(alt)) return true;
+    // From five letters, one letter away, at the whole word or at the start of a longer one.
+    return n >= 5 && (nearby(token, alt) || nearby([...token].slice(0, n).join(''), alt) || nearby([...token].slice(0, n + 1).join(''), alt));
+  });
+}
+
+const prepared = TOPICS.map((topic) => ({ topic, when: topic.when.map((trigger) => trigger.map((word) => word.split('|').map(fold))) }));
+
+/** The topics a question matches, the best first: the one whose matching trigger has the most words. */
+export function topicsFor(text: string): Topic[] {
+  const words = tokens(text);
+  if (!words.length) return [];
+  const scored: { topic: Topic; score: number; order: number }[] = [];
+  prepared.forEach(({ topic, when }, order) => {
+    let score = 0;
+    for (const trigger of when) {
+      if (trigger.every((alternatives) => words.some((token) => wordMatches(alternatives, token)))) score = Math.max(score, trigger.length);
+    }
+    if (score) scored.push({ topic, score, order });
+  });
+  return scored.sort((a, b) => b.score - a.score || a.order - b.order).map((s) => s.topic);
+}
+
+/** The sections for a question's topics, at most `max`: the best topic's first, then each next
+ * topic's first, and so on. */
+export function topicIds(topics: Topic[], max: number): string[] {
+  const out: string[] = [];
+  const longest = Math.max(0, ...topics.map((t) => t.ids.length));
+  for (let k = 0; k < longest && out.length < max; k++) {
+    for (const topic of topics) {
+      const id = topic.ids[k];
+      if (id && !out.includes(id)) out.push(id);
+      if (out.length >= max) break;
+    }
+  }
+  return out;
+}
