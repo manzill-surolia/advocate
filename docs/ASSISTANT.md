@@ -102,7 +102,7 @@ node test/smoke.mjs https://advocate-ask.manzill-surolia.workers.dev/ask
 
 - **What the reader sees:** "AI सहायक अभी उत्तर नहीं दे पा रहा। ये धाराएं …": the matching sections, with links, and `reason` `error` (or `location`, `quota`, `blocked`) in the response.
 - **Why:** each question logs one line, `{mode, reason, model, links, ms}`, and each failed Gemini attempt one more (above). Read them in the Cloudflare dashboard (Workers & Pages → advocate-ask → Logs; `observability` is on), with `npx wrangler tail advocate-ask` while it happens, or through the API (`POST /accounts/{id}/workers/observability/telemetry/query`, filter `$metadata.service` = `advocate-ask`).
-- **Seen so far (2026-12-11):** one question in about 20 failed as `error` in 2.5 s, and the same question asked again was answered. That is how Gemini's free tier refuses when it is busy (503), so a server error now gets a second try.
+- **Seen so far (2026-12-11):** one question in about 20 failed as `error` in 2.5 s, and the same question asked again was answered. That is how Gemini's free tier refuses when it is busy (503), so a server error now gets a second try. The deploy's first model list also showed that the second id in `MODELS`, `gemma-4`, didn't exist, so no fallback had ever answered; `MODELS` is now `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemma-4-26b-a4b-it`, each with its own free quota.
 
 ## Limits
 
