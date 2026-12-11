@@ -53,7 +53,8 @@ Readers ask in their own words ("शिकायत", "FIR", "तलाक", "�
 
 ## The panel (the site's side)
 
-- **The box** (`src/components/AssistantPanel.astro`, `src/scripts/assistant.ts`, `src/styles/advocate.css`): a taller card in the right rail (the drawer under 1280 px), a 17 px box of six lines that grows to about twelve; Enter sends, Shift+Enter makes a new line.
+- **The box** (`src/components/AssistantPanel.astro`, `src/scripts/assistant.ts`, `src/styles/advocate.css`): the right pane's only card, filling its height (the drawer under 1280 px; the page's own cards are in the page, after its text, since PR H), a 17 px box of six lines that grows to about twelve; Enter sends, Shift+Enter makes a new line.
+- **On phones, `/`** (`src/components/Landing.astro`, PR H): the panel is moved into the page under the site's counts and a big search box, not left in its drawer; on a wider screen it goes back to its pane. Without the script it stays in the drawer.
 - **Typing:** the topbar box's Hindi, Hinglish and English typing, from the same code (`src/scripts/hinglish.ts`: Roman words into Hindi as each ends, Backspace to undo, the shared "अ/A" switch; `src/scripts/suggest-data.ts`: one fetch of `/suggest.json` a page for both boxes).
 - **Suggestions** (`src/lib/ask-suggest.ts`, tested by `src/lib/ask-suggest.test.ts` in the checks):
   - a phrase: the word or two being typed, completed with a title, term or phrase ("दहे" → दहेज मृत्यु); it replaces only those words;

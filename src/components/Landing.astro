@@ -1,0 +1,63 @@
+---
+// The site's front door on phones (`/` only, up to 980 px; the user's ask, 2026-12-11): what the site
+// holds, a big search box and the AI सहायक open in the page, before the BNSS home page that follows.
+// Readers on cheap phones never scroll to the end of a long page, so this is what they see first.
+// - The search box is a button that opens the topbar's own box (src/components/SiteSearch.astro): one
+//   box, one set of ids.
+// - The AI सहायक is the right rail's own panel, moved here by the script below on phones and back on
+//   wider screens: one panel. Without the script it stays in its drawer ("सहायक" in the topbar).
+// Hidden from 981 px, where the topbar's box and the right pane are on screen.
+import * as codes from '../lib/data';
+import * as special from '../lib/special/data';
+import { href } from '../lib/url';
+
+const sections =
+  codes.actList.reduce((n, act) => n + codes.listedCount(act), 0) + special.actList.reduce((n, act) => n + special.listedCount(act), 0);
+const rules = codes.actList.reduce((n, act) => n + act.rules.size, 0);
+const forms = codes.actList.reduce((n, act) => n + act.forms.length, 0);
+const lawCount = codes.actList.length + special.actList.length;
+const number = (n: number) => n.toLocaleString('en-IN');
+---
+
+<section class="landing" aria-labelledby="landingTitle">
+  <p class="landing-title" id="landingTitle">हर कानून, हिंदी में</p>
+  <p class="landing-lede">धारा, अधिनियम या अपनी समस्या लिखें: हिंदी, रोमन या अंग्रेज़ी में।</p>
+  <a class="landing-counts" href={href('/acts/')}>
+    <span><strong>{lawCount}</strong> कानून</span>
+    <span><strong>{number(sections)}</strong> धाराएं</span>
+    <span><strong>{number(rules)}</strong> नियम</span>
+    <span><strong>{number(forms)}</strong> प्ररूप</span>
+    <span class="landing-all">सभी कानून देखें <span aria-hidden="true">→</span></span>
+  </a>
+  <button class="landing-search" id="landingSearch" type="button" aria-controls="siteSearch">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    <span>धारा, अधिनियम या शब्द खोजें…</span>
+  </button>
+  <div class="landing-assistant" id="landingAssistant"></div>
+</section>
+
+<script>
+  // The AI सहायक's panel into the page on phones, back into its pane on wider screens; the big box opens
+  // the topbar's.
+  const phone = matchMedia('(max-width: 980px)');
+  const slot = document.getElementById('landingAssistant');
+  const panel = document.getElementById('assistant');
+  const pane = panel?.parentElement;
+  const place = () => {
+    if (!slot || !panel || !pane) return;
+    const target = phone.matches ? slot : pane;
+    if (panel.parentElement !== target) target.prepend(panel);
+    document.body.classList.toggle('landing-ai', phone.matches);
+  };
+  place();
+  phone.addEventListener('change', place);
+
+  document.getElementById('landingSearch')?.addEventListener('click', () => {
+    const toggle = document.getElementById('searchToggle');
+    if (toggle && getComputedStyle(toggle).display !== 'none' && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+    document.getElementById('siteSearch')?.focus();
+  });
+</script>

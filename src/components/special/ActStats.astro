@@ -1,6 +1,6 @@
 ---
-// An Act's overview card, as on advocate: its counts, and where to start reading. In the right rail
-// on wide screens; `inline` repeats it under the overview's hero where the rail is a drawer.
+// An Act's overview card, as on advocate: its counts, and where to start reading. Under the overview's
+// hero (`inline`); the right rail is the AI सहायक's alone.
 import { actOf, labelOf, listedCount, partCount, readingOrder, sectionPath, unitCount, unitOf, type ActId } from '../../lib/special/data';
 import { href } from '../../lib/url';
 
@@ -18,7 +18,7 @@ const amended = sections.filter((s) => s.footnotes?.length).length;
 const notes = sections.reduce((n, s) => n + (s.footnotes?.length ?? 0), 0);
 ---
 
-<section class:list={['ai-card', inline && 'narrow-only']}>
+<section class:list={['ai-card', inline && 'page-card']}>
   <div class="ai-head">
     <span class="ai-dot"></span>
     <h3>{act.name_hi}</h3>

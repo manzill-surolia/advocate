@@ -18,7 +18,7 @@ const items = other ? counterparts(act, number) : [];
 
 {
   other && (
-    <section class:list={['counterpart', inline && 'counterpart--inline narrow-only']}>
+    <section class:list={['counterpart', inline && 'counterpart--inline page-card']}>
       <p class="eyebrow">समकक्ष धारा</p>
       <p class="counterpart-act">{other.name_hi}</p>
       {items.length > 0 ? (

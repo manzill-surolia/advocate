@@ -1,6 +1,6 @@
 ---
-// An act's overview card: its counts, and where to start reading. In the right rail on wide
-// screens; `inline` repeats it under the overview's hero where the rail is a drawer.
+// An act's overview card: its counts, and where to start reading. Under the overview's hero
+// (`inline`); the right rail is the AI सहायक's alone.
 import { actOf, counterparts, isPaired, labelOf, listedCount, pairOf, readingOrder, sectionPath, unitCount, unitOf, type ActId } from '../lib/data';
 import { href } from '../lib/url';
 
@@ -21,7 +21,7 @@ const verified = [...act.sections.values()].filter((s) => s.verified).length;
 const mapped = act.chapters.flatMap((c) => c.sections).filter((n) => counterparts(actId, n).length > 0).length;
 ---
 
-<section class:list={['ai-card', inline && 'narrow-only']}>
+<section class:list={['ai-card', inline && 'page-card']}>
   <div class="ai-head">
     <span class="ai-dot"></span>
     <h3>{act.name_hi}</h3>

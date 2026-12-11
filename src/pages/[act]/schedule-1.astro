@@ -118,28 +118,28 @@ const title = `${schedule.title_hi} — ${schedule.subtitle_hi}`;
         </div>
       )
     }
+    <div class="stack page-card">
+      <section class="ai-card">
+        <div class="ai-head">
+          <span class="ai-dot"></span>
+          <h3>{schedule.title_hi}</h3>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><span class="label">प्रविष्टियां</span><span class="value">{rowCount}</span></div>
+          <div class="stat"><span class="label">PDF पृष्ठ</span><span class="value">{pages.length}</span></div>
+        </div>
+        <p class="ai-note">
+          हर पंक्ति {act.era === 'new' ? 'भारतीय न्याय संहिता, 2023' : 'भारतीय दंड संहिता, 1860'} की एक धारा की है। स्तंभ 4–6 बताते हैं कि अपराध संज्ञेय है या नहीं, जमानतीय है या नहीं, और किस न्यायालय द्वारा विचारणीय है।
+        </p>
+        <a class="ai-btn block" href={href(schedulePath(other.id))}>{other.name_hi} की {other.schedule!.title_hi} <span aria-hidden="true">→</span></a>
+        <a class="ai-btn block" href={`${href(overviewPath(act.id))}#schedule-2`}>{formsHeading(act.id)} <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
     <p class="hint disclaimer">
       यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
     </p>
   </article>
 
-  <div slot="right" class="stack">
-    <section class="ai-card">
-      <div class="ai-head">
-        <span class="ai-dot"></span>
-        <h3>{schedule.title_hi}</h3>
-      </div>
-      <div class="stat-grid">
-        <div class="stat"><span class="label">प्रविष्टियां</span><span class="value">{rowCount}</span></div>
-        <div class="stat"><span class="label">PDF पृष्ठ</span><span class="value">{pages.length}</span></div>
-      </div>
-      <p class="ai-note">
-        हर पंक्ति {act.era === 'new' ? 'भारतीय न्याय संहिता, 2023' : 'भारतीय दंड संहिता, 1860'} की एक धारा की है। स्तंभ 4–6 बताते हैं कि अपराध संज्ञेय है या नहीं, जमानतीय है या नहीं, और किस न्यायालय द्वारा विचारणीय है।
-      </p>
-      <a class="ai-btn block" href={href(schedulePath(other.id))}>{other.name_hi} की {other.schedule!.title_hi} <span aria-hidden="true">→</span></a>
-      <a class="ai-btn block" href={`${href(overviewPath(act.id))}#schedule-2`}>{formsHeading(act.id)} <span aria-hidden="true">→</span></a>
-    </section>
-  </div>
 </Shell>
 
 <script>

@@ -1,6 +1,6 @@
 ---
-// The right rail's first card on a section's page: the sections of the same Act it cites, and the
-// sections that cite it. `inline` repeats it under the text where the rail is a drawer.
+// The first card under a section's text: the sections of the same Act it cites, and the sections
+// that cite it (`inline`).
 import { labelOf, sectionPath, type Act } from '../../lib/special/data';
 import { citedBy, citing } from '../../lib/special/refs';
 import { href } from '../../lib/url';
@@ -17,7 +17,7 @@ const citers = citing(act, number);
 const titleOf = (id: string) => act.sections.get(id)?.title_hi ?? '';
 ---
 
-<section class:list={['ai-card', 'refs', inline && 'narrow-only']}>
+<section class:list={['ai-card', 'refs', inline && 'page-card']}>
   <div class="ai-head">
     <span class="ai-dot"></span>
     <h3>उल्लिखित धाराएं</h3>

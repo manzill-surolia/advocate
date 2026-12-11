@@ -78,7 +78,6 @@ const breadcrumbs = {
       {order.source?.url && <a href={order.source.url} target="_blank" rel="noopener noreferrer">स्रोत <span aria-hidden="true">↗</span></a>}
     </p>
     {order.note_hi && <p class="banner warn">{order.note_hi}</p>}
-    <Counterpart act={act.id} number={order.number} kind="rule" inline />
     {(order.text_hi?.length || order.footnotes?.length) && <LawText section={{ text_hi: order.text_hi ?? [], footnotes: order.footnotes }} />}
     {
       runs.map((run, i) =>
@@ -125,6 +124,8 @@ const breadcrumbs = {
       )
     }
 
+    <Counterpart act={act.id} number={order.number} kind="rule" inline />
+
     <nav class="pager" aria-label="पिछला और अगला आदेश">
       {
         prev && (
@@ -151,6 +152,4 @@ const breadcrumbs = {
       यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
     </p>
   </article>
-
-  <Counterpart slot="right" act={act.id} number={order.number} kind="rule" />
 </Shell>

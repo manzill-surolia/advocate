@@ -58,9 +58,9 @@ const firstLine = plain.length > 150 ? `${plain.slice(0, 150)}…` : plain;
     </p>
     <h1 class="doc-title"><span class="serial-chip">{label}</span>{section.title_hi}</h1>
     <SectionMeta act={act} section={section} />
-    <Counterpart act={act.id} number={section.number} inline />
     <LawText act={act} section={section} />
     <div class="narrow-cards">
+      <Counterpart act={act.id} number={section.number} inline />
       <SectionRefs act={act} number={section.number} inline />
       <Amendments section={section} inline />
     </div>
@@ -85,10 +85,4 @@ const firstLine = plain.length > 150 ? `${plain.slice(0, 150)}…` : plain;
     </nav>
     <p class="hint disclaimer">{DISCLAIMER_HI}</p>
   </article>
-
-  <Fragment slot="right">
-    <Counterpart act={act.id} number={section.number} />
-    <SectionRefs act={act} number={section.number} />
-    <Amendments section={section} />
-  </Fragment>
 </Shell>

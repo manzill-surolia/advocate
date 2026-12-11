@@ -54,11 +54,9 @@
 :where(.special) .amend-from, :where(.special) .amend-notes { color: var(--text-soft); }
 :where(.special) .amend-notes a { color: var(--accent-text); }
 
-/* Under the text where the rail is a drawer (below 1280px), the cards follow the text. */
-:where(.special) .narrow-cards { display: none; }
-@media (max-width: 1280px) {
-  :where(.special) .narrow-cards { display: grid; gap: 14px; margin: 26px 0 0; }
-}
+/* Under the text, at every width: the right pane is the AI सहायक's alone. */
+:where(.special) .narrow-cards { display: grid; gap: 14px; margin: 26px 0 0; }
+:where(.special) .narrow-cards .counterpart--inline { margin: 0; }
 
 /* ---------------------------------------------------------------- the site's home page */
 

@@ -1,7 +1,7 @@
 ---
 // The page shell from manzill-surolia/Compliance (layouts/Shell.astro), itself CCAF's build_site.py
 // SHELL: sticky topbar, progress bar, and a three-column layout of left rail, content and right rail.
-// The right rail holds the page's own card (the "right" slot) above the assistant, as CCAF's does.
+// The right rail is the AI सहायक's alone (the user's ask, 2026-12-11); a page's own cards are in the page.
 import '../styles/ccaf.css';
 import '../styles/advocate.css';
 import '../styles/site.css';
@@ -35,9 +35,8 @@ const isSpecialPage = Boolean((act && special.isSpecial(act)) || Astro.props.spe
 // Placeholder text stays out of search engines until the real text replaces it.
 const noindex = Astro.props.noindex || hasSample;
 const hasLeft = Astro.slots.has('left');
-const hasRight = Astro.slots.has('right');
 // Pages with rails (every page but /about/ and 404) have the assistant in the right one.
-const rails = hasLeft || hasRight;
+const rails = hasLeft;
 const canonical = new URL(Astro.props.canonical ? href(Astro.props.canonical) : Astro.url.pathname, Astro.site);
 // Narrow topbars show only the site name's last word (advocate.css).
 const brandCut = SITE_NAME.lastIndexOf(' ') + 1;
@@ -122,11 +121,6 @@ const ld = (data: Record<string, unknown>) =>
           </main>
           <aside class="rail rail-right" id="railRight" aria-label="सहायक">
             <div class="rail-inner">
-              {hasRight && (
-                <div class="rail-context">
-                  <slot name="right" />
-                </div>
-              )}
               <AssistantPanel special={isSpecialPage} />
             </div>
           </aside>

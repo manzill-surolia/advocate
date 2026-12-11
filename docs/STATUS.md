@@ -335,7 +335,7 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ the special Acts' phrases (PR C3, #42): each a row of its own, on its own section and named by its Act ("विशेष न्यायालय · पद · एनडीपीएस अधिनियम धारा 36");
   - ✅ C1b's criminal-code phrases, each on the new law with its old pair (मृत्युकालिक कथन → बीएसए 26(क) (आईईए 32)); 308 phrase rows, `/suggest.json` 270 KB gzipped;
   - ✅ the same typing in the AI सहायक's box (PR #48): the Hinglish code shared (`src/scripts/hinglish.ts`), the topbar box unchanged;
-  - 🔄 PR G, typing in both boxes ([SUGGEST.md](SUGGEST.md)): everyday English words in everyday Hindi as they end ("police ne meri complaint nahi likhi" → "पुलिस ने मेरी शिकायत नहीं लिखी"); about 400 everyday Hindi words for Hinglish ("beti" → बेटी, not "बेती"); Hindi slips fixed as a word ends ("शिक्यायत" → शिकायत, "नही" → नहीं), Backspace undoing it, never a word the Acts use (`/hindi-words.txt`, 31 KB gzipped, fetched with the first Hindi word);
+  - ✅ PR G, typing in both boxes (PR #56, merged 2026-12-11) ([SUGGEST.md](SUGGEST.md)): everyday English words in everyday Hindi as they end ("police ne meri complaint nahi likhi" → "पुलिस ने मेरी शिकायत नहीं लिखी"); about 400 everyday Hindi words for Hinglish ("beti" → बेटी, not "बेती"); Hindi slips fixed as a word ends ("शिक्यायत" → शिकायत, "नही" → नहीं), Backspace undoing it, never a word the Acts use (`/hindi-words.txt`, 31 KB gzipped, fetched with the first Hindi word);
   - ⬜ English section titles from the official English texts ("Attempt to murder"), so English search is exact: needs the 40 Acts' English PDFs (own PR);
   - ⬜ a search results page on the same index, if wanted;
   - ⬜ the legal team's look at the English glossary (a search aid, the site's own list).
@@ -370,6 +370,10 @@ How it works: [TERMS.md](TERMS.md).
     - an answer cache for suggested questions;
     - in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click;
     - a vector search ("describe your problem → the sections") on the Worker.
+- 🔄 Layout for the AI सहायक and phones (PR H, the user's ask 2026-12-11):
+  - the right pane is the AI सहायक's alone, filling its height; every page's own cards (पुराना कानून, an Act's counts, a special Act's cited sections and amendments, the CPC's "unchanged" card, the Schedule's card) are in the middle pane, after the text, at every width (before: in the rail on wide screens, repeated in the page below 1280 px);
+  - on phones, `/` opens on "हर कानून, हिंदी में", the site's counts (40 कानून · 5,010 धाराएं · 700 नियम · 331 प्ररूप, a link to `/acts/`), a big Google-style search box (it opens the topbar's own box) and the AI सहायक open in the page (`src/components/Landing.astro`); desktop `/` unchanged;
+  - checked: `check:html`; every page against the base with the moved cards masked: none differs; screenshots at 1440 and 1100 px and on a Galaxy S8; a throttled phone (4× CPU, 400 kbps): 72 KB to load `/`, no errors, typing converted once the suggestions arrive;
 - 🔄 Pamphlets (red and black, Hindi, a QR code to the site; `print/`, [PRINT.md](PRINT.md)):
   - ✅ drafts built and checked (page sizes with 3 mm bleed, every QR code read back): an A4 handout for lawyers (features; 17 everyday old → new sections), a 12 × 36 inch pole poster and an A5 flyer for the public, with the free legal aid helpline 15100;
   - ✅ each piece says what 15100 is: "मुफ़्त वकील और कानूनी सहायता, फ़ोन करें", NALSA's helpline (PR F; the PDFs at `print/out/`, sent to the user 2026-12-11);
@@ -393,7 +397,7 @@ How it works: [TERMS.md](TERMS.md).
     - ⬜ the review's outcome. The listing's icon shows a placeholder "I"; the user chose to leave it as it is;
     - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
   - ⬜ later, if wanted: ChatGPT's app directory (a verified OpenAI account) and the official MCP Registry (`server.json`).
-  - ⬜ later, if wanted: the citations each item makes (NDPS 36A → CrPC 439), as the site's right rail lists them, in `fetch`'s answer.
+  - ⬜ later, if wanted: the citations each item makes (NDPS 36A → CrPC 439), as a special Act's page lists them under its text, in `fetch`'s answer.
 - ✅ Going live (PR #15):
   - the repo is private, on GitHub Pro, so GitHub Pages serves it (CLAUDE.md, [GOING-LIVE.md](GOING-LIVE.md));
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
