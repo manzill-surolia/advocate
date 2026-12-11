@@ -4,13 +4,16 @@
  * yardstick (yardstick.ts). Plain data and two rules:
  * - a word of ENGLISH is never converted: it is English and never Hinglish;
  * - a sentence is English when its first word is one ("how", "my", "can"; not "but" or "also", nor a
- *   sentence that starts with a Hindi word), its second word is an auxiliary ("we have …"), a subject is
- *   followed by an auxiliary ("he will …", "now he is …"), or two of its words are on the list, one of
+ *   sentence that starts with a Hindi word), its second word is an auxiliary ("we have …"), a subject
+ *   opens it with an auxiliary ("he will …", "now he is …"), or two of its words are on the list, one of
  *   them a word that could start it ("but my …"), and none of its words is Hindi (`HINGLISH`: "hai",
  *   "ne", "mera", "kya" …): then the box puts back what it wrote in that sentence, as typed, and
  *   converts nothing more until the sentence ends (".", "?", "!", "।", a new line, or an empty box), or
- *   until a Hindi word shows it is Hinglish after all ("my husband ne …"): then the box writes the words
- *   it left as typed, but those of the list.
+ *   until a Hindi word shows it is Hinglish after all ("my husband ne …": from that word on; the words
+ *   before it stay as typed, as an English word garbled is worse than a Hindi one left in Roman);
+ * - a clause (after ",", ";", ":") with a Hindi word ends what an English one before it decided, and
+ *   one after it starts afresh: "police ne meri complaint nahi likhi, what should I do" keeps its Hindi
+ *   and its English (`englishFrom`).
  *
  * The list keeps to words a reader writing Hindi in Roman letters doesn't use as Hindi words: English
  * function words, question words, pronouns, auxiliaries and a few verbs. Words that are Hindi too, or
@@ -60,15 +63,17 @@ const NOT_FIRST = new Set(
  * mixes in ("mera husband … hai and … what to do", "meri will kaise banaye", "kya koi solution hai for
  * this"). Function words and the commonest verb forms; not those that are English words too (the, to,
  * is, in, me, he, do, or, us, so, hi, par, per, main, sir, pet, use, no, mat), nor "fir" (FIR), nor
- * "ji", which Indian English uses ("Sir ji how can I …", "Sharma ji is not …"). One typed with a capital
- * after the sentence's first word is a name, not Hindi ("My son Abhi was arrested", "I live in Gaya"). */
+ * "ji", which Indian English uses ("Sir ji how can I …", "Sharma ji is not …"), nor words that are names
+ * as well (abhi, diya, gaya, mila, mili, rahi: "Abhi was arrested yesterday", "I live in gaya"). One
+ * typed with a capital after a clause's first word is a name, not Hindi. "mere" after an article or a
+ * preposition is the English word ("for mere possession"). */
 export const HINGLISH = new Set(
   (
     'hai hain hu hoon hun ho tha thi ne ko ka ki ke se mein mai mujhe mujhko mera meri mere tera teri tere ' +
     'uska uski uske unka unki unke apna apni apne hamara hamari hamare humara humari kya kyu kyun kyon ' +
     'kaise kab kahan kaun nahi nahin nhi aur bhi lekin magar agar kar karo kare karu karun karna karne ' +
-    'kiya kiye diya diye liya liye gaya gayi gaye raha rahi rahe sakta sakti sakte chahiye chahta chahti ' +
-    'chahte mila mili milega milegi wala wali wale abhi phir bahut koi kuch sab yeh ye woh wo vo jab tab ' +
+    'kiya kiye diye liya liye gayi gaye raha rahe sakta sakti sakte chahiye chahta chahti ' +
+    'chahte milega milegi wala wali wale phir bahut koi kuch sab yeh ye woh wo vo jab tab ' +
     'toh haan'
   ).split(' '),
 );
@@ -93,31 +98,73 @@ const AUX = new Set(
     "isn't aren't wasn't weren't don't doesn't didn't won't can't couldn't shouldn't wouldn't haven't hasn't hadn't").split(' '),
 );
 
-/** A subject pronoun followed by an auxiliary, anywhere in the sentence, makes it English: "He will kill
- * me", "Now he will kill me", "He is beating me", "we are …". "he", "we", "it", "is", "are", "has",
- * "had" are off the list as Hindi words (है, वे, इस, अरे, हँस, हद), but Hinglish doesn't put them
- * together so, and a sentence with a Hindi word of `HINGLISH` is Hinglish anyway. */
+/** A subject pronoun and an auxiliary opening a sentence make it English: "He will kill me", "it is my
+ * land", "we are …", and after one English word or "so", "sir", "please": "Now he will kill me", "So he
+ * will kill me". "he", "we", "it", "is", "are", "has", "had" are off the list as Hindi words (है, वे,
+ * इस, अरे, हँस, हद), and later in a sentence Hinglish puts them together ("maine complaint di he is baare
+ * me batao": है इस). */
 const SUBJECT = new Set('i you he she we they it there'.split(' '));
 const AFTER_SUBJECT = new Set([...AUX, 'will', 'is', 'are', 'am', 'has', 'had']);
+const BEFORE_SUBJECT = new Set('so sir please ok okay'.split(' '));
+/** Words after which "mere" is the English word: "a mere slap", "for mere possession". */
+const ARTICLES = new Set('a an the for of by at with from on'.split(' '));
+/** Where a clause ends: what comes after starts another (", ; :"). */
+const CLAUSE_END = /[,;:]$/;
 
-/** The words of a sentence so far, as typed, the last one included: an English sentence? Not if it
- * starts in Devanagari, nor if one of its words is Hindi (`HINGLISH`: "hai", "ne", "mera", "kya" …).
- * Else if its first word is a strong word of the list ("how …", "my …", "can …"), its second word an
- * auxiliary ("we have …"), a subject is followed by an auxiliary ("He will …", "Now he is …"), or two of
- * its Roman words are on the list, one of them strong ("but my husband …", "today … my son"; not "but
- * already"). */
-export function isEnglishSentence(words: string[]): boolean {
-  const letters = words.filter((w) => /\p{L}/u.test(w));
+const roman = (w: string) => /^[A-Za-z'’]+$/.test(w);
+
+/** A run of words (a clause, or clauses together), as typed: English by its form? Its first word is a
+ * strong word of the list ("how …", "my …", "can …"), its second an auxiliary ("we have …"), a subject
+ * and an auxiliary open it ("He will …", "Now he is …"), or two of its Roman words are on the list, one
+ * of them strong ("but my husband …", "today … my son"; not "but already"). Not if it starts in
+ * Devanagari. */
+function englishForm(letters: string[]): boolean {
   const [first, second] = letters;
-  const roman = (w: string) => /^[A-Za-z'’]+$/.test(w);
   if (!first || !roman(first)) return false;
-  if (letters.some((w, i) => roman(w) && HINGLISH.has(key(w)) && (i === 0 || !/^[A-Z]/.test(w)))) return false;
   if (strong(first)) return true;
   if (second && AUX.has(key(second))) return true;
-  if (letters.some((w, i) => i > 0 && SUBJECT.has(key(letters[i - 1]!)) && AFTER_SUBJECT.has(key(w)))) return true;
-  const strongs = words.filter((w) => roman(w) && strong(w)).length;
-  return strongs >= 1 && strongs + words.filter((w) => roman(w) && weak(w)).length >= 2;
+  const opens = (i: number) =>
+    SUBJECT.has(key(letters[i - 1]!)) &&
+    AFTER_SUBJECT.has(key(letters[i]!)) &&
+    (i === 1 || isEnglishWord(letters[0]!) || BEFORE_SUBJECT.has(key(letters[0]!)));
+  if ((letters.length > 1 && opens(1)) || (letters.length > 2 && opens(2))) return true;
+  const strongs = letters.filter((w) => roman(w) && strong(w)).length;
+  return strongs >= 1 && strongs + letters.filter((w) => roman(w) && weak(w)).length >= 2;
 }
+
+/** The words of a sentence so far, as typed, the last one included (marks on a word, or as words of
+ * their own, as the box has them: "likhi," or "likhi", ","): where its English begins, or null if the
+ * word being typed is not in English. A clause with a Hindi word (`HINGLISH`) is not English, and
+ * closes what came before: the English is the clauses after the last such one, if they are English
+ * together ("Today, police arrested my son"), or the last clause, if it is English alone ("police ne
+ * meri complaint nahi likhi, what should I do"; "Please help, my husband beats me"). The index is into
+ * `words`. */
+export function englishFrom(words: string[]): number | null {
+  const clauses: { start: number; letters: string[] }[] = [{ start: 0, letters: [] }];
+  words.forEach((w, i) => {
+    const word = w.replace(/^[^\p{L}]+|[^\p{L}'’]+$/gu, '');
+    if (/\p{L}/u.test(word)) clauses.at(-1)!.letters.push(word);
+    if (i < words.length - 1 && CLAUSE_END.test(w)) clauses.push({ start: i + 1, letters: [] });
+  });
+  const hindi = ({ letters }: { letters: string[] }) =>
+    letters.some(
+      (w, k) =>
+        roman(w) &&
+        HINGLISH.has(key(w)) &&
+        (k === 0 || !/^[A-Z]/.test(w)) &&
+        !(key(w) === 'mere' && k > 0 && ARTICLES.has(key(letters[k - 1]!))),
+    );
+  const last = clauses.at(-1)!;
+  if (hindi(last)) return null;
+  let s = clauses.length - 1;
+  while (s > 0 && !hindi(clauses[s - 1]!)) s--;
+  if (englishForm(clauses.slice(s).flatMap((c) => c.letters))) return clauses[s]!.start;
+  if (s < clauses.length - 1 && englishForm(last.letters)) return last.start;
+  return null;
+}
+
+/** The words of a sentence so far: is the word being typed in English? (`englishFrom`) */
+export const isEnglishSentence = (words: string[]): boolean => englishFrom(words) !== null;
 
 /** Where a sentence ends: what is typed after one of these starts a new one. */
 export const SENTENCE_END = /[.?!।\n]/;

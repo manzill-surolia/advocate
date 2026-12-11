@@ -73,6 +73,12 @@ const BACK =
  * in a new story ("my neighbour stole my bike, how do I report him?"). */
 const PRONOUN =
   /(^|[^\p{L}\p{M}])(उसकी|उसके|उसका|उसे|उसको|उन्हें|उनको|उनकी|उनके|uski|uske|uska|usko|unhe|unko|him|her|them)(?![\p{L}\p{M}])/iu;
+/** The conversation's matter named outright: "इस मामले", "इस केस", "in this case". A question of up to
+ * MATTER_WORDS words that names it points back wherever the words stand ("क्या मेरे भाई को इस मामले में
+ * जमानत मिल सकती है?"): Hindi puts them after the subject. */
+const MATTER =
+  /(^|[^\p{L}\p{M}])(इस मामले|इस केस|इस मुकदमे|इस मसले|is case|is mamle|is maamle|is mamale|in this case|in that case|this case|this matter|is matter)(?![\p{L}\p{M}])/iu;
+const MATTER_WORDS = 14;
 /** A question with a topic of its own points back when it opens with BACK's words, however long ("इस
  * मामले में क्या मेरे पड़ोसी को जमानत मिल सकती है या नहीं?"), or when it is short, as follow-ups are: up
  * to SHORT words with BACK's words, up to SHORT_PRONOUN with a pronoun ("क्या उसे जमानत मिलेगी?"). A
@@ -111,7 +117,10 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
   const words = question.q.trim().split(/\s+/);
   const opens = BACK.test(words.slice(0, OPENING).join(' '));
   const pointsBack = topics.length
-    ? opens || (words.length <= SHORT && BACK.test(question.q)) || (words.length <= SHORT_PRONOUN && PRONOUN.test(question.q))
+    ? opens ||
+      (words.length <= SHORT && BACK.test(question.q)) ||
+      (words.length <= MATTER_WORDS && MATTER.test(question.q)) ||
+      (words.length <= SHORT_PRONOUN && PRONOUN.test(question.q))
     : BACK.test(question.q) || PRONOUN.test(question.q);
   const back = past.length > 0 && pointsBack;
   const earlier = !topics.length || back ? past : [];

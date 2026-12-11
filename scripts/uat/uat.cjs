@@ -330,7 +330,10 @@ const groups = {
       ['chained ellipses', 'sir...mujhe...bail chahiye ', /^[^A-Za-z]+$/],
       ['"Now he will kill me" as typed', 'Now he will kill me ', 'Now he will kill me '],
       ['"Sir ji …" English as typed', 'Sir ji how can I get bail for my son ', 'Sir ji how can I get bail for my son '],
-      ['English turned Hinglish: the words before written in Hindi', 'my husband ne mujhe ghar se nikal diya ', /^my [^A-Za-z]+$/],
+      ['English, then a Hindi word: the words before stay as typed', 'my husband ne mujhe ghar se nikal diya ', /^my husband [^A-Za-z]+$/],
+      ['a Hindi clause, then an English one: both kept', 'police ne meri complaint nahi likhi, what should I do ', /^[^A-Za-z]+, what should I do $/],
+      ['an English clause, then a Hindi tag: the English kept', "I don't know, kya karu ", /^I don't know, [^A-Za-z]+$/],
+      ['"mere" the English word', 'What is the punishment for mere possession of ganja ', 'What is the punishment for mere possession of ganja '],
       ['"will" (वसीयत) after a name', 'Papa will likh kar gaye the ', /^पापा will लिख/],
     ];
     for (const [name, typed, want] of cases) {

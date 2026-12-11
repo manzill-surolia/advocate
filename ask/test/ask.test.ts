@@ -387,6 +387,9 @@ test('a follow-up reads the conversation: the last answer\'s sections, then the 
   const bike = ids(await fetched('my neighbour stole my bike, how do I report him?', divorce));
   assert.ok(!bike.includes('hma/13'), bike.join(' '));
   assert.equal(bike[0], TOPICS.find((t) => t.name === 'चोरी')!.ids[0]);
+  // The matter named outright, after the subject as Hindi puts it, in up to 14 words.
+  assert.ok(ids(await fetched('क्या मेरे भाई को इस मामले में जमानत मिल सकती है?', [hit, answer])).includes('bns/115'));
+  assert.ok(ids(await fetched('Can my brother get bail in this case if he surrenders tomorrow?', [hit, answer])).includes('bns/115'));
 });
 
 test('topics: English words one letter away from a hitting word are not hitting; a vehicle that struck someone is an accident, an assault in a vehicle is not', () => {
@@ -454,12 +457,67 @@ test('topics: the words of the reviews of PR K, Roman and English, find their si
     ['my son was hit by a car and broke his leg', 'सड़क दुर्घटना का मुआवज़ा'],
     ['a hit and run case killed my father', 'सड़क दुर्घटना का मुआवज़ा'],
     ['truck ne takkar maar di', 'सड़क दुर्घटना का मुआवज़ा'],
-    ['what is the time limit for filing a case?', 'मुकदमे की समय-सीमा'],
     ['pita ji ki zameen par kabza', 'ज़मीन-मकान पर कब्ज़ा'],
+    // Roman Hindi stems with their forms (a check of the final commit: the English endings alone missed them).
+    ['police ne meri complaint nahi likhi', 'FIR दर्ज न होना'],
+    ['wo mujhe dhamkata hai', 'धमकी'],
+    ['kisi ne mera mobile churaya', 'चोरी'],
+    ['usne mujhe chaku ghonpa', 'हथियार से हमला'],
+    ['ladki ko chhedta hai', 'छेड़छाड़ और पीछा'],
+    ['dhokhe se paise le liye', 'धोखाधड़ी'],
+    ['goli chalai', 'हथियार से हमला'],
+    ['the car collided with my scooter and I was injured', 'सड़क दुर्घटना का मुआवज़ा'],
     ['mere papa mar gaye, chacha ne zameen par kabza kar liya', 'ज़मीन-मकान पर कब्ज़ा'],
   ]) {
     assert.equal(names(q)[0], topic, `${q} → ${names(q).join(', ')}`);
   }
+  // Found by the review of PR K's final commit: Roman stems with their forms, the rows of a husband and
+  // the in-laws in Roman, English words that begin with a trigger, a last vowel that changes.
+  for (const [q, topic] of [
+    ['bachche ke saath yaun shoshan', 'बच्चों से यौन अपराध'],
+    ['mujhe dhamkaya', 'धमकी'],
+    ['usne goli chalayi', 'हथियार से हमला'],
+    ['mera phone chheena', 'झपटमारी'],
+    ['meri badnami ki', 'बदनामी'],
+    ['police mukadme ko darj nahi kar rahi', 'FIR दर्ज न होना'],
+    ['pati maarta hai', 'घरेलू हिंसा'],
+    ['sasural wale pareshaan karte hain', 'ससुराल में क्रूरता'],
+    ['sasuraal wale tang karte hain', 'ससुराल में क्रूरता'],
+    ['cruelty by in-laws', 'ससुराल में क्रूरता'],
+    ['worker injured at factory', 'काम पर चोट का मुआवज़ा'],
+    ['car collision', 'सड़क दुर्घटना का मुआवज़ा'],
+    ['hit by a speeding red car', 'सड़क दुर्घटना का मुआवज़ा'],
+    ['illegal occupation of my land', 'ज़मीन-मकान पर कब्ज़ा'],
+    ['cybercrime complaint', 'ऑनलाइन ठगी'],
+    ['fraudster took my money', 'धोखाधड़ी'],
+    ['attacked with knives', 'हथियार से हमला'],
+    ['old parents are not cared for', 'माता-पिता और बुजुर्गों का भरणपोषण'],
+    ['defamatory post about me', 'बदनामी'],
+    ['casteism at my office', 'जाति के आधार पर अत्याचार'],
+    // "मारा गया", "mara gaya": died, not hit.
+    ['एक्सीडेंट में मेरे पिता मारे गए', 'सड़क दुर्घटना का मुआवज़ा'],
+    ['accident mein mera bhai mara gaya', 'सड़क दुर्घटना का मुआवज़ा'],
+    // The people of a vehicle are no accident.
+    ['I was hurt by the bus driver', 'मारपीट'],
+    ['my son was hit by the auto driver after an argument', 'मारपीट'],
+  ]) {
+    assert.equal(names(q)[0], topic, `${q} → ${names(q).join(', ')}`);
+  }
+  assert.deepEqual(names('मेरा बेटा मारा गया'), []);
+  for (const q of ['the patient was beaten by staff', 'we moved from gujarat', 'my insurance policies claim', 'my facebook was hacked']) {
+    assert.ok(!names(q).some((n) => /पति|घरेलू|भरणपोषण|FIR/.test(n)), `${q} → ${names(q).join(', ')}`);
+  }
+  // The time limit: a particular topic's sections first, the Limitation Act's after them; "file" alone
+  // isn't a suit.
+  const ids = (q: string) => {
+    const scored = scoredTopics(q);
+    return topicIds(scored.map((t) => t.topic), 6, scored.map((t) => t.score));
+  };
+  assert.deepEqual(ids('चेक बाउंस केस की समय सीमा क्या है'), ['nia/138', 'nia/142', 'la/3']);
+  assert.deepEqual(ids('time limit to file FIR').includes('la/3'), false);
+  assert.deepEqual(ids('police ki chargesheet file karne ki time limit kya hai'), []);
+  assert.ok(ids('what is the time limit for filing a case?').includes('la/3'));
+  assert.deepEqual(ids('civil suit ki time limit kya hai'), ['la/3']);
   // "mar gaye" is a death, not a blow; "case" is not caste, "filing" is not firing, a care-taker's
   // "career" is not care.
   assert.deepEqual(names('mere papa mar gaye'), []);

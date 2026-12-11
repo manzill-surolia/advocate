@@ -9,7 +9,7 @@ import { Suggester, type SuggestData } from '../lib/suggest-query.ts';
 import { transliterate, type Sources } from './engine.ts';
 import { googleSource, googleUrl, parseGoogle, type Remote } from './google.ts';
 import { localSources } from './local.ts';
-import { ENGLISH, HINGLISH, isEnglishSentence, isEnglishWord } from './english.ts';
+import { ENGLISH, englishFrom, HINGLISH, isEnglishSentence, isEnglishWord } from './english.ts';
 import { percent, readSentences, score, typeSentence } from './yardstick.ts';
 
 const dist = process.env.SITE_DIST ?? 'dist';
@@ -163,18 +163,27 @@ test("the site's converter: hamla, maar, chaku, gaon, per", () => {
   assert.equal(suggester.convertWord('per'), 'पर');
 });
 
-test('a sentence that looked English and shows itself Hinglish is written, but its words of the English list', async () => {
+test('English is never garbled: the words before a Hindi word stay as typed, and a clause after a Hindi one starts afresh', async () => {
   // Google stands in as the site's converter here, so no saved answer is needed.
   const stub: Remote = async (words) => [words.map((w) => suggester.convertWord(w) ?? w)];
-  const roman = (w: string) => /[A-Za-z]/.test(w);
-  // The words before the Hindi word: those left as typed while it looked English.
-  for (const [q, upTo, kept] of [
-    ['my husband ne mujhe ghar se nikal diya', 2, ['my']],
-    ['this case me kya hoga', 3, ['this']],
-    ['Papa will likh kar gaye the', 3, ['will']],
+  const roman = (w: string) => /^[A-Za-z',?.]+$/.test(w);
+  // [sentence, the words that stay as typed (by index), the words that are Hindi]
+  for (const [q, kept, hindi] of [
+    // The review of PR K's final commit: an English clause, then a Hindi one.
+    ['What should I do, pati roz marta hai', [0, 1, 2, 3], [7]],
+    ['My husband beats me daily, kya karu', [0, 1, 2, 3, 4], [5, 6]],
+    ['How can I get bail for my son, police ne pakad liya', [0, 1, 2, 3, 4, 5, 6, 7], [9, 10, 11]],
+    // A Hindi clause, then an English one: both kept.
+    ['police ne meri complaint nahi likhi, what should I do', [6, 7, 8, 9], [0, 1, 2, 3, 4, 5]],
+    ['mera bhai hai; how can I help him', [3, 4, 5, 6, 7], [0, 1, 2]],
+    // English, then a Hindi word: the words before it stay; it and the rest are Hindi.
+    ['my husband ne mujhe ghar se nikal diya', [0, 1], [2, 3, 4, 5, 6, 7]],
+    ['I don\'t know kya karu', [0, 1, 2], [3, 4]],
   ] as const) {
     const out = await typeSentence(q.split(' '), engine(stub));
-    assert.deepEqual(out.slice(0, upTo).filter(roman), [...kept], `${q} → ${out.join(' ')}`);
+    const typed = q.split(' ');
+    for (const k of kept) assert.equal(out[k], typed[k], `${q} → ${out.join(' ')}`);
+    for (const k of hindi) assert.ok(!roman(out[k]!), `${q} → ${out.join(' ')}`);
   }
 });
 
@@ -238,6 +247,10 @@ test('English: a word of the list is never converted; a sentence is English by i
     'my husband ne mujhe ghar se nikal diya',
     'this case me kya hoga',
     'Abhi police ne meri complaint nahi likhi',
+    // The review of PR K's final commit: "he is" later in a sentence is है इस.
+    'maine complaint di he is baare me batao',
+    'pati roz marpeet karta he is baare me batao',
+    'pati he is liye pareshan',
   ];
   const english = [
     'He will kill me', 'We will file a case', 'my husband will divorce me', 'he will beat me again',
@@ -248,11 +261,21 @@ test('English: a word of the list is never converted; a sentence is English by i
     'My daughter Diya was harassed at school', 'Namaste ji what should I do if police is not filing my FIR',
     'But my husband hit me', 'Today police arrested my son', 'Yesterday my husband hit me',
     'police is not registering my complaint', 'we have a land dispute with our relatives',
+    // The review of PR K's final commit: "mere" the English word, names in lower case or first.
+    'What is the punishment for mere possession of ganja', 'can i file a case for a mere slap',
+    'Abhi was arrested yesterday', 'my daughter diya was harassed at school', 'i live in gaya and my husband beats me',
   ];
   for (const q of hinglish) assert.ok(!isEnglishSentence(q.split(' ')), q);
   // "will" second, before the Hindi word comes: not English yet ("Papa will …").
   for (const q of ['Papa will', 'Papa will likh', 'police will case darj', 'Dadaji will bana']) assert.ok(!isEnglishSentence(q.split(' ')), q);
   for (const q of english) assert.ok(isEnglishSentence(q.split(' ')), q);
+  // Where the English begins: after the last clause with a Hindi word, or the last clause alone.
+  assert.equal(englishFrom('police ne meri complaint nahi likhi, what should I do'.split(' ')), 6);
+  assert.equal(englishFrom(['police', 'ne', 'likhi', ',', 'what']), 4);
+  assert.equal(englishFrom('Today, police arrested my son'.split(' ')), 0);
+  assert.equal(englishFrom('Please help, my husband beats me'.split(' ')), 2);
+  assert.equal(englishFrom('What should I do, pati roz marta hai'.split(' ')), null);
+  assert.equal(englishFrom('mera bhai, jo police me hai'.split(' ')), null);
   // Every word of HINGLISH is Hindi only: none is on the English list, none in an English sentence.
   assert.deepEqual([...HINGLISH].filter((w) => ENGLISH.has(w)), []);
   // Nouns Hinglish borrows stay Hinglish: "mere father ne" is Hindi, not English.

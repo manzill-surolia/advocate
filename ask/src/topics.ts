@@ -28,6 +28,9 @@ export interface Topic {
   /** Phrases whose word order says what happened ("a truck hit me", "hit by a bus"), each scoring
    * PHRASE, matched against the question in lower case. */
   phrases?: RegExp[];
+  /** A topic any more particular one comes before ("मुकदमे की समय-सीमा": the time limit for a cheque
+   * bounce is the NI Act's, for an FIR none): it is listed after every other topic that matched. */
+  generic?: boolean;
   ids: string[];
   search: string;
   question: string;
@@ -62,20 +65,22 @@ const VEHICLE =
 /** What a vehicle does to someone: "ट्रक ने टक्कर मारी", "a truck knocked me down". Not "hit": a
  * vehicle and "hit" in one question are as often an assault in it ("my husband hit me in the car",
  * "the bus driver hit me"); `ROAD_HIT` reads the word order instead. */
-const CRASH = 'टक्कर|ठोक|कुचल|takkar|thok|kuchal|knock|crash|collid';
+const CRASH = 'टक्कर|ठोक|कुचल|takkar|thok|kuchal|knock|crash|collid|collision';
 /** A vehicle that hit someone, by the word order: the vehicle right before "hit" ("a truck hit me", "a
  * bus suddenly hit my father", "car ne mujhe hit kiya"), or right after "hit by" ("hit by a speeding
  * bus"), and "hit and run"; not "my husband hit me in the car", "hit by my husband in the car", "the bus driver hit me". */
 const ROAD_VEHICLE = '(?:car|cars|bus|truck|lorry|bike|motorbike|motorcycle|scooter|scooty|tractor|vehicle|jeep|van|tempo|dumper|auto)';
+/** Not the people of a vehicle: "hurt by the bus driver" is an assault. */
+const NOT_PEOPLE = '(?!\\s+(?:driver|drivers|conductor|conductors|owner|owners|wala|wale|waala|waale|staff|mechanic|cleaner|helper|khalasi|passenger|passengers|keys?)\\b)';
 const ROAD_HIT = [
   new RegExp(`\\b${ROAD_VEHICLE}\\s+(?:(?:suddenly|then|just|had|has|that|which|also)\\s+)?(?:hit|hits|knocked|ran\\s+over|run\\s+over|struck|rammed|crashed\\s+into|dashed)\\b`),
-  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed|injured|hurt)\\s+by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:\\w+\\s+)?${ROAD_VEHICLE}\\b`),
+  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed|injured|hurt)\\s+by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:\\w+\\s+){0,2}?${ROAD_VEHICLE}\\b${NOT_PEOPLE}`),
   new RegExp(`\\b${ROAD_VEHICLE}\\s+(?:wale\\s+)?ne\\s+(?:\\S+\\s+){0,2}?(?:hit|takkar|thok|kuchal)`),
   /\bhit(?:\s+|\s*-\s*)(?:and|n|&)(?:\s+|\s*-\s*)run\b/,
 ];
 /** What it was done with. */
 const WEAPON =
-  'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|stick$|sticks$|hathiyar|weapon|rod';
+  'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|knives|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|stick$|sticks$|hathiyar|weapon|rod';
 
 export const TOPICS: Topic[] = [
   {
@@ -131,7 +136,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'ससुराल में क्रूरता',
-    when: [['ससुराल|sasural|inlaws|in-laws|सास|saas', 'मार|पीट|तंग|परेशान|ताने|क्रूर|maar|peet|tang|pareshan|harass|torture|cruel'], ['क्रूरता|cruelty', 'पति|husband|pati']],
+    when: [['ससुराल|sasural|sasuraal|inlaws|in-laws|सास|saas', 'मार|पीट|तंग|परेशान|ताने|क्रूर|maar|peet|tang|pareshan|pareshaan|harass|torture|cruel'], ['क्रूरता|cruelty', 'पति|husband|pati']],
     ids: ['bns/85', 'bns/86', 'pwdva/12'],
     search: 'महिला के पति या पति के नातेदार द्वारा क्रूरता',
     question: 'ससुराल वाले परेशान करें तो क्या करें?',
@@ -145,7 +150,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'माता-पिता और बुजुर्गों का भरणपोषण',
-    when: [['माता|पिता|मां|माँ|बाप|बुजुर्ग|बुज़ुर्ग|वरिष्ठ|parents|mata|pita|maa|baap|buzurg|bujurg|senior|elderly', 'भरण|खर्च|गुजारा|देखभाल|निकाल|bharan|kharcha|gujara|guzara|maintenance|care$|caring$|nikal']],
+    when: [['माता|पिता|मां|माँ|बाप|बुजुर्ग|बुज़ुर्ग|वरिष्ठ|parents|mata|pita|maa|baap|buzurg|bujurg|senior|elderly', 'भरण|खर्च|गुजारा|देखभाल|निकाल|bharan|kharcha|gujara|guzara|maintenance|care$|cares$|cared$|caring$|nikal']],
     ids: ['mwpsca/5', 'mwpsca/23', 'bnss/144'],
     search: 'वरिष्ठ नागरिक माता-पिता भरणपोषण के लिए आवेदन',
     question: 'बुजुर्ग माता-पिता बच्चों से खर्चा कैसे ले सकते हैं?',
@@ -277,7 +282,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'जाति के आधार पर अत्याचार',
-    when: [['जाति|जातिसूचक|दलित|आदिवासी|jati|jaati|caste$|castes$|casteist$|dalit|adivasi|sc/st|scst|एससी/एसटी'], ['एससी|sc', 'एसटी|st']],
+    when: [['जाति|जातिसूचक|दलित|आदिवासी|jati|jaati|caste|dalit|adivasi|sc/st|scst|एससी/एसटी'], ['एससी|sc', 'एसटी|st']],
     ids: ['scst/3', 'scst/4', 'scst/18'],
     search: 'अत्याचार के अपराधों के लिए दंड',
     question: 'जाति के आधार पर अपमान या अत्याचार हो तो क्या करें?',
@@ -342,7 +347,8 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'मुकदमे की समय-सीमा',
-    when: [['समय-सीमा|समयसीमा|परिसीमा|मियाद|limitation|miyad|time-limit'], ['time|समय|samay', 'limit|सीमा|seema|sima', 'case|suit|file|claim|mukadma|मुकदमा|केस|दावा']],
+    when: [['समय-सीमा|समयसीमा|परिसीमा|मियाद|limitation|miyad|time-limit'], ['time|समय|samay', 'limit|सीमा|seema|sima', 'case|suit|claim|mukadma|मुकदमा|केस|दावा']],
+    generic: true,
     ids: ['la/3'],
     search: 'परिसीमा द्वारा वर्जन',
     question: 'मुकदमा कितने समय के भीतर करना होता है?',
@@ -446,22 +452,49 @@ function nearby(a: string, b: string): boolean {
   return edits + (x.length - i) + (y.length - j) <= 1;
 }
 
-/** What an English or Roman word of four letters or more may add: an ending ("complaints",
- * "arrested", "harassment", "molestation", "shikayatein", "choriyan"), after a doubled last letter too
- * ("stabbed", "kidnapping"). Not any longer word that starts with it: "patient" isn't "pati", "career"
- * isn't "care", "headquarters" isn't "head". */
-const ENDINGS = new Set(['', 's', 'es', 'd', 'ed', 'ing', 'er', 'ers', 'ment', 'ments', 'ation', 'ations', 'ion', 'ions', 'ly', 'en', 'ein', 'yan', 'iyan']);
+/** English words that begin with a trigger word but are another word ("patient" is not pati, "policy"
+ * is not police, "career" is not care): found by matching every trigger against the 25,000 commonest
+ * English words and reading each match (docs/ASSISTANT.md, "Topics"). */
+const NOT_A_TRIGGER = new Set<string>(
+  (
+    // Names and places
+    'casey bailey beatles beatrice beatty hathaway gujarat goliath levant armstrong dalai hamlet ' +
+    // pati, police, polis, free, check, bail, steal, stab
+    'patient patients patience patiently patio policies polish polished polishing freedom freedoms freeze ' +
+    'freezes freezing freezer freeman freestyle freelance freeway checkout checklist checkpoint checkpoints ' +
+    'bouncer bailout stealth stable stables stability stabilize stabilized stabilizing stabilization stoner ' +
+    // Where a blow lands: head, face, hand
+    'heading headed headquarters headquartered headline headlines headache headaches header headers ' +
+    'headphone headphones headset headlights headmaster facebook facet facets handle handles handled ' +
+    'handling handler handlers handed handedly handing handsome handful handy handbook handmade handicap ' +
+    'handicapped handwriting handwritten handbag handbags handheld handshake handgun handcuffs handkerchief ' +
+    'handouts ' +
+    // fire, night, tang, seema, suit, child, minor, girl, sexual, touch, shadi
+    'fireworks firefighter firefighters fireplace firefox firewall fireman firemen fireball firewood firefly ' +
+    'nightmare nightmares nightingale tangible tango tangled tangent seemed seemingly seeming suitable ' +
+    'suitably suitability suitcase suite suites suited childish childbirth childcare minority minorities ' +
+    'girlfriend girlfriends girly sexuality touchdown touchdowns touchy shading ' +
+    // road, knock, labor, plot, land, house, occupy
+    'roadmap knockout laboratory laboratories plotting plotted landing landings landscape landscapes ' +
+    'landscaping landmark landmarks landslide landfill lander housewife housewives housekeeper housekeeping ' +
+    'occupational casing casting castor castillo'
+  ).split(/\s+/),
+);
 const LATIN = /^[a-z0-9/]+$/;
 
+/** An English or Roman word of four letters or more: any word it starts, with its endings ("complaints",
+ * "harassment", "cybercrime", "fraudster"; "likhi", "dhamkaya", "bachche", "pareshani"), but those of
+ * `NOT_A_TRIGGER`; a last vowel may change before an ending ("injury" → injured, "divorce" →
+ * divorcing, "defame" → defamatory, "dhokha" → dhokhe, "hadsa" → hadse). Never one letter away: in
+ * English that finds other words ("chest" for "cheat", "punishment" for "pulis", "right" for "night"). */
 function latinMatches(alt: string, token: string): boolean {
-  if (!token.startsWith(alt)) {
-    // "injury" → "injuries", "occupy" → "occupied"; "divorce" → "divorcing", "file" → "filing".
-    if (alt.endsWith('y')) return token === `${alt.slice(0, -1)}ies` || token === `${alt.slice(0, -1)}ied`;
-    if (alt.endsWith('e')) return token === `${alt.slice(0, -1)}ing` || token === `${alt.slice(0, -1)}ion`;
-    return false;
-  }
-  const rest = token.slice(alt.length);
-  return ENDINGS.has(rest) || (rest[0] === alt.at(-1) && ENDINGS.has(rest.slice(1)) && rest.length > 1);
+  if (NOT_A_TRIGGER.has(token)) return false;
+  if (token.startsWith(alt)) return true;
+  // "file" → filing, "lodge" → lodging: a final "e" dropped before "ing".
+  if (alt.endsWith('e') && /^(ing|ings)$/.test(token.slice(alt.length - 1)) && token.startsWith(alt.slice(0, -1))) return true;
+  if (alt.length < 5 || !/[aey]$/.test(alt)) return false;
+  const stem = alt.slice(0, -1);
+  return token.length > stem.length && token.startsWith(stem) && /[aeiou]/.test(token[stem.length]!);
 }
 
 export function wordMatches(alternatives: string[], token: string): boolean {
@@ -469,10 +502,8 @@ export function wordMatches(alternatives: string[], token: string): boolean {
     // "hit$": this word only.
     if (alt.endsWith('$')) return token === alt.slice(0, -1);
     const n = [...alt].length;
-    // An English or Roman word: of three letters or less, itself only ("fir", "sc/st"); longer, with an
-    // ending. Never one letter away: in English that finds other words ("chest" for "cheat",
-    // "punishment" for "pulis", "right" for "night"), and Roman Hindi reaches the Worker in Devanagari,
-    // the box having written it.
+    // An English or Roman word: of three letters or less, itself only ("fir", "sc/st"); longer, as
+    // `latinMatches` reads it.
     if (LATIN.test(alt)) return n <= 3 ? token === alt : latinMatches(alt, token);
     // A Hindi word of two letters or less, itself only ("ले"); longer, any word it starts
     // ("गिरफ्तार" → गिरफ्तारी), or from five letters one a letter away, at the whole word or at the
@@ -483,6 +514,11 @@ export function wordMatches(alternatives: string[], token: string): boolean {
   });
 }
 
+/** "मारा गया", "मारे गए", "mara gaya": died or was killed, not hit ("एक्सीडेंट में मेरे पिता मारे गए" is an
+ * accident, not मारपीट): left out before the triggers are read. */
+const DIED =
+  /(?<![\p{L}\p{M}])(?:मारा|मारी|मारे|मर|maara|maari|maare|mara|mari|mare|mar)\s+(?:गया|गई|गयी|गए|गये|जाता|जाती|जाते|gaya|gayi|gai|gaye|gae|gya|gyi|gye)(?![\p{L}\p{M}])/giu;
+
 /** What a matching phrase scores: as much as a trigger of three words. */
 const PHRASE = 3;
 
@@ -491,7 +527,7 @@ const prepared = TOPICS.map((topic) => ({ topic, when: topic.when.map((trigger) 
 /** The topics a question matches, the best first: the one whose matching trigger has the most words,
  * each with that number. */
 export function scoredTopics(text: string): { topic: Topic; score: number }[] {
-  const words = tokens(text);
+  const words = tokens(text.normalize('NFC').replace(DIED, ' '));
   if (!words.length) return [];
   const lower = text.toLowerCase();
   const scored: { topic: Topic; score: number; order: number }[] = [];
@@ -503,7 +539,9 @@ export function scoredTopics(text: string): { topic: Topic; score: number }[] {
     if (topic.phrases?.some((re) => re.test(lower))) score = Math.max(score, PHRASE);
     if (score) scored.push({ topic, score, order });
   });
-  return scored.sort((a, b) => b.score - a.score || a.order - b.order).map(({ topic, score }) => ({ topic, score }));
+  return scored
+    .sort((a, b) => Number(!!a.topic.generic) - Number(!!b.topic.generic) || b.score - a.score || a.order - b.order)
+    .map(({ topic, score }) => ({ topic, score }));
 }
 
 /** The topics a question matches, the best first. */
@@ -513,6 +551,13 @@ export const topicsFor = (text: string): Topic[] => scoredTopics(text).map((s) =
  * topic's first, and so on. A topic that matched more of the question's words than any other
  * (`scores`: "जान लेवा हमला" over "हमला") gives all its sections first. */
 export function topicIds(topics: Topic[], max: number, scores: number[] = []): string[] {
+  // A generic topic's sections come after every particular one's ("चेक बाउंस केस की समय सीमा": NI Act 138
+  // and 142, then the Limitation Act).
+  if (topics.some((t) => t.generic) && topics.some((t) => !t.generic)) {
+    const out = topicIds(topics.filter((t) => !t.generic), max, scores.filter((_, i) => !topics[i]!.generic));
+    for (const t of topics.filter((t) => t.generic)) for (const id of t.ids) if (out.length < max && !out.includes(id)) out.push(id);
+    return out;
+  }
   const out: string[] = [];
   if (topics.length > 1 && (scores[0] ?? 0) > (scores[1] ?? 0)) {
     for (const id of topics[0]!.ids.slice(0, max)) out.push(id);

@@ -42,8 +42,9 @@ fail until then.
    mixed ("meri FIR nahi likhi"); references ("bns 103", "धारा 498A", "o39 r1"); Backspace; a chip;
    the अ/A switch; Tab, ↑/↓, Enter, Esc and Shift+Enter in the suggestions; a pasted sentence; a word
    edited in the middle; the reviews' mixed sentences (PR K: "He will kill me", "Sir ji how can I …"
-   as typed; "my husband ne mujhe …" written in Hindi after "my"; "Papa will likh …" keeping "will";
-   "etc...", chained ellipses).
+   as typed; "my husband ne mujhe …" keeping "my husband"; "police ne … likhi, what should I do"
+   and "I don't know, kya karu" keeping both halves; "for mere possession" as typed; "Papa will likh …"
+   keeping "will"; "etc...", chained ellipses).
 3. **The conversation** (the Worker faked with an answer of about 220 words), at 1440 px (the right
    pane), 1100 px (the drawer), and a Galaxy S8 on `/` and in the drawer: no introduction or privacy
    line; the consent notice once; the whole answer, no scrollbar of its own; the question at the top

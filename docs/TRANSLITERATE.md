@@ -98,21 +98,29 @@ diya": निकल → निकाल). A word the site's lists wrote is never
     … about 100 function words and common verb forms): "mera husband … hai and … what to do", "kya koi
     solution hai for this", "meri will kaise banaye" are Hinglish, whatever English they mix in. Not
     "ji", which follows names and titles in English sentences too ("Sir ji how can I get bail for my
-    son"), and not a capitalised word after the first, a name ("My son Abhi was arrested yesterday",
-    "Gaya", "Diya") (PR K);
+    son"), nor words that are names as well (abhi, diya, gaya, mila, mili, rahi: "Abhi was arrested
+    yesterday", "I live in gaya"), nor a capitalised word after a clause's first, a name; "mere" after
+    "a", "the", "for" … is the English word ("for mere possession of ganja") (PR K);
   - else it is English when:
     - its first word is a strong word of the list (a question word, a pronoun, an auxiliary or a verb:
       "how", "my", "can"; not a connector Hinglish mixes in, such as "and", "but", "also", "already");
     - or its second word is an auxiliary ("we have …", "my husband is …");
-    - or a subject is followed by an auxiliary, "will", "is", "are", "has" … anywhere ("Now he will kill
-      me", "So he will kill me", "it is my land"). "will" alone is weak (PR K): "Papa will likh kar gaye
-      the", "police will case darj karegi kya" are Hinglish, "will" there the document;
+    - or a subject and an auxiliary ("will", "is", "are", "has" …) open it, or follow one English word
+      or "so", "sir", "please" ("He will kill me", "it is my land", "Now he will kill me", "So he will
+      kill me"); later in a sentence "he is" is Hinglish (है इस: "maine complaint di he is baare me
+      batao"). "will" alone is weak (PR K): "Papa will likh kar gaye the", "police will case darj
+      karegi kya" are Hinglish, "will" there the document;
     - or two of its words are on the list, one of them strong ("But my husband hit me", "Today police
       arrested my son"; not two connectors, "but already …");
   - a sentence that started English and then gets a Hindi word ("my husband ne mujhe ghar se nikal
-    diya") is Hinglish from that word on, and the words the box left as typed while it looked English
-    are written in Hindi then, with the context (PR K): "husband" → हसबैंड; a word of the English list
-    stays ("my", "this");
+    diya") is Hinglish from that word on; the words before it stay as typed ("my husband ने मुझे …"):
+    an English word garbled is worse than a Hindi word left in Roman, which the AI सहायक reads as well
+    (PR K tried writing them in Hindi after all; its review found English garbled: "I don't know kya
+    karu" → "I don'त know …", "My husband beats me daily, kya karu" → "My पति बेअत्स में …");
+  - clauses (after ",", ";", ":", PR K): a clause with a Hindi word ends what an English one before it
+    decided, and the next starts afresh (`englishFrom`): "police ne meri complaint nahi likhi, what
+    should I do" keeps its Hindi and its English; "I don't know, kya karu" its English and its Hindi;
+    "Please help, my husband beats me" is English from "my";
   - the rule is checked on a labelled set of mixed sentences from PR J's reviews (`engine.test.ts`);
   - the box then puts back, as typed, every word it wrote in that sentence, and converts nothing more
     until the sentence ends (". ? ! ।", a new line) or the box is emptied;

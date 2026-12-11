@@ -14,7 +14,7 @@
 import type { Suggester } from '../lib/suggest-query';
 import { chipRow, type ChipRow } from '../transliterate/chips';
 import { CONTEXT, REVISE, transliterate, type Source } from '../transliterate/engine';
-import { isEnglishSentence, isEnglishWord, SENTENCE_END } from '../transliterate/english';
+import { englishFrom, SENTENCE_END } from '../transliterate/english';
 import { googleSource } from '../transliterate/google';
 import { localSources } from '../transliterate/local';
 import { loadWords } from './suggest-data';
@@ -72,9 +72,6 @@ interface Word {
   source?: Source;
   /** The reader picked it from the chips: Google's second look leaves it. */
   picked?: boolean;
-  /** Left as typed, or put back, because its sentence looked English: written after all if a Hindi word
-   * shows the sentence is Hinglish ("my husband ne …"). */
-  english?: boolean;
 }
 
 const LETTERS = /[A-Za-z]/;
@@ -164,12 +161,18 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     return i + 1;
   };
 
-  /** The sentence's words from `from` to `to`, as typed: a word the box wrote, as it was typed. */
-  const typedWords = (from: number, to: number): string[] => {
-    const out: string[] = [];
-    for (const m of field.value.slice(from, to).matchAll(/[A-Za-z'’]+|[^\sA-Za-z'’]+/g)) {
-      const word = all.find((w) => w.start === from + m.index! && present(w));
-      out.push(...(word ? word.typed.split(' ') : [m[0]]));
+  /** The sentence's words from `from` to `to`, as typed (a word the box wrote, as it was typed), each
+   * with where it starts. */
+  const typedWords = (from: number, to: number): { text: string; start: number }[] => {
+    const out: { text: string; start: number }[] = [];
+    // Words and marks apart ("लिखी" and ","): a mark can end a clause.
+    let past = from;
+    for (const m of field.value.slice(from, to).matchAll(/[A-Za-z'’]+|[\p{L}\p{M}\p{N}]+|[^\s\p{L}\p{M}\p{N}'’]+/gu)) {
+      const start = from + m.index!;
+      if (start < past) continue;
+      const word = all.find((w) => w.start === start && present(w));
+      for (const text of word ? word.typed.split(' ') : [m[0]]) out.push({ text, start });
+      past = start + (word ? word.text.length : m[0].length);
     }
     return out;
   };
@@ -188,44 +191,30 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     if (!last || !present(last) || last.start + last.text.length + 1 !== start) run = [];
     const before = run.at(-1);
 
-    // An English sentence: what the box wrote in it goes back to what was typed, and the word stays.
+    // An English sentence: what the box wrote in it, from where its English begins (a clause after a
+    // Hindi one: "police ne … likhi, what should I do"), goes back to what was typed, and the word stays.
     // A word after an apostrophe ("don't", "ma'am", "D'Souza") is the end of a word typed in English:
     // it stays as typed, and the sentence only if it is English.
-    const from = sentenceStart(start);
-    const words = typedWords(from, start);
+    const words = typedWords(sentenceStart(start), start);
     const apostrophe = APOSTROPHE.test(field.value.slice(0, start));
-    if (apostrophe && words.length) words[words.length - 1] += typed;
-    else words.push(typed);
-    const english = isEnglishSentence(words);
+    if (apostrophe && words.length) words[words.length - 1]!.text += typed;
+    else words.push({ text: typed, start });
+    const from = englishFrom(words.map((w) => w.text));
+    const english = from !== null;
     if (apostrophe || english) {
       if (english) {
+        const back = words[from]!.start;
         for (const w of all) {
-          if (w.start >= from && w.start < start && w.text !== w.typed && present(w)) {
+          if (w.start >= back && w.start < start && w.text !== w.typed && present(w)) {
             start += replace(w, w.typed);
             w.source = undefined;
-            w.english = true;
           }
         }
       }
-      remember({ start, text: typed, typed, english });
+      remember({ start, text: typed, typed });
       row?.hide();
       changed();
       return start + typed.length;
-    }
-
-    // A sentence that looked English shows itself Hinglish ("my husband ne …", "Papa will likh kar …"):
-    // the words left as typed in it are written now, in order, but those of the English list ("my",
-    // "will").
-    for (const w of all.filter((w) => w.english && w.start >= from && w.start < start)) {
-      w.english = false;
-      if (!present(w) || w.text !== w.typed || !/^[A-Za-z]+$/.test(w.typed) || isEnglishWord(w.typed)) continue;
-      const context = typedWords(from, w.start).filter((x) => /^[A-Za-z]+$/.test(x)).slice(-CONTEXT);
-      const again = await transliterate([...context, w.typed], localSources(s, google), false);
-      if (!toHindi || !still()) return start + typed.length;
-      if (present(w) && w.text === w.typed && again.hindi && again.hindi !== w.typed) {
-        start += replace(w, again.hindi);
-        w.source = again.source;
-      }
     }
 
     // Two Roman words that are one Hindi phrase ("gujara bhatta" → "गुजारा भत्ता").
