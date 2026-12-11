@@ -70,12 +70,15 @@ const CRASH = 'टक्कर|ठोक|कुचल|takkar|thok|kuchal|knock|c
  * bus suddenly hit my father", "car ne mujhe hit kiya"), or right after "hit by" ("hit by a speeding
  * bus"), and "hit and run"; not "my husband hit me in the car", "hit by my husband in the car", "the bus driver hit me". */
 const ROAD_VEHICLE = '(?:car|cars|bus|truck|lorry|bike|motorbike|motorcycle|scooter|scooty|tractor|vehicle|jeep|van|tempo|dumper|auto)';
+/** A quarrel: with one, a vehicle's driver who hit someone hit them himself. */
+const FIGHT = '(?:argument|argued|arguing|fight|fought|fighting|quarrel|quarrelled|jhagda|jhagde|jhagra|ladai|abused|abusing|slapped|punched|beat|beaten)\\b';
 /** Not the people of a vehicle: "hurt by the bus driver" is an assault. */
 const NOT_PEOPLE = '(?!\\s+(?:driver|drivers|conductor|conductors|owner|owners|wala|wale|waala|waale|staff|mechanic|cleaner|helper|khalasi|passenger|passengers|keys?)\\b)';
 const ROAD_HIT = [
   new RegExp(`(?<!\\b(?:in|on|inside|into|from|of)\\s+(?:(?:the|a|an|his|her|my|our|their|that|this)\\s+)?)\\b${ROAD_VEHICLE}\\s+(?:(?:suddenly|then|just|had|has|that|which|also)\\s+)?(?:hit|hits|knocked|ran\\s+over|run\\s+over|struck|rammed|crashed\\s+into|dashed)\\b`),
-  // "hit by a car driver while crossing" is an accident; "hurt by the bus driver" an assault.
-  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b`),
+  // "hit by a car driver while crossing" is an accident; "hurt by the bus driver", "hit by the auto
+  // driver after an argument" assaults (`FIGHT`).
+  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b(?!\\s+(?:driver|drivers|wala|wale|conductor|owner)\\b.*\\b${FIGHT})`),
   new RegExp(`\\b(?:injured|hurt)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b${NOT_PEOPLE}`),
   new RegExp(`\\b${ROAD_VEHICLE}\\s+(?:wale\\s+)?ne\\s+(?:\\S+\\s+){0,2}?(?:hit|takkar|thok|kuchal)`),
   // "truck ne mere papa ko maar diya"; not "car wale ne …" (its driver).
