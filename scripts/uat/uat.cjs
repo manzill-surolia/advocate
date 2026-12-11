@@ -333,6 +333,8 @@ const groups = {
       ['English, then a Hindi word: the words before stay as typed', 'my husband ne mujhe ghar se nikal diya ', /^my husband [^A-Za-z]+$/],
       ['a Hindi clause, then an English one: both kept', 'police ne meri complaint nahi likhi, what should I do ', /^[^A-Za-z]+, what should I do $/],
       ['an English clause, then a Hindi tag: the English kept', "I don't know, kya karu ", /^I don't know, [^A-Za-z]+$/],
+      ['Hindi, then an English question with no comma: both kept', 'mujhe divorce chahiye how can I file the case ', /^[^A-Za-z]+ how can I file the case $/],
+      ['after Hindi words, "my" alone is no English: Hinglish', 'pati ne mara, my saas bhi maarti hai ', /^[^A-Za-z]+, my [^A-Za-z]+$/],
       ['"mere" the English word', 'What is the punishment for mere possession of ganja ', 'What is the punishment for mere possession of ganja '],
       ['"will" (वसीयत) after a name', 'Papa will likh kar gaye the ', /^पापा will लिख/],
     ];

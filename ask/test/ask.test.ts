@@ -657,3 +657,14 @@ test('the sixth review: the passive of hitting, a vehicle as a place, filing, th
   assert.ok(ids('दहेज का केस करने की मियाद क्या है').includes('la/3'));
   assert.ok(ids('what is the limitation period for a divorce case').includes('la/3'));
 });
+
+test('the seventh review: deaths are not beatings; accidents with hyphens and "from behind"', () => {
+  const ids = (q: string) => { const s = scoredTopics(q); return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score)); };
+  for (const q of ['हाईवे पर एक्सीडेंट में मेरे पिता मारे गए', 'सड़क पर एक्सीडेंट में मेरा भाई मारा गया', 'my son was hit by an over-speeding truck', "I was hit by my father-in-law's car", "my father's bike was hit from behind by a truck"])
+    assert.equal(ids(q)[0], 'mva/166', q);
+  for (const q of ['दहेज के लिए मेरी बहन को मारा गया', 'dahej ke liye meri beti ko mara gaya']) assert.equal(ids(q)[0], 'bns/80', q);
+  assert.equal(ids('पुलिस हिरासत में मेरे भाई को मारा गया')[0], 'bnss/35');
+  assert.equal(ids('मेरे भाई को सिर पर मारा गया')[0], 'bns/115');
+  assert.equal(ids('मेरे सिर पर डंडे मारे गए')[0], 'bns/118');
+});
+

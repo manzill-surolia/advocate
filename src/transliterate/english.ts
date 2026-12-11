@@ -62,7 +62,8 @@ const NOT_FIRST = new Set(
 /** Roman words that are Hindi and never English: a sentence with one is Hinglish, whatever English it
  * mixes in ("mera husband … hai and … what to do", "meri will kaise banaye", "kya koi solution hai for
  * this"). Function words and the commonest verb forms; not those that are English words too (the, to,
- * is, in, me, he, do, or, us, so, hi, par, per, main, sir, pet, use, no, mat), nor "fir" (FIR), nor
+ * is, in, me, he, do, or, us, so, hi, par, per, main, sir, pet, use, no, mat), nor "fir" (FIR), nor "jab", "tab" (a
+ * jab, a tab), nor
  * "ji", which Indian English uses ("Sir ji how can I …", "Sharma ji is not …"), nor words that are names
  * as well (abhi, diya, gaya, mila, mili, rahi: "Abhi was arrested yesterday", "I live in gaya"). One
  * typed with a capital after a clause's first word is a name, not Hindi. "mere" after an article or a
@@ -73,7 +74,7 @@ export const HINGLISH = new Set(
     'uska uski uske unka unki unke apna apni apne hamara hamari hamare humara humari kya kyu kyun kyon ' +
     'kaise kab kahan kaun nahi nahin nhi aur bhi lekin magar agar kar karo kare karu karun karna karne ' +
     'kiya kiye diye liya liye gayi gaye raha rahe sakta sakti sakte chahiye chahta chahti ' +
-    'chahte milega milegi wala wali wale phir bahut koi kuch sab yeh ye woh wo vo jab tab ' +
+    'chahte milega milegi wala wali wale phir bahut koi kuch sab yeh ye woh wo vo ' +
     'toh haan'
   ).split(' '),
 );
@@ -124,14 +125,20 @@ function englishForm(letters: string[], afterHindi = false): boolean {
   if (!first || !roman(first)) return false;
   if (strong(first) && !afterHindi) return true;
   if (second && AUX.has(key(second))) return true;
+  // After Hindi words, "he is" opening the words is Hinglish (है इस: "complaint di he is baare me"),
+  // unless an English word comes first ("diye but he is not returning").
   const opens = (i: number) =>
     SUBJECT.has(key(letters[i - 1]!)) &&
     AFTER_SUBJECT.has(key(letters[i]!)) &&
+    !(afterHindi && i === 1 && /^(he|it)$/.test(key(letters[0]!))) &&
     (i === 1 || isEnglishWord(letters[0]!) || BEFORE_SUBJECT.has(key(letters[0]!)));
   if ((letters.length > 1 && opens(1)) || (letters.length > 2 && opens(2))) return true;
   const strongs = letters.filter((w) => roman(w) && strong(w)).length;
-  if (afterHindi) return strongs >= 2;
-  return strongs >= 1 && strongs + letters.filter((w) => roman(w) && weak(w)).length >= 2;
+  const weaks = letters.filter((w) => roman(w) && weak(w)).length;
+  // After Hindi words: two strong words, or one with a weak one in three words or more ("kya karu what
+  // to do now"; not "hai for this").
+  if (afterHindi) return strongs >= 2 || (strongs >= 1 && strongs + weaks >= 2 && letters.length >= 3);
+  return strongs >= 1 && strongs + weaks >= 2;
 }
 
 /** A Roman word that is Hindi here (`HINGLISH`), with the word before it: not one typed with a capital

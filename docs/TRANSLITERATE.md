@@ -121,6 +121,17 @@ diya": निकल → निकाल). A word the site's lists wrote is never
     decided, and the next starts afresh (`englishFrom`): "police ne meri complaint nahi likhi, what
     should I do" keeps its Hindi and its English; "I don't know, kya karu" its English and its Hindi;
     "Please help, my husband beats me" is English from "my";
+  - after a Hindi word, in the same clause or the next, the English is the words after the last Hindi
+    word, from the first English word or subject among them, and only when they are clearly English:
+    two strong words of the list, one strong and one weak in three words or more ("kya karu what to
+    do now"), or a subject and an auxiliary, though not "he is" first (है इस: "complaint di he is baare
+    me"; "diye but he is not returning" is English) (PR K's sixth and seventh reviews): "police ne FIR
+    nahi likhi so what should I do" keeps "so what should I do"; "mujhe divorce chahiye how can I file
+    the case" keeps "how can I file the case"; but "pati ne mara, my saas bhi …" and "kya koi solution
+    hai for this" stay Hinglish ("my" and "for this" are never converted, being on the list);
+  - "jab" and "tab" are not on `HINGLISH` (a jab, a tab);
+  - not Hindi, though on `HINGLISH`: "mere" after an English word ("Can mere suspicion"), "se" in "per
+    se", "Hai" opening a clause ("Hai sir, …": hi); a comma between digits ("50,000") ends no clause;
   - the rule is checked on a labelled set of mixed sentences from PR J's reviews (`engine.test.ts`);
   - the box then puts back, as typed, every word it wrote in that sentence, and converts nothing more
     until the sentence ends (". ? ! ।", a new line) or the box is emptied;

@@ -186,6 +186,9 @@ test('English is never garbled: the words before a Hindi word stay as typed, and
     ['maine paise diye but he is not returning my money', [3, 4, 5, 6, 7, 8, 9], [0, 1, 2]],
     ['pati ne mara, my saas bhi maarti hai', [3], [0, 1, 2, 4, 5, 6, 7]],
     ['usne 50,000 my bachche ke liye nahi diye', [2], [0, 3, 4, 5, 6, 7]],
+    // The seventh review: "he is" after Hindi words is है इस; "what to do now" after them is English.
+    ['mere pati ne complaint di he is baare me kya karu', [], [0, 1, 2, 3, 4, 5, 7, 8, 9, 10]],
+    ['kya karu what to do now', [2, 3, 4, 5], [0, 1]],
   ] as const) {
     const out = await typeSentence(q.split(' '), engine(stub));
     const typed = q.split(' ');
