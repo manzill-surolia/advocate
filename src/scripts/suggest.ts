@@ -36,7 +36,7 @@ function init(wrap: HTMLElement) {
 
   // The "अ/A" switch, and a Roman word, once ended by a space, in Hindi (scripts/hinglish.ts).
   attachSwitch(scriptToggle, input);
-  const hinglish = attachHinglish(input, () => suggester, () => schedule());
+  const hinglish = attachHinglish(input, () => suggester, () => schedule(), document.getElementById('suggestChips') ?? undefined);
 
   // ---------------------------------------------------------------------------------------------
   // The list.

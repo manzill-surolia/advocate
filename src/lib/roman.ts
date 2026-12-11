@@ -6,7 +6,7 @@
  * - `fineKey`: vowel length dropped (aa → a, ee → i, oo → u), and letters people swap (w → v,
  *   z → j, q → k, c → k, ph → f), doubled letters made single;
  * - `coarseKey`: the fine key without "sh"/"chh"'s h and without any "a" after the first letter,
- *   so "apradh" meets अपराध ("aparadh") and "dhara" meets धारा.
+ *   so "apradh" meets अपराध ("aparadh") and "dhara" meets धारा, and "hamla" meets हमला.
  * A word nothing matches is written in Hindi by plain rules (`romanToHindi`), so the box still shows
  * Hindi.
  *
@@ -85,21 +85,44 @@ export function fineKey(roman: string): string {
     .replace(/C/g, 'chh');
 }
 
+/** The fine key with the vowels' length kept ("maar" and मार "maar", not मर "mar"); a word-final long
+ * "a" counts as typed short, as it mostly is ("mara" and मारा). */
+export function lengthKey(roman: string): string {
+  return roman
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/chh/g, 'C')
+    .replace(/ph/g, 'f')
+    .replace(/w/g, 'v')
+    .replace(/z/g, 'j')
+    .replace(/q/g, 'k')
+    .replace(/c(?!h)/g, 'k')
+    .replace(/ii+/g, 'ee')
+    .replace(/uu+/g, 'oo')
+    .replace(/m(?=[^aeiou])/g, 'n')
+    .replace(/aa$/, 'a')
+    .replace(/([b-df-hj-np-tv-z])\1+/g, '$1')
+    .replace(/C/g, 'chh');
+}
+
 /** A looser key, for finding candidates: no h in "sh" or "chh", no "a" after the first letter.
  * "apradh" and अपराध ("aparaadh") both give "aprdh"; "dhara" and धारा give "dhr". */
 export function coarseKey(roman: string): string {
   const fine = fineKey(roman).replace(/chh/g, 'ch').replace(/sh/g, 's');
-  return (fine[0] ?? '') + fine.slice(1).replace(/a/g, '').replace(/([a-z])\1+/g, '$1');
+  // With the "a"s gone, an "m" before a consonant is an "n", as in the fine key: "hamla" ("hanla") and
+  // हमला ("hamalaa") both give "hnl".
+  const rest = fine.slice(1).replace(/a/g, '').replace(/m(?=[^aeiou])/g, 'n');
+  return (fine[0] ?? '') + rest.replace(/([a-z])\1+/g, '$1');
 }
 
 // ---------------------------------------------------------------------------------------------
 // Plain rules, for a word no Hindi word matches.
 
 const R_CONSONANTS: [string, string][] = [
-  ['ksh', 'क्ष'], ['chh', 'छ'], ['gy', 'ज्ञ'], ['kh', 'ख'], ['gh', 'घ'], ['ch', 'च'], ['jh', 'झ'], ['th', 'थ'], ['dh', 'ध'],
-  ['ph', 'फ'], ['bh', 'भ'], ['sh', 'श'], ['k', 'क'], ['g', 'ग'], ['j', 'ज'], ['t', 'त'], ['d', 'द'], ['n', 'न'], ['p', 'प'],
-  ['f', 'फ'], ['b', 'ब'], ['m', 'म'], ['y', 'य'], ['r', 'र'], ['l', 'ल'], ['v', 'व'], ['w', 'व'], ['s', 'स'], ['h', 'ह'],
-  ['z', 'ज'], ['q', 'क'], ['c', 'क'], ['x', 'क्स'],
+  ['ksh', 'क्ष'], ['chh', 'छ'], ['cch', 'च्च'], ['gy', 'ज्ञ'], ['kh', 'ख'], ['gh', 'घ'], ['ch', 'च'], ['jh', 'झ'], ['th', 'थ'],
+  ['dh', 'ध'], ['ph', 'फ'], ['bh', 'भ'], ['sh', 'श'], ['k', 'क'], ['g', 'ग'], ['j', 'ज'], ['t', 'त'], ['d', 'द'], ['n', 'न'],
+  ['p', 'प'], ['f', 'फ'], ['b', 'ब'], ['m', 'म'], ['y', 'य'], ['r', 'र'], ['l', 'ल'], ['v', 'व'], ['w', 'व'], ['s', 'स'],
+  ['h', 'ह'], ['z', 'ज'], ['q', 'क'], ['c', 'क'], ['x', 'क्स'],
 ];
 
 /** Vowels: [Roman, the letter, the sign after a consonant]. */
@@ -111,25 +134,48 @@ const R_VOWELS: [string, string, string][] = [
 const matchAt = <T extends [string, ...string[]]>(table: T[], s: string, i: number): T | undefined =>
   table.find(([roman]) => s.startsWith(roman, i));
 
-/** A Roman word in Hindi letters by plain rules: "sanhita" → "संहिता", "kab" → "कब", "milti" → "मिलती".
- * A word-final "a" or "i" after a consonant is read long; "n" or "m" before a consonant as the anusvara. */
+/** The consonants an "n" before them is the anusvara for ("andar" → अंदर, "sanhita" → संहिता), and an "m"'s
+ * ("sambandh" → संबंध, "lamba" → लंबा). Before others they are a letter of their own ("hamla" → हमला). */
+const N_NASAL = new Set(['k', 'kh', 'g', 'gh', 'ch', 'chh', 'cch', 'j', 'jh', 't', 'th', 'd', 'dh', 's', 'sh', 'h', 'v', 'w']);
+const M_NASAL = new Set(['p', 'ph', 'f', 'b', 'bh', 'v', 'w']);
+/** After "s" or "sh", the consonants that join it ("pustak" → पुस्तक, "sthan" → स्थान). */
+const AFTER_S = new Set(['t', 'th', 'k', 'kh', 'p', 'ph', 'n', 'm']);
+
+/** Whether two consonants typed together are joined (क्या, पत्ता, प्रधान, धर्म) or the first keeps its
+ * "a", as Hindi typed in Roman letters mostly drops it ("hamla" → हमला, "milti" → मिलती, "karta" → करता). */
+function joined(prev: string, next: string, prevAtStart: boolean, nextAtEnd: boolean): boolean {
+  if (prev === next || next === 'y') return true;
+  if (next === 'r' && (prevAtStart || prev === 't' || prev === 'd')) return true;
+  if ((next === 'v' || next === 'w') && prevAtStart) return true;
+  if ((prev === 's' || prev === 'sh') && AFTER_S.has(next)) return true;
+  if (next === 'h' && (prev === 'm' || prev === 'l')) return true;
+  return nextAtEnd;
+}
+
+/** A Roman word in Hindi letters by plain rules: "sanhita" → "संहिता", "kab" → "कब", "milti" → "मिलती",
+ * "hamla" → "हमला", "gaon" → "गांव". A word-final "a" or "i" after a consonant is read long; "n" or "m"
+ * before a consonant of its kind as the anusvara (`N_NASAL`, `M_NASAL`); two consonants together keep the
+ * "a" between them unless they are of the kinds that join (`joined`). The last resort, for a word no
+ * list and no candidate knows. */
 export function romanToHindi(word: string): string {
-  const s = word.toLowerCase().replace(/[^a-z]/g, '');
+  const s = word.toLowerCase().replace(/[^a-z]/g, '').replace(/([^aeiou])aon$/, '$1aanv');
   let out = '';
-  let afterConsonant = false;
+  /** The consonant just written, with no vowel after it yet. */
+  let prev: string | undefined;
+  let prevAt = -1;
   let i = 0;
   while (i < s.length) {
     // "ri" is the vowel ृ only after a consonant and before another consonant ("kritya" → कृत्य).
     const vowel = R_VOWELS.find(
-      ([roman]) => s.startsWith(roman, i) && (roman !== 'ri' || (afterConsonant && !/[aeiou]/.test(s[i + 2] ?? 'a'))),
+      ([roman]) => s.startsWith(roman, i) && (roman !== 'ri' || (prev !== undefined && !/[aeiou]/.test(s[i + 2] ?? 'a'))),
     );
     if (vowel) {
       const [roman, letter, sign] = vowel;
       // A word-final "a" or "i" after a consonant is mostly long: "hatya" → हत्या, "milti" → मिलती.
       const last = i + roman.length === s.length;
-      if (afterConsonant) out += last && roman === 'a' ? 'ा' : last && roman === 'i' ? 'ी' : sign;
+      if (prev !== undefined) out += last && roman === 'a' ? 'ा' : last && roman === 'i' ? 'ी' : sign;
       else out += letter;
-      afterConsonant = false;
+      prev = undefined;
       i += roman.length;
       continue;
     }
@@ -140,15 +186,17 @@ export function romanToHindi(word: string): string {
     }
     const [roman, letter] = consonant;
     const rest = s.slice(i + roman.length);
-    if ((roman === 'n' || roman === 'm') && out && rest && !/^[aeiouy]/.test(rest) && matchAt(R_CONSONANTS, rest, 0)) {
-      if (afterConsonant) afterConsonant = false;
+    const nextConsonant = rest && !/^[aeiou]/.test(rest) ? matchAt(R_CONSONANTS, rest, 0)?.[0] : undefined;
+    if (out && nextConsonant && ((roman === 'n' && N_NASAL.has(nextConsonant)) || (roman === 'm' && M_NASAL.has(nextConsonant)))) {
       out += 'ं';
+      prev = undefined;
       i += 1;
       continue;
     }
-    if (afterConsonant) out += HALANT;
+    if (prev !== undefined && joined(prev, roman, prevAt === 0, i + roman.length === s.length)) out += HALANT;
     out += letter;
-    afterConsonant = true;
+    prev = roman;
+    prevAt = i;
     i += roman.length;
   }
   return out;

@@ -412,6 +412,28 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 .suggest-panel[hidden] { display: none; }
 .suggest-hint { margin: 0; padding: 4px 10px 6px; font-size: 12px; color: var(--text-faint); border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+/* "Did you mean" (src/transliterate/chips.ts): the last word's other spellings, under the box. */
+.xl-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px; }
+.xl-chips[hidden] { display: none; }
+.suggest-panel .xl-chips { padding: 4px 6px 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.xl-label { font-family: var(--hindi); font-size: 12.5px; color: var(--text-faint); }
+.xl-chip {
+  min-height: 34px;
+  padding: 0 12px;
+  font: inherit;
+  font-family: var(--hindi);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.xl-chip:lang(en) { font-family: inherit; font-size: 13.5px; color: var(--text-soft); }
+.xl-chip:hover, .xl-chip:focus-visible { color: var(--accent-text); border-color: var(--accent); background: var(--accent-soft); }
+@media (pointer: coarse) {
+  .xl-chip { min-height: 44px; padding: 0 14px; }
+}
 .suggest-list { margin: 0; padding: 0; list-style: none; }
 .suggest-list [role="option"] { display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
 .suggest-list [role="option"]:hover { background: var(--bg-sunken); }

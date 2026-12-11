@@ -16,7 +16,7 @@
  *    shorter titles, Acts before terms before sections, rules and forms, the new laws first.
  */
 import { normalize, words } from '../../mcp/src/words.ts';
-import { coarseKey, fineKey, hindiToRoman, romanToHindi } from './roman.ts';
+import { coarseKey, fineKey, hindiToRoman, lengthKey, romanToHindi } from './roman.ts';
 
 export const KIND = { act: 0, term: 1, section: 2, order: 3, rule: 4, form: 5, phrase: 6 } as const;
 
@@ -102,6 +102,9 @@ const DEVANAGARI = /[ऀ-ॿ]/;
 const REFERENCE_WORDS: Record<string, string> = {
   dhara: 'धारा', dharaa: 'धारा', aadesh: 'आदेश', adesh: 'आदेश', niyam: 'नियम', prarup: 'प्ररूप', prarub: 'प्ररूप',
 };
+/** English words the box leaves as typed that are Hindi words too, typed among Hindi ones: "police to
+ * aayi", "is dhara me", "in logon ne", "aaye the". */
+const HINDI_TOO = new Set(['to', 'is', 'in', 'the']);
 const ORDER_WORDS = new Set(['आदेश', 'order', 'aadesh', 'adesh', 'o']);
 const RULE_WORDS = new Set(['नियम', 'rule', 'niyam', 'r']);
 /** Words of a title that only says it defines something: “दहेज” की परिभाषा. */
@@ -271,12 +274,16 @@ export class Suggester {
     };
     visit(node, true);
     const best = Math.min(...out.map((c) => c.tier));
+    // A long vowel typed as such ("maar", "deewar") picks, among the same spellings, the word that has it:
+    // मार before मर. A short one says nothing: "mar diya" is मार दिया as often as not.
+    const long = /aa|ee|oo/.test(token) ? lengthKey(token) : undefined;
+    const exact = (c: Candidate) => c.tier === 0 && long !== undefined && lengthKey(hindiToRoman(c.word)) === long;
     // The same spelling first ("nyay" → न्याय before नया); then the same key and the longer words, by
     // score; then the rest, only if nothing else is there.
-    const group = (tier: number) => (tier === 0 ? 0 : tier < 3 ? 1 : 2);
+    const group = (c: Candidate) => (exact(c) ? 0 : c.tier === 0 ? 1 : c.tier < 3 ? 2 : 3);
     return out
       .filter((c) => c.tier < 3 || best === 3)
-      .sort((x, y) => group(x.tier) - group(y.tier) || y.score - x.score || [...x.word].length - [...y.word].length);
+      .sort((x, y) => group(x) - group(y) || y.score - x.score || [...x.word].length - [...y.word].length);
   }
 
   /** Hindi words a Roman word may be, at most three. */
@@ -306,6 +313,29 @@ export class Suggester {
     if (top?.tier === 0) return top.word;
     if (this.latin.has(w) || this.node(this.data.w, w)?.$ || this.data.acts.some((act) => act.id === w)) return null;
     return top?.word ?? (romanToHindi(w) || null);
+  }
+
+  /** What the site's own lists say a finished Roman word is, before anyone else is asked
+   * (src/transliterate/engine.ts): its Hindi, null to leave it as typed, or undefined when they don't
+   * say. They say it for an Act's name ("ipc" → आईपीसी), a reference word ("dhara"), a glossary row
+   * ("complaint" → शिकायत, "beta" → बेटा, "thane" → थाने; "section" and "murder" stay English), a word
+   * of an English phrase, and an English word of an Act's name with no Hindi word spelled so. A few
+   * English words are Hindi words too (`HINDI_TOO`: "to" तो, "is" इस, "the" थे): after a word written
+   * in Hindi (`afterHindi`) they are left to the others. */
+  ownWord(word: string, afterHindi = false): string | null | undefined {
+    const w = word.toLowerCase();
+    if (!LATIN.test(w)) return null;
+    const alias = this.latinAlias.get(w);
+    if (alias !== undefined) return this.data.acts[alias]!.s;
+    if (REFERENCE_WORDS[w]) return REFERENCE_WORDS[w]!;
+    if (afterHindi && HINDI_TOO.has(w)) return undefined;
+    const english = this.english.get(w);
+    if (english) return english.written ?? null;
+    if (this.stop.has(w) || this.phraseWords.has(w)) return null;
+    if (this.latin.has(w) || this.node(this.data.w, w)?.$ || this.data.acts.some((act) => act.id === w)) {
+      return this.candidates(w, false)[0]?.tier === 0 ? undefined : null;
+    }
+    return undefined;
   }
 
   /** A Hindi phrase typed in Roman letters ("gujara bhatta"), as the box shows it ("गुजारा भत्ता"):

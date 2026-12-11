@@ -65,7 +65,7 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
   2. then, by frequency, the same loose key and the longer words it begins;
   3. the rest only if nothing else.
   - So "dhara" → धारा, "nyay" → न्याय (not नया), "apradh" → अपराध.
-- **In the box:** a Roman word turns Hindi when a space ends it (`convertWord`), not letter by letter, because phone keyboards compose a word and break if it changes under them.
+- **In the box:** a Roman word turns Hindi when a space ends it, not letter by letter, because phone keyboards compose a word and break if it changes under them. Since PR I the word goes through `src/transliterate/` ([TRANSLITERATE.md](TRANSLITERATE.md)): the site's lists below decide first, then Google's engine with the sentence as context, then `convertWord` as the fallback.
   - English words, English phrase words and the special Acts' English names stay as typed.
   - A word nothing knows is written by plain rules (`romanToHindi`).
   - Two words that are one Hindi phrase become it ("gujara bhatta" → गुजारा भत्ता, `convertPhrase`).

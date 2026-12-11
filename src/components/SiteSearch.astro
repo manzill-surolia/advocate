@@ -37,6 +37,7 @@ const { act } = Astro.props;
     <span class="visually-hidden">रोमन में लिखे शब्द हिंदी में बदलें</span><span aria-hidden="true">अ/A</span>
   </button>
   <div class="suggest-panel" id="suggestPanel" hidden>
+    <div class="xl-chips" id="suggestChips" role="group" hidden></div>
     <p class="suggest-hint" id="suggestHint" hidden></p>
     <ul class="suggest-list" id="suggestList" role="listbox" aria-label="सुझाव"></ul>
     <p class="suggest-empty" id="suggestEmpty" hidden>कोई सुझाव नहीं</p>

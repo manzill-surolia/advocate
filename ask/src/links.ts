@@ -22,7 +22,8 @@ const idOf = (raw: string) =>
 
 export const linkOf = (s: Source): Link => ({ id: s.id, path: s.path, label: s.label, title: s.title });
 
-/** The answer with its markers checked, and the links it cites (all the sources, if it cites none). */
+/** The answer with its markers checked, and the links it cites: none, if it cites none (an answer
+ * that names no section found none that fits, and the sections it was given would only mislead). */
 export function cite(text: string, sources: Source[]): { answer: string; links: Link[] } {
   // Ids are matched without case: the model may write "ipc/498a" for ipc/498A.
   const byId = new Map(sources.map((s) => [s.id.toLowerCase(), s]));
@@ -38,7 +39,7 @@ export function cite(text: string, sources: Source[]): { answer: string; links: 
     .replace(/ +([।,.;:)])/g, '$1')
     .replace(/\(\s*\)/g, '')
     .trim();
-  return { answer, links: (cited.length ? cited : sources).map(linkOf) };
+  return { answer, links: cited.map(linkOf) };
 }
 
 /** Markdown the model writes despite its rules: bold, headings. */

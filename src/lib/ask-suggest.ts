@@ -209,7 +209,12 @@ export function completions(s: Suggester, text: string, caret = text.length, pag
  * question reaches the statute's Hindi through the glossary: "attempt to murder" → BNS 109). The
  * everyday situations' sections the Worker finds itself (ask/src/topics.ts). */
 export function hintsFor(s: Suggester, text: string, act?: string): string[] {
-  const words = lawWords(text);
+  // A Hindi word of three letters or fewer is left out: as a prefix it finds too much ("मुज", a
+  // slip for मुझ, found मुजरा in the CPC); the Worker's own search still reads the whole question.
+  const words = lawWords(text)
+    .split(' ')
+    .filter((w) => !(/^[\u0900-\u097F]+$/.test(w) && [...w].length <= 3))
+    .join(' ');
   if (!words || topicsFor(text).length) return [];
   return s
     .query(words, act, 6)

@@ -1,0 +1,20 @@
+/**
+ * The site's own sources for the engine (engine.ts), from /suggest.json (src/lib/suggest-query.ts):
+ * - `own`: the lists that decide a word before Google is asked (`Suggester.ownWord`);
+ * - `local`: the converter that writes a word when Google doesn't answer (`Suggester.convertWord`: a
+ *   word the Acts or the everyday list use, found by its loose spelling, else plain rules,
+ *   src/lib/roman.ts);
+ * - `localChoices`: that converter's other candidates, for the chips.
+ */
+import type { Suggester } from '../lib/suggest-query.ts';
+import type { Remote } from './google.ts';
+import type { Sources } from './engine.ts';
+
+export function localSources(suggester: Suggester, remote?: Remote): Sources {
+  return {
+    own: (word, afterHindi) => suggester.ownWord(word, afterHindi),
+    remote,
+    local: (word) => suggester.convertWord(word),
+    localChoices: (word) => suggester.hinglish(word, false),
+  };
+}
