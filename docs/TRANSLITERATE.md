@@ -16,7 +16,9 @@ and the AI सहायक then found no section for the garbled words (PR I).
 | `src/transliterate/google.ts` | Google's engine: the request, the parsing, the cache, the timeout, the pause after a failure. The feature's only network code. |
 | `src/transliterate/local.ts` | The site's own sources: its lists (`Suggester.ownWord`) and its converter (`Suggester.convertWord`, `src/lib/roman.ts`). |
 | `src/transliterate/chips.ts` | "did you mean": a row of the word's other forms under the box. |
-| `src/transliterate/sentences.tsv` | The yardstick: 60 everyday sentences in Roman, each with the Hindi it should become, written by hand. |
+| `src/transliterate/english.ts` | English left as typed (PR J): a hand-written list of about 180 common English words that are never Hinglish (`ENGLISH`), `isEnglishWord`, `isEnglishSentence`. |
+| `src/transliterate/sentences.tsv` | The yardstick: 62 everyday sentences in Roman, each with the Hindi it should become, written by hand. |
+| `src/transliterate/english.tsv` | 22 English sentences that must come out exactly as typed (PR J). |
 | `src/transliterate/google-fixture.json` | Google's saved answers for every request the yardstick makes, so the checks run offline. |
 | `src/transliterate/yardstick.ts`, `engine.test.ts` | The scoring and the tests (in the checks' Suggestions step). |
 | `src/transliterate/refresh.mjs` | Refreshes the fixture from the live endpoint. |
@@ -72,6 +74,43 @@ diya": निकल → निकाल). A word the site's lists wrote is never
   question sent is the Hindi the reader sees.
 - **Words typed before `/suggest.json` arrived** (a slow phone) are written when it does, one after
   another, with their context.
+- **A word ends** with a space, a line break or a mark, and the mark is kept: "likhi," and "karu?" are
+  written with it, and a mark ends the run of words Google reads together. Not every mark ends a word
+  wherever it is typed (from the review of PR J):
+  - , ? ! ; । and an ellipsis (".." or "…") end a word only when it stands on its own (after a space, a
+    quote or a bracket), so "a,b" and "x?y" are left alone, and "kya karu... koi" is written;
+  - "." and ":" end it only once a space or a new line follows, so "www.google.com", "3:30" and
+    "Rs. 5000" stay as typed; nor after an abbreviation (Mr, Dr, Rs, Smt, Shri, no, sec, etc …), also
+    when it is the last word of a question sent;
+  - a word glued to a digit, ".", ":", "@", "/", "_" or "-" stays as typed ("498A", "a@b.in",
+    "e-mail"), but not after the dots of an ellipsis ("nahi...kya" is written); a single "." with no
+    space after it ("hai.ab") is read as part of an address, and stays;
+  - a word with an apostrophe, straight or curly as iOS types it ("don't", "ma’am"), stays as typed.
+- **A pasted sentence** is written word by word, as if typed, from where the paste went in: the text
+  before it isn't touched again. That place moves with the words written before it, so a paste right
+  after a word still waiting for Google is written whole.
+- **English stays as typed** (PR J; the user typed "also when typing in english it is not translating in
+  hindi" and got "अल्सो व्हेन ट्यपिंग in एंग्लिश …"):
+  - a word on the list (`english.ts`) is never converted;
+  - a sentence is English when:
+    - its first word is a strong word of the list (a question word, a pronoun, an auxiliary or a verb:
+      "how", "my", "can"; not a connector Hinglish mixes in, such as "and", "but", "also", "already");
+    - or its second word is an auxiliary ("we have …", "police should …"; not "will", a noun on a law
+      site: "meri will kaise banaye" is Hinglish);
+    - or two of its words are on the list, one of them strong ("But my husband hit me", "Today police
+      arrested my son"; not two connectors, "but already …");
+    - a sentence begun in Devanagari is never English ("मेरे पति ने कहा that …");
+  - the box then puts back, as typed, every word it wrote in that sentence, and converts nothing more
+    until the sentence ends (". ? ! ।", a new line) or the box is emptied;
+  - words that are also Hinglish stay off the list: the (थे), to (तो), is (इस), in, me (में), he (है),
+    do (दो), or, our (और), we (वे), main, par, per, sir, pet, us, use, so, and the everyday English
+    words readers mix into Hindi (police, case, complaint, court, hit, bail, wife, and the family and
+    people nouns: brother, mother, father, daughter, neighbour, people, house …): "mere father ne
+    meri mother ko mara" becomes "मेरे पिता ने मेरी मां को मारा";
+  - so "my brother hit me on the head" and "police is not registering my complaint" stay as typed, and
+    "mere bhai ne mujhe hit kiya" becomes "मेरे भाई ने मुझे हिट किया";
+  - the AI सहायक answers an English question in Hindi, its first line giving the question in Hindi
+    ([ASSISTANT.md](ASSISTANT.md)).
 - **Phone keyboards** that compose words themselves are left alone, as before; the Devanagari
   autocorrect (PR G) is unchanged.
 
@@ -93,13 +132,19 @@ answers:
 
 | Source | Words right | Sentences exact |
 |---|---|---|
-| The engine (lists → Google → converter) | 437/439 (99.5%) | 58/60 |
-| Google alone | 420/439 (95.7%) | 43/60 |
-| The site's converter alone, as improved in PR I | 409/439 (93.2%) | 39/60 |
-| The site's converter before PR I | 371/439 (84.5%) | 18/60 |
+| The engine (lists → Google → converter) | 464/466 (99.6%) | 62/64 |
+| Google alone | 442/466 (94.8%) | 44/64 |
+| The site's converter alone, as improved in PR I | 435/466 (93.3%) | 42/64 |
+| The site's converter before PR I (the first 60 sentences) | 371/439 (84.5%) | 18/60 |
 
-The test fails if the engine falls below 97% or below either source alone, or if the reader's
-sentence of 2026-12-11 isn't exact.
+The engine's two slips: "tana" → तना (ताना), "ki" → की (कि). PR J added four sentences ("mere bhai ne
+mujhe hit kiya"; "police ne fir nahi likhi, ab kya karu?", with its marks; "mere father ne meri mother
+ko mara" and "meri daughter ko pareshan karte hain", nouns Hinglish borrows) and the English set:
+`english.tsv`'s 22 sentences come out exactly as typed (22/22), and no Hinglish sentence holds a
+word of the English list.
+
+The test fails if the engine falls below 97% or below either source alone, if the reader's
+sentence of 2026-12-11 isn't exact, or if an English sentence is changed.
 
 - **Adding a sentence:** add a line to `sentences.tsv`: the Roman, a tab, the Hindi, one Hindi word
   for each Roman word, with "|" between the forms of a word that are both right ("गई|गयी").

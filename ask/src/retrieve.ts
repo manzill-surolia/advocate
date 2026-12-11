@@ -7,8 +7,17 @@
 // When a topic matched, the section page the reader is on and the suggestions' entries are left out,
 // unless the question is about that page ("इस धारा में …"): a question about an attack asked on BNSS 14
 // is about the attack, not about BNSS 14.
+// A follow-up reads the conversation: the sections the last answer cited and the earlier topic's.
+// - One that points back ("इसमें सज़ा कितनी है?" after "मेरे भाई ने मुझे सिर पर मारा") reads them first,
+//   and not the page or the suggestions' entries, as for a topic.
+// - One with no topic of its own that doesn't point back ("कौन-से कागज़ संभालकर रखूं?") reads its page
+//   and entries first, then the conversation.
+// - A question with a topic of its own starts afresh ("दहेज मांग रहे हैं"), unless it points back
+//   ("इस मामले में …", or a short "क्या उसे जमानत मिलेगी?"): then its topic's sections come first, and the
+//   conversation's after them.
 import { callTool, type FetchedItem, type Fetcher, type SearchHit } from './mcp.ts';
 import { homeAct, scopeIds } from './acts.ts';
+import type { Turn } from './prompt.ts';
 import { fold, scoredTopics, topicIds } from './topics.ts';
 
 export interface Source {
@@ -30,6 +39,8 @@ export interface Question {
   page?: string;
   /** Pages the site's suggestions found for the question. */
   hints?: string[];
+  /** The conversation's last turns, the reader's and the answers' (with their [[id]] markers). */
+  history?: Turn[];
 }
 
 /** At most this many sections go to the model, each cut to PER_SOURCE characters; a topic's section
@@ -41,6 +52,9 @@ export const MAX_TOPIC_SOURCES = 3;
 export const PER_SOURCE = 3000;
 export const PER_TOPIC_SOURCE = 6000;
 const SEARCH_LIMIT = 6;
+/** Of a follow-up's sources, at most this many from the conversation: the last answer's, then the
+ * earlier topic's. */
+export const MAX_HISTORY_SOURCES = 4;
 
 /** An item page ("/bns/80/", "/cpc/order-39/rule-1/"), not an Act's home page or another page. */
 const isItemPath = (path: string) => /^\/[a-z0-9-]+\/[^/]+/.test(path);
@@ -48,19 +62,59 @@ const isItemPath = (path: string) => /^\/[a-z0-9-]+\/[^/]+/.test(path);
 /** A question about the page it is asked on: "इस धारा में", "यह नियम", "is dhara", "this section". */
 const ABOUT_PAGE = /(^|[^\p{L}\p{M}])(इस|यह|ये|is|yah|yeh|ye|this)\s+(धारा|नियम|आदेश|प्ररूप|अनुसूची|कानून|अधिनियम|dhara|dhaara|niyam|section|rule|order|form|schedule|act|law)(?![\p{L}\p{M}])/iu;
 
+/** An id as the connector writes it: "bns/80", "cpc/order-39/rule-1", "ipc/498A". */
+const ID = /^[a-z0-9-]+(\/[\p{L}\p{N}-]+){1,3}$/u;
+const MARKER = /\[\[([^\]]+)\]\]/g;
+/** Words that point back at the conversation for sure: "इसमें", "इस मामले", "isme", "in this case". */
+const BACK =
+  /(^|[^\p{L}\p{M}])(इसमें|इसकी|इसके|इसका|इसे|इसको|इस पर|इस मामले|इस केस|ऐसे में|isme|ismein|iski|iske|iska|ise|isko|is case|is mamle|in this|this case|for this|for it)(?![\p{L}\p{M}])/iu;
+/** Pronouns that point back, or at someone in a new story ("मेरे पति ने उसके घर पर …"). Not "use", the
+ * English verb now that English is left as typed. */
+const PRONOUN =
+  /(^|[^\p{L}\p{M}])(उसमें|उसकी|उसके|उसका|उसे|उसको|उन्हें|उनको|उनकी|उनके|usme|usmein|uski|uske|uska|usko|unhe|unko|him|her|them)(?![\p{L}\p{M}])/iu;
+/** A question with a topic of its own points back by a pronoun only when it is short ("क्या उसे जमानत
+ * मिलेगी?"); a longer one tells its own story. */
+const SHORT = 6;
+
+/** What a follow-up reads from the conversation: the ids the last answer cited, in its order, then the
+ * sections of the reader's latest earlier question that matched a topic. Empty when the history has
+ * neither. An id the connector doesn't know is dropped when it is read, as every other. */
+export function fromHistory(history: Turn[] = []): string[] {
+  const lastAnswer = [...history].reverse().find((t) => t.role === 'bot');
+  const cited = [...(lastAnswer?.text.matchAll(MARKER) ?? [])].map((m) => m[1]!.trim()).filter((id) => ID.test(id));
+  const earlier = [...history]
+    .reverse()
+    .filter((t) => t.role === 'user')
+    .map((t) => scoredTopics(t.text))
+    .find((scored) => scored.length);
+  const fromTopic = earlier ? topicIds(earlier.map((s) => s.topic), MAX_TOPIC_SOURCES, earlier.map((s) => s.score)) : [];
+  return [...cited, ...fromTopic].filter((id, i, all) => all.indexOf(id) === i).slice(0, MAX_HISTORY_SOURCES);
+}
+
 export async function retrieve(mcp: Fetcher, question: Question, ip: string): Promise<Source[]> {
   const read = (id: string) => callTool<FetchedItem>(mcp, 'fetch', { id }, ip);
   const scored = scoredTopics(question.q);
   const topics = scored.map((s) => s.topic);
   const fromTopics = topicIds(topics, MAX_TOPIC_SOURCES, scored.map((s) => s.score));
+  // A follow-up reads the conversation: a question that points back ("इसमें", "इस मामले"; by a pronoun,
+  // "उसे", one with a topic of its own only when short), or one with no topic of its own, after its
+  // page and hints. Nothing to point back at (a first question, "इसमें सज़ा क्या है?" on a section's
+  // page): the page and hints as for any question.
+  const past = fromHistory(question.history);
+  const short = question.q.trim().split(/\s+/).length <= SHORT;
+  const back = past.length > 0 && (BACK.test(question.q) || (PRONOUN.test(question.q) && (!topics.length || short)));
+  const earlier = !topics.length || back ? past : [];
   const asId = (path: string) => path.replace(/^\/|\/$/g, '');
   const act = homeAct(question.page);
-  const page = !topics.length || ABOUT_PAGE.test(question.q) ? question.page : undefined;
-  const hints = topics.length ? [] : (question.hints ?? []).slice(0, 2);
+  // The page and the hints give way to a topic and to a question pointing back.
+  const page = (!topics.length && !back) || ABOUT_PAGE.test(question.q) ? question.page : undefined;
+  const hints = topics.length || back ? [] : (question.hints ?? []).slice(0, 2);
   const first = [
     ...fromTopics,
+    ...(back ? earlier : []),
     ...(act ? scopeIds(act, fold(question.q)) : []),
     ...[page, ...hints].filter((p): p is string => !!p && isItemPath(p)).map(asId),
+    ...(back ? [] : earlier),
   ].filter((id, i, all) => all.indexOf(id) === i);
   const [fetched, found] = await Promise.all([
     Promise.all(first.map(read)),
@@ -78,7 +132,8 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
   fetched.forEach(add);
   const more = (found?.results ?? []).filter((hit) => !items.some((i) => i.id === hit.id)).slice(0, MAX_SOURCES - items.length);
   (await Promise.all(more.map((hit) => read(hit.id)))).forEach(add);
-  return items.map((item) => toSource(item, fromTopics.includes(item.id) ? PER_TOPIC_SOURCE : PER_SOURCE));
+  const long = new Set([...fromTopics, ...earlier]);
+  return items.map((item) => toSource(item, long.has(item.id) ? PER_TOPIC_SOURCE : PER_SOURCE));
 }
 
 function toSource(item: FetchedItem, limit: number): Source {

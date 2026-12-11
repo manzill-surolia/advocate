@@ -17,6 +17,7 @@
  */
 import { normalize, words } from '../../mcp/src/words.ts';
 import { coarseKey, fineKey, hindiToRoman, lengthKey, romanToHindi } from './roman.ts';
+import { isEnglishSentence, isEnglishWord } from '../transliterate/english.ts';
 
 export const KIND = { act: 0, term: 1, section: 2, order: 3, rule: 4, form: 5, phrase: 6 } as const;
 
@@ -454,9 +455,16 @@ export class Suggester {
 
   query(text: string, pageAct?: string, limit = 8): Result {
     const typed = normalize(text);
-    const tokens = (typed.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).flatMap(splitToken);
+    let tokens = (typed.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).flatMap(splitToken);
+    let lastPartial = !/[\s,.;:/]$/.test(text);
+    // An English sentence ("my brother hit me on the head", src/transliterate/english.ts) is looked up
+    // by the words the site knows in English; the rest would be read as Hinglish ("hit" → हित).
+    if (isEnglishSentence(tokens)) {
+      const kept = tokens.filter((t, i) => this.knownInEnglish(t, i === tokens.length - 1 && lastPartial));
+      if (kept.at(-1) !== tokens.at(-1)) lastPartial = false;
+      tokens = kept;
+    }
     if (!tokens.length) return { suggestions: [] };
-    const lastPartial = !/[\s,.;:/]$/.test(text);
     const used = new Array<boolean>(tokens.length).fill(false);
 
     // 1. Act names.
@@ -657,6 +665,19 @@ export class Suggester {
       }
     }
     return { suggestions, reading: roman && readings.length ? readings.join(' ') : undefined };
+  }
+
+  /** A word of an English sentence the site knows in English: the glossary's (with the phrases' words),
+   * an Act's name, a reference word ("section", "order"), a number; the last, still being typed, may
+   * begin a glossary row ("mur" → murder). */
+  private englishKeyWords?: Set<string>;
+  private knownInEnglish(token: string, partial: boolean): boolean {
+    if (!/^[a-z]+$/.test(token)) return true;
+    this.englishKeyWords ??= new Set(this.englishKeys.flatMap((key) => key.split(' ')));
+    if (this.englishKeyWords.has(token) || this.phraseWords.has(token) || this.latin.has(token)) return true;
+    if (this.latinAlias.has(token) || this.aliases.some((alias) => alias.words.includes(token))) return true;
+    if (REFERENCE_WORDS[token] || ORDER_WORDS.has(token) || RULE_WORDS.has(token)) return true;
+    return partial && token.length >= 3 && !isEnglishWord(token) && this.englishKeys.some((key) => key.startsWith(token));
   }
 
   /** The longest English phrase (two words or more) starting at token i. The last word may still be

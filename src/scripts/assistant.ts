@@ -4,7 +4,11 @@
 // suggests whole questions as the reader types (lib/ask-suggest.ts), turns Roman words into Hindi
 // (scripts/hinglish.ts), and can be spoken to; an answer can be read aloud on the device.
 // The conversation is kept in sessionStorage for this tab and drawn again on every page, so opening a
-// link from an answer keeps the chat. addMessage() is also on window.advocateAssistant.
+// link from an answer keeps the chat. Every answer is shown whole: the pane it is in scrolls (the right
+// rail, the drawer, or the page on a phone's `/`), and after a question it is scrolled to that question,
+// so the answer reads from its start. Once there is an answer, the box under it goes on with the
+// conversation: a smaller box, its own placeholder and the questions that usually come next.
+// addMessage() is also on window.advocateAssistant.
 import { mask } from '../../ask/src/mask.ts';
 import { completions, hintsFor, pageItem, type Completion, type PageItem } from '../lib/ask-suggest';
 import type { Suggester } from '../lib/suggest-query';
@@ -44,11 +48,86 @@ interface AskResponse {
 const KEY = 'advocate-assistant';
 const CONSENT = 'ask-consent';
 const MARKER = /\[\[([^\]]+)\]\]/g;
+const NEXT_PLACEHOLDER = 'आगे पूछें… जैसे: इसमें सज़ा कितनी है?';
 const panel = document.getElementById('assistant');
 const log = document.getElementById('aiLog');
 const clear = document.getElementById('aiClear');
+const input = document.getElementById('aiInput') as HTMLTextAreaElement | null;
+const FIRST_PLACEHOLDER = input?.placeholder ?? '';
 const state: Saved = load();
 let canSpeak = false;
+
+/** The box scrolling the panel: the right rail or its drawer; none on a phone's `/`, where the page
+ * scrolls. Looked up each time, as Landing.astro moves the panel into the page. */
+function pane(): HTMLElement | undefined {
+  for (let el = panel?.parentElement; el && el !== document.body; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    if (overflowY === 'auto' || overflowY === 'scroll') return el;
+  }
+  return undefined;
+}
+
+/** The top and bottom of what can be seen of the pane (or of the page, under the top bar), above a
+ * phone's keyboard. */
+function view(): { top: number; bottom: number } {
+  const box = pane();
+  const visual = window.visualViewport;
+  const screen = visual ? visual.offsetTop + visual.height : window.innerHeight;
+  if (box) {
+    const { top, bottom } = box.getBoundingClientRect();
+    return { top, bottom: Math.min(bottom, screen) };
+  }
+  return { top: document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0, bottom: screen };
+}
+
+/** Brings a message to the top of the pane (or of the page, under the top bar), as far as it scrolls. */
+function reveal(el: HTMLElement) {
+  const by = el.getBoundingClientRect().top - view().top - 12;
+  const box = pane();
+  if (box) box.scrollTop += by;
+  else window.scrollTo({ top: window.scrollY + by });
+}
+
+/** Scrolls just enough that `el`'s bottom is in sight, never so far that `keep`'s top leaves it. */
+function bringUp(el: HTMLElement, keep: HTMLElement) {
+  const { top, bottom } = view();
+  const by = Math.min(el.getBoundingClientRect().bottom + 8 - bottom, keep.getBoundingClientRect().top - top - 8);
+  if (by <= 0) return;
+  const box = pane();
+  if (box) box.scrollTop += by;
+  else window.scrollTo({ top: window.scrollY + by, behavior: 'instant' });
+}
+
+/** A message is in sight: the reader hasn't scrolled it away. */
+function inSight(el: HTMLElement): boolean {
+  const { top, bottom } = view();
+  const r = el.getBoundingClientRect();
+  return r.bottom > top && r.top < bottom;
+}
+
+/** The box grows with its text, up to about twelve lines; empty, it takes its size from the stylesheet. */
+function grow() {
+  if (!input) return;
+  if (!input.value) {
+    input.style.height = '';
+    return;
+  }
+  input.style.height = 'auto';
+  const max = parseFloat(getComputedStyle(input).lineHeight) * 12 + 24;
+  input.style.height = `${Math.min(Math.max(input.scrollHeight + 2, input.offsetHeight), max)}px`;
+}
+
+/** A first question, or a conversation going on: the panel's introduction, and the box's size and
+ * placeholder, follow it. */
+function showMode() {
+  const on = state.messages.length > 0;
+  panel?.classList.toggle('chatting', on);
+  if (clear) clear.hidden = !on;
+  if (!input) return;
+  input.placeholder = on ? NEXT_PLACEHOLDER : FIRST_PLACEHOLDER;
+  input.rows = on ? 3 : 6;
+  grow();
+}
 
 function load(): Saved {
   try {
@@ -61,7 +140,7 @@ function load(): Saved {
 }
 
 function save() {
-  if (log) state.scroll = log.scrollTop;
+  state.scroll = pane()?.scrollTop ?? 0;
   try {
     sessionStorage.setItem(KEY, JSON.stringify(state));
   } catch {
@@ -128,19 +207,21 @@ function render(message: AssistantMessage): HTMLElement {
   return el;
 }
 
-export function addMessage(message: AssistantMessage) {
+export function addMessage(message: AssistantMessage): HTMLElement {
   state.messages.push(message);
-  log?.append(render(message));
-  if (log) log.scrollTop = log.scrollHeight;
-  if (clear) clear.hidden = false;
+  const el = render(message);
+  log?.append(el);
+  showMode();
   save();
+  return el;
 }
 
 export function clearMessages() {
   window.speechSynthesis?.cancel();
   state.messages = [];
   log?.replaceChildren();
-  if (clear) clear.hidden = true;
+  showMode();
+  pane()?.scrollTo({ top: 0 });
   save();
 }
 
@@ -188,9 +269,8 @@ function watchVoices() {
 // -------------------------------------------------------------------------------------------------
 // The box.
 
-function init(panel: HTMLElement) {
+function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   const form = document.getElementById('aiAsk') as HTMLFormElement;
-  const input = document.getElementById('aiInput') as HTMLTextAreaElement;
   const listWrap = document.getElementById('aiSuggest')!;
   const list = document.getElementById('aiSuggestList')!;
   const status = document.getElementById('aiStatus')!;
@@ -227,18 +307,18 @@ function init(panel: HTMLElement) {
     document.getElementById('aiChips') ?? undefined,
   );
 
-  /** The box grows with its text, up to about twelve lines. */
-  const grow = () => {
-    input.style.height = 'auto';
-    const max = parseFloat(getComputedStyle(input).lineHeight) * 12 + 24;
-    input.style.height = `${Math.min(Math.max(input.scrollHeight + 2, input.offsetHeight), max)}px`;
-  };
-
   // ---------------------------------------------------------------------------------------------
   // Suggestions.
 
   let shown: Completion[] = [];
   let active = -1;
+  /** A question is being answered. */
+  let busy = false;
+  /** The script gave the box the focus back after an answer, and the reader hasn't clicked, typed or
+   * left since: no list then (nor from an update that finishes later, as the suggestions' first load),
+   * so the pane stays on the answer and "उत्तर आ गया" stays for a screen reader; the follow-ups show
+   * when the reader clicks or types in the box. */
+  let quietFocus = false;
   let timer = 0;
   const schedule = () => {
     window.clearTimeout(timer);
@@ -246,8 +326,12 @@ function init(panel: HTMLElement) {
   };
 
   const open = (yes: boolean) => {
+    const opening = yes && listWrap.hidden;
     listWrap.hidden = !yes;
     if (!yes) setActive(-1);
+    // The list opens under the buttons, which after an answer sit at the bottom of the pane: it is
+    // scrolled into sight, the box staying in sight above it.
+    else if (opening) bringUp(listWrap, input);
   };
 
   const setActive = (i: number) => {
@@ -267,9 +351,13 @@ function init(panel: HTMLElement) {
       return;
     }
     const caret = input.selectionStart ?? input.value.length;
-    shown = input.selectionStart === input.selectionEnd ? completions(suggester, input.value, caret, page) : [];
+    const followUp = state.messages.some((m) => m.role === 'bot' && !m.error);
+    // Only for a box the reader is in, and not while a question is being answered: an update
+    // scheduled before "पूछें" must not open the list (and scroll to it) after the question is sent.
+    const typing = document.activeElement === input && !busy && !quietFocus;
+    shown = typing && input.selectionStart === input.selectionEnd ? completions(suggester, input.value, caret, page, followUp) : [];
     list.replaceChildren(...shown.map(row));
-    status.textContent = shown.length ? `${shown.length} सुझाव` : '';
+    if (!quietFocus) status.textContent = shown.length ? `${shown.length} सुझाव` : '';
     setActive(-1);
     open(shown.length > 0);
   }
@@ -303,6 +391,7 @@ function init(panel: HTMLElement) {
   };
 
   input.addEventListener('keydown', (event) => {
+    quietFocus = false;
     if (event.isComposing) return;
     const n = listWrap.hidden ? 0 : shown.length;
     if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && n) {
@@ -326,14 +415,18 @@ function init(panel: HTMLElement) {
     void load();
     update();
   });
+  input.addEventListener('pointerdown', () => (quietFocus = false));
+  input.addEventListener('input', () => (quietFocus = false));
   input.addEventListener('click', schedule);
-  input.addEventListener('blur', () => window.setTimeout(() => open(false), 150));
+  input.addEventListener('blur', () => {
+    quietFocus = false;
+    window.setTimeout(() => open(false), 150);
+  });
   for (const type of ['pointerenter', 'touchstart'] as const) panel.addEventListener(type, () => void load(), { once: true, passive: true });
 
   // ---------------------------------------------------------------------------------------------
   // Asking.
 
-  let busy = false;
   /** The question's last words are being written in Hindi before it is sent. */
   let settling = false;
 
@@ -380,7 +473,11 @@ function init(panel: HTMLElement) {
       .slice(-4)
       .map((m) => ({ role: m.role, text: m.text }));
     const hints = suggester ? hintsFor(suggester, q, page?.actId) : [];
-    addMessage({ role: 'user', text: q });
+    const asked = addMessage({ role: 'user', text: q });
+    // A suggestion update still queued from the last keystroke would reopen the list once the
+    // answer is in (a fast answer comes back within its 80 ms), and scroll to it.
+    window.clearTimeout(timer);
+    open(false);
     input.value = '';
     hinglish.reset();
     grow();
@@ -390,7 +487,8 @@ function init(panel: HTMLElement) {
     pending.className = 'ai-msg bot pending';
     pending.textContent = 'सोच रहा है…';
     log?.append(pending);
-    if (log) log.scrollTop = log.scrollHeight;
+    // The question at the top of the pane: its answer then reads from its start, below it.
+    reveal(asked);
     status.textContent = 'सहायक उत्तर लिख रहा है';
     let reply: AssistantMessage;
     try {
@@ -409,10 +507,24 @@ function init(panel: HTMLElement) {
       reply = { role: 'bot', text: 'सहायक से जुड़ नहीं सके। इंटरनेट जांचकर फिर पूछें।', error: true };
     }
     pending.remove();
+    const sighted = inSight(asked);
     addMessage(reply);
-    status.textContent = 'उत्तर आ गया';
+    // With the answer below it, the question can go to the top now, if the reader still has it in sight.
+    if (sighted) reveal(asked);
     busy = false;
     send.disabled = false;
+    // On a computer, the box is ready for the next question, if the focus has nowhere else to be (it
+    // fell to the page from the disabled "पूछें", or is still in the panel) and nothing is selected:
+    // a reader who moved on to the search box or is copying from the text keeps what they were doing.
+    // Not on a phone, where the keyboard would cover the answer.
+    const now = document.activeElement;
+    const idle = (!now || now === document.body || panel.contains(now)) && (getSelection()?.isCollapsed ?? true);
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches && idle && now !== input) {
+      quietFocus = true;
+      input.focus({ preventScroll: true });
+    }
+    // After the focus: its update would otherwise clear the status in the same task.
+    status.textContent = 'उत्तर आ गया';
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -467,18 +579,20 @@ function init(panel: HTMLElement) {
 
 // -------------------------------------------------------------------------------------------------
 
-if (log && panel) {
+if (log && panel && input) {
   watchVoices();
   log.replaceChildren(...state.messages.map(render));
-  log.scrollTop = state.scroll;
-  if (clear) clear.hidden = state.messages.length === 0;
+  showMode();
+  // Where the reader left the conversation on the last page.
+  const box = pane();
+  if (box && state.scroll) box.scrollTop = state.scroll;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  log.addEventListener('scroll', () => {
+  box?.addEventListener('scroll', () => {
     clearTimeout(timer);
     timer = setTimeout(save, 150);
   });
   window.addEventListener('pagehide', save);
   clear?.addEventListener('click', clearMessages);
-  init(panel);
+  init(panel, input);
   (window as unknown as { advocateAssistant: unknown }).advocateAssistant = { addMessage, clearMessages };
 }

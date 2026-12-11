@@ -6,9 +6,11 @@
  *   "दहेज मृत्यु"); picking one replaces only those words;
  * - a question: a whole sentence about the best match of what is typed, by its Act and kind ("दहेज
  *   मृत्यु की सज़ा क्या है?"); picking one replaces the box's text;
- * - a starter, when the box is empty: about the page being read, and three questions people often ask.
+ * - a starter, when the box is empty: about the page being read, and three questions people often ask;
+ *   once there is an answer, the questions that usually come next (FOLLOW_UPS).
  */
 import { topicsFor } from '../../ask/src/topics.ts';
+import { isEnglishSentence, SENTENCE_END } from '../transliterate/english.ts';
 import { KIND, type Suggester, type Suggestion } from './suggest-query.ts';
 
 export type CompletionKind = 'phrase' | 'question' | 'starter';
@@ -36,6 +38,9 @@ const MAX_PHRASES = 4;
 const MAX_QUESTIONS = 4;
 /** Questions people often ask, for the empty box. */
 export const COMMON = ['पुलिस FIR दर्ज न करे तो क्या करें?', 'अग्रिम जमानत कैसे मिलती है?', 'मुफ़्त सरकारी वकील कैसे मिलता है?'];
+/** For the empty box once there is an answer: what is usually asked next. Each is read with the
+ * conversation by the Worker (ask/src/retrieve.ts): "इसमें", "उसे" point back at it. */
+export const FOLLOW_UPS = ['इसमें सज़ा कितनी है?', 'क्या उसे जमानत मिलेगी?', 'पुलिस न सुने तो क्या करें?', 'कौन-से कागज़ संभालकर रखूं?'];
 const PUNISHING = new Set(['bns', 'ipc']);
 const PROCEDURE = new Set(['bnss', 'crpc']);
 const EVIDENCE = new Set(['bsa', 'iea']);
@@ -182,11 +187,16 @@ function phrases(s: Suggester, text: string, caret: number, act?: string): Compl
 }
 
 /** The rows for the box's text and caret. `page`: the page being read, which also narrows a bare
- * "धारा 302" to its Act. */
-export function completions(s: Suggester, text: string, caret = text.length, page?: PageItem): Completion[] {
-  if (!text.trim()) return starters(s, page).slice(0, MAX).map((q) => ({ kind: 'starter', text: q, from: 0, to: text.length }));
-  // The last word still being typed: complete it. A word just ended: suggest questions only.
-  const typing = WORD.test(text.slice(0, caret));
+ * "धारा 302" to its Act. `followUp`: there is an answer above the box. */
+export function completions(s: Suggester, text: string, caret = text.length, page?: PageItem, followUp = false): Completion[] {
+  if (!text.trim()) return (followUp ? FOLLOW_UPS : starters(s, page)).slice(0, MAX).map((q) => ({ kind: 'starter', text: q, from: 0, to: text.length }));
+  // The last word still being typed: complete it. A word just ended: suggest questions only. In an
+  // English sentence, questions only: a phrase would put Hindi in place of an English word (the
+  // index reads an English sentence by the words it knows in English, suggest-query.ts).
+  const before = text.slice(0, caret);
+  const sentence = before.slice(Math.max(...[...before].map((ch, i) => (SENTENCE_END.test(ch) ? i : -1))) + 1);
+  const english = isEnglishSentence(sentence.match(/[A-Za-z'’]+|[^\sA-Za-z'’]+/g) ?? []);
+  const typing = !english && WORD.test(before);
   const rows: Completion[] = typing ? phrases(s, text, caret, page?.actId) : [];
   const words = lawWords(text);
   const best = words

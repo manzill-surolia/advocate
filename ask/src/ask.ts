@@ -89,7 +89,8 @@ interface Body {
 
 export async function ask(body: Body, env: Env, ip: string, country?: string): Promise<AskResponse> {
   const q = mask(body.q);
-  const sources = await retrieve(env.MCP, { q, page: body.page, hints: body.hints }, ip);
+  const turns = history(body.history).map((t) => ({ role: t.role, text: mask(t.text) }));
+  const sources = await retrieve(env.MCP, { q, page: body.page, hints: body.hints, history: turns }, ip);
   const sectionsOnly = (reason: NonNullable<AskResponse['reason']>): AskResponse => ({
     answer: SECTIONS_ONLY[reason],
     links: sources.map(linkOf),
@@ -98,7 +99,6 @@ export async function ask(body: Body, env: Env, ip: string, country?: string): P
   });
   if (!sources.length) return sectionsOnly('none');
   if (country && NO_AI.has(country)) return sectionsOnly('region');
-  const turns = history(body.history).map((t) => ({ role: t.role, text: mask(t.text) }));
   const result = await generate(RULES, turns, questionTurn(q, sources, body.page), {
     key: env.GEMINI_API_KEY,
     models: (env.MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean),

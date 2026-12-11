@@ -12,12 +12,13 @@ The user's decisions (2026-12-10):
 the rail's box ──POST /ask──▶ advocate-ask (ask/)
   question, page path,          1. Origin, rate limit (6 a minute per IP), size; numbers masked
   hints from /suggest.json,     2. the MCP connector, over a service binding (env.MCP → advocate-mcp):
-  last turns                       fetch(topics) · fetch(page) · fetch(hints) · search(question, 6) · fetch(hits) → ≤ 6 sections
+  last turns                       fetch(topics) · fetch(earlier turns) · fetch(page) · fetch(hints) · search(question, 6) · fetch(hits) → ≤ 6 sections
                                 3. one Gemini request: rules (ask/src/prompt.ts) + sections + question
   ◀── {answer, links, mode} ──  4. [[id]] markers kept only for the sections given; other ids dropped
 ```
 
 - **On an Act's home page** (`ask/src/acts.ts`): a question about the Act's reach ("… किन मामलों पर लागू होता है?", the panel's own starter there) reads its section 1 (every Act's title and extent; the BNSS and CrPC also section 4), and a question no topic matches is searched in that Act only (the connector's `act`). Before this, "भारतीय नागरिक सुरक्षा संहिता, 2023 किन मामलों पर लागू होता है?" got six unrelated BNSS sections and no answer (2026-12-11).
+- **A follow-up reads the conversation** (PR J; see Follow-ups below): "इसमें सज़ा कितनी है?" after "मेरे भाई ने मुझे सिर पर मारा" reads the sections the last answer cited.
 - **Everyday situations first** (`ask/src/topics.ts`; see Topics below): the Acts rarely use the words readers do, so "पुलिस ने मेरी शिकायत नहीं लिखी" finds BNSS 173 through the table, not through search.
 - **One Gemini request a question**, so the free quota goes furthest. The Worker chooses the sections itself, so the model makes no tool calls.
 - **When Gemini doesn't answer, the reader still gets the matching sections** (`mode: "sections"`), with a one-line `reason`:
@@ -38,6 +39,7 @@ the rail's box ──POST /ask──▶ advocate-ask (ask/)
     - what the sections make clear said plainly, without "शायद";
     - where it turns on facts, which fact;
   - never a verdict, guilt, or a promised result or date; a warning about anyone who promises one for money;
+  - a question in English or Roman Hindi is still answered in Hindi, and the answer's first line gives the question in simple Hindi ("आपका प्रश्न: मेरे भाई ने मेरे सिर पर मारा।"), so a reader who typed English sees what was understood; not for a question already in Devanagari (PR J, the user's choice: English stays as typed in the box);
   - end with the advice to see a lawyer, and to call helpline 15100 for a free lawyer and legal aid (NALSA's, checked on nalsa.gov.in), or go to the जिला विधिक सेवा प्राधिकरण.
 - **Nothing is stored.** The Worker logs only the mode, the reason, the model, the number of links and the time taken.
 
@@ -47,22 +49,51 @@ Readers ask in their own words ("शिकायत", "FIR", "तलाक", "�
 
 - **A row:** its triggers (words in Hindi, Hinglish and English, all of which must be in the question), its sections (the most useful first; a new-law section brings its old pair and what changed), the statute's words for the connector's search, and the question the panel suggests.
 - **Matching** is loose on purpose: no nukta, anusvara, halant, long ई/ऊ; a word matches the start of a word ("गिरफ्तार" → गिरफ्तारी), and from five letters a word one letter away ("शिक्यायत" → शिकायत). A Roman word or number of up to three letters, or a Hindi word of two, must match exactly ("fir", "138", "ले"). A trigger never rests on a word every question has (नहीं, मेरी, पुलिस alone).
-- **Attacks** (PR I, 2026-12-11: "मेरा भाई ने मुझ पर जान लेवा हमला किया" on `/bnss/14/` got no section and six unrelated links): जानलेवा हमला (BNS 109, 118, 117: "जानलेवा", "जान लेवा", "जान से मारने की कोशिश") and हथियार से हमला (BNS 118, 109, 115: हमला or मारा with चाकू, लाठी, गोली, तलवार …; "गोली चलाई"; firing); मारपीट also on हमला and attack, and on hitting with whom or where ("मुझे सिर पर मारा", "थप्पड़ मारा", "पीटा": the user's screenshot of 2026-12-11, "मेरे भाई ने मुझे सिर पेर मारा" on `/bnss/`, got BNSS 183); हत्या also on "मार डाला"; धमकी also on "जान को खतरा". A topic's score is how many of its trigger words the question has, and the best topic's sections come first when it scores higher than the next (`scoredTopics`, `topicIds`), so the user's question reads BNS 109, 118, 117 in that order.
+- **Attacks** (PR I, 2026-12-11: "मेरा भाई ने मुझ पर जान लेवा हमला किया" on `/bnss/14/` got no section and six unrelated links): जानलेवा हमला (BNS 109, 118, 117: "जानलेवा", "जान लेवा", "जान से मारने की कोशिश") and हथियार से हमला (BNS 118, 109, 115: हमला or मारा with चाकू, लाठी, गोली, तलवार …; "गोली चलाई"; firing); मारपीट also on हमला and attack, and on hitting with whom or where ("मुझे सिर पर मारा", "थप्पड़ मारा", "पीटा": the user's screenshot of 2026-12-11, "मेरे भाई ने मुझे सिर पेर मारा" on `/bnss/`, got BNSS 183); हत्या also on "मार डाला"; धमकी also on "जान को खतरा", and with BNSS 126 (an Executive Magistrate can bind the person to keep the peace: PR J's UAT found the answer citing 125, the same after a conviction). A topic's score is how many of its trigger words the question has, and the best topic's sections come first when it scores higher than the next (`scoredTopics`, `topicIds`), so the user's question reads BNS 109, 118, 117 in that order.
 - **In the answer:** the best topic's sections first (at most 3 from topics, the best topic's first section, then the next topic's first, …), then the page, the hints and the search, which uses the topic's statute words in place of the reader's: 6 sections at most. A topic's section keeps up to 6,000 characters of the connector's text, the rest 3,000 (`PER_TOPIC_SOURCE`, `PER_SOURCE`), so a later clause such as BNSS 173(4) stays.
 - **The page and the hints give way to a topic** (PR I): the page's own section is read only when no topic matched, or when the question points at it ("इस धारा", "यह धारा", "is dhara", "this section": `ABOUT_PAGE` in `ask/src/retrieve.ts`); the panel's hints only when no topic matched. A question asked on BNSS 14 about an attack is not about BNSS 14.
 - **An AI answer that cites nothing lists nothing** (`cite()` in `ask/src/links.ts`, PR I): before, the sections it was given were listed under it even when none fitted. A sections-only answer (`mode: "sections"`) still lists its sections.
+- **English triggers:** a topic's English words work in an English sentence ("my brother hit me on the head" → मारपीट: hit, with head, face … among its whom-or-where words). Under five letters a word matches only as a prefix, and from five also one letter away, so the hitting words are written as short prefixes ("hitt", "kick", "slap", "punc") that find "hitting", "kicked", "slapped", "punched" but not "sitting", "picked", "slipped", "lunch" (PR J's review).
+- **Road accidents:** a vehicle that struck the reader ("ट्रक ने मुझे टक्कर मारी", "a truck knocked me down", "I was hit by a truck") is the accident topic (MV Act 166, 165, 140), scored above मारपीट; "hit" with a vehicle only with "by", as "my husband hit me in the car" is an assault; Roman "car" and "bus" only, as Devanagari कार and बस begin other words.
+- **The FIR topic** also takes "पुलिस … सुने / सुनता / सुनती", so the panel's follow-up "पुलिस न सुने तो क्या करें?" finds BNSS 173; not सुन alone, which begins सुनवाई (a bail hearing) and names (सुनील).
+- **Where a blow lands** includes the chest and the mouth: "he kicked my chest" is मारपीट, though "chest" is one letter from the fraud topic's "cheat".
 - **In the panel:** the topic's question is the first suggestion ("पुलिस FIR दर्ज न करे तो क्या करें?"), and no index hints are sent with a question a topic matched (`src/lib/ask-suggest.ts`, which imports the same table).
 - **Adding a row:** read the sections it names first; then `node scripts/export_mcp.mjs && cd ask && npm test`, which checks every id against the connector's data and the sample questions. The table is the site's own aid, not a statement of law, and the legal team can review it like the change lines.
+
+## Follow-ups (`ask/src/retrieve.ts`, PR J)
+
+The panel sends the last 4 turns with every question, and Gemini always read them; until PR J the sections were chosen from the new question alone, so "इसमें सज़ा कितनी है?" after the hitting question found no hurt section.
+
+- **When:** a question that matches no topic of its own, or one that points back, reads the conversation (`fromHistory`). Pointing back: words that surely do ("इसमें", "इस मामले", "isme", "in this case": `BACK`), or a pronoun ("उसे", "उसके", "him", "her": `PRONOUN`; not "use", an English verb now that English stays as typed). It reads:
+  1. the sections the last answer cited (its `[[id]]` markers, only well-formed ids; the connector answers only for real ones);
+  2. the topic sections of the reader's latest earlier question;
+  at most 4 (`MAX_HISTORY_SOURCES`), kept long like a topic's (`PER_TOPIC_SOURCE`).
+- **A question that points back** reads them right after its own topics, before the page and the hints, which give way to it as they do to a topic: a follow-up asked on BNSS 14 is not about BNSS 14.
+- **A question that matches no topic and doesn't point back** reads its page and hints first, then the conversation: "how can i use this" on BNS 80 reads BNS 80 first.
+- **A new situation starts afresh:** a question with its own topic ("दहेज मांग रहे हैं") reads only its own, unless it points back: by a word that surely does, however long ("इस मामले में क्या उसे जमानत मिल सकती है?"), or by a pronoun in a short question (6 words at most, `SHORT`: "क्या उसे जमानत मिलेगी?"); then the bail topic first, then the hurt sections. A longer one with only a pronoun tells its own story ("मेरे पति ने उसके घर पर दहेज के लिए …" isn't about the earlier question for its "उसके").
+- **Nothing to point back at:** a first question, or a conversation with no section cited and no topic, isn't a follow-up, whatever its words: the panel's starter "इसमें सज़ा क्या है?" on a section's page reads that page and the hints.
+- **The search** still runs on the reader's own words.
+- Tested in `ask/test/ask.test.ts` ("a follow-up reads the conversation"), and live in the UAT ([UAT.md](UAT.md)).
 
 ## The panel (the site's side)
 
 - **The box** (`src/components/AssistantPanel.astro`, `src/scripts/assistant.ts`, `src/styles/advocate.css`): the right pane's only card, filling its height (the drawer under 1280 px; the page's own cards are in the page, after its text, since PR H), a 17 px box of six lines that grows to about twelve; Enter sends, Shift+Enter makes a new line.
+- **A conversation** (PR J, the user's ask of 2026-12-11, with a screenshot of an answer in a small scrolling box):
+  - every answer is shown whole: the log has no height of its own and no scrollbar, and the pane (the right rail, the drawer, or the phone's `/` page) scrolls as one column;
+  - after "पूछें" the question is scrolled to the top of the pane, and again when its answer comes if it is still in sight, so the answer reads from its start; a chat restored from `sessionStorage` comes back where the pane was;
+  - once there is an answer the box continues the conversation: three lines, "आगे पूछें… जैसे: इसमें सज़ा कितनी है?", the empty box suggesting what usually comes next (इसमें सज़ा कितनी है? · क्या उसे जमानत मिलेगी? · पुलिस न सुने तो क्या करें? · कौन-से कागज़ संभालकर रखूं?), and on a desktop the focus back in it (not on touch screens, so the keyboard doesn't jump up), but only if the reader hasn't gone elsewhere meanwhile: not when another field has the focus (the topbar's search box) or text is selected;
+  - a screen reader hears "उत्तर आ गया" when the answer comes, whether the question was sent with Enter or the पूछें button (the focus given back doesn't replace it);
+  - "बातचीत मिटाएं" brings back the box of six lines, its first placeholder and its starters.
+- **No introduction and no privacy line above the box** (removed on the user's word, 2026-12-11, desktop and phone): the one-time notice before the first question still says what goes to Google and what not to write, with the link to `/privacy/#assistant`.
 - **On phones, `/`** (`src/components/Landing.astro`, PR H): the panel is moved into the page under the site's counts and a big search box, not left in its drawer; on a wider screen it goes back to its pane. Without the script it stays in the drawer.
 - **Typing:** the topbar box's Hindi, Hinglish and English typing, from the same code (`src/scripts/hinglish.ts` and `src/transliterate/`, [TRANSLITERATE.md](TRANSLITERATE.md): Roman words into Hindi as each ends, through the site's lists, Google's engine and the site's converter, with "did you mean" chips; on "पूछें" the last word is written before the question is sent; Backspace to undo, the shared "अ/A" switch; `src/scripts/suggest-data.ts`: one fetch of `/suggest.json` a page for both boxes).
 - **Suggestions** (`src/lib/ask-suggest.ts`, tested by `src/lib/ask-suggest.test.ts` in the checks):
   - a phrase: the word or two being typed, completed with a title, term or phrase ("दहे" → दहेज मृत्यु); it replaces only those words;
   - a question: whole sentences about the best match, by its Act and kind ("दहेज मृत्यु की सज़ा क्या है?", "आईपीसी धारा 498क अब नए कानून में कौन-सी धारा है?"); a long title is named by its section;
-  - starters in the empty box: about the page, then three common questions.
+  - starters in the empty box: about the page, then three common questions; after an answer, the follow-ups above;
+  - in an English sentence (`isEnglishSentence`, [TRANSLITERATE.md](TRANSLITERATE.md)), only the English glossary's matches ("attempt to murder" → हत्या करने का प्रयत्न), never a Hindi completion of an English word read as Roman Hindi ("not" → नोट → बैंक नोट);
+  - the list opens under the अ/A, बोलें and पूछें row, in the page's flow, so the box, its text and पूछें stay in sight and clickable while it shows (PR J: it used to lie over the buttons); when it opens below what is in sight (after an answer the box sits at the bottom of the pane), the pane scrolls just enough to show it, the box staying in sight (`bringUp`, above a phone's keyboard too);
+  - the list opens only for a box the reader is in: not while a question is being answered, not when the script gives the box the focus back after an answer, nor from an update that finishes after it, such as the suggestions' first load (the pane stays on the answer and "उत्तर आ गया" stays for a screen reader; the follow-ups show on a click or a key), and an update queued by the last keystroke is dropped when the question is sent;
   - ↑/↓ choose, Enter fills the box, Tab takes the first phrase, Esc closes.
 - **What is sent:** the question with its numbers masked (`ask/src/mask.ts`, the same file the Worker uses), the page's path, up to 3 hints (the paths of the question's best matches in `/suggest.json`, so an English question reaches the statute's Hindi; none from a Hindi word of three letters or fewer, whose prefix finds too much: "मुज" found मुजरा) and the last 4 turns.
 - **Answers:** `[[id]]` markers become links in the text, built with the DOM; the cited sections are listed under it. `sections` mode shows its one-line reason. The green dot means an AI answer came back.
