@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { COMMON, completions, hintsFor, pageItem } from './ask-suggest.ts';
+import { COMMON, completions, FOLLOW_UPS, hintsFor, pageItem } from './ask-suggest.ts';
+import { topicsFor } from '../../ask/src/topics.ts';
 import { Suggester, type SuggestData } from './suggest-query.ts';
 
 const dist = process.env.SITE_DIST ?? 'dist';
@@ -21,6 +22,15 @@ test('the empty box: questions about the page, then the common ones', () => {
   assert.equal(texts('', 'starter', '/ndps/37/')[0], 'एनडीपीएस अधिनियम धारा 37 आसान भाषा में समझाएं।');
   assert.equal(texts('', 'starter', '/pocso/')[0], 'पॉक्सो अधिनियम किन मामलों पर लागू होता है?');
   for (const c of completions(s, '')) assert.equal(c.kind, 'starter');
+});
+
+test('the empty box after an answer: the questions that usually come next, on any page', () => {
+  assert.deepEqual(completions(s, '', 0, pageItem(s, '/bns/80/'), true).map((c) => c.text), FOLLOW_UPS);
+  assert.deepEqual(completions(s, '', 0, undefined, true).map((c) => c.text), FOLLOW_UPS);
+  // Typed text is suggested for as before.
+  assert.deepEqual(completions(s, 'दहे', 3, undefined, true), completions(s, 'दहे', 3));
+  // Each reads the conversation (ask/src/retrieve.ts): no topic of its own, or a word pointing back.
+  for (const q of FOLLOW_UPS) assert.ok(!topicsFor(q).length || /उसे|इसमें/.test(q) || q.startsWith('पुलिस'), q);
 });
 
 test('a word being typed is completed with a phrase, and only that word is replaced', () => {
@@ -78,4 +88,17 @@ test('the page an address names', () => {
   assert.equal(pageItem(s, '/bns/80/')?.suggestion.title, 'दहेज मृत्यु');
   assert.equal(pageItem(s, '/cpc/order-39/rule-1/')?.actId, 'cpc');
   assert.equal(pageItem(s, '/about/'), undefined);
+});
+
+test('an English sentence: questions from the words the site knows in English, no phrase rows, no Hinglish readings', () => {
+  // The reader's sentence, garbled into Devanagari letters before (2026-12-11), then suggested "हित …".
+  const hit = completions(s, 'my brother hit me on the head');
+  assert.ok(hit.every((c) => c.kind === 'question'), hit.map((c) => c.text).join(' | '));
+  assert.equal(hit[0]?.text, 'मारपीट होने पर कौन-सी धारा लगती है?');
+  assert.ok(!hit.some((c) => c.text.includes('हित')), hit.map((c) => c.text).join(' | '));
+  assert.deepEqual(completions(s, 'also when typing in english it is not'), []);
+  assert.ok(texts('what is the punishment for murder').some((q) => q.includes('हत्या')));
+  assert.deepEqual(hintsFor(s, 'my brother hit me on the head'), []);
+  // Not English: a phrase as before.
+  assert.ok(texts('attempt to murder', 'phrase').includes('हत्या करने का प्रयत्न'));
 });

@@ -6,7 +6,7 @@ import { handle, parse, type Env } from '../src/ask.ts';
 import { generate } from '../src/gemini.ts';
 import { cite } from '../src/links.ts';
 import { mask, MASK } from '../src/mask.ts';
-import { PER_SOURCE, PER_TOPIC_SOURCE, retrieve, type Source } from '../src/retrieve.ts';
+import { fromHistory, MAX_HISTORY_SOURCES, PER_SOURCE, PER_TOPIC_SOURCE, retrieve, type Source } from '../src/retrieve.ts';
 import { fold, scoredTopics, TOPICS, topicIds, topicsFor } from '../src/topics.ts';
 import { ACTS, homeAct, scopeIds } from '../src/acts.ts';
 import { RULES } from '../src/prompt.ts';
@@ -287,6 +287,9 @@ test('attacks: जानलेवा हमला, with a weapon, a threat to li
   assert.equal(topicsFor('पड़ोसी ने मुझे थप्पड़ मारा')[0]?.name, 'मारपीट');
   assert.equal(topicsFor('उसने मुझे लात घूंसों से पीटा')[0]?.name, 'मारपीट');
   assert.equal(topicsFor('he slapped me')[0]?.name, 'मारपीट');
+  // English, as typed (the box leaves an English sentence as it is).
+  assert.equal(topicsFor('my brother hit me on the head')[0]?.name, 'मारपीट');
+  assert.equal(topicsFor('he was hitting her')[0]?.name, 'मारपीट');
   assert.equal(topicsFor('मेरे भाई को मार डाला')[0]?.name, 'हत्या');
   assert.equal(topicsFor('जान से मारने की धमकी दी')[0]?.name, 'धमकी', '"मारने" is no hitting');
   assert.deepEqual(topicsFor('मेरे पिता ने जमीन बेच दी').map((t) => t.name).filter((n) => n === 'मारपीट'), [], '"पिता" is no "पीटा"');
@@ -309,6 +312,48 @@ test("the page's own section: when no topic matched, or when the question is abo
   // No topic: the page and the suggestions' entries, as before.
   const plain = await fetched('यह किस पर लागू होता है?', '/bns/80/', ['/bns/81/']);
   assert.deepEqual(plain.slice(0, 2), ['bns/80', 'bns/81']);
+});
+
+test('a follow-up reads the conversation: the last answer\'s sections, then the earlier topic\'s; a new topic starts afresh', async () => {
+  const fetched = async (q: string, history: { role: 'user' | 'bot'; text: string }[], page = '/bnss/', hints: string[] = []) => {
+    const calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = [];
+    await retrieve(fakeMcp(calls), { q, page, hints, history }, 'ip');
+    return calls;
+  };
+  const ids = (calls: { name: string; args: Record<string, unknown> }[]) => calls.filter((c) => c.name === 'fetch').map((c) => String(c.args.id));
+  const hit = { role: 'user' as const, text: 'मेरे भाई ने मुझे सिर पर मारा' };
+  // The answer cited nothing (a sections-only answer): the earlier topic's sections.
+  const plain = ids(await fetched('इसमें सज़ा कितनी है?', [hit, { role: 'bot', text: 'ये धाराएं आपके प्रश्न से जुड़ी लगती हैं:' }], '/bnss/', ['/bnss/183/']));
+  assert.deepEqual(plain.slice(0, 3), ['bns/115', 'bns/117', 'bns/118']);
+  assert.ok(!plain.includes('bnss/183'), plain.join(' '));
+  // The ids the last answer cited first, in its order; a made-up one is asked for and dropped like any other.
+  const answer = { role: 'bot' as const, text: '• चोट पहुंचाना [[bns/115]] … गंभीर चोट [[bns/117]] … [[bns/999]] [[x]] [[javascript:alert(1)]]' };
+  assert.deepEqual(fromHistory([hit, answer]).slice(0, 3), ['bns/115', 'bns/117', 'bns/999']);
+  assert.ok(fromHistory([hit, answer]).length <= MAX_HISTORY_SOURCES);
+  const cited = await fetched('इसमें सज़ा कितनी है?', [hit, answer]);
+  assert.deepEqual(ids(cited).slice(0, 3), ['bns/115', 'bns/117', 'bns/999']);
+  // The search still reads the reader's own words.
+  assert.equal(cited.find((c) => c.name === 'search')!.args.query, 'इसमें सज़ा कितनी है?');
+  // In English too.
+  assert.deepEqual(ids(await fetched('what is the punishment?', [{ role: 'user', text: 'my brother hit me on the head' }])).slice(0, 3), ['bns/115', 'bns/117', 'bns/118']);
+  // A question with its own topic starts afresh: the dowry sections, nothing of the hitting.
+  const dowry = ids(await fetched('दहेज मांग रहे हैं', [hit, answer]));
+  assert.equal(dowry[0], TOPICS.find((t) => t.name === 'दहेज')!.ids[0]);
+  assert.ok(!dowry.includes('bns/115'), dowry.join(' '));
+  // … unless it points back: its own topic's sections first, then the conversation's.
+  const bail = ids(await fetched('क्या उसे जमानत मिलेगी?', [hit, answer]));
+  const bailIds = TOPICS.find((t) => t.name === 'जमानत')!.ids;
+  assert.equal(bail[0], bailIds[0]);
+  assert.ok(bail.includes('bns/115'), bail.join(' '));
+  // No history, or a history without a topic or a citation: as before, the page and the hints.
+  assert.deepEqual(fromHistory([]), []);
+  assert.deepEqual(fromHistory([{ role: 'user', text: 'नमस्ते' }, { role: 'bot', text: 'नमस्ते' }]), []);
+  assert.deepEqual(ids(await fetched('यह किस पर लागू होता है?', [], '/bns/80/', ['/bns/81/'])).slice(0, 2), ['bns/80', 'bns/81']);
+});
+
+test('the rules: a question in English or Roman letters is answered in Hindi, opening on the question in Hindi', () => {
+  assert.match(RULES, /आपका प्रश्न: /);
+  assert.match(RULES, /देवनागरी में हो तो यह पंक्ति न लिखें/);
 });
 
 test("every topic: its sections are the connector's, and each row is complete", () => {

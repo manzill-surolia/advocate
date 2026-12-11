@@ -34,10 +34,10 @@ const ATTACK = 'हमला|हमले|मारा|मारी|मारे
 /** Hitting someone, in the reader's words ("मुझे मारा", "थप्पड़ मारा", "पीटा"). Not "मार" alone ("मारने
  * की धमकी"), nor "pita" (पिता). */
 const HIT =
-  'मारा|मारी|मारे|मारकर|पीटा|पीटी|पीटे|पीटकर|थप्पड़|थप्पड|लात|घूंसा|घूँसा|मुक्का|maara|mara|maari|mari|maare|mare|peeta|peeti|peete|thappad|thapad|laat|ghoonsa|ghusa|mukka|slap|slapped|punch|punched|kick|kicked|beat';
+  'मारा|मारी|मारे|मारकर|पीटा|पीटी|पीटे|पीटकर|थप्पड़|थप्पड|लात|घूंसा|घूँसा|मुक्का|maara|mara|maari|mari|maare|mare|peeta|peeti|peete|thappad|thapad|laat|ghoonsa|ghusa|mukka|slap|slapped|punch|punched|kick|kicked|beat|hit|hits|hitting';
 /** Whom or where: the reader, someone close, a part of the body ("मुझे सिर पर मारा"). */
 const WHOM =
-  'मुझे|मुझको|हमें|हमको|उसे|उसको|सिर|सर|हाथ|पैर|टांग|मुंह|मुँह|चेहरा|चेहरे|आंख|आँख|कान|पेट|पीठ|छाती|दांत|नाक|mujhe|mujhko|hame|hume|humko|use|usko|sir|sar|haath|hath|pair|taang|munh|muh|chehra|chehre|aankh|ankh|kaan|pet|peeth|chhati|daant|naak|me|him|her';
+  'मुझे|मुझको|हमें|हमको|उसे|उसको|सिर|सर|हाथ|पैर|टांग|मुंह|मुँह|चेहरा|चेहरे|आंख|आँख|कान|पेट|पीठ|छाती|दांत|नाक|mujhe|mujhko|hame|hume|humko|use|usko|sir|sar|haath|hath|pair|taang|munh|muh|chehra|chehre|aankh|ankh|kaan|pet|peeth|chhati|daant|naak|me|him|her|head|face|eye|ear|nose|hand|leg|stomach|chest|teeth|mouth';
 /** What it was done with. */
 const WEAPON =
   'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|hathiyar|weapon|rod';
@@ -198,7 +198,8 @@ export const TOPICS: Topic[] = [
   {
     name: 'धमकी',
     when: [['धमकी|धमका|dhamki|dhamka|threat|threaten|threatened|threatening'], ['जान|jan|jaan', 'खतरा|ख़तरा|khatra|khatara|danger']],
-    ids: ['bns/351'],
+    // BNSS 126: the Executive Magistrate can bind the person over to keep the peace.
+    ids: ['bns/351', 'bnss/126'],
     search: 'आपराधिक अभित्रास',
     question: 'जान से मारने की धमकी मिले तो क्या करें?',
   },

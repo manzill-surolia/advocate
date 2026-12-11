@@ -9,6 +9,7 @@ import { Suggester, type SuggestData } from '../lib/suggest-query.ts';
 import { transliterate, type Sources } from './engine.ts';
 import { googleSource, googleUrl, parseGoogle, type Remote } from './google.ts';
 import { localSources } from './local.ts';
+import { ENGLISH, isEnglishSentence, isEnglishWord } from './english.ts';
 import { percent, readSentences, score, typeSentence } from './yardstick.ts';
 
 const dist = process.env.SITE_DIST ?? 'dist';
@@ -160,4 +161,35 @@ test("the site's converter: hamla, maar, chaku, gaon, per", () => {
   assert.equal(suggester.convertWord('chaku'), 'चाकू');
   assert.equal(suggester.convertWord('gaon'), 'गांव');
   assert.equal(suggester.convertWord('per'), 'पर');
+});
+
+test('English stays as typed: every sentence of english.tsv, exactly; the Hinglish ones still in Hindi', async () => {
+  const english = readFileSync(new URL('english.tsv', here), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+  assert.ok(english.length >= 20);
+  for (const line of english) assert.equal(await type(line), line);
+  // No Hinglish sentence of the yardstick has a word of the list, nor reads as English.
+  for (const s of sentences) {
+    assert.deepEqual(s.roman.filter(isEnglishWord), [], s.roman.join(' '));
+    assert.ok(!isEnglishSentence(s.roman), s.roman.join(' '));
+  }
+  assert.equal(await type('mere bhai ne mujhe hit kiya'), 'मेरे भाई ने मुझे हिट किया');
+});
+
+test('English: a word of the list is never converted; a sentence is English by its first word or two of its words', async () => {
+  for (const w of ['my', 'when', 'also', 'brother', "don't"]) assert.ok(isEnglishWord(w), w);
+  // Hindi too, or borrowed by Hinglish: not on the list.
+  for (const w of ['the', 'to', 'is', 'in', 'me', 'he', 'do', 'or', 'are', 'has', 'her', 'main', 'par', 'per', 'sir', 'police', 'case', 'hit', 'help', 'husband', 'land']) {
+    assert.ok(!ENGLISH.has(w), w);
+  }
+  assert.equal((await transliterate(['my'], engine())).hindi, null);
+  assert.ok(isEnglishSentence(['how']));
+  assert.ok(isEnglishSentence(['my']));
+  assert.ok(!isEnglishSentence(['but', 'police', 'ne']), 'but alone');
+  assert.ok(!isEnglishSentence(['also', 'mujhe']), 'also alone');
+  assert.ok(isEnglishSentence(['also', 'when']));
+  assert.ok(isEnglishSentence(['police', 'is', 'not', 'registering', 'my']));
+  assert.ok(!isEnglishSentence(['police', 'is', 'not']));
+  assert.ok(!isEnglishSentence([]));
+  // A mark ends a word, and stays: "karu?" → "करूं?".
+  assert.equal(await type('police ne fir nahi likhi, ab kya karu?'), 'पुलिस ने एफआईआर नहीं लिखी, अब क्या करूं?');
 });

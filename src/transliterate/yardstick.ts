@@ -5,6 +5,7 @@
  * refresh.ts (Google live, to refresh that file).
  */
 import { REVISE, transliterate, type Source, type Sources } from './engine.ts';
+import { isEnglishSentence } from './english.ts';
 
 export interface Sentence {
   roman: string[];
@@ -31,14 +32,26 @@ export const sameWord = (a: string, b: string) => {
 };
 
 /** A sentence typed word by word, as the box writes it: a word with a digit stays as typed and starts a
- * new run of context; Google's second look at a word is taken when Google wrote it, up to `REVISE` back. */
-export async function typeSentence(roman: string[], sources: Sources): Promise<string[]> {
+ * new run of context; Google's second look at a word is taken when Google wrote it, up to `REVISE` back.
+ * `english`: as the box does (english.ts), an English sentence goes back to what was typed. */
+export async function typeSentence(roman: string[], sources: Sources, english = true): Promise<string[]> {
   const out: string[] = [];
   const from: (Source | undefined)[] = [];
   let run: string[] = [];
-  for (const word of roman) {
+  const letters = (w: string) => w.replace(/[,.?!;:।]+$/, '');
+  for (const [i, typed] of roman.entries()) {
+    if (english && isEnglishSentence(roman.slice(0, i + 1).map(letters))) {
+      out.splice(0, out.length, ...roman.slice(0, i));
+      out.push(typed);
+      from.splice(0, from.length, ...out.map(() => undefined));
+      run = [];
+      continue;
+    }
+    // A word ends at its mark too ("karu?"): the word is written, the mark kept.
+    const word = letters(typed);
+    const mark = typed.slice(word.length);
     if (!/^[A-Za-z]+$/.test(word)) {
-      out.push(word);
+      out.push(typed);
       from.push(undefined);
       run = [];
       continue;
@@ -52,8 +65,10 @@ export async function typeSentence(roman: string[], sources: Sources): Promise<s
       const i = out.length - back;
       if (from[i] === 'google') out[i] = seen[seen.length - back]!;
     }
-    out.push(written.hindi ?? word);
+    out.push((written.hindi ?? word) + mark);
     from.push(written.source);
+    // As in the box, a mark ends the run: the next word has no context and no second look back.
+    if (mark) run = [];
   }
   return out;
 }

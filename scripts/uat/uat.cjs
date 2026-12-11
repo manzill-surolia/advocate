@@ -1,0 +1,688 @@
+// The acceptance test (docs/UAT.md): the site as a reader uses it, in a real browser (Playwright's
+// Chromium), the typing with Google's real engine, and the AI सहायक's answers from the live Worker.
+// Run it on a local build before a PR, and on the live site after the merge:
+//   npx astro preview --port 4322 --host 127.0.0.1 &
+//   BASE=http://127.0.0.1:4322 NODE_PATH=$(npm root -g) node scripts/uat/uat.cjs
+//   NODE_PATH=$(npm root -g) node scripts/uat/uat.cjs                     (the live site)
+// Environment:
+//   BASE     the site (default https://advocate.manzill.com);
+//   OUT      where the report (uat-report.md) and the screenshots go (default uat-out/, not committed);
+//   QUALITY  "0" skips group 4 (20 questions to the live Worker, each a Gemini request);
+//   ONLY     run only these groups, e.g. "1,3".
+// A local build's questions go to the live Worker too, with the site's origin (the Worker answers only
+// advocate.manzill.com); group 3 fakes the Worker, for answers of a known length.
+// Read every screenshot, not only the PASS/FAIL lines: a layout can pass every check and still look wrong.
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const BASE = (process.env.BASE ?? 'https://advocate.manzill.com').replace(/\/$/, '');
+const OUT = process.env.OUT ?? 'uat-out';
+const QUALITY = process.env.QUALITY !== '0';
+const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',').map(Number)) : undefined;
+const ASK_URL = 'https://advocate-ask.manzill-surolia.workers.dev/ask';
+const SITE = 'https://advocate.manzill.com';
+const LOCAL = !BASE.startsWith(SITE);
+const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
+fs.mkdirSync(OUT, { recursive: true });
+
+const FIRST_PLACEHOLDER = 'उदाहरण: पुलिस मेरी शिकायत पर FIR दर्ज नहीं कर रही…';
+const NEXT_PLACEHOLDER = 'आगे पूछें… जैसे: इसमें सज़ा कितनी है?';
+const FOLLOW_UPS = ['इसमें सज़ा कितनी है?', 'क्या उसे जमानत मिलेगी?', 'पुलिस न सुने तो क्या करें?', 'कौन-से कागज़ संभालकर रखूं?'];
+
+// -------------------------------------------------------------------------------------------------
+// The report.
+
+const results = [];
+let group = '';
+let shot = 0;
+const check = (name, pass, seen = '') => {
+  results.push({ group, name, pass, seen: String(seen).replace(/\s+/g, ' ').slice(0, 600) });
+  console.log(`${pass ? 'PASS' : 'FAIL'} [${group}] ${name}${seen ? `: ${String(seen).slice(0, 200)}` : ''}`);
+};
+const snap = async (page, name, options = {}) => {
+  const file = `${String(++shot).padStart(2, '0')}-${name}.png`;
+  await page.screenshot({ path: path.join(OUT, file), ...options }).catch(() => {});
+  results.push({ group, shot: file });
+};
+
+// -------------------------------------------------------------------------------------------------
+// A page, with what it asked of Google and of the Worker, and its errors.
+
+/** A long answer, about 220 words, citing three sections, as the Worker answers. */
+function fakeAnswer(body) {
+  const point = 'इस बात को ध्यान से पढ़ें और अपने कागज़ संभालकर रखें, क्योंकि आगे यही आपके काम आएंगे';
+  const text = [
+    `• सबसे पहले थाने जाकर लिखित शिकायत दें [[bns/115]]। ${point}।`,
+    `• चोट गंभीर हो तो डॉक्टर से जांच कराएं और पर्ची रखें [[bns/117]]। ${point}।`,
+    `• हथियार से चोट हो तो पुलिस को साफ़ बताएं [[bns/118]]। ${point}।`,
+    `• पुलिस न सुने तो पुलिस अधीक्षक को लिखें, फिर मजिस्ट्रेट के पास जाएं। ${point}।`,
+    `• गवाहों के नाम, तारीख और समय लिख लें। ${point}।`,
+    `• हर कागज़ की एक कॉपी अपने पास रखें। ${point}।`,
+    `• सुनवाई की हर तारीख पर अदालत जाएं। ${point}।`,
+    `(प्रश्न ${body.history?.length ? 'आगे का' : 'पहला'}: ${body.q})`,
+    'अपने मामले के लिए किसी वकील से सलाह लें। मुफ़्त वकील और कानूनी सहायता: हेल्पलाइन 15100 पर फ़ोन करें, या जिला विधिक सेवा प्राधिकरण जाएं।',
+  ].join('\n');
+  const links = [
+    ['bns/115', 'बीएनएस धारा 115', 'स्वेच्छया उपहति कारित करना'],
+    ['bns/117', 'बीएनएस धारा 117', 'स्वेच्छया घोर उपहति कारित करना'],
+    ['bns/118', 'बीएनएस धारा 118', 'खतरनाक आयुधों या साधनों द्वारा स्वेच्छया उपहति या घोर उपहति कारित करना'],
+  ].map(([id, label, title]) => ({ id, path: `/${id}/`, label, title: `${label} — ${title}` }));
+  return { answer: text, links, mode: 'ai' };
+}
+
+async function open(browser, url, { device, viewport = { width: 1440, height: 900 }, ask = 'live', blockGoogle = false, dark = false, consent = true, slow = false } = {}) {
+  const context = await browser.newContext({ ...(device ? devices[device] : { viewport }), ignoreHTTPSErrors: true, colorScheme: dark ? 'dark' : 'light' });
+  await context.addInitScript(
+    ({ consent, dark }) => {
+      try {
+        if (consent && !sessionStorage.getItem('uat-init')) localStorage.setItem('ask-consent', '1');
+        if (dark) localStorage.setItem('advocate-theme', 'dark');
+        sessionStorage.setItem('uat-init', '1');
+      } catch {}
+    },
+    { consent, dark },
+  );
+  const page = await context.newPage();
+  const log = { google: [], ask: [], errors: [] };
+  page.on('pageerror', (e) => log.errors.push(String(e)));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) log.errors.push(m.text());
+  });
+  await page.route('https://inputtools.google.com/**', (route) => {
+    log.google.push(route.request().url());
+    return blockGoogle ? route.abort('connectionrefused') : route.continue();
+  });
+  await page.route(ASK_URL, async (route) => {
+    const request = route.request();
+    if (request.method() !== 'POST') return route.continue();
+    const body = JSON.parse(request.postData() ?? '{}');
+    log.ask.push(body);
+    const cors = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+    if (ask === 'down') return route.abort('connectionrefused');
+    if (ask === 'fake') return route.fulfill({ status: 200, headers: cors, body: JSON.stringify(fakeAnswer(body)) });
+    if (ask === 'quota') {
+      const links = [{ id: 'bns/115', path: '/bns/115/', label: 'बीएनएस धारा 115', title: 'बीएनएस धारा 115 — स्वेच्छया उपहति कारित करना' }];
+      return route.fulfill({ status: 200, headers: cors, body: JSON.stringify({ answer: 'आज AI सहायक की मुफ़्त सीमा पूरी हो गई है; कल फिर पूछें। तब तक ये धाराएं आपके प्रश्न से जुड़ी लगती हैं:', links, mode: 'sections', reason: 'quota' }) });
+    }
+    if (!LOCAL) return route.continue();
+    // A local build: the live Worker, asked with the site's origin.
+    const response = await route.fetch({ headers: { ...request.headers(), origin: SITE } });
+    return route.fulfill({ response, headers: { ...response.headers(), 'access-control-allow-origin': '*' } });
+  });
+  if (slow) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 50_000, uploadThroughput: 50_000 });
+  }
+  await page.goto(`${BASE}${url}`, { waitUntil: 'load', timeout: 60_000 });
+  return { context, page, log };
+}
+
+/** The text of a box once the box has stopped changing it (every word written). */
+async function settled(page, selector, quiet = 1500, max = 20_000) {
+  let last = await page.inputValue(selector);
+  let since = Date.now();
+  const end = Date.now() + max;
+  while (Date.now() < end) {
+    await page.waitForTimeout(250);
+    const now = await page.inputValue(selector);
+    if (now !== last) {
+      last = now;
+      since = Date.now();
+    } else if (Date.now() - since >= quiet) break;
+  }
+  return last;
+}
+
+/** The AI सहायक, open: in the right pane, the drawer (its topbar button), or the page (a phone's `/`). */
+async function showPanel(page) {
+  if (await page.isVisible('#aiToggle')) {
+    if ((await page.getAttribute('#aiToggle', 'aria-expanded')) !== 'true') await page.click('#aiToggle');
+    await page.waitForTimeout(400);
+  }
+  await page.waitForSelector('#aiInput', { state: 'visible', timeout: 10_000 });
+}
+
+async function typeInto(page, selector, text, delay = 60) {
+  await page.click(selector);
+  await page.keyboard.type(text, { delay });
+  return settled(page, selector);
+}
+
+async function clearBox(page, selector) {
+  await page.click(selector);
+  await page.keyboard.press('Control+A');
+  await page.keyboard.press('Delete');
+  await page.waitForTimeout(150);
+}
+
+const answers = (page) => page.$$eval('#aiLog .ai-msg.bot:not(.pending)', (els) => els.length);
+
+/** Sends what is in the box; the consent notice, if shown, is accepted; waits for the answer. */
+async function send(page, { timeout = 90_000 } = {}) {
+  const before = await answers(page);
+  // Esc closes an open list; with none, it would close the drawer (as it should).
+  if (await page.isVisible('#aiSuggest')) await page.keyboard.press('Escape');
+  await page.click('#aiSend');
+  const consent = await page.waitForSelector('#aiConsent:not([hidden])', { timeout: 2500 }).catch(() => null);
+  if (consent) await page.click('#aiConsentYes');
+  await page.waitForFunction((n) => document.querySelectorAll('#aiLog .ai-msg.bot:not(.pending)').length > n, before, { timeout });
+  await page.waitForTimeout(300);
+  return { consent: !!consent };
+}
+
+/** The panel's geometry: the log's own scroll, the last question's place in its pane, the box. */
+const layout = (page) =>
+  page.evaluate(() => {
+    const log = document.getElementById('aiLog');
+    let pane = document.getElementById('assistant').parentElement;
+    while (pane && pane !== document.body && !/(auto|scroll)/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement;
+    const questions = log.querySelectorAll('.ai-msg.user');
+    const q = questions[questions.length - 1];
+    const inPane = pane && pane !== document.body;
+    const box = inPane ? pane.getBoundingClientRect() : { top: document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0 };
+    const scroller = inPane ? pane : document.scrollingElement;
+    const input = document.getElementById('aiInput');
+    return {
+      logOverflow: getComputedStyle(log).overflowY,
+      logScrolls: log.scrollHeight > log.clientHeight + 1,
+      questionOffset: q ? Math.round(q.getBoundingClientRect().top - box.top) : null,
+      // Scrolled as far as it goes: the question can't go higher.
+      atEnd: scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 2,
+      atStart: scroller.scrollTop === 0,
+      firstQuestion: questions.length === 1,
+      placeholder: input.placeholder,
+      rows: input.rows,
+      focused: document.activeElement === input,
+      chatting: document.getElementById('assistant').classList.contains('chatting'),
+      messages: log.querySelectorAll('.ai-msg').length,
+    };
+  });
+
+/** The suggestions for what was just typed: a phrase row ("दहे" → दहेज), once the list has caught up. */
+const phraseRows = (page) =>
+  page.waitForFunction(() => !document.getElementById('aiSuggest').hidden && !!document.querySelector('#aiSuggestList li.ai-row-phrase'), null, { timeout: 8000 }).catch(() => null);
+
+/** The last question is at the top of its pane: 12 px under it, or as high as the pane scrolls, or (the
+ * first question, nothing scrolled) right under the panel's title. */
+const atTop = (a) =>
+  a.questionOffset !== null && a.questionOffset >= -2 && (a.questionOffset <= 40 || (a.atEnd && a.questionOffset > 0) || (a.firstQuestion && a.atStart && a.questionOffset <= 110));
+
+const suggestionTexts = (page, list = '#aiSuggestList') => page.$$eval(`${list} .suggest-title`, (els) => els.map((e) => e.textContent));
+
+/** Nothing covers the box or the पूछें button: what is at each one's centre is the thing itself. */
+const uncovered = (page) =>
+  page.evaluate(() =>
+    ['aiInput', 'aiSend'].map((id) => {
+      const el = document.getElementById(id);
+      el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      const r = el.getBoundingClientRect();
+      const at = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 20));
+      return { id, ok: !!at && (at === el || el.contains(at)), at: at ? `${at.tagName}.${at.className}` : 'nothing' };
+    }),
+  );
+
+/** Whether an element is wholly in sight: inside the window and every scrolling box around it. */
+const inView = (page, selector) =>
+  page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el || el.hidden) return { ok: false, why: 'not shown' };
+    const r = el.getBoundingClientRect();
+    let top = 0;
+    let bottom = window.innerHeight;
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const o = getComputedStyle(p).overflowY;
+      if (o === 'auto' || o === 'scroll') {
+        const b = p.getBoundingClientRect();
+        top = Math.max(top, b.top);
+        bottom = Math.min(bottom, b.bottom);
+      }
+    }
+    return { ok: r.top >= top - 1 && r.bottom <= bottom + 1, el: [Math.round(r.top), Math.round(r.bottom)], view: [Math.round(top), Math.round(bottom)] };
+  }, selector);
+
+// -------------------------------------------------------------------------------------------------
+
+const groups = {
+  // 1. The reader's own cases so far, as regressions.
+  async 1(browser) {
+    group = '1 regressions';
+    {
+      const { context, page, log } = await open(browser, '/bnss/14/');
+      await showPanel(page);
+      const v = await typeInto(page, '#aiInput', 'mera bhai ne mujh per jan leva hamla kiya ');
+      check('/bnss/14/: "mera bhai ne mujh per jan leva hamla kiya" exactly', v === 'मेरा भाई ने मुझ पर जान लेवा हमला किया ', v);
+      await snap(page, 'bnss14-typed');
+      await clearBox(page, '#aiInput');
+      const e = await typeInto(page, '#aiInput', 'also when typing in english it is not translating in hindi ');
+      check('English stays exactly as typed: "also when typing in english …"', e === 'also when typing in english it is not translating in hindi ', e);
+      await clearBox(page, '#aiInput');
+      const e2 = await typeInto(page, '#aiInput', 'my brother hit me on the head ');
+      check('English stays exactly as typed: "my brother hit me on the head"', e2 === 'my brother hit me on the head ', e2);
+      await snap(page, 'english-typed');
+      const rows = await suggestionTexts(page);
+      check('an English sentence: no Hinglish readings in the suggestions ("हित …")', !rows.some((r) => r.includes('हित')), rows.join(' | '));
+      await clearBox(page, '#aiInput');
+      const p = await typeInto(page, '#aiInput', 'police ne meri complaint nahi likhi ');
+      check('"police ne meri complaint nahi likhi"', p === 'पुलिस ने मेरी शिकायत नहीं लिखी ', p);
+      check('no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    {
+      const { context, page } = await open(browser, '/bnss/');
+      await showPanel(page);
+      const v = await typeInto(page, '#aiInput', 'mere bhai ne mujhe sir per mara ');
+      check('/bnss/: "mere bhai ne mujhe sir per mara"', /^मेरे भाई ने मुझे (सिर|सर) पर मारा $/.test(v), v);
+      await context.close();
+    }
+    {
+      const { context, page } = await open(browser, '/bns/80/');
+      await page.click('#siteSearch');
+      await page.keyboard.type('dahej', { delay: 60 });
+      await page.waitForSelector('#suggestList li', { timeout: 10_000 }).catch(() => null);
+      const rows = await suggestionTexts(page, '#suggestList');
+      check('topbar "dahej": दहेज suggested', rows.some((r) => r.startsWith('दहेज')), rows.slice(0, 4).join(' | '));
+      await snap(page, 'topbar-dahej');
+      await clearBox(page, '#siteSearch');
+      await page.keyboard.type('ipc 302', { delay: 60 });
+      await page.waitForTimeout(1200);
+      const ref = await page.$$eval('#suggestList li', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ')));
+      check('topbar "ipc 302": IPC 302 and BNS 103 first', /302/.test(ref[0] ?? '') && ref.slice(0, 3).some((r) => /103/.test(r)), ref.slice(0, 3).join(' | '));
+      await context.close();
+    }
+  },
+
+  // 2. Typing, in both boxes.
+  async 2(browser) {
+    group = '2 typing';
+    const { context, page, log } = await open(browser, '/bns/80/');
+    await showPanel(page);
+    const cases = [
+      ['a Hindi slip fixed', 'शिक्यायत ', 'शिकायत '],
+      ['mixed: "meri FIR nahi likhi"', 'meri FIR nahi likhi ', 'मेरी एफआईआर नहीं लिखी '],
+      ['a reference: "bns 103"', 'bns 103 ', 'बीएनएस 103 '],
+      ['a reference: "धारा 498A"', 'धारा 498A ', 'धारा 498A '],
+      ['a reference: "o39 r1"', 'o39 r1 ', 'o39 r1 '],
+      ['a mark ends a word: "kya karu?"', 'ab kya karu?', 'अब क्या करूं?'],
+      ['English after a Hindi sentence', 'dahej. what should i do ', 'दहेज. what should i do '],
+    ];
+    for (const [name, typed, want] of cases) {
+      await clearBox(page, '#aiInput');
+      const v = await typeInto(page, '#aiInput', typed);
+      check(name, v === want || v.replace(/ँ/g, 'ं') === want, v);
+    }
+    // Backspace brings the Roman word back.
+    await clearBox(page, '#aiInput');
+    await typeInto(page, '#aiInput', 'dahej ');
+    await page.keyboard.press('Backspace');
+    await page.waitForTimeout(300);
+    check('Backspace after a word: the Roman word back', (await page.inputValue('#aiInput')) === 'dahej', await page.inputValue('#aiInput'));
+    // A chip.
+    await clearBox(page, '#aiInput');
+    await typeInto(page, '#aiInput', 'usne lathi se sir ');
+    const chips = await page.$$eval('#aiChips .xl-chip', (b) => b.map((x) => x.textContent));
+    check('chips for the last word', chips.length > 0, chips.join(' · '));
+    await snap(page, 'chips');
+    if (chips.length) {
+      await page.click('#aiChips .xl-chip');
+      await page.waitForTimeout(300);
+      const v = await page.inputValue('#aiInput');
+      check('a chip replaces the word', v.includes(chips[0]), v);
+    }
+    // The keys in the suggestions.
+    await clearBox(page, '#aiInput');
+    await page.keyboard.type('दहे', { delay: 60 });
+    await phraseRows(page);
+    check('suggestions open while typing', await page.isVisible('#aiSuggest'));
+    const nothingCovered = await uncovered(page);
+    check('with suggestions open, nothing covers the box or पूछें', nothingCovered.every((u) => u.ok), JSON.stringify(nothingCovered));
+    await snap(page, 'suggestions-open');
+    await page.keyboard.press('Tab');
+    const tabbed = await page.inputValue('#aiInput');
+    check('Tab fills the first phrase', /^दहेज/.test(tabbed) && tabbed !== 'दहे', tabbed);
+    await clearBox(page, '#aiInput');
+    await page.keyboard.type('दहे', { delay: 60 });
+    await phraseRows(page);
+    await page.keyboard.press('ArrowDown');
+    const active = await page.getAttribute('#aiInput', 'aria-activedescendant');
+    check('↓ selects a suggestion', !!active, active);
+    await page.keyboard.press('Enter');
+    const entered = await page.inputValue('#aiInput');
+    check('Enter on a suggestion fills it, nothing sent', /^दहेज/.test(entered) && log.ask.length === 0, entered);
+    await page.keyboard.press('Escape');
+    check('Esc closes the suggestions', await page.isHidden('#aiSuggest'));
+    await page.keyboard.press('Shift+Enter');
+    check('Shift+Enter: a new line, nothing sent', (await page.inputValue('#aiInput')).includes('\n') && log.ask.length === 0);
+    check('the focus stayed in the box', await page.evaluate(() => document.activeElement?.id === 'aiInput'));
+    // A pasted sentence.
+    await clearBox(page, '#aiInput');
+    await page.evaluate(() => {
+      const el = document.getElementById('aiInput');
+      el.focus();
+      el.setRangeText('police ne fir nahi likhi ', 0, el.value.length, 'end');
+      el.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true }));
+    });
+    const pasted = await settled(page, '#aiInput');
+    check('a pasted sentence is written in Hindi', pasted === 'पुलिस ने एफआईआर नहीं लिखी ', pasted);
+    // A word typed in the middle.
+    await clearBox(page, '#aiInput');
+    await typeInto(page, '#aiInput', 'police ne complaint nahi likhi ');
+    const at = (await page.inputValue('#aiInput')).indexOf('ने ') + 3;
+    await page.evaluate((n) => document.getElementById('aiInput').setSelectionRange(n, n), at);
+    await page.keyboard.type('meri ', { delay: 60 });
+    const middle = await settled(page, '#aiInput');
+    check('a word typed in the middle', middle === 'पुलिस ने मेरी शिकायत नहीं लिखी ', middle);
+    // The अ/A switch off: nothing converted, nothing sent to Google.
+    await clearBox(page, '#aiInput');
+    await page.click('#aiScript');
+    const sentBefore = log.google.length;
+    const off = await typeInto(page, '#aiInput', 'dahej mrityu ');
+    check('अ/A off: left as typed, nothing sent to Google', off === 'dahej mrityu ' && log.google.length === sentBefore, `${off} (${log.google.length - sentBefore} requests)`);
+    await page.click('#aiScript');
+    // The topbar box: English as typed, Hinglish in Hindi.
+    await clearBox(page, '#siteSearch');
+    await page.keyboard.type('what is the punishment for murder', { delay: 50 });
+    await page.waitForTimeout(1500);
+    const topEnglish = await page.inputValue('#siteSearch');
+    const topRows = await suggestionTexts(page, '#suggestList');
+    check('topbar: an English question stays as typed and finds हत्या', topEnglish === 'what is the punishment for murder' && topRows.some((r) => r.includes('हत्या')), `${topEnglish} → ${topRows.slice(0, 3).join(' | ')}`);
+    await clearBox(page, '#siteSearch');
+    const topHinglish = await typeInto(page, '#siteSearch', 'dahej mrityu ');
+    check('topbar: Hinglish in Hindi', topHinglish === 'दहेज मृत्यु ', topHinglish);
+    check('no errors', log.errors.length === 0, log.errors.join(' | '));
+    await context.close();
+  },
+
+  // 3. The conversation (the Worker faked: answers of a known length), then a follow-up live.
+  async 3(browser) {
+    group = '3 conversation';
+    for (const [label, options] of [
+      ['1440', { viewport: { width: 1440, height: 900 } }],
+      ['1100-drawer', { viewport: { width: 1100, height: 800 } }],
+      ['phone-landing', { device: 'Galaxy S8', url: '/' }],
+      ['phone-drawer', { device: 'Galaxy S8' }],
+    ]) {
+      const { context, page, log } = await open(browser, options.url ?? '/bns/80/', { ...options, ask: 'fake', consent: false });
+      await showPanel(page);
+      check(`${label}: no introduction or privacy line above the box`, (await page.$$('#assistant .ai-note, #assistant .ai-privacy')).length === 0);
+      const starters = await (async () => {
+        await page.click('#aiInput');
+        await page.waitForTimeout(1500);
+        return suggestionTexts(page);
+      })();
+      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+      const first = await send(page);
+      check(`${label}: the consent notice the first time`, first.consent);
+      const a = await layout(page);
+      check(`${label}: the whole answer, no scrollbar of its own`, a.logOverflow === 'visible' && !a.logScrolls, JSON.stringify(a));
+      check(`${label}: the question at the top of the pane (or just under the panel's title)`, atTop(a), JSON.stringify(a));
+      check(`${label}: the box goes on with the conversation`, a.placeholder === NEXT_PLACEHOLDER && a.rows === 3 && a.chatting, JSON.stringify(a));
+      if (label === '1440') check(`${label}: the box has the focus again`, a.focused);
+      await snap(page, `${label}-answer`);
+      // The box and पूछें are reachable under a long answer.
+      const reach = await uncovered(page);
+      check(`${label}: the box and पूछें reachable after a long answer`, reach.every((u) => u.ok), JSON.stringify(reach));
+      await page.click('#aiInput');
+      await page.waitForTimeout(500);
+      const next = await suggestionTexts(page);
+      check(`${label}: the empty box suggests what usually comes next`, JSON.stringify(next) === JSON.stringify(FOLLOW_UPS), next.join(' | '));
+      // Seen, not only in the page: the box sits at the bottom of the pane after an answer, and the
+      // list opens under its buttons (the UAT's first run found it opening out of sight).
+      const list = await inView(page, '#aiSuggest');
+      const box = await inView(page, '#aiInput');
+      check(`${label}: the follow-ups in sight, the box too`, list.ok && box.ok, JSON.stringify({ list, box }));
+      await snap(page, `${label}-follow-ups`);
+      await page.click('#aiSuggestList li:first-child');
+      const followUp = await send(page);
+      const f = await layout(page);
+      check(`${label}: the follow-up's question at the top of the pane`, atTop(f), JSON.stringify(f));
+      await snap(page, `${label}-follow-up-answer`);
+      const body = log.ask.at(-1);
+      check(`${label}: a follow-up is sent with the conversation, no consent again`, !followUp.consent && body.q === FOLLOW_UPS[0] && body.history?.length === 2 && body.history[0].role === 'user' && body.history[1].role === 'bot', JSON.stringify({ q: body.q, history: body.history?.map((t) => t.role) }));
+      if (label === '1440') {
+        await page.fill('#aiInput', 'दहेज मांग रहे हैं');
+        await send(page);
+        check('a third question: four turns sent', log.ask.at(-1).history?.length === 4);
+        // A reload keeps the chat, and where the reader was.
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForTimeout(800);
+        const r = await layout(page);
+        check('a reload keeps the chat', r.messages === 6 && r.chatting && r.placeholder === NEXT_PLACEHOLDER, JSON.stringify(r));
+        // Links open the right pages.
+        const hrefs = await page.$$eval('#aiLog .ai-msg.bot a', (as) => [...new Set(as.map((a) => a.getAttribute('href')))]);
+        const statuses = [];
+        for (const href of hrefs) statuses.push(`${href} ${(await page.request.get(new URL(href, BASE).href)).status()}`);
+        check('every link in the answers opens its page', hrefs.length > 0 && statuses.every((s) => s.endsWith(' 200')), statuses.join(', '));
+        const voice = await page.evaluate(() => speechSynthesis.getVoices().some((v) => v.lang.toLowerCase().startsWith('hi')));
+        const listen = await page.$$eval('#aiLog .ai-listen', (bs) => bs.map((b) => b.hidden));
+        check('"सुनें" only where a Hindi voice exists', listen.every((hidden) => hidden === !voice), `voice ${voice}, hidden ${listen.join(',')}`);
+        // Clearing starts afresh.
+        await page.click('#aiClear');
+        await page.waitForTimeout(300);
+        const c = await layout(page);
+        await page.click('#aiInput');
+        await page.waitForTimeout(500);
+        const afresh = await suggestionTexts(page);
+        check('"बातचीत मिटाएं": the box as it was', c.messages === 0 && !c.chatting && c.placeholder === FIRST_PLACEHOLDER && c.rows === 6, JSON.stringify(c));
+        check('"बातचीत मिटाएं": the starters again', JSON.stringify(afresh) === JSON.stringify(starters), `${afresh.join(' | ')} / ${starters.join(' | ')}`);
+        await snap(page, 'cleared');
+      }
+      check(`${label}: no errors`, log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    // Dark mode.
+    {
+      const { context, page } = await open(browser, '/bns/80/', { ask: 'fake', dark: true });
+      await showPanel(page);
+      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+      await send(page);
+      await snap(page, 'dark');
+      check('dark mode: the page is dark', (await page.getAttribute('html', 'data-theme')) === 'dark');
+      await context.close();
+    }
+    // The live Worker: a follow-up reads the conversation (on a local build, the Worker deployed now:
+    // a change to the Worker passes here only once it is merged and deployed).
+    {
+      const { context, page, log } = await open(browser, '/bnss/');
+      await showPanel(page);
+      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+      await send(page);
+      await page.fill('#aiInput', 'इसमें सज़ा कितनी है?');
+      await send(page);
+      const ids = await page.$$eval('#aiLog .ai-msg.bot:last-child a', (as) => as.map((a) => a.getAttribute('href')));
+      check('live: the follow-up "इसमें सज़ा कितनी है?" is answered from the hurt sections', ids.some((h) => /\/bns\/11[578]\//.test(h)), ids.join(' '));
+      await snap(page, 'live-follow-up', { fullPage: false });
+      check('live: no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+  },
+
+  // 4. Answers, live: real questions, each judged against the sections it should cite.
+  async 4() {
+    group = '4 answers';
+    if (!QUALITY) return check('skipped (QUALITY=0)', true);
+    // want: the sections it should cite (one is enough); also: other Acts it may cite (the First
+    // Schedule's row, another marriage law); not: sections it must not cite; info: a question asking
+    // how something works, so no first step is due; page: asked there; english: asked in English.
+    const questions = [
+      { q: 'पुलिस मेरी FIR दर्ज नहीं कर रही', want: ['bnss/173', 'bnss/175'] },
+      { q: 'जमानत कैसे मिलेगी?', want: ['bnss/478', 'bnss/480', 'bnss/483'] },
+      { q: 'अग्रिम जमानत कैसे मिलती है?', want: ['bnss/482'] },
+      { q: 'पुलिस रात में मेरी बहन को गिरफ्तार करने आई है', want: ['bnss/43', 'bnss/35'] },
+      { q: 'मेरे भाई ने मुझे सिर पर मारा', want: ['bns/115', 'bns/117', 'bns/118'], also: ['bnss'] },
+      { q: 'उसने चाकू से हमला किया', want: ['bns/118', 'bns/109', 'bns/115'], also: ['bnss'] },
+      // BNSS 126 (a bond to keep the peace), not 125 (the same after a conviction).
+      { q: 'वह जान से मारने की धमकी दे रहा है', want: ['bns/351'], also: ['bnss'], not: ['bnss/125'] },
+      { q: 'मेरा मोबाइल चोरी हो गया', want: ['bns/303'], also: ['bnss'] },
+      { q: 'रास्ते में बाइक वाले ने चेन छीन ली', want: ['bns/304'], also: ['bnss'] },
+      { q: 'ऑनलाइन ठगी में मेरे खाते से पैसे कट गए', want: ['bns/318', 'bns/319'], also: ['bnss'] },
+      { q: 'मेरा चेक बाउंस हो गया', want: ['nia/138', 'nia/142'] },
+      { q: 'ससुराल वाले दहेज मांग रहे हैं', want: ['bns/80', 'dpa/3', 'dpa/4', 'bns/85'], also: ['bnss', 'pwdva'] },
+      { q: 'पति और सास मुझे परेशान करते हैं, क्रूरता करते हैं', want: ['bns/85', 'bns/86', 'pwdva/12'], also: ['bnss'] },
+      { q: 'घरेलू हिंसा की शिकायत कैसे करें?', want: ['pwdva/12', 'pwdva/18', 'pwdva/19'] },
+      { q: 'पति खर्चा नहीं देता', want: ['bnss/144', 'hma/24', 'hma/25'], also: ['pwdva'] },
+      { q: 'तलाक कैसे लें?', want: ['hma/13', 'hma/13B'], also: ['sma', 'bnss'], info: true },
+      { q: 'बच्चे की कस्टडी कैसे मिलेगी?', want: ['gwa/7', 'gwa/17'], also: ['hma'] },
+      { q: 'पड़ोसी ने मेरी जमीन पर कब्जा कर लिया', want: ['cpc/order-39/rule-1', 'sra/6', 'bns/329'], also: ['bnss'] },
+      { q: 'जमीन की रजिस्ट्री कैसे होती है?', want: ['rega/17', 'tpa/54'], info: true },
+      { q: 'यह कानून किस पर लागू होता है?', want: ['bnss/1', 'bnss/4'], page: '/bnss/', info: true },
+      { q: 'my brother hit me on the head', want: ['bns/115', 'bns/117', 'bns/118'], also: ['bnss'], english: true },
+      { q: 'police is not registering my complaint', want: ['bnss/173', 'bnss/175'], english: true },
+    ];
+    // An Act's old pair is always fine: the old law still applies to what happened before 1 July 2024.
+    const PAIR = { bns: 'ipc', bnss: 'crpc', bsa: 'iea' };
+    const acts = (ids, also = []) => new Set([...ids.map((id) => id.split('/')[0]), ...also].flatMap((a) => (PAIR[a] ? [a, PAIR[a]] : [a])));
+    const lines = [];
+    for (const { q, want, also, not = [], info, page, english } of questions) {
+      const response = await fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: SITE }, body: JSON.stringify({ q, page, hints: [], history: [] }) });
+      const data = await response.json().catch(() => ({}));
+      const ids = (data.links ?? []).map((l) => l.id);
+      const right = ids.filter((id) => want.includes(id));
+      const allowed = acts(want, also);
+      const stray = ids.filter((id) => !allowed.has(id.split('/')[0]) || not.includes(id));
+      const answer = data.answer ?? '';
+      const hindi = (answer.match(/[ऀ-ॿ]/g) ?? []).length / Math.max(1, (answer.match(/\p{L}/gu) ?? []).length);
+      const problems = [
+        data.mode !== 'ai' && `mode ${data.mode} (${data.reason})`,
+        !right.length && `none of ${want.join(', ')} cited`,
+        stray.length && `unrelated: ${stray.join(', ')}`,
+        !answer.includes('15100') && 'no 15100 line',
+        hindi < 0.8 && `Hindi ${Math.round(hindi * 100)}%`,
+        !info && !/पहले|सबसे पहले|1\./.test(answer) && 'no first step',
+        english && !/^\s*आपका प्रश्न:/.test(answer) && 'English: no "आपका प्रश्न:" line',
+      ].filter(Boolean);
+      check(`"${q}"${page ? ` on ${page}` : ''}`, problems.length === 0, problems.length ? `${problems.join('; ')} — cited ${ids.join(' ')}` : `cited ${ids.join(' ')}`);
+      lines.push(`### ${q}\n\ncited: ${ids.join(', ') || '(none)'} · mode ${data.mode}\n\n${answer}\n`);
+    }
+    fs.writeFileSync(path.join(OUT, 'answers.md'), `# The answers (${new Date().toISOString()})\n\n${lines.join('\n')}`);
+  },
+
+  // 5. When something fails.
+  async 5(browser) {
+    group = '5 failures';
+    {
+      const { context, page, log } = await open(browser, '/bns/80/', { blockGoogle: true });
+      await showPanel(page);
+      const v = await typeInto(page, '#aiInput', 'mera bhai ne mujh per jan leva hamla kiya ');
+      check("Google's typing blocked: the site's own converter writes it", !/[A-Za-z]/.test(v) && v.startsWith('मेरा भाई ने'), v);
+      check('Google blocked: no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    {
+      const { context, page } = await open(browser, '/bns/80/', { ask: 'down' });
+      await showPanel(page);
+      await page.fill('#aiInput', 'दहेज मांग रहे हैं');
+      await send(page);
+      const text = await page.textContent('#aiLog .ai-msg.bot:last-child');
+      check('the Worker down: a line saying so', /जुड़ नहीं सके/.test(text) && (await page.isEnabled('#aiSend')), text);
+      await snap(page, 'worker-down');
+      await context.close();
+    }
+    {
+      const { context, page } = await open(browser, '/bns/80/', { ask: 'quota' });
+      await showPanel(page);
+      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+      await send(page);
+      const links = await page.$$eval('#aiLog .ai-msg.bot:last-child a', (as) => as.map((a) => a.getAttribute('href')));
+      check('sections only (the day\'s quota used): the sections listed', links.some((h) => h.includes('/bns/115/')), links.join(' '));
+      await context.close();
+    }
+    {
+      const { context, page, log } = await open(browser, '/', { device: 'Galaxy S8', slow: true });
+      await showPanel(page);
+      const t0 = Date.now();
+      await typeInto(page, '#aiInput', 'police ne meri complaint nahi likhi ', 90);
+      // The words are written once the word list has come (about 300 KB at 400 kbps): wait for it.
+      await page.waitForFunction(() => !/[A-Za-z]/.test(document.getElementById('aiInput').value), null, { timeout: 30_000 }).catch(() => {});
+      const v = await settled(page, '#aiInput');
+      check(`a slow phone (4× CPU, 400 kbps): every word in Hindi (${Math.round((Date.now() - t0) / 1000)} s)`, v === 'पुलिस ने मेरी शिकायत नहीं लिखी ', v);
+      await snap(page, 'slow-phone');
+      check('slow phone: no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+  },
+
+  // 6. Layout, at the widths readers use.
+  async 6(browser) {
+    group = '6 layout';
+    for (const [label, url, options] of [
+      ['1440', '/bns/80/', { viewport: { width: 1440, height: 900 } }],
+      ['1100-drawer', '/bns/80/', { viewport: { width: 1100, height: 800 } }],
+      ['phone-landing', '/', { device: 'Galaxy S8' }],
+      ['phone-section', '/bns/80/', { device: 'Galaxy S8' }],
+      ['1440-dark', '/bnss/', { viewport: { width: 1440, height: 900 }, dark: true }],
+    ]) {
+      const { context, page, log } = await open(browser, url, { ...options, ask: 'fake' });
+      await showPanel(page);
+      await page.click('#aiInput');
+      await page.keyboard.type('दहे', { delay: 60 });
+      await phraseRows(page);
+      const u = await uncovered(page);
+      check(`${label}: suggestions open, nothing covers the box or पूछें`, (await page.isVisible('#aiSuggest')) && u.every((x) => x.ok), JSON.stringify(u));
+      await snap(page, `${label}-suggestions`);
+      await page.keyboard.press('Escape');
+      await clearBox(page, '#aiInput');
+      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+      await send(page);
+      const a = await layout(page);
+      check(`${label}: the whole answer, the question at the top`, !a.logScrolls && atTop(a), JSON.stringify(a));
+      await snap(page, `${label}-answer`);
+      check(`${label}: no errors`, log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+  },
+
+  // 7. Basics: every button of the panel has a name; the focus shows.
+  async 7(browser) {
+    group = '7 basics';
+    const { context, page } = await open(browser, '/bns/80/');
+    await showPanel(page);
+    const unnamed = await page.$$eval('#assistant button', (bs) => bs.filter((b) => !b.hidden && !(b.textContent.trim() || b.getAttribute('aria-label') || b.title)).map((b) => b.id || b.className));
+    check('every button of the panel has a name', unnamed.length === 0, unnamed.join(', '));
+    await page.focus('#aiInput');
+    const ring = await page.$eval('#aiInput', (el) => {
+      const s = getComputedStyle(el);
+      return s.boxShadow !== 'none' || (s.outlineStyle !== 'none' && s.outlineWidth !== '0px');
+    });
+    check('the box shows its focus', ring);
+    await page.keyboard.press('Tab');
+    const next = await page.evaluate(() => document.activeElement?.id);
+    check('Tab moves on from the box to its buttons', next === 'aiScript' || next === 'aiMic' || next === 'aiSend', next);
+    await context.close();
+  },
+};
+
+(async () => {
+  const browser = await chromium.launch({ proxy });
+  const started = new Date();
+  for (const [n, run] of Object.entries(groups)) {
+    if (ONLY && !ONLY.has(Number(n))) continue;
+    try {
+      await run(browser);
+    } catch (error) {
+      check(`group ${n} stopped`, false, error.stack ?? String(error));
+    }
+  }
+  await browser.close();
+  const failed = results.filter((r) => r.pass === false);
+  const passed = results.filter((r) => r.pass === true);
+  const lines = [
+    `# UAT: ${BASE}`,
+    '',
+    `${started.toISOString()} · ${passed.length} passed · ${failed.length} failed`,
+    '',
+  ];
+  let current = '';
+  for (const r of results) {
+    if (r.group !== current) {
+      current = r.group;
+      lines.push('', `## ${current}`, '');
+    }
+    if (r.shot) lines.push(`- screenshot: [${r.shot}](${r.shot})`);
+    else lines.push(`- ${r.pass ? '✅' : '❌'} ${r.name}${r.seen ? ` — ${r.seen}` : ''}`);
+  }
+  fs.writeFileSync(path.join(OUT, 'uat-report.md'), `${lines.join('\n')}\n`);
+  console.log(`\n${passed.length} passed, ${failed.length} failed. Report: ${path.join(OUT, 'uat-report.md')}`);
+  process.exit(failed.length ? 1 : 0);
+})();

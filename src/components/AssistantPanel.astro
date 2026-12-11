@@ -2,8 +2,10 @@
 // The right rail's assistant, the AI सहायक: a question in Hindi, Hinglish or English (typed or spoken),
 // answered in simple Hindi with links to the sections that apply (scripts/assistant.ts → the Worker
 // `advocate-ask`, docs/ASSISTANT.md). The box suggests phrases and whole questions as the reader types,
-// from the topbar box's index (lib/ask-suggest.ts). The conversation is kept for the tab, so a link
-// opened from an answer shows the same chat on the next page.
+// from the topbar box's index (lib/ask-suggest.ts), in a list under the buttons, so the box and पूछें
+// stay in view. Each answer is shown whole (the pane scrolls, not the answers), and the box under it
+// goes on with the conversation. The conversation is kept for the tab, so a link opened from an answer
+// shows the same chat on the next page.
 // `special`: a special Act's page (acts/*.json) words it as advocate1 (विशेष अधिनियम) did. One component
 // for both, so the script stays inlined in every page as before.
 import { ASK_URL, LEGAL_AID_HELPLINE } from '../lib/site.mjs';
@@ -33,12 +35,6 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
     <h3 id="assistantTitle">{text.title}</h3>
     <span class="chip">नया</span>
   </div>
-  <p class="ai-note">
-    अपनी बात हिंदी, Hinglish या English में लिखें या बोलें। सहायक आसान भाषा में बताएगा कि कौन-सी धाराएं लागू हो सकती हैं, और उनके पृष्ठों के लिंक देगा।
-  </p>
-  <p class="ai-privacy">
-    आपका प्रश्न जवाब बनाने के लिए Google Gemini को भेजा जाता है: नाम, फ़ोन, पता या आधार न लिखें। <a href={href('/privacy/#assistant')}>गोपनीयता</a>
-  </p>
   <div class="ai-log" id="aiLog" aria-live="polite"></div>
   <form class="ai-ask" id="aiAsk">
     <label class="visually-hidden" for="aiInput">{text.label}</label>
@@ -56,9 +52,6 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
         spellcheck="false"
         enterkeyhint="send"></textarea>
       <div class="xl-chips" id="aiChips" role="group" hidden></div>
-      <div class="ai-suggest" id="aiSuggest" hidden>
-        <ul class="suggest-list" id="aiSuggestList" role="listbox" aria-label="सुझाव"></ul>
-      </div>
     </div>
     <p class="visually-hidden" id="aiKeys">सुझाव ऊपर-नीचे तीर से चुनें, Enter से भरें; बिना सुझाव चुने Enter से प्रश्न भेजें, Shift+Enter से नई पंक्ति।</p>
     {special && ' '}
@@ -68,6 +61,9 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
       </button>
       <button class="ai-btn ai-mic" id="aiMic" type="button" aria-pressed="false" hidden title="बोलकर पूछें: आपकी आवाज़ ब्राउज़र की सेवा (जैसे Google) लिखती है">बोलें</button>
       <button type="submit" class="ai-btn primary" id="aiSend">पूछें</button>
+    </div>
+    <div class="ai-suggest" id="aiSuggest" hidden>
+      <ul class="suggest-list" id="aiSuggestList" role="listbox" aria-label="सुझाव"></ul>
     </div>
   </form>
   <div class="ai-consent" id="aiConsent" hidden>

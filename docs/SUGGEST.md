@@ -34,18 +34,19 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
    - a bare number ("धारा 302", "dhara 302") is the page's own Act first, then the catalogue's order;
    - "आदेश 39 नियम 1", "order 39 rule 1" and "o39 r1" are the CPC's rule.
 3. **Hindi words:** each is a prefix in the words' trie ("दहे" → दहेज). The words are normalized as the MCP connector does (`mcp/src/words.ts`: दण्ड = दंड, nukta, ँ).
-4. **Roman words, in this order:**
+4. **An English sentence** (`isEnglishSentence`, [TRANSLITERATE.md](TRANSLITERATE.md), PR J): only its words the index knows in English are read (a glossary key's words, an English phrase's, an Act's Latin name, a reference word such as "section"); "my brother hit me on the head" no longer looks for "हित" or "हेड". The AI सहायक's box then suggests only the glossary's matches.
+5. **Roman words, in this order:**
    1. a word to drop ("the", "section", "kab");
    2. an English phrase ("breach of trust"; one still being typed, "breach of tr", too);
    3. an English word ("murder"; while typing, the words it begins);
    4. Hindi in Roman letters, through the Roman trie;
    5. a Latin word of the index (an Act's English name).
-5. **Ranking:** the entries that the most words find (all of them, if any entry has them all). Within those:
+6. **Ranking:** the entries that the most words find (all of them, if any entry has them all). Within those:
    - a title starting with the first word;
    - a shorter title (counted as the index spells it);
    - Act, then term, then section or Order, then rule, then form;
    - new, then unchanged, then special, then old.
-6. **What is shown:** at most 8 rows.
+7. **What is shown:** at most 8 rows.
    - Each place once.
    - A title at most twice; a defined term once.
    - A section that only defines a term already shown ("“दहेज” की परिभाषा") is left out.

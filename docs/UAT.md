@@ -1,0 +1,73 @@
+# The acceptance test (UAT)
+
+`scripts/uat/uat.cjs` uses the site as a reader does, in a real browser (Playwright's Chromium),
+with Google's real typing engine and the AI सहायक's live Worker. It was written for PR J, on the
+user's ask of 2026-12-11: "pls do your own uat as well, so we dont keep continuing with fixes".
+
+**When:** before every PR that touches the panel, the typing, the suggestions or the Worker, on a
+local build; and again after the merge, on the live site. Anything wrong is fixed in the same PR,
+and the whole test runs again until it is clean.
+
+## Running it
+
+```sh
+npm run build
+npx astro preview --port 4322 --host 127.0.0.1 &
+# a local build (its questions go to the live Worker, with the site's origin):
+BASE=http://127.0.0.1:4322 OUT=/tmp/uat NODE_PATH=$(npm root -g) node scripts/uat/uat.cjs
+# the live site, after the merge and the deploys:
+OUT=/tmp/uat-live NODE_PATH=$(npm root -g) node scripts/uat/uat.cjs
+```
+
+- `BASE`: the site (default https://advocate.manzill.com).
+- `OUT`: where `uat-report.md`, `answers.md` and the screenshots go (default `uat-out/`, ignored by git).
+- `ONLY=1,3`: only those groups.
+- `QUALITY=0`: skip group 4 (22 questions to the live Worker, each a Gemini request from the day's
+  free quota).
+
+The exit code is 1 if any check fails. **Read every screenshot and `answers.md`**, not only the
+PASS/FAIL lines: a layout can pass every check and still look wrong, and an answer can cite the
+right sections and still give wrong advice (the UAT of PR J found one: BNSS 125 cited for a threat).
+
+On a local build, a change to the Worker (`ask/`) shows only once it is merged and deployed: the
+checks that need it (the live follow-up in group 3, the English "आपका प्रश्न:" line in group 4)
+fail until then.
+
+## What it checks
+
+1. **The reader's own cases so far, as regressions:** "mera bhai ne mujh per jan leva hamla kiya"
+   on `/bnss/14/`; "mere bhai ne mujhe sir per mara" on `/bnss/`; "also when typing in english it is
+   not translating in hindi" (stays as typed); "police ne meri complaint nahi likhi"; "dahej"; "ipc 302".
+2. **Typing, in both boxes:** Hindi with a slip ("शिक्यायत" → शिकायत); Hinglish; English sentences;
+   mixed ("meri FIR nahi likhi"); references ("bns 103", "धारा 498A", "o39 r1"); Backspace; a chip;
+   the अ/A switch; Tab, ↑/↓, Enter, Esc and Shift+Enter in the suggestions; a pasted sentence; a word
+   edited in the middle.
+3. **The conversation** (the Worker faked with an answer of about 220 words), at 1440 px (the right
+   pane), 1100 px (the drawer), and a Galaxy S8 on `/` and in the drawer: no introduction or privacy
+   line; the consent notice once; the whole answer, no scrollbar of its own; the question at the top
+   of the pane; the box going on with the conversation (placeholder, 3 lines, follow-up suggestions);
+   the box and पूछें reachable after a long answer; a follow-up sent with the history; a new topic;
+   "बातचीत मिटाएं"; a reload restoring the chat; links; the suggestions never over the box or पूछें;
+   dark mode; then a follow-up through the live Worker.
+4. **Answers, live:** 22 questions (FIR, bail, arrest, hitting, a knife, a threat, theft, snatching,
+   online fraud, a cheque, dowry, cruelty, domestic violence, maintenance, divorce, custody, land,
+   registry, an Act's reach, two in English), each judged: an AI answer; one of the expected sections
+   cited; nothing from an unrelated Act (an Act's old pair and the First Schedule's row are fine);
+   no section listed as wrong for it; the 15100 line; Hindi; a first step (not for a how-it-works
+   question); for English, the "आपका प्रश्न:" line. Every answer is written to `answers.md`.
+5. **Failures:** Google's typing blocked (the site's converter writes it); the Worker down (a line
+   saying so); the day's quota used (the sections listed); a slow phone (4× CPU, 400 kbps: every
+   word Hindi once the word list has come, about 8 s).
+6. **Layout** at five sizes (1440 px, the 1100 px drawer, a Galaxy S8 on `/` and on a section,
+   1440 px dark): with the suggestions open, nothing covers the box or पूछें; the whole answer, its
+   question at the top.
+7. **Basics:** every button of the panel has a name; the box shows its focus; Tab moves on to its
+   buttons.
+
+Every page opened is watched for console errors and failed requests.
+
+## Changing it
+
+Add a check where a reader found a fault, as group 1 does: the reader's own words, on the page they
+used. Keep the expected sections of group 4 to what a lawyer would cite first; a section that is
+wrong for a question goes in its `not` list.
