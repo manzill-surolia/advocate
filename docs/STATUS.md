@@ -334,7 +334,7 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ phrases as a kind of their own (PR C1, #37): 33 rows, "दुष्प्रेरण · पद · बीएनएस धारा 45 (आईपीसी 107)", each on the new law with its old pair (बल्वा → बीएनएस 191 (आईपीसी 146)); the printed spellings and the words joined (भरणपोषण, मुख्यपरीक्षा) find it; a phrase that is its section's whole title is left to the section's row;
   - ✅ the special Acts' phrases (PR C3, #42): each a row of its own, on its own section and named by its Act ("विशेष न्यायालय · पद · एनडीपीएस अधिनियम धारा 36");
   - ✅ C1b's criminal-code phrases, each on the new law with its old pair (मृत्युकालिक कथन → बीएसए 26(क) (आईईए 32)); 308 phrase rows, `/suggest.json` 270 KB gzipped;
-  - 🔄 the same typing in the AI सहायक's box (its PR B): the Hinglish code shared (`src/scripts/hinglish.ts`), the topbar box unchanged;
+  - ✅ the same typing in the AI सहायक's box (PR #48): the Hinglish code shared (`src/scripts/hinglish.ts`), the topbar box unchanged;
   - ⬜ English section titles from the official English texts ("Attempt to murder"), so English search is exact: needs the 40 Acts' English PDFs (own PR);
   - ⬜ a search results page on the same index, if wanted;
   - ⬜ the legal team's look at the English glossary (a search aid, the site's own list).
@@ -347,7 +347,7 @@ How it works: [TERMS.md](TERMS.md).
     - a rate limit of 6 a minute per IP; phone, Aadhaar, PAN and other long numbers masked;
     - `placement.region` so Gemini sees a supported location;
     - deployed by `deploy-ask.yml`, tested in the checks; tried end to end locally through the real connector, and live;
-  - 🔄 PR B, the panel ([ASSISTANT.md](ASSISTANT.md), "The panel"):
+  - ✅ PR B, the panel (PR #48; [ASSISTANT.md](ASSISTANT.md), "The panel"):
     - a taller card in the rail, with the box turned on;
     - the topbar box's Hindi, Hinglish and English typing, with suggestions of phrases and whole questions;
     - answers in simple Hindi with links;
@@ -362,7 +362,9 @@ How it works: [TERMS.md](TERMS.md).
     - an answer cache for suggested questions;
     - in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click;
     - a vector search ("describe your problem → the sections") on the Worker.
-- ⬜ Pamphlets (red and black, Hindi, a QR code to the site; `print/`): an A4 handout for lawyers, a 12 × 36 inch pole poster and an A5 flyer for the public.
+- 🔄 Pamphlets (red and black, Hindi, a QR code to the site; `print/`, [PRINT.md](PRINT.md)):
+  - ✅ drafts built and checked (page sizes with 3 mm bleed, every QR code read back): an A4 handout for lawyers (features; 17 everyday old → new sections), a 12 × 36 inch pole poster and an A5 flyer for the public, with the free legal aid helpline 15100;
+  - ⬜ the user's look, and a proof from the print shop (the red in CMYK).
 - ✅ MCP connector ([MCP.md](MCP.md), PR #20), live at https://advocate-mcp.manzill-surolia.workers.dev/mcp since 2026-11-06:
   - ✅ a Cloudflare Worker, `advocate-mcp` on workers.dev, open to anyone without sign-in (the user's choice), stateless (`createMcpHandler`, MCP SDK v2);
   - ✅ five read-only tools: `list_acts`, `contents`, `search`, `fetch`, `compare`; one item per call, at most 20 search results, 300 requests a minute per IP;
@@ -386,7 +388,7 @@ How it works: [TERMS.md](TERMS.md).
 - ✅ Going live (PR #15):
   - the repo is private, on GitHub Pro, so GitHub Pages serves it (CLAUDE.md, [GOING-LIVE.md](GOING-LIVE.md));
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
-  - `robots.txt`: until 2026-12-10, AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; 🔄 from the AI सहायक's PR B, the major AI companies' crawlers welcome, the low-cost Chinese ones and CCBot still blocked ([GOING-LIVE.md](GOING-LIVE.md)); search engines and the agents AI assistants use to answer a reader open;
+  - `robots.txt`: until 2026-12-10, AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; ✅ since PR #48, the major AI companies' crawlers welcome, the low-cost Chinese ones and CCBot still blocked ([GOING-LIVE.md](GOING-LIVE.md)); search engines and the agents AI assistants use to answer a reader open;
   - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
 - ✅ Pages deploys can stall in `syncing_files`: run #39 (PR #25) timed out and was cancelled on both attempts, like run #35. PR #26 raises `deploy-pages`' timeout to 30 minutes, and its merge deploys a new commit.
 - ✅ The Pages deploy of PR #21's merge failed on GitHub's side (stuck in `syncing_files`, then "Deployment cancelled" on re-run); the live site was unaffected, as #21 changed only `docs/`. PR #22 moved `deploy.yml` to `actions/deploy-pages@v5` (Node 24), and its merge deployed green (run #36).
