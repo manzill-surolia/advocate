@@ -370,7 +370,7 @@ How it works: [TERMS.md](TERMS.md).
     - an answer cache for suggested questions;
     - in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click;
     - a vector search ("describe your problem → the sections") on the Worker.
-- 🔄 Layout for the AI सहायक and phones (PR H, the user's ask 2026-12-11):
+- ✅ Layout for the AI सहायक and phones (PR H, #57, merged and checked live 2026-12-11; the user's ask):
   - the right pane is the AI सहायक's alone, filling its height; every page's own cards (पुराना कानून, an Act's counts, a special Act's cited sections and amendments, the CPC's "unchanged" card, the Schedule's card) are in the middle pane, after the text, at every width (before: in the rail on wide screens, repeated in the page below 1280 px);
   - on phones, `/` opens on "हर कानून, हिंदी में", the site's counts (40 कानून · 5,010 धाराएं · 700 नियम · 331 प्ररूप, a link to `/acts/`), a big Google-style search box (it opens the topbar's own box) and the AI सहायक open in the page (`src/components/Landing.astro`); desktop `/` unchanged;
   - checked: `check:html`; every page against the base with the moved cards masked: none differs; screenshots at 1440 and 1100 px and on a Galaxy S8; a throttled phone (4× CPU, 400 kbps): 72 KB to load `/`, no errors, typing converted once the suggestions arrive;
