@@ -78,8 +78,11 @@ const LETTERS = /[A-Za-z]/;
 /** Abbreviations a "." follows: they stay as typed ("Rs. 5000", "Mr. Sharma"). */
 const ABBREVIATION = /^(mr|mrs|ms|dr|rs|smt|shri|sh|vs|etc|ltd|pvt|govt|no|sec|art)$/i;
 /** A Roman word glued to one of these is part of something typed as it is, never Hinglish: "498A",
- * "www.google.com", "a@b.in", "3:30pm", "e-mail", "file_2". */
+ * "www.google.com", "a@b.in", "3:30pm", "e-mail", "file_2"; not the dots of an ellipsis
+ * ("nahi...kya"). */
 const GLUED = /[0-9.:@/_-]/;
+/** An apostrophe, straight or curly (iOS types ’): "don't", "ma’am". */
+const APOSTROPHE = /[A-Za-z]['’]$/;
 const DEVANAGARI = /[\u0900-\u0963\u0970-\u097F]/;
 
 export interface Hinglish {
@@ -161,7 +164,7 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
   /** The sentence's words from `from` to `to`, as typed: a word the box wrote, as it was typed. */
   const typedWords = (from: number, to: number): string[] => {
     const out: string[] = [];
-    for (const m of field.value.slice(from, to).matchAll(/[A-Za-z']+|[^\sA-Za-z']+/g)) {
+    for (const m of field.value.slice(from, to).matchAll(/[A-Za-z'’]+|[^\sA-Za-z'’]+/g)) {
       const word = all.find((w) => w.start === from + m.index! && present(w));
       out.push(...(word ? word.typed.split(' ') : [m[0]]));
     }
@@ -175,7 +178,8 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     const still = () =>
       at(start, typed) && (end ? field.value[start + typed.length] === end : !LETTERS.test(field.value[start + typed.length] ?? ''));
     const prev = field.value[start - 1] ?? '';
-    if (!toHindi || !s || !still() || LETTERS.test(prev) || GLUED.test(prev)) return start + typed.length;
+    const glued = GLUED.test(prev) && !(prev === '.' && field.value[start - 2] === '.');
+    if (!toHindi || !s || !still() || LETTERS.test(prev) || glued) return start + typed.length;
     // The run goes on only if its last word is still there, just before this one.
     const last = run.at(-1);
     if (!last || !present(last) || last.start + last.text.length + 1 !== start) run = [];
@@ -186,7 +190,7 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     // it stays as typed, and the sentence only if it is English.
     const from = sentenceStart(start);
     const words = typedWords(from, start);
-    const apostrophe = /[A-Za-z]'$/.test(field.value.slice(0, start));
+    const apostrophe = APOSTROPHE.test(field.value.slice(0, start));
     if (apostrophe && words.length) words[words.length - 1] += typed;
     else words.push(typed);
     const english = isEnglishSentence(words);
@@ -296,12 +300,13 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     const caret = field.selectionStart ?? field.value.length;
     const before = field.value.slice(0, caret);
     // A word ends with a space or a line break in a box of several lines, or with a mark after a word
-    // that stands alone ("likhi,", "karu?"); "." and ":" only once a space follows ("karu. "), so a
-    // link, an e-mail or "I.P.C." stays as typed.
-    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before) ?? /(^|[\s"'(“‘])([A-Za-z]+)([,?!;।])$/.exec(before);
+    // that stands alone ("likhi,", "karu?", "karu.."); "." and ":" only once a space follows
+    // ("karu. "), so a link, an e-mail or "I.P.C." stays as typed.
+    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before) ?? /(^|[\s"'(“‘])([A-Za-z]+)([,?!;।…]|\.\.)$/.exec(before);
     if (roman) {
       const typed = roman[2]!;
-      void later(caret - typed.length - 1, (start) => writeWord(start, typed, roman[3]!));
+      const mark = roman[3]!;
+      void later(caret - typed.length - mark.length, (start) => writeWord(start, typed, mark[0]!));
       return;
     }
     const dotted = /(^|[\s"'(“‘])([A-Za-z]+)([.:])[ \n]$/.exec(before);
@@ -317,17 +322,21 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     }
   };
 
-  /** Every finished word before the caret, from `at` (0: the whole box; a paste: where it went in). */
+  /** Every finished word before the caret, from `at` (0: the whole box; a paste: where it went in,
+   * moved like a waiting word by the words written before it). */
   const convertTyped = (at = 0) => {
     const s = suggester();
     if (!toHindi || !s || document.activeElement !== field) return;
+    const place = { start: at };
+    waiting.add(place);
     void enqueue(async () => {
+      waiting.delete(place);
       // Each word's place is found after the one before it is written. `from` is where the word
       // before ends: the pattern starts at the space after it (a word must follow a non-letter).
-      let from = Math.max(0, at - 1);
+      let from = Math.max(0, place.start - 1);
       for (;;) {
         const caret = field.selectionStart ?? field.value.length;
-        const pattern = /(^|[^A-Za-z\u0900-\u0963\u0970-\u097F])([A-Za-z]+|[\u0900-\u0963\u0970-\u097F]+)(?=[ \n]|[,?!;।]|[.:](?:[ \n]|$))/g;
+        const pattern = /(^|[^A-Za-z\u0900-\u0963\u0970-\u097F])([A-Za-z]+|[\u0900-\u0963\u0970-\u097F]+)(?=[ \n]|[,?!;।…]|\.\.|[.:](?:[ \n]|$))/g;
         pattern.lastIndex = from;
         const match = pattern.exec(field.value.slice(0, caret));
         if (!match) break;
@@ -335,7 +344,8 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
         const typed = match[2]!;
         // A Roman word that ends at a mark is a word only if it stands alone, as onWordEnd reads it.
         const end = field.value[start + typed.length] ?? '';
-        if (LETTERS.test(typed) && !/[ \n]/.test(end) && (!/^$|[\s"'(“‘]/.test(match[1]!) || (end === '.' && ABBREVIATION.test(typed)))) {
+        const ellipsis = end === '…' || field.value.startsWith('..', start + typed.length);
+        if (LETTERS.test(typed) && !/[ \n]/.test(end) && (!/^$|[\s"'(“‘]/.test(match[1]!) || (end === '.' && !ellipsis && ABBREVIATION.test(typed)))) {
           from = start + typed.length;
           continue;
         }
@@ -402,8 +412,9 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     settle: () => {
       // The last word, if it is Roman and the caret is right after it, or after its mark ("karu?").
       const caret = field.selectionStart ?? field.value.length;
-      const match = /(^|[^A-Za-z])([A-Za-z]+)([,.?!;:।]*)$/.exec(field.value.slice(0, caret));
-      if (match && toHindi && suggester() && field.selectionStart === field.selectionEnd) {
+      const match = /(^|[^A-Za-z])([A-Za-z]+)([,.?!;:।…]*)$/.exec(field.value.slice(0, caret));
+      // Not an abbreviation ("etc.", "Rs."), as when typed on.
+      if (match && toHindi && suggester() && field.selectionStart === field.selectionEnd && !(match[3] === '.' && ABBREVIATION.test(match[2]!))) {
         const typed = match[2]!;
         const mark = match[3]!;
         void later(caret - mark.length - typed.length, (start) => writeWord(start, typed, mark.slice(0, 1)));

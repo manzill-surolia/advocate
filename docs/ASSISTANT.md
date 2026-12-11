@@ -54,8 +54,9 @@ Readers ask in their own words ("शिकायत", "FIR", "तलाक", "�
 - **The page and the hints give way to a topic** (PR I): the page's own section is read only when no topic matched, or when the question points at it ("इस धारा", "यह धारा", "is dhara", "this section": `ABOUT_PAGE` in `ask/src/retrieve.ts`); the panel's hints only when no topic matched. A question asked on BNSS 14 about an attack is not about BNSS 14.
 - **An AI answer that cites nothing lists nothing** (`cite()` in `ask/src/links.ts`, PR I): before, the sections it was given were listed under it even when none fitted. A sections-only answer (`mode: "sections"`) still lists its sections.
 - **English triggers:** a topic's English words work in an English sentence ("my brother hit me on the head" → मारपीट: hit, with head, face … among its whom-or-where words). Under five letters a word matches only as a prefix, and from five also one letter away, so the hitting words are written as short prefixes ("hitt", "kick", "slap", "punc") that find "hitting", "kicked", "slapped", "punched" but not "sitting", "picked", "slipped", "lunch" (PR J's review).
-- **Road accidents:** a vehicle that hits the reader ("a truck hit me", "ट्रक ने मुझे टक्कर मारी") is the accident topic (MV Act 166, 165, 140), scored above मारपीट; Roman "car" and "bus" only, as Devanagari कार and बस begin other words.
-- **The FIR topic** also takes "पुलिस … सुन", so the panel's follow-up "पुलिस न सुने तो क्या करें?" finds BNSS 173.
+- **Road accidents:** a vehicle that struck the reader ("ट्रक ने मुझे टक्कर मारी", "a truck knocked me down", "I was hit by a truck") is the accident topic (MV Act 166, 165, 140), scored above मारपीट; "hit" with a vehicle only with "by", as "my husband hit me in the car" is an assault; Roman "car" and "bus" only, as Devanagari कार and बस begin other words.
+- **The FIR topic** also takes "पुलिस … सुने / सुनता / सुनती", so the panel's follow-up "पुलिस न सुने तो क्या करें?" finds BNSS 173; not सुन alone, which begins सुनवाई (a bail hearing) and names (सुनील).
+- **Where a blow lands** includes the chest and the mouth: "he kicked my chest" is मारपीट, though "chest" is one letter from the fraud topic's "cheat".
 - **In the panel:** the topic's question is the first suggestion ("पुलिस FIR दर्ज न करे तो क्या करें?"), and no index hints are sent with a question a topic matched (`src/lib/ask-suggest.ts`, which imports the same table).
 - **Adding a row:** read the sections it names first; then `node scripts/export_mcp.mjs && cd ask && npm test`, which checks every id against the connector's data and the sample questions. The table is the site's own aid, not a statement of law, and the legal team can review it like the change lines.
 
@@ -63,13 +64,14 @@ Readers ask in their own words ("शिकायत", "FIR", "तलाक", "�
 
 The panel sends the last 4 turns with every question, and Gemini always read them; until PR J the sections were chosen from the new question alone, so "इसमें सज़ा कितनी है?" after the hitting question found no hurt section.
 
-- **When:** a question that matches no topic of its own, or one that points back ("इसमें", "उसे", "isme", "in this", "him" …: `BACK`; not "use", an English verb now that English stays as typed), reads the conversation (`fromHistory`):
+- **When:** a question that matches no topic of its own, or one that points back, reads the conversation (`fromHistory`). Pointing back: words that surely do ("इसमें", "इस मामले", "isme", "in this case": `BACK`), or a pronoun ("उसे", "उसके", "him", "her": `PRONOUN`; not "use", an English verb now that English stays as typed). It reads:
   1. the sections the last answer cited (its `[[id]]` markers, only well-formed ids; the connector answers only for real ones);
   2. the topic sections of the reader's latest earlier question;
   at most 4 (`MAX_HISTORY_SOURCES`), kept long like a topic's (`PER_TOPIC_SOURCE`).
 - **A question that points back** reads them right after its own topics, before the page and the hints, which give way to it as they do to a topic: a follow-up asked on BNSS 14 is not about BNSS 14.
 - **A question that matches no topic and doesn't point back** reads its page and hints first, then the conversation: "how can i use this" on BNS 80 reads BNS 80 first.
-- **A new situation starts afresh:** a question with its own topic ("दहेज मांग रहे हैं") reads only its own, unless it is short (6 words at most, `SHORT`) and points back ("क्या उसे जमानत मिलेगी?": the bail topic first, then the hurt sections); a longer one tells its own story ("मेरे पति ने उसके घर पर मुझे मारा और दहेज मांगा …" isn't about the earlier question for its "उसके").
+- **A new situation starts afresh:** a question with its own topic ("दहेज मांग रहे हैं") reads only its own, unless it points back: by a word that surely does, however long ("इस मामले में क्या उसे जमानत मिल सकती है?"), or by a pronoun in a short question (6 words at most, `SHORT`: "क्या उसे जमानत मिलेगी?"); then the bail topic first, then the hurt sections. A longer one with only a pronoun tells its own story ("मेरे पति ने उसके घर पर दहेज के लिए …" isn't about the earlier question for its "उसके").
+- **Nothing to point back at:** a first question, or a conversation with no section cited and no topic, isn't a follow-up, whatever its words: the panel's starter "इसमें सज़ा क्या है?" on a section's page reads that page and the hints.
 - **The search** still runs on the reader's own words.
 - Tested in `ask/test/ask.test.ts` ("a follow-up reads the conversation"), and live in the UAT ([UAT.md](UAT.md)).
 

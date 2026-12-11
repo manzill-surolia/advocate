@@ -18,7 +18,7 @@ and the AI सहायक then found no section for the garbled words (PR I).
 | `src/transliterate/chips.ts` | "did you mean": a row of the word's other forms under the box. |
 | `src/transliterate/english.ts` | English left as typed (PR J): a hand-written list of about 180 common English words that are never Hinglish (`ENGLISH`), `isEnglishWord`, `isEnglishSentence`. |
 | `src/transliterate/sentences.tsv` | The yardstick: 62 everyday sentences in Roman, each with the Hindi it should become, written by hand. |
-| `src/transliterate/english.tsv` | 20 English sentences that must come out exactly as typed (PR J). |
+| `src/transliterate/english.tsv` | 22 English sentences that must come out exactly as typed (PR J). |
 | `src/transliterate/google-fixture.json` | Google's saved answers for every request the yardstick makes, so the checks run offline. |
 | `src/transliterate/yardstick.ts`, `engine.test.ts` | The scoring and the tests (in the checks' Suggestions step). |
 | `src/transliterate/refresh.mjs` | Refreshes the fixture from the live endpoint. |
@@ -77,21 +77,28 @@ diya": निकल → निकाल). A word the site's lists wrote is never
 - **A word ends** with a space, a line break or a mark, and the mark is kept: "likhi," and "karu?" are
   written with it, and a mark ends the run of words Google reads together. Not every mark ends a word
   wherever it is typed (from the review of PR J):
-  - , ? ! ; । end a word only when it stands on its own (after a space, a quote or a bracket), so
-    "a,b" and "x?y" are left alone;
+  - , ? ! ; । and an ellipsis (".." or "…") end a word only when it stands on its own (after a space, a
+    quote or a bracket), so "a,b" and "x?y" are left alone, and "kya karu... koi" is written;
   - "." and ":" end it only once a space or a new line follows, so "www.google.com", "3:30" and
-    "Rs. 5000" stay as typed; nor after an abbreviation (Mr, Dr, Rs, Smt, Shri, no, sec, art …);
-  - a word with an apostrophe ("don't", "o'clock") stays as typed.
+    "Rs. 5000" stay as typed; nor after an abbreviation (Mr, Dr, Rs, Smt, Shri, no, sec, etc …), also
+    when it is the last word of a question sent;
+  - a word glued to a digit, ".", ":", "@", "/", "_" or "-" stays as typed ("498A", "a@b.in",
+    "e-mail"), but not after the dots of an ellipsis ("nahi...kya" is written); a single "." with no
+    space after it ("hai.ab") is read as part of an address, and stays;
+  - a word with an apostrophe, straight or curly as iOS types it ("don't", "ma’am"), stays as typed.
 - **A pasted sentence** is written word by word, as if typed, from where the paste went in: the text
-  before it isn't touched again.
+  before it isn't touched again. That place moves with the words written before it, so a paste right
+  after a word still waiting for Google is written whole.
 - **English stays as typed** (PR J; the user typed "also when typing in english it is not translating in
   hindi" and got "अल्सो व्हेन ट्यपिंग in एंग्लिश …"):
   - a word on the list (`english.ts`) is never converted;
   - a sentence is English when:
     - its first word is a strong word of the list (a question word, a pronoun, an auxiliary or a verb:
       "how", "my", "can"; not a connector Hinglish mixes in, such as "and", "but", "also", "already");
-    - or its second word is an auxiliary ("we have …", "police should …");
-    - or two of its words are strong;
+    - or its second word is an auxiliary ("we have …", "police should …"; not "will", a noun on a law
+      site: "meri will kaise banaye" is Hinglish);
+    - or two of its words are on the list, one of them strong ("But my husband hit me", "Today police
+      arrested my son"; not two connectors, "but already …");
     - a sentence begun in Devanagari is never English ("मेरे पति ने कहा that …");
   - the box then puts back, as typed, every word it wrote in that sentence, and converts nothing more
     until the sentence ends (". ? ! ।", a new line) or the box is emptied;
@@ -133,7 +140,7 @@ answers:
 The engine's two slips: "tana" → तना (ताना), "ki" → की (कि). PR J added four sentences ("mere bhai ne
 mujhe hit kiya"; "police ne fir nahi likhi, ab kya karu?", with its marks; "mere father ne meri mother
 ko mara" and "meri daughter ko pareshan karte hain", nouns Hinglish borrows) and the English set:
-`english.tsv`'s 20 sentences come out exactly as typed (20/20), and no Hinglish sentence holds a
+`english.tsv`'s 22 sentences come out exactly as typed (22/22), and no Hinglish sentence holds a
 word of the English list.
 
 The test fails if the engine falls below 97% or below either source alone, if the reader's

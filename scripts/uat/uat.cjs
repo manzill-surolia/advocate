@@ -71,7 +71,7 @@ function fakeAnswer(body) {
   return { answer: text, links, mode: 'ai' };
 }
 
-async function open(browser, url, { device, viewport = { width: 1440, height: 900 }, ask = 'live', blockGoogle = false, dark = false, consent = true, slow = false } = {}) {
+async function open(browser, url, { device, viewport = { width: 1440, height: 900 }, ask = 'live', blockGoogle = false, slowGoogle = 0, dark = false, consent = true, slow = false } = {}) {
   const context = await browser.newContext({ ...(device ? devices[device] : { viewport }), ignoreHTTPSErrors: true, colorScheme: dark ? 'dark' : 'light' });
   await context.addInitScript(
     ({ consent, dark }) => {
@@ -89,9 +89,11 @@ async function open(browser, url, { device, viewport = { width: 1440, height: 90
   page.on('console', (m) => {
     if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) log.errors.push(m.text());
   });
-  await page.route('https://inputtools.google.com/**', (route) => {
+  await page.route('https://inputtools.google.com/**', async (route) => {
     log.google.push(route.request().url());
-    return blockGoogle ? route.abort('connectionrefused') : route.continue();
+    if (blockGoogle) return route.abort('connectionrefused');
+    if (slowGoogle) await new Promise((r) => setTimeout(r, slowGoogle));
+    return route.continue();
   });
   await page.route(ASK_URL, async (route) => {
     const request = route.request();
@@ -316,11 +318,16 @@ const groups = {
       ['"Rs. 5000" as typed', 'kal Rs. 5000 ', 'कल Rs. 5000 '],
       ['"498A" and "3:30pm" as typed', 'ipc 498A 3:30pm ', 'आईपीसी 498A 3:30pm '],
       ['"don\'t" as typed', "don't ", "don't "],
+      ['a curly apostrophe (iOS): "ma’am"', 'ma’am meri help karo ', 'ma’am मेरी मदद करो '],
+      ['an ellipsis ends a word', 'kya karu... koi help karo ', 'क्या करूं... कोई मदद करो '],
+      ['an ellipsis without a space', 'pata nahi...kya karu ', 'पता नहीं...क्या करूं '],
+      ['English begun by "But": as typed', 'But my husband hit me ', 'But my husband hit me '],
+      ['"will" (वसीयत) in Hinglish', 'meri will kaise banaye ', /^मेरी will कैसे बन/],
     ];
     for (const [name, typed, want] of cases) {
       await clearBox(page, '#aiInput');
       const v = await typeInto(page, '#aiInput', typed);
-      check(name, v === want || v.replace(/ँ/g, 'ं') === want, v);
+      check(name, want instanceof RegExp ? want.test(v) : v === want || v.replace(/ँ/g, 'ं') === want, v);
     }
     // Backspace brings the Roman word back.
     await clearBox(page, '#aiInput');
@@ -412,6 +419,24 @@ const groups = {
     check('topbar: Hinglish in Hindi', topHinglish === 'दहेज मृत्यु ', topHinglish);
     check('no errors', log.errors.length === 0, log.errors.join(' | '));
     await context.close();
+    // A paste while a word typed before it still waits for a slow Google: the whole paste is written.
+    {
+      const { context, page } = await open(browser, '/bns/80/', { slowGoogle: 800 });
+      await showPanel(page);
+      await page.click('#aiInput');
+      await page.waitForTimeout(1500);
+      await page.keyboard.type('mujhe ', { delay: 40 });
+      await page.evaluate(() => {
+        const el = document.getElementById('aiInput');
+        const at = el.value.length;
+        el.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertFromPaste', bubbles: true, cancelable: true }));
+        el.setRangeText('bail chahiye kya karu ', at, at, 'end');
+        el.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true }));
+      });
+      const v = await settled(page, '#aiInput', 2500, 30_000);
+      check('a paste while Google is slow: every pasted word written', !/[A-Za-z]/.test(v), v);
+      await context.close();
+    }
   },
 
   // 3. The conversation (the Worker faked: answers of a known length), then a follow-up live.
@@ -489,6 +514,18 @@ const groups = {
         await snap(page, 'cleared');
       }
       check(`${label}: no errors`, log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    // "etc." at the very end stays as typed when the question is sent (the last word is written first).
+    {
+      const { context, page, log } = await open(browser, '/bns/80/', { ask: 'fake' });
+      await showPanel(page);
+      await page.click('#aiInput');
+      await page.waitForTimeout(1500);
+      await page.keyboard.type('mujhe aadhar, pan etc.', { delay: 50 });
+      await send(page);
+      const sent = log.ask.at(-1)?.q ?? '';
+      check('"etc." at the end is sent as typed', sent.endsWith(' etc.') && /[\u0900-\u097F]/.test(sent), sent);
       await context.close();
     }
     // Dark mode.

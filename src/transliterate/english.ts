@@ -5,7 +5,7 @@
  * - a word of ENGLISH is never converted: it is English and never Hinglish;
  * - a sentence is English when its first word is one ("how", "my", "can"; not "but" or "also", nor a
  *   sentence that starts with a Hindi word), its second word is an auxiliary ("we have …"), or two of
- *   its words are ones that could start it: then the
+ *   its words are on the list, one of them a word that could start it ("but my …"): then the
  *   box puts back what it wrote in that sentence, as typed, and converts nothing more until the
  *   sentence ends (".", "?", "!", "।", a new line, or an empty box).
  *
@@ -43,39 +43,48 @@ export const ENGLISH = new Set(
   ).split(/\s+/),
 );
 
-/** Words of the list that Hinglish mixes in ("but police ne …", "also mujhe …", "already bata diya"):
- * never converted, but they don't make a sentence English, neither as its first word nor as one of two. */
+/** Words of the list that Hinglish mixes in ("but police ne …", "also mujhe …", "already bata diya",
+ * "meri will kaise banaye": a will, वसीयत): never converted, but they don't make a sentence English as
+ * its first word, nor two of them together; with a strong word they do ("but my husband …"). */
 const NOT_FIRST = new Set(
   ('also and but because about after before into onto from with without within for of on at by if then than ' +
     'while until unless though although very even still already again always never sometimes now today ' +
-    'yesterday tomorrow ago').split(' '),
+    'yesterday tomorrow ago will').split(' '),
 );
 
+/** The word as the list writes it: lower case, a curly apostrophe straight (iOS types "don’t"). */
+const key = (word: string) => word.toLowerCase().replace(/’/g, "'");
+
 /** A word that is English and never Hinglish. */
-export const isEnglishWord = (word: string) => ENGLISH.has(word.toLowerCase());
+export const isEnglishWord = (word: string) => ENGLISH.has(key(word));
 
 /** A word of the list that can make a sentence English: a question word, a pronoun, an auxiliary or a
  * verb ("how", "my", "can", "registering"), not a connector Hinglish mixes in ("also", "but"). */
-const strong = (word: string) => ENGLISH.has(word.toLowerCase()) && !NOT_FIRST.has(word.toLowerCase());
+const strong = (word: string) => ENGLISH.has(key(word)) && !NOT_FIRST.has(key(word));
+/** A word of the list Hinglish mixes in ("but", "also", "today", "will"). */
+const weak = (word: string) => NOT_FIRST.has(key(word));
 
 /** Auxiliaries of the list: one as a sentence's second word makes it English ("we have …", "police
- * should …"), whatever its first word; Hinglish puts "hai", "tha", "sakta" there, not these. */
+ * should …"), whatever its first word; Hinglish puts "hai", "tha", "sakta" there, not these. Not "will",
+ * a noun on a law site ("meri will"). */
 const AUX = new Set(
-  ('was were been have having does did should would could can cannot must will shall might ' +
+  ('was were been have having does did should would could can cannot must shall might ' +
     "isn't aren't wasn't weren't don't doesn't didn't won't can't couldn't shouldn't wouldn't haven't hasn't hadn't").split(' '),
 );
 
 /** The words of a sentence so far, as typed, the last one included: an English sentence? Its first
  * word (in either script: a sentence that starts in Devanagari isn't English) is a strong word of the
  * list ("how …", "my …", "can …"), its second word an auxiliary ("we have …"), or two of its Roman
- * words are strong. */
+ * words are on the list, one of them strong ("but my husband …", "today … my son"; not "but already"). */
 export function isEnglishSentence(words: string[]): boolean {
   const letters = words.filter((w) => /\p{L}/u.test(w));
   const [first, second] = letters;
-  if (!first || !/^[A-Za-z']+$/.test(first)) return false;
+  const roman = (w: string) => /^[A-Za-z'’]+$/.test(w);
+  if (!first || !roman(first)) return false;
   if (strong(first)) return true;
-  if (second && AUX.has(second.toLowerCase())) return true;
-  return words.filter((w) => /^[A-Za-z']+$/.test(w) && strong(w)).length >= 2;
+  if (second && AUX.has(key(second))) return true;
+  const strongs = words.filter((w) => roman(w) && strong(w)).length;
+  return strongs >= 1 && strongs + words.filter((w) => roman(w) && weak(w)).length >= 2;
 }
 
 /** Where a sentence ends: what is typed after one of these starts a new one. */

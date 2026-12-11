@@ -360,9 +360,18 @@ test('a follow-up reads the conversation: the last answer\'s sections, then the 
   // "use" is the English verb, not उसे.
   const verb = ids(await fetched('how can i use this', [hit, answer], '/bns/80/'));
   assert.equal(verb[0], 'bns/80');
+  // A first question that points back, with nothing to point back at (the panel's starter "इसमें सज़ा
+  // क्या है?" on a section's page): its page and hints.
+  assert.deepEqual(ids(await fetched('इसमें सज़ा क्या है?', [], '/bns/80/', ['/bns/81/'])).slice(0, 2), ['bns/80', 'bns/81']);
+  assert.deepEqual(ids(await fetched('what is the punishment for them?', [], '/bns/80/', ['/bns/81/'])).slice(0, 2), ['bns/80', 'bns/81']);
+  // Words that surely point back do, however long the question: "इस मामले में …".
+  const long = ids(await fetched('इस मामले में क्या उसे जमानत मिल सकती है?', [hit, answer]));
+  assert.equal(long[0], bailIds[0]);
+  assert.ok(long.includes('bns/115'), long.join(' '));
+  assert.ok(ids(await fetched('in this case can he get bail from the court?', [hit, answer])).includes('bns/115'));
 });
 
-test('topics: English words one letter away from a hitting word are not hitting; a vehicle that hit someone is an accident', () => {
+test('topics: English words one letter away from a hitting word are not hitting; a vehicle that struck someone is an accident, an assault in a vehicle is not', () => {
   const first = (q: string) => topicsFor(q)[0]?.name;
   assert.ok(!topicsFor('police picked me up at night').some((t) => t.name === 'मारपीट'));
   assert.ok(!topicsFor('he took me to lunch').some((t) => t.name === 'मारपीट'));
@@ -372,10 +381,22 @@ test('topics: English words one letter away from a hitting word are not hitting;
   assert.equal(first('my brother hit me on the head'), 'मारपीट');
   assert.equal(first('he was hitting her'), 'मारपीट');
   assert.equal(first('he kicked and punched me'), 'मारपीट');
-  assert.equal(first('a truck hit me on the road'), 'सड़क दुर्घटना का मुआवज़ा');
+  assert.equal(first('I was hit by a truck'), 'सड़क दुर्घटना का मुआवज़ा');
+  assert.equal(first('a truck knocked me down on the road'), 'सड़क दुर्घटना का मुआवज़ा');
   assert.equal(first('ट्रक ने मुझे टक्कर मारी'), 'सड़क दुर्घटना का मुआवज़ा');
-  // The panel's follow-up chip reads the FIR sections.
+  for (const q of ['my husband hit me in the car', 'he hit me in the bus', 'the bus conductor hit me on the head', 'my neighbour hit me with his car keys']) {
+    assert.ok(!topicsFor(q).some((t) => t.name === 'सड़क दुर्घटना का मुआवज़ा'), q);
+  }
+  assert.equal(first('he hit me in the bus'), 'मारपीट');
+  // The chest and the mouth are where a blow lands, not "cheat".
+  assert.equal(first('he kicked my chest'), 'मारपीट');
+  assert.equal(first('he hit my chest with a rod')?.includes('धोखा'), false);
+  assert.equal(first('someone punched my mouth'), 'मारपीट');
+  // The panel's follow-up chip reads the FIR sections; a hearing (सुनवाई) or a name (सुनील) doesn't.
   assert.equal(first('पुलिस न सुने तो क्या करें?'), 'FIR दर्ज न होना');
+  assert.equal(first('पुलिस मेरी बात नहीं सुनती'), 'FIR दर्ज न होना');
+  assert.equal(first('मेरे बेटे को पुलिस ने पकड़ लिया, जमानत की सुनवाई कब होगी?'), 'जमानत');
+  assert.ok(!topicsFor('पुलिस ने सुनील को गिरफ्तार कर लिया').some((t) => t.name === 'FIR दर्ज न होना'));
 });
 
 test('the rules: a question in English or Roman letters is answered in Hindi, opening on the question in Hindi', () => {

@@ -195,7 +195,7 @@ export function completions(s: Suggester, text: string, caret = text.length, pag
   // index reads an English sentence by the words it knows in English, suggest-query.ts).
   const before = text.slice(0, caret);
   const sentence = before.slice(Math.max(...[...before].map((ch, i) => (SENTENCE_END.test(ch) ? i : -1))) + 1);
-  const english = isEnglishSentence(sentence.match(/[A-Za-z']+|[^\sA-Za-z']+/g) ?? []);
+  const english = isEnglishSentence(sentence.match(/[A-Za-z'’]+|[^\sA-Za-z'’]+/g) ?? []);
   const typing = !english && WORD.test(before);
   const rows: Completion[] = typing ? phrases(s, text, caret, page?.actId) : [];
   const words = lawWords(text);

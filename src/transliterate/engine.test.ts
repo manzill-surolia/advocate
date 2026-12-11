@@ -187,8 +187,18 @@ test('English: a word of the list is never converted; a sentence is English by i
   assert.ok(isEnglishSentence(['my']));
   assert.ok(!isEnglishSentence(['but', 'police', 'ne']), 'but alone');
   assert.ok(!isEnglishSentence(['also', 'mujhe']), 'also alone');
-  assert.ok(!isEnglishSentence(['also', 'when']), 'one strong word after a weak first');
-  assert.ok(isEnglishSentence(['also', 'when', 'typing']));
+  assert.ok(isEnglishSentence(['also', 'when']), 'a weak word and a strong one');
+  assert.ok(!isEnglishSentence(['but', 'already', 'bata', 'diya']), 'two weak words');
+  // A weak first word and a strong one later: English ("But my husband hit me", the review of PR J).
+  assert.ok(isEnglishSentence(['But', 'my', 'husband', 'hit', 'me']));
+  assert.ok(isEnglishSentence(['Today', 'police', 'arrested', 'my']));
+  // "will" is a noun on a law site (वसीयत): weak, not an auxiliary.
+  assert.ok(!isEnglishSentence(['meri', 'will', 'kaise', 'banaye']));
+  assert.ok(!isEnglishSentence(['kya', 'will', 'ka', 'registration', 'zaruri', 'hai']));
+  assert.ok(isEnglishSentence(['will', 'he', 'get', 'bail']));
+  // A curly apostrophe (iOS) as the straight one.
+  assert.ok(isEnglishWord('don’t'));
+  assert.ok(isEnglishSentence(['I', 'don’t']));
   assert.ok(isEnglishSentence(['police', 'is', 'not', 'registering', 'my']));
   assert.ok(!isEnglishSentence(['police', 'is', 'not']));
   assert.ok(!isEnglishSentence([]));
