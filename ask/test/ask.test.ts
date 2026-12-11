@@ -219,10 +219,11 @@ test("every topic: its sections are the connector's, and each row is complete", 
     assert.ok(topic.when.length && topic.when.every((t) => t.length), topic.name);
     assert.ok(topic.ids.length && topic.search && topic.question.endsWith('?'), topic.name);
   }
-  // The connector's data, exported by scripts/export_mcp.mjs (the checks run it before this).
+  // The connector's data, exported by scripts/export_mcp.mjs. The checks export it first and set
+  // REQUIRE_MCP_DATA; the deploy (deploy-ask.yml) doesn't export it, and skips this part.
   const file = new URL('../../build/mcp/data.txt', import.meta.url);
   if (!existsSync(file)) {
-    assert.ok(!process.env.CI, 'build/mcp/data.txt: run node scripts/export_mcp.mjs first');
+    assert.ok(!process.env.REQUIRE_MCP_DATA, 'build/mcp/data.txt: run node scripts/export_mcp.mjs first');
     return;
   }
   const ids = new Set((JSON.parse(readFileSync(file, 'utf8')).items as { id: string }[]).map((item) => item.id));

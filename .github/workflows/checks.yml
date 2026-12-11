@@ -104,6 +104,8 @@ jobs:
       # The AI सहायक's Worker (ask/, docs/ASSISTANT.md): its tests, with the connector and Gemini
       # faked, and its bundle without deploying it.
       - name: AI सहायक Worker
+        env:
+          REQUIRE_MCP_DATA: '1'
         run: |
           cd ask
           npm ci
