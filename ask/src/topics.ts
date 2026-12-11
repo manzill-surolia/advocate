@@ -74,8 +74,12 @@ const ROAD_VEHICLE = '(?:car|cars|bus|truck|lorry|bike|motorbike|motorcycle|scoo
 const NOT_PEOPLE = '(?!\\s+(?:driver|drivers|conductor|conductors|owner|owners|wala|wale|waala|waale|staff|mechanic|cleaner|helper|khalasi|passenger|passengers|keys?)\\b)';
 const ROAD_HIT = [
   new RegExp(`(?<!\\b(?:in|on|inside|into|from|of)\\s+(?:(?:the|a|an|his|her|my|our|their|that|this)\\s+)?)\\b${ROAD_VEHICLE}\\s+(?:(?:suddenly|then|just|had|has|that|which|also)\\s+)?(?:hit|hits|knocked|ran\\s+over|run\\s+over|struck|rammed|crashed\\s+into|dashed)\\b`),
-  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed|injured|hurt)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b${NOT_PEOPLE}`),
+  // "hit by a car driver while crossing" is an accident; "hurt by the bus driver" an assault.
+  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b`),
+  new RegExp(`\\b(?:injured|hurt)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b${NOT_PEOPLE}`),
   new RegExp(`\\b${ROAD_VEHICLE}\\s+(?:wale\\s+)?ne\\s+(?:\\S+\\s+){0,2}?(?:hit|takkar|thok|kuchal)`),
+  // "truck ne mere papa ko maar diya"; not "car wale ne …" (its driver).
+  new RegExp(`\\b${ROAD_VEHICLE}\\s+ne\\s+(?:\\S+\\s+){0,3}?(?:maar|mar|maara|mara|maari|mari|maare|mare)\\b`),
   /\bhit(?:\s+|\s*-\s*)(?:and|n|&)(?:\s+|\s*-\s*)run\b/,
 ];
 /** What it was done with. */
@@ -520,11 +524,11 @@ export function wordMatches(alternatives: string[], token: string): boolean {
  * so is "मारा जाता है" (beaten every day), which this leaves alone. */
 const DIED =
   /(?<![\p{L}\p{M}])(?:मारा|मारी|मारे|मर|maara|maari|maare|mara|mari|mare|mar)\s+(?:गया|गई|गयी|गए|गये|gaya|gayi|gai|gaye|gae|gya|gyi|gye)(?![\p{L}\p{M}])/giu;
-/** The reader hit, the head hit, or a weapon: with one of these, "मारा गया" is "was beaten" or "was
+/** The reader or "him" hit, a part of the body hit, or a weapon: with one of these, "मारा गया" is "was beaten" or "was
  * attacked". Not "को" or "पर" alone: "दहेज के लिए मेरी बहन को मारा गया", "हाईवे पर एक्सीडेंट में मेरे पिता
  * मारे गए", "हिरासत में मेरे भाई को मारा गया" are deaths, read with their own topics. */
 const BEATEN = new RegExp(
-  `(?<![\\p{L}\\p{M}])(?:मुझे|मुझको|हमें|हमको|mujhe|mujhko|hame|hamein|humein|hume|(?:सिर|sir|sar)\\s+(?:पर|पे|par|pe|per)|${WEAPON.replace(/\$/g, '')})(?![\\p{L}\\p{M}])`,
+  `(?<![\\p{L}\\p{M}])(?:मुझे|मुझको|हमें|हमको|उसे|उसको|उन्हें|उनको|mujhe|mujhko|hame|hamein|humein|hume|use|usko|unhe|unhen|unko|(?:सिर|हाथ|पीठ|पैर|टांग|चेहरे|चेहरा|मुंह|मुँह|आंख|आँख|कान|पेट|छाती|गाल|sir|sar|hath|haath|peeth|pith|pair|taang|chehre|chehra|munh|muh|mooh|aankh|ankh|kaan|pet|chhati|gaal)\\s+(?:पर|पे|par|pe|per)|${WEAPON.replace(/\$/g, '')})(?![\\p{L}\\p{M}])`,
   'iu',
 );
 

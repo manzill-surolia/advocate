@@ -668,3 +668,12 @@ test('the seventh review: deaths are not beatings; accidents with hyphens and "f
   assert.equal(ids('मेरे सिर पर डंडे मारे गए')[0], 'bns/118');
 });
 
+test('the eighth review: beaten on any part of the body or "him"; a driver\'s car hitting someone; a truck that killed', () => {
+  const ids = (q: string) => { const s = scoredTopics(q); return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score)); };
+  for (const q of ['मेरे हाथ पर मारा गया', 'mere munh par mara gaya', 'meri peeth par mara gaya', 'उसे बहुत बुरी तरह मारा गया', 'usko bahut mara gaya', 'उसे घर में घुसकर मारा गया'])
+    assert.equal(ids(q)[0], 'bns/115', q);
+  for (const q of ['my father was hit by a car driver while crossing the road', 'I was hit by a truck driver', 'truck ne mere papa ko maar diya'])
+    assert.equal(ids(q)[0], 'mva/166', q);
+  for (const q of ['I was hurt by the bus driver', 'car wale ne mujhe maar diya', 'the bus driver hit me']) assert.equal(ids(q)[0], 'bns/115', q);
+});
+
