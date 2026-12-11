@@ -57,9 +57,19 @@ test('whole questions about the best match', () => {
 
 test('hints: the pages a question most likely means', () => {
   assert.deepEqual(hintsFor(s, 'ipc 498a'), ['/ipc/498A/', '/bns/85/', '/bns/86/']);
-  assert.ok(hintsFor(s, 'attempt to murder').includes('/bns/109/'));
-  assert.ok(hintsFor(s, 'dahej mrityu').includes('/bns/80/'));
-  for (const path of hintsFor(s, 'दहेज')) assert.match(path, /^\/[a-z]+\/[^#]*\/$/);
+  assert.ok(hintsFor(s, 'o39 r1').includes('/cpc/order-39/rule-1/'));
+  for (const path of hintsFor(s, 'ipc 302')) assert.match(path, /^\/[a-z]+\/[^#]*\/$/);
+  // An everyday situation's sections the Worker finds itself (ask/src/topics.ts): no hints.
+  assert.deepEqual(hintsFor(s, 'पोलिक्के ने मेरी शिक्यायत नही लिखी'), []);
+  assert.deepEqual(hintsFor(s, 'dahej mrityu'), []);
+  // Words of everyday speech alone name no section.
+  assert.deepEqual(hintsFor(s, 'मुझे क्या करना चाहिए'), []);
+});
+
+test('an everyday situation suggests its own question first', () => {
+  assert.equal(texts('पुलिस ने मेरी शिकायत नहीं लिखी ', 'question')[0], 'पुलिस FIR दर्ज न करे तो क्या करें?');
+  assert.equal(texts('cheque bounce ho gaya ', 'question')[0], 'चेक बाउंस होने पर क्या करें?');
+  assert.deepEqual(texts('मुझे क्या करना ', 'question'), []);
 });
 
 test('the page an address names', () => {

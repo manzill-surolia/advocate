@@ -8,6 +8,7 @@
  *   मृत्यु की सज़ा क्या है?"); picking one replaces the box's text;
  * - a starter, when the box is empty: about the page being read, and three questions people often ask.
  */
+import { topicsFor } from '../../ask/src/topics.ts';
 import { KIND, type Suggester, type Suggestion } from './suggest-query.ts';
 
 export type CompletionKind = 'phrase' | 'question' | 'starter';
@@ -41,6 +42,23 @@ const EVIDENCE = new Set(['bsa', 'iea']);
 /** Kinds a phrase row may come from: not forms or Orders, whose titles aren't words one writes. */
 const PHRASE_KINDS = new Set<number>([KIND.term, KIND.phrase, KIND.section, KIND.act]);
 const WORD = /[\p{L}\p{M}\p{N}]+$/u;
+/** Words of everyday speech that say nothing about the law: a question is looked up without them,
+ * or "पुलिस ने मेरी शिकायत नहीं लिखी" finds "साबित नहीं हुआ" by its "नहीं". */
+const EVERYDAY = new Set(
+  (
+    'मैं मैंने मुझे मुझसे मेरा मेरी मेरे हम हमें हमने हमारा हमारी हमारे आप आपका आपकी आपके तुम तुम्हारा ' +
+    'वह वो वे उस उसे उसने उसका उसकी उसके उन उन्हें उन्होंने इस इसे इसमें यह ये जो जब तब तक ' +
+    'ने को का की के में से पर तो भी ही कि और या न ना नहीं नही मत ' +
+    'क्या कैसे कब कहां कहाँ क्यों कौन कितना कितनी ' +
+    'है हैं था थी थे हो होगा होगी होता होती हुआ हुई हुए गया गई गए कर करें करे करना करूं करूँ किया की दी दिया ' +
+    'दे देना ले लिया रहा रही रहे सकता सकती सकते चाहिए वाले वाला वाली साथ लिए बात कोई कुछ अब अभी एक बहुत'
+  ).split(' '),
+);
+
+/** The words of a text that may name the law: without EVERYDAY's. */
+function lawWords(text: string): string {
+  return (text.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter((w) => !EVERYDAY.has(w)).join(' ');
+}
 
 /** The index's entry for a path on the site ("/bns/80/"), if it has one. */
 export function pageItem(s: Suggester, path: string): PageItem | undefined {
@@ -170,11 +188,16 @@ export function completions(s: Suggester, text: string, caret = text.length, pag
   // The last word still being typed: complete it. A word just ended: suggest questions only.
   const typing = WORD.test(text.slice(0, caret));
   const rows: Completion[] = typing ? phrases(s, text, caret, page?.actId) : [];
-  const best = s
-    .query(text, page?.actId, 4)
-    .suggestions.filter((x) => x.kind !== KIND.form || text.includes('प्ररूप'))
-    .slice(0, 2);
-  const questions = new Set<string>();
+  const words = lawWords(text);
+  const best = words
+    ? s
+        .query(words, page?.actId, 4)
+        .suggestions.filter((x) => x.kind !== KIND.form || text.includes('प्ररूप'))
+        .slice(0, 2)
+    : [];
+  // An everyday situation's own question first ("पुलिस ने शिकायत नहीं लिखी" → "पुलिस FIR दर्ज न करे
+  // तो क्या करें?"), then the index's.
+  const questions = new Set<string>(topicsFor(text).map((t) => t.question).slice(0, 2));
   for (const x of best) for (const q of questionsFor(s, x)) questions.add(q);
   for (const q of [...questions].slice(0, MAX_QUESTIONS)) {
     if (q !== text.trim()) rows.push({ kind: 'question', text: q, from: 0, to: text.length });
@@ -183,10 +206,13 @@ export function completions(s: Suggester, text: string, caret = text.length, pag
 }
 
 /** The pages most likely meant, sent with the question so the Worker reads them too (an English
- * question reaches the statute's Hindi through the glossary: "attempt to murder" → BNS 109). */
+ * question reaches the statute's Hindi through the glossary: "attempt to murder" → BNS 109). The
+ * everyday situations' sections the Worker finds itself (ask/src/topics.ts). */
 export function hintsFor(s: Suggester, text: string, act?: string): string[] {
+  const words = lawWords(text);
+  if (!words || topicsFor(text).length) return [];
   return s
-    .query(text, act, 6)
+    .query(words, act, 6)
     .suggestions.filter((x) => x.kind === KIND.section || x.kind === KIND.rule || x.kind === KIND.phrase || x.kind === KIND.term)
     .map((x) => x.path.replace(/#.*$/, ''))
     .filter((p, i, all) => all.indexOf(p) === i)

@@ -81,6 +81,7 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
   - The box shows it.
   - Typed in Hindi, it finds the statute's word.
   - With an empty `hindi`, it is dropped too.
+- **Everyday words** (2026-12-11, for the AI सहायक's box): "shikayat" → शिकायत (finds परिवाद), "nahi" → नहीं, "police" → पुलिस, "case" → केस (not "कसे"), "vakil" → वकील, "adalat" → अदालत, "gujara" → गुजारा, "sasural" → ससुराल, "naukri" → नौकरी, "chahiye" → चाहिए … Their `hindi` is never empty, so none becomes a word the index drops. "fir" finds the cognizable-information sections ("संज्ञेय सूचना|संज्ञेय इत्तिला"), not every "सूचना" (CPC notices).
 - **Rules:**
   - Every row must find something (the test).
   - It is the site's own list, a search aid, not a statement of law, and it can be shown to the legal team like the change lines.

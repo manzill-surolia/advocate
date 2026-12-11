@@ -48,6 +48,7 @@ abetment of suicide,आत्महत्या दुष्प्रेरण,
 abortion,गर्भपात,
 accident,दुर्घटना,
 acquittal,दोषमुक्ति|दोषमुक्त,
+adalat,न्यायालय,अदालत
 adjournment,स्थगन,
 admission,स्वीकृति,
 adoption,दत्तक,
@@ -84,8 +85,10 @@ bribe,रिश्वत,
 bribery,रिश्वत,
 burden of proof,सबूत भार,
 cannabis,कैनेबिस,
+case,मामला,केस
 caste,जाति,
 caveat,केवियट,
+chahiye,चाहिए,चाहिए
 charas,कैनेबिस,चरस
 charge,आरोप,
 charge sheet,अन्वेषण रिपोर्ट,
@@ -171,9 +174,9 @@ explosives,विस्फोटक,
 extortion,उद्दापन,
 false evidence,मिथ्या साक्ष्य,
 fine,जुर्माना,
-fir,इत्तिला|सूचना,
+fir,संज्ञेय सूचना|संज्ञेय इत्तिला,
 firearm,अग्न्यायुध,
-first information report,इत्तिला|सूचना,
+first information report,संज्ञेय सूचना|संज्ञेय इत्तिला,
 food,खाद्य,
 food safety,खाद्य सुरक्षा,
 force,बल,
@@ -186,7 +189,9 @@ gratification,परितोषण,
 grievous,घोर,
 grievous hurt,घोर उपहति,
 guardian,संरक्षक,
+gujara,भरणपोषण,गुजारा
 gujara bhatta,भरणपोषण,गुजारा भत्ता
+guzara,भरणपोषण,गुजारा
 harassment,उत्पीड़न,
 helmet,टोप,
 high court,उच्च न्यायालय,
@@ -217,6 +222,7 @@ judgment,निर्णय,
 judicial separation,न्यायिक पृथक्करण,
 jurisdiction,अधिकारिता,
 juvenile,किशोर,
+karein,करें,करें
 kidnap,व्यपहरण,
 kidnapping,व्यपहरण,
 koshish,प्रयत्न,कोशिश
@@ -225,7 +231,9 @@ legal representative,विधिक प्रतिनिधि,
 licence,अनुज्ञप्ति,
 license,अनुज्ञप्ति,
 life imprisonment,आजीवन कारावास,
+likh,लेखबद्ध,लिख
 limitation,परिसीमा,
+maarpeet,उपहति,मारपीट
 magistrate,मजिस्ट्रेट,
 maintenance,भरणपोषण|भरण-पोषण,
 marpeet,उपहति,मारपीट
@@ -238,8 +246,12 @@ mischief,रिष्टि,
 modesty,लज्जा,
 money laundering,धन-शोधन,
 mortgage,बंधक,
+mukadma,वाद|मामला,मुकदमा
 murder,हत्या,
+nahi,नहीं,नहीं
+nahin,नहीं,नहीं
 narcotics,स्वापक,
+naukri,नियोजन|सेवा,नौकरी
 negligence,उपेक्षा,
 negotiable instrument,परक्राम्य लिखत,
 non bailable,अजमानतीय,
@@ -260,7 +272,7 @@ perjury,मिथ्या साक्ष्य,
 plaint,वादपत्र,
 pleading,अभिवचन,
 pleadings,अभिवचन,
-police,पुलिस,
+police,पुलिस,पुलिस
 police report,पुलिस रिपोर्ट,
 pollution,प्रदूषण,
 power,शक्ति,
@@ -280,6 +292,7 @@ punishment,दंड,
 rape,बलात्संग,
 record,अभिलेख,
 registration,रजिस्ट्रीकरण,
+report,रिपोर्ट,रिपोर्ट
 res judicata,पूर्व-न्याय,
 restitution,प्रत्यास्थापन|प्रत्यास्थापना,
 revision,पुनरीक्षण,
@@ -287,6 +300,7 @@ riot,बल्वा,
 rioting,बल्वा,
 robbery,लूट,
 sale,विक्रय,
+sasural,पति नातेदार,ससुराल
 scheduled caste,अनुसूचित जाति,
 scheduled tribe,अनुसूचित जनजाति,
 search,तलाशी,
@@ -299,6 +313,9 @@ sentence,दंडादेश,
 sexual,लैंगिक,
 sexual assault,लैंगिक हमला,
 sexual harassment,लैंगिक उत्पीड़न,
+shikaayat,परिवाद,शिकायत
+shikayat,परिवाद,शिकायत
+shikayt,परिवाद,शिकायत
 snatching,झपटमारी,
 special marriage,विशेष विवाह,
 specific performance,विनिर्दिष्ट पालन,
@@ -327,9 +344,11 @@ trial,विचारण,
 unlawful activities,विधिविरुद्ध क्रिया,
 unlawful assembly,विधिविरुद्ध जमाव,
 unsound mind,विकृतचित्त,
+vakil,अधिवक्ता|प्लीडर,वकील
 vehicle,यान,
 victim,पीड़ित,
 voyeurism,दृश्यरतिकता,
+wakil,अधिवक्ता|प्लीडर,वकील
 warrant,वारंट,
 weapon,आयुध,
 wife,पत्नी,

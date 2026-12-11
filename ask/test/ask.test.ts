@@ -6,7 +6,9 @@ import { handle, parse, type Env } from '../src/ask.ts';
 import { generate } from '../src/gemini.ts';
 import { cite } from '../src/links.ts';
 import { mask, MASK } from '../src/mask.ts';
-import type { Source } from '../src/retrieve.ts';
+import { retrieve, type Source } from '../src/retrieve.ts';
+import { fold, TOPICS, topicIds, topicsFor } from '../src/topics.ts';
+import { existsSync, readFileSync } from 'node:fs';
 
 const SITE = 'https://advocate.manzill.com';
 const ITEMS: Record<string, { id: string; title: string; text: string; url: string }> = {
@@ -110,8 +112,9 @@ test('a question is answered from the connector, once, by the first model', asyn
   assert.ok(!prompt.includes('9876543210'), 'the phone number never reaches Gemini');
   assert.ok(prompt.includes('[[bnss/173]]') && prompt.includes('[[bns/80]]') && prompt.includes('[[ipc/498A]]'), 'the page, then the search hits');
   assert.ok(seen[0]!.body.systemInstruction, 'Gemini models get the rules as a system instruction');
-  // The connector: the search, and one fetch per section; the reader's IP goes with each call.
-  assert.deepEqual(calls.map((c) => c.name).sort(), ['fetch', 'fetch', 'fetch', 'search']);
+  // The connector: the search, and one fetch per section (the dowry topic's three, of which the fake
+  // knows only BNS 80, the page and the search's new hit); the reader's IP goes with each call.
+  assert.deepEqual(calls.map((c) => c.name).sort(), ['fetch', 'fetch', 'fetch', 'fetch', 'fetch', 'search']);
   assert.ok(calls.every((c) => c.ip === '203.0.113.9'));
   assert.ok(!String(calls.find((c) => c.name === 'search')!.args.query).includes('9876543210'));
 });
@@ -186,4 +189,53 @@ test('the request is read strictly', () => {
   assert.equal(body.q, 'a');
   assert.equal(body.hints.length, 5);
   assert.deepEqual(body.history, [{ role: 'user', text: 'x' }]);
+});
+
+test('everyday questions find their situation, typos and all; a question of common words finds none', () => {
+  const first = (q: string) => topicsFor(q)[0]?.ids[0];
+  // The question a reader typed on the live site, misspelt as typed (2026-12-11).
+  assert.equal(first('पोलिक्के ने मेरी शिक्यायत नही लिखी'), 'bnss/173');
+  assert.equal(first('पुलिस ने मेरी शिकायत नहीं लिखी'), 'bnss/173');
+  assert.equal(first('police ne meri FIR nahi likhi'), 'bnss/173');
+  assert.equal(first('police is not registering my complaint'), 'bnss/173');
+  assert.equal(first('थाने वाले रिपोर्ट नहीं ले रहे'), 'bnss/173');
+  assert.equal(first('चेक बाउंस हो गया'), 'nia/138');
+  assert.equal(first('दहेज मृत्यु की सज़ा क्या है?'), 'bns/80');
+  assert.equal(first('अग्रिम जमानत कैसे मिलती है?'), 'bnss/482', 'two words matched beat one');
+  assert.equal(first('झूठी FIR रद्द कैसे होगी'), 'bnss/528');
+  assert.equal(first('attempt to murder'), 'bns/109');
+  assert.equal(first('मेरे पति मुझे मारते हैं'), 'pwdva/12');
+  assert.equal(first('बाल-विवाह'), 'pcma/9');
+  assert.equal(first('माता-पिता को घर से निकाल दिया'), 'mwpsca/5');
+  assert.deepEqual(topicsFor('मुझे क्या करना चाहिए, मेरी बात सुनो नहीं तो'), []);
+  assert.deepEqual(topicsFor('दफ़्तर में फ़ाइल'), [], '"file" alone is not a complaint');
+  assert.equal(fold('ज़मानत'), fold('जमानत'));
+  // Two topics: their first sections in turn.
+  assert.deepEqual(topicIds(topicsFor('ऑनलाइन धोखा, FIR नहीं लिखी'), 3).length, 3);
+});
+
+test("every topic: its sections are the connector's, and each row is complete", () => {
+  for (const topic of TOPICS) {
+    assert.ok(topic.when.length && topic.when.every((t) => t.length), topic.name);
+    assert.ok(topic.ids.length && topic.search && topic.question.endsWith('?'), topic.name);
+  }
+  // The connector's data, exported by scripts/export_mcp.mjs (the checks run it before this).
+  const file = new URL('../../build/mcp/data.txt', import.meta.url);
+  if (!existsSync(file)) {
+    assert.ok(!process.env.CI, 'build/mcp/data.txt: run node scripts/export_mcp.mjs first');
+    return;
+  }
+  const ids = new Set((JSON.parse(readFileSync(file, 'utf8')).items as { id: string }[]).map((item) => item.id));
+  const missing = TOPICS.flatMap((topic) => topic.ids.filter((id) => !ids.has(id)).map((id) => `${topic.name}: ${id}`));
+  assert.deepEqual(missing, []);
+});
+
+test("a question that matches a topic reads its sections first, and searches in the statute's words", async () => {
+  const calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = [];
+  const sources = await retrieve(fakeMcp(calls), { q: 'पोलिक्के ने मेरी शिक्यायत नही लिखी', page: '/bnss/' }, '203.0.113.9');
+  assert.equal(sources[0]!.id, 'bnss/173');
+  assert.equal(sources[0]!.path, '/bnss/173/');
+  const search = calls.find((c) => c.name === 'search')!;
+  assert.equal(search.args.query, TOPICS.find((t) => t.ids[0] === 'bnss/173')!.search);
+  assert.ok(!calls.some((c) => c.name === 'fetch' && c.args.id === 'bnss'), "an Act's home page is not read as a section");
 });
