@@ -312,7 +312,7 @@ How it works: [TERMS.md](TERMS.md).
 - ⬜ The Claude directory listing's description still says "not yet proofread by a person", and names only the seven codes: the user edits it (claude.ai/directory/manage/indian-bare-acts). The new wording, with the special Acts, is in [MCP.md](MCP.md).
 - ✅ advocate1 (विशेष अधिनियम, 33 special Acts) merged into this site (2026-12-09): pretty-printed HTML (PR #28), the import (PR #29), the special Acts' pages (PR #30: matched to advocate1's own build by the visible text of all 2,528 pages and by screenshots, desktop, phone and dark), the switcher, `/acts/` and `/about/#special` (PR #31). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13).
 - ⬜ The user: Search Console, change of address from advocate1.manzill.com to advocate.manzill.com; then archive advocate1 (Settings → General → Danger Zone → Archive this repository).
-- 🔄 The MCP connector serves the special Acts too (PR #45):
+- ✅ The MCP connector serves the special Acts too (PR #45, deployed 2026-12-10; the smoke test passes against the live URL; Pages green, `/connector/` live):
   - their 2,495 sections and 41 Schedules, each with its edition note;
   - the Acts' names and nicknames as references ("NDPS 37", "NI Act 138", "UAPA पहली अनुसूची");
   - `list_acts` by category; `/connector/` and [MCP.md](MCP.md) updated.
@@ -368,7 +368,7 @@ How it works: [TERMS.md](TERMS.md).
 - ✅ MCP connector ([MCP.md](MCP.md), PR #20), live at https://advocate-mcp.manzill-surolia.workers.dev/mcp since 2026-11-06:
   - ✅ a Cloudflare Worker, `advocate-mcp` on workers.dev, open to anyone without sign-in (the user's choice), stateless (`createMcpHandler`, MCP SDK v2);
   - ✅ five read-only tools: `list_acts`, `contents`, `search`, `fetch`, `compare`; one item per call, at most 20 search results, 300 requests a minute per IP;
-  - 🔄 its data exported by `scripts/export_mcp.mjs` (through Vite), so it matches the site: `src/lib/data.ts`'s seven codes (3,692 items) and, with PR #45, `src/lib/special/data.ts`'s 33 Acts (6,228 items in all). A word index is built ahead of time (the IPC's "दण्ड" matches "दंड"), so a search stays within the Free plan's CPU: 1–3 ms, about 5.4 ms at worst. 21.4 MB uncompressed, under Cloudflare's 64 MiB; startup 109 ms locally;
+  - ✅ its data exported by `scripts/export_mcp.mjs` (through Vite), so it matches the site: `src/lib/data.ts`'s seven codes (3,692 items) and, since PR #45, `src/lib/special/data.ts`'s 33 Acts (6,228 items in all). A word index is built ahead of time (the IPC's "दण्ड" matches "दंड"), so a search stays within the Free plan's CPU: 1–3 ms, about 5.4 ms at worst. 21.4 MB uncompressed, under Cloudflare's 64 MiB; startup 185 ms deployed (limit 1 s);
   - ✅ tested in every PR's checks (`mcp/test`; every item's page in the sitemap; the bundle by a dry run), and locally over HTTP (`mcp/test/smoke.mjs`, an older protocol version, the 429);
   - ✅ deployed on every merge that touches its data or code (`.github/workflows/deploy-mcp.yml`);
   - ✅ the deploy token (a custom token: Workers Scripts Edit, Account Settings Read, User Memberships and Details Read, one account, no IP filter) and the Account ID are repo secrets; the first deploy ran green on PR #20's merge, and `mcp/test/smoke.mjs` passes against the live URL;
