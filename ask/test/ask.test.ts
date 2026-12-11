@@ -110,6 +110,15 @@ test('only the ids of the sections given become links; made-up ones are dropped'
     cite('देखें [[bns/80 (2)]], [[[ipc/498a]] और [bns/80](https://advocate.manzill.com/bns/80/)।', sources).answer,
     'देखें [[bns/80]], [[ipc/498A]] और [[bns/80]]।',
   );
+  // Its own review: a pair linked in markdown keeps its words; an aside keeps its "]"; a comma after a
+  // dropped marker goes too; a raw site id not given is dropped, not shown.
+  const linked = '[IPC/BNS](https://indiacode.nic.in/x) में [FIR/शिकायत](/bnss/173/) लिखें।';
+  assert.equal(cite(linked, sources).answer, linked);
+  assert.equal(cite('[देखें [[bns/80]]] और (सूचना [[bns/80]])।', sources).answer, '[देखें [[bns/80]]] और (सूचना [[bns/80]])।');
+  assert.equal(cite('धारा 81 देखें [[bns/81]],। दहेज [ipc/304B] अब [bns/80] है।', sources).answer, 'धारा 81 देखें। दहेज अब [[bns/80]] है।');
+  const spaces = Date.now();
+  cite(`[[${' '.repeat(4000)}x`, sources);
+  assert.ok(Date.now() - spaces < 500, 'no slow backtracking on a long run of spaces');
 });
 
 test('a question is answered from the connector, once, by the first model', async () => {
