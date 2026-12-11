@@ -314,8 +314,10 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   let active = -1;
   /** A question is being answered. */
   let busy = false;
-  /** The script gives the box the focus back after an answer: no list then, so the pane stays on the
-   * answer; the follow-ups show when the reader clicks or types in the box. */
+  /** The script gave the box the focus back after an answer, and the reader hasn't clicked, typed or
+   * left since: no list then (nor from an update that finishes later, as the suggestions' first load),
+   * so the pane stays on the answer and "उत्तर आ गया" stays for a screen reader; the follow-ups show
+   * when the reader clicks or types in the box. */
   let quietFocus = false;
   let timer = 0;
   const schedule = () => {
@@ -355,7 +357,7 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     const typing = document.activeElement === input && !busy && !quietFocus;
     shown = typing && input.selectionStart === input.selectionEnd ? completions(suggester, input.value, caret, page, followUp) : [];
     list.replaceChildren(...shown.map(row));
-    status.textContent = shown.length ? `${shown.length} सुझाव` : '';
+    if (!quietFocus) status.textContent = shown.length ? `${shown.length} सुझाव` : '';
     setActive(-1);
     open(shown.length > 0);
   }
@@ -389,6 +391,7 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   };
 
   input.addEventListener('keydown', (event) => {
+    quietFocus = false;
     if (event.isComposing) return;
     const n = listWrap.hidden ? 0 : shown.length;
     if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && n) {
@@ -412,8 +415,13 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     void load();
     update();
   });
+  input.addEventListener('pointerdown', () => (quietFocus = false));
+  input.addEventListener('input', () => (quietFocus = false));
   input.addEventListener('click', schedule);
-  input.addEventListener('blur', () => window.setTimeout(() => open(false), 150));
+  input.addEventListener('blur', () => {
+    quietFocus = false;
+    window.setTimeout(() => open(false), 150);
+  });
   for (const type of ['pointerenter', 'touchstart'] as const) panel.addEventListener(type, () => void load(), { once: true, passive: true });
 
   // ---------------------------------------------------------------------------------------------
@@ -503,16 +511,20 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     addMessage(reply);
     // With the answer below it, the question can go to the top now, if the reader still has it in sight.
     if (sighted) reveal(asked);
-    status.textContent = 'उत्तर आ गया';
     busy = false;
     send.disabled = false;
-    // On a computer, the box is ready for the next question; not on a phone, where the keyboard
-    // would cover the answer.
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches && document.activeElement !== input) {
+    // On a computer, the box is ready for the next question, if the focus has nowhere else to be (it
+    // fell to the page from the disabled "पूछें", or is still in the panel) and nothing is selected:
+    // a reader who moved on to the search box or is copying from the text keeps what they were doing.
+    // Not on a phone, where the keyboard would cover the answer.
+    const now = document.activeElement;
+    const idle = (!now || now === document.body || panel.contains(now)) && (getSelection()?.isCollapsed ?? true);
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches && idle && now !== input) {
       quietFocus = true;
       input.focus({ preventScroll: true });
-      quietFocus = false;
     }
+    // After the focus: its update would otherwise clear the status in the same task.
+    status.textContent = 'उत्तर आ गया';
   }
 
   // ---------------------------------------------------------------------------------------------

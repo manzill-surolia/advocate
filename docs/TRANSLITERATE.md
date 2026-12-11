@@ -16,7 +16,7 @@ and the AI सहायक then found no section for the garbled words (PR I).
 | `src/transliterate/google.ts` | Google's engine: the request, the parsing, the cache, the timeout, the pause after a failure. The feature's only network code. |
 | `src/transliterate/local.ts` | The site's own sources: its lists (`Suggester.ownWord`) and its converter (`Suggester.convertWord`, `src/lib/roman.ts`). |
 | `src/transliterate/chips.ts` | "did you mean": a row of the word's other forms under the box. |
-| `src/transliterate/english.ts` | English left as typed (PR J): a hand-written list of about 200 common English words that are never Hinglish (`ENGLISH`), `isEnglishWord`, `isEnglishSentence`. |
+| `src/transliterate/english.ts` | English left as typed (PR J): a hand-written list of about 180 common English words that are never Hinglish (`ENGLISH`), `isEnglishWord`, `isEnglishSentence`. |
 | `src/transliterate/sentences.tsv` | The yardstick: 62 everyday sentences in Roman, each with the Hindi it should become, written by hand. |
 | `src/transliterate/english.tsv` | 20 English sentences that must come out exactly as typed (PR J). |
 | `src/transliterate/google-fixture.json` | Google's saved answers for every request the yardstick makes, so the checks run offline. |
@@ -74,19 +74,32 @@ diya": निकल → निकाल). A word the site's lists wrote is never
   question sent is the Hindi the reader sees.
 - **Words typed before `/suggest.json` arrived** (a slow phone) are written when it does, one after
   another, with their context.
-- **A word ends** with a space, a line break or a mark (, . ? ! ; : ।): "likhi," and "karu?" are written
-  with their mark kept, and a mark ends the run of words Google reads together.
-- **A pasted sentence** is written word by word, as if typed.
+- **A word ends** with a space, a line break or a mark, and the mark is kept: "likhi," and "karu?" are
+  written with it, and a mark ends the run of words Google reads together. Not every mark ends a word
+  wherever it is typed (from the review of PR J):
+  - , ? ! ; । end a word only when it stands on its own (after a space, a quote or a bracket), so
+    "a,b" and "x?y" are left alone;
+  - "." and ":" end it only once a space or a new line follows, so "www.google.com", "3:30" and
+    "Rs. 5000" stay as typed; nor after an abbreviation (Mr, Dr, Rs, Smt, Shri, no, sec, art …);
+  - a word with an apostrophe ("don't", "o'clock") stays as typed.
+- **A pasted sentence** is written word by word, as if typed, from where the paste went in: the text
+  before it isn't touched again.
 - **English stays as typed** (PR J; the user typed "also when typing in english it is not translating in
   hindi" and got "अल्सो व्हेन ट्यपिंग in एंग्लिश …"):
   - a word on the list (`english.ts`) is never converted;
-  - a sentence is English when its first Roman word is on the list (and isn't one that also begins
-    Hinglish, such as "and" or "but") or when two of its words are; the box then puts back, as typed,
-    every word it wrote in that sentence, and converts nothing more until the sentence ends (". ? ! ।",
-    a new line) or the box is emptied;
+  - a sentence is English when:
+    - its first word is a strong word of the list (a question word, a pronoun, an auxiliary or a verb:
+      "how", "my", "can"; not a connector Hinglish mixes in, such as "and", "but", "also", "already");
+    - or its second word is an auxiliary ("we have …", "police should …");
+    - or two of its words are strong;
+    - a sentence begun in Devanagari is never English ("मेरे पति ने कहा that …");
+  - the box then puts back, as typed, every word it wrote in that sentence, and converts nothing more
+    until the sentence ends (". ? ! ।", a new line) or the box is emptied;
   - words that are also Hinglish stay off the list: the (थे), to (तो), is (इस), in, me (में), he (है),
-    do (दो), or, main, par, per, sir, pet, us, use, so, and the everyday English words readers mix into
-    Hindi (police, case, complaint, court, hit, bail, wife …);
+    do (दो), or, our (और), we (वे), main, par, per, sir, pet, us, use, so, and the everyday English
+    words readers mix into Hindi (police, case, complaint, court, hit, bail, wife, and the family and
+    people nouns: brother, mother, father, daughter, neighbour, people, house …): "mere father ne
+    meri mother ko mara" becomes "मेरे पिता ने मेरी मां को मारा";
   - so "my brother hit me on the head" and "police is not registering my complaint" stay as typed, and
     "mere bhai ne mujhe hit kiya" becomes "मेरे भाई ने मुझे हिट किया";
   - the AI सहायक answers an English question in Hindi, its first line giving the question in Hindi
@@ -112,13 +125,14 @@ answers:
 
 | Source | Words right | Sentences exact |
 |---|---|---|
-| The engine (lists → Google → converter) | 451/453 (99.6%) | 60/62 |
-| Google alone | 433/453 (95.6%) | 44/62 |
-| The site's converter alone, as improved in PR I | 422/453 (93.2%) | 40/62 |
+| The engine (lists → Google → converter) | 464/466 (99.6%) | 62/64 |
+| Google alone | 442/466 (94.8%) | 44/64 |
+| The site's converter alone, as improved in PR I | 435/466 (93.3%) | 42/64 |
 | The site's converter before PR I (the first 60 sentences) | 371/439 (84.5%) | 18/60 |
 
-The engine's two slips: "tana" → तना (ताना), "ki" → की (कि). PR J added two sentences ("mere bhai ne
-mujhe hit kiya"; "police ne fir nahi likhi, ab kya karu?", with its marks) and the English set:
+The engine's two slips: "tana" → तना (ताना), "ki" → की (कि). PR J added four sentences ("mere bhai ne
+mujhe hit kiya"; "police ne fir nahi likhi, ab kya karu?", with its marks; "mere father ne meri mother
+ko mara" and "meri daughter ko pareshan karte hain", nouns Hinglish borrows) and the English set:
 `english.tsv`'s 20 sentences come out exactly as typed (20/20), and no Hinglish sentence holds a
 word of the English list.
 

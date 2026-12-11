@@ -75,11 +75,17 @@ interface Word {
 }
 
 const LETTERS = /[A-Za-z]/;
+/** Abbreviations a "." follows: they stay as typed ("Rs. 5000", "Mr. Sharma"). */
+const ABBREVIATION = /^(mr|mrs|ms|dr|rs|smt|shri|sh|vs|etc|ltd|pvt|govt|no|sec|art)$/i;
+/** A Roman word glued to one of these is part of something typed as it is, never Hinglish: "498A",
+ * "www.google.com", "a@b.in", "3:30pm", "e-mail", "file_2". */
+const GLUED = /[0-9.:@/_-]/;
 const DEVANAGARI = /[\u0900-\u0963\u0970-\u097F]/;
 
 export interface Hinglish {
-  /** The words typed before the suggestions arrived, once they have: each finished Roman word in Hindi. */
-  convertTyped(): void;
+  /** The words typed before the suggestions arrived, once they have: each finished Roman word in Hindi
+   * (from `at`, for a paste). */
+  convertTyped(at?: number): void;
   /** The field's text was replaced: what was converted is no longer where it was. */
   reset(): void;
   /** Before the text is used (the AI सहायक's question is sent): the last word too, and every word
@@ -168,23 +174,29 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     const s = suggester();
     const still = () =>
       at(start, typed) && (end ? field.value[start + typed.length] === end : !LETTERS.test(field.value[start + typed.length] ?? ''));
-    if (!toHindi || !s || !still() || LETTERS.test(field.value[start - 1] ?? '')) return start + typed.length;
+    const prev = field.value[start - 1] ?? '';
+    if (!toHindi || !s || !still() || LETTERS.test(prev) || GLUED.test(prev)) return start + typed.length;
     // The run goes on only if its last word is still there, just before this one.
     const last = run.at(-1);
     if (!last || !present(last) || last.start + last.text.length + 1 !== start) run = [];
     const before = run.at(-1);
 
     // An English sentence: what the box wrote in it goes back to what was typed, and the word stays.
-    // A word after an apostrophe ("don't") is the end of an English word.
+    // A word after an apostrophe ("don't", "ma'am", "D'Souza") is the end of a word typed in English:
+    // it stays as typed, and the sentence only if it is English.
     const from = sentenceStart(start);
     const words = typedWords(from, start);
-    if (/[A-Za-z]'$/.test(field.value.slice(0, start)) && words.length) words[words.length - 1] += typed;
+    const apostrophe = /[A-Za-z]'$/.test(field.value.slice(0, start));
+    if (apostrophe && words.length) words[words.length - 1] += typed;
     else words.push(typed);
-    if (/[A-Za-z]'$/.test(field.value.slice(0, start)) || isEnglishSentence(words)) {
-      for (const w of all) {
-        if (w.start >= from && w.start < start && w.text !== w.typed && present(w)) {
-          start += replace(w, w.typed);
-          w.source = undefined;
+    const english = isEnglishSentence(words);
+    if (apostrophe || english) {
+      if (english) {
+        for (const w of all) {
+          if (w.start >= from && w.start < start && w.text !== w.typed && present(w)) {
+            start += replace(w, w.typed);
+            w.source = undefined;
+          }
         }
       }
       remember({ start, text: typed, typed });
@@ -283,11 +295,19 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     if (!toHindi || !s || field.selectionStart !== field.selectionEnd) return;
     const caret = field.selectionStart ?? field.value.length;
     const before = field.value.slice(0, caret);
-    // A word ends with a space, a mark, or a line break in a box of several lines.
-    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n,.?!;:।])$/.exec(before);
+    // A word ends with a space or a line break in a box of several lines, or with a mark after a word
+    // that stands alone ("likhi,", "karu?"); "." and ":" only once a space follows ("karu. "), so a
+    // link, an e-mail or "I.P.C." stays as typed.
+    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before) ?? /(^|[\s"'(“‘])([A-Za-z]+)([,?!;।])$/.exec(before);
     if (roman) {
       const typed = roman[2]!;
       void later(caret - typed.length - 1, (start) => writeWord(start, typed, roman[3]!));
+      return;
+    }
+    const dotted = /(^|[\s"'(“‘])([A-Za-z]+)([.:])[ \n]$/.exec(before);
+    if (dotted && !(dotted[3] === '.' && ABBREVIATION.test(dotted[2]!))) {
+      const typed = dotted[2]!;
+      void later(caret - typed.length - 2, (start) => writeWord(start, typed, dotted[3]!));
       return;
     }
     const hindi = /(^|[^\u0900-\u0963\u0970-\u097F])([\u0900-\u0963\u0970-\u097F]+)[ \n,.?!;:]$/.exec(before);
@@ -297,22 +317,28 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     }
   };
 
-  const convertTyped = () => {
+  /** Every finished word before the caret, from `at` (0: the whole box; a paste: where it went in). */
+  const convertTyped = (at = 0) => {
     const s = suggester();
     if (!toHindi || !s || document.activeElement !== field) return;
     void enqueue(async () => {
-      // Every finished word before the caret, from the first; each one's place is found after the one
-      // before it is written. `from` is where the word before ends: the pattern starts at the space
-      // after it (a word must follow a non-letter).
-      let from = 0;
+      // Each word's place is found after the one before it is written. `from` is where the word
+      // before ends: the pattern starts at the space after it (a word must follow a non-letter).
+      let from = Math.max(0, at - 1);
       for (;;) {
         const caret = field.selectionStart ?? field.value.length;
-        const pattern = /(^|[^A-Za-z\u0900-\u0963\u0970-\u097F])([A-Za-z]+|[\u0900-\u0963\u0970-\u097F]+)(?=[ \n,.?!;:।])/g;
+        const pattern = /(^|[^A-Za-z\u0900-\u0963\u0970-\u097F])([A-Za-z]+|[\u0900-\u0963\u0970-\u097F]+)(?=[ \n]|[,?!;।]|[.:](?:[ \n]|$))/g;
         pattern.lastIndex = from;
         const match = pattern.exec(field.value.slice(0, caret));
         if (!match) break;
         const start = match.index + match[1]!.length;
         const typed = match[2]!;
+        // A Roman word that ends at a mark is a word only if it stands alone, as onWordEnd reads it.
+        const end = field.value[start + typed.length] ?? '';
+        if (LETTERS.test(typed) && !/[ \n]/.test(end) && (!/^$|[\s"'(“‘]/.test(match[1]!) || (end === '.' && ABBREVIATION.test(typed)))) {
+          from = start + typed.length;
+          continue;
+        }
         if (LETTERS.test(typed)) from = await writeWord(start, typed, field.value[start + typed.length]!);
         else {
           const fixed = s.canCorrect ? s.correctWord(typed) : null;
@@ -323,7 +349,10 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     });
   };
 
+  /** Where a paste goes in: only what was pasted is written, not words the reader kept as typed. */
+  let pasteAt = 0;
   field.addEventListener('beforeinput', (event) => {
+    if ((event as InputEvent).inputType === 'insertFromPaste') pasteAt = field.selectionStart ?? 0;
     // Backspace right after a word was written: the Roman word, without its space.
     const last = run.at(-1);
     const caret = field.selectionStart;
@@ -347,7 +376,7 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
   field.addEventListener('input', (event) => {
     if (!field.value.trim()) all = [];
     // A pasted sentence: each of its finished words, as if typed.
-    if ((event as InputEvent).inputType === 'insertFromPaste') convertTyped();
+    if ((event as InputEvent).inputType === 'insertFromPaste') convertTyped(pasteAt);
     else if (!(event as InputEvent).isComposing) onWordEnd();
     // The chips belong to the last word written: they go once it is edited.
     const last = run.at(-1);

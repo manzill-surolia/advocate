@@ -101,6 +101,10 @@ async function open(browser, url, { device, viewport = { width: 1440, height: 90
     const cors = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
     if (ask === 'down') return route.abort('connectionrefused');
     if (ask === 'fake') return route.fulfill({ status: 200, headers: cors, body: JSON.stringify(fakeAnswer(body)) });
+    if (ask === 'slow') {
+      await new Promise((r) => setTimeout(r, 2500));
+      return route.fulfill({ status: 200, headers: cors, body: JSON.stringify(fakeAnswer(body)) });
+    }
     if (ask === 'quota') {
       const links = [{ id: 'bns/115', path: '/bns/115/', label: 'बीएनएस धारा 115', title: 'बीएनएस धारा 115 — स्वेच्छया उपहति कारित करना' }];
       return route.fulfill({ status: 200, headers: cors, body: JSON.stringify({ answer: 'आज AI सहायक की मुफ़्त सीमा पूरी हो गई है; कल फिर पूछें। तब तक ये धाराएं आपके प्रश्न से जुड़ी लगती हैं:', links, mode: 'sections', reason: 'quota' }) });
@@ -306,6 +310,12 @@ const groups = {
       ['a reference: "o39 r1"', 'o39 r1 ', 'o39 r1 '],
       ['a mark ends a word: "kya karu?"', 'ab kya karu?', 'अब क्या करूं?'],
       ['English after a Hindi sentence', 'dahej. what should i do ', 'दहेज. what should i do '],
+      ['English begun "we have"', 'we have a land dispute with our relatives ', 'we have a land dispute with our relatives '],
+      ['nouns Hinglish borrows: "mere father ne"', 'mere father ne meri mother ko mara ', 'मेरे पिता ने मेरी मां को मारा '],
+      ['a web address as typed', 'www.google.com ', 'www.google.com '],
+      ['"Rs. 5000" as typed', 'kal Rs. 5000 ', 'कल Rs. 5000 '],
+      ['"498A" and "3:30pm" as typed', 'ipc 498A 3:30pm ', 'आईपीसी 498A 3:30pm '],
+      ['"don\'t" as typed', "don't ", "don't "],
     ];
     for (const [name, typed, want] of cases) {
       await clearBox(page, '#aiInput');
@@ -355,16 +365,26 @@ const groups = {
     await page.keyboard.press('Shift+Enter');
     check('Shift+Enter: a new line, nothing sent', (await page.inputValue('#aiInput')).includes('\n') && log.ask.length === 0);
     check('the focus stayed in the box', await page.evaluate(() => document.activeElement?.id === 'aiInput'));
-    // A pasted sentence.
+    // A pasted sentence, as the browser sends a paste: beforeinput, then input.
+    const paste = (text, keep = '') =>
+      page.evaluate(([t, k]) => {
+        const el = document.getElementById('aiInput');
+        el.focus();
+        el.value = k;
+        el.setSelectionRange(k.length, k.length);
+        el.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertFromPaste', bubbles: true, cancelable: true }));
+        el.setRangeText(t, k.length, k.length, 'end');
+        el.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true }));
+      }, [text, keep]);
     await clearBox(page, '#aiInput');
-    await page.evaluate(() => {
-      const el = document.getElementById('aiInput');
-      el.focus();
-      el.setRangeText('police ne fir nahi likhi ', 0, el.value.length, 'end');
-      el.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true }));
-    });
+    await paste('police ne fir nahi likhi ');
     const pasted = await settled(page, '#aiInput');
     check('a pasted sentence is written in Hindi', pasted === 'पुलिस ने एफआईआर नहीं लिखी ', pasted);
+    // Pasted after text the reader left in Roman (the अ/A switch was off for it): only the paste is written.
+    await clearBox(page, '#aiInput');
+    await paste('dahej maanga ', 'mera naam Ravi ');
+    const pastedAfter = await settled(page, '#aiInput');
+    check('a paste is written from where it went in', pastedAfter.replace(/ँ/g, 'ं') === 'mera naam Ravi दहेज मांगा ', pastedAfter);
     // A word typed in the middle.
     await clearBox(page, '#aiInput');
     await typeInto(page, '#aiInput', 'police ne complaint nahi likhi ');
@@ -479,6 +499,32 @@ const groups = {
       await send(page);
       await snap(page, 'dark');
       check('dark mode: the page is dark', (await page.getAttribute('html', 'data-theme')) === 'dark');
+      await context.close();
+    }
+    // The reader goes elsewhere while the answer is written: the focus stays where they put it, and a
+    // screen reader still hears that the answer came (sent with the button, as with Enter).
+    {
+      const { context, page, log } = await open(browser, '/bns/80/', { ask: 'slow' });
+      await showPanel(page);
+      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+      await page.click('#aiSend');
+      await page.waitForTimeout(400);
+      await page.click('#siteSearch');
+      await page.waitForFunction(() => document.querySelectorAll('#aiLog .ai-msg.bot:not(.pending)').length > 0, null, { timeout: 15_000 });
+      await page.waitForTimeout(500);
+      const where = await page.evaluate(() => ({ focus: document.activeElement?.id, status: document.getElementById('aiStatus')?.textContent }));
+      check('the focus stays in the search box the reader went to', where.focus === 'siteSearch', JSON.stringify(where));
+      check('"उत्तर आ गया" for a screen reader, sent with the button', where.status === 'उत्तर आ गया', JSON.stringify(where));
+      check('slow answer: no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    {
+      const { context, page } = await open(browser, '/bns/80/', { ask: 'fake' });
+      await showPanel(page);
+      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+      await send(page);
+      const status = await page.textContent('#aiStatus');
+      check('"उत्तर आ गया" when the focus comes back to the box', status === 'उत्तर आ गया', status ?? '');
       await context.close();
     }
     // The live Worker: a follow-up reads the conversation (on a local build, the Worker deployed now:

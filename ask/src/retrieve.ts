@@ -62,9 +62,13 @@ const ABOUT_PAGE = /(^|[^\p{L}\p{M}])(इस|यह|ये|is|yah|yeh|ye|this)\s
 /** An id as the connector writes it: "bns/80", "cpc/order-39/rule-1", "ipc/498A". */
 const ID = /^[a-z0-9-]+(\/[\p{L}\p{N}-]+){1,3}$/u;
 const MARKER = /\[\[([^\]]+)\]\]/g;
-/** A question that points back at the conversation: "इसमें", "उसे", "is case me", "for him". */
+/** A question that points back at the conversation: "इसमें", "उसे", "is case me", "for him". Not "use",
+ * the English verb now that English is left as typed. */
 const BACK =
-  /(^|[^\p{L}\p{M}])(इसमें|इसकी|इसके|इसका|इसे|इसको|इस पर|इस मामले|इस केस|ऐसे में|उसमें|उसकी|उसके|उसका|उसे|उसको|उन्हें|उनको|उनकी|उनके|isme|ismein|iski|iske|iska|ise|isko|is case|is mamle|usme|usmein|uski|uske|uska|use|usko|unhe|unko|in this|this case|for this|for it|him|her|them)(?![\p{L}\p{M}])/iu;
+  /(^|[^\p{L}\p{M}])(इसमें|इसकी|इसके|इसका|इसे|इसको|इस पर|इस मामले|इस केस|ऐसे में|उसमें|उसकी|उसके|उसका|उसे|उसको|उन्हें|उनको|उनकी|उनके|isme|ismein|iski|iske|iska|ise|isko|is case|is mamle|usme|usmein|uski|uske|uska|usko|unhe|unko|in this|this case|for this|for it|him|her|them)(?![\p{L}\p{M}])/iu;
+/** A question with a topic of its own points back only when it is short ("क्या उसे जमानत मिलेगी?"):
+ * a longer one tells its own story ("मेरे पति ने उसके घर पर मुझे मारा …"). */
+const SHORT = 6;
 
 /** What a follow-up reads from the conversation: the ids the last answer cited, in its order, then the
  * sections of the reader's latest earlier question that matched a topic. Empty when the history has
@@ -86,19 +90,21 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
   const scored = scoredTopics(question.q);
   const topics = scored.map((s) => s.topic);
   const fromTopics = topicIds(topics, MAX_TOPIC_SOURCES, scored.map((s) => s.score));
-  // A follow-up: no topic of its own, while the conversation has one (or the last answer cited); or a
-  // topic of its own and a word pointing back.
-  const earlier = !topics.length || BACK.test(question.q) ? fromHistory(question.history) : [];
-  const focused = topics.length > 0 || earlier.length > 0;
+  // A follow-up reads the conversation: a question that points back ("इसमें", "उसे"; one with a topic
+  // of its own only when short), or one with no topic of its own, after its page and hints.
+  const back = BACK.test(question.q) && (!topics.length || question.q.trim().split(/\s+/).length <= SHORT);
+  const earlier = !topics.length || back ? fromHistory(question.history) : [];
   const asId = (path: string) => path.replace(/^\/|\/$/g, '');
   const act = homeAct(question.page);
-  const page = !focused || ABOUT_PAGE.test(question.q) ? question.page : undefined;
-  const hints = focused ? [] : (question.hints ?? []).slice(0, 2);
+  // The page and the hints give way to a topic and to a question pointing back.
+  const page = (!topics.length && !back) || ABOUT_PAGE.test(question.q) ? question.page : undefined;
+  const hints = topics.length || back ? [] : (question.hints ?? []).slice(0, 2);
   const first = [
     ...fromTopics,
-    ...earlier,
+    ...(back ? earlier : []),
     ...(act ? scopeIds(act, fold(question.q)) : []),
     ...[page, ...hints].filter((p): p is string => !!p && isItemPath(p)).map(asId),
+    ...(back ? [] : earlier),
   ].filter((id, i, all) => all.indexOf(id) === i);
   const [fetched, found] = await Promise.all([
     Promise.all(first.map(read)),

@@ -176,9 +176,10 @@ test('English stays as typed: every sentence of english.tsv, exactly; the Hingli
 });
 
 test('English: a word of the list is never converted; a sentence is English by its first word or two of its words', async () => {
-  for (const w of ['my', 'when', 'also', 'brother', "don't"]) assert.ok(isEnglishWord(w), w);
+  for (const w of ['my', 'when', 'also', 'they', "don't"]) assert.ok(isEnglishWord(w), w);
   // Hindi too, or borrowed by Hinglish: not on the list.
-  for (const w of ['the', 'to', 'is', 'in', 'me', 'he', 'do', 'or', 'are', 'has', 'her', 'main', 'par', 'per', 'sir', 'police', 'case', 'hit', 'help', 'husband', 'land']) {
+  for (const w of ['the', 'to', 'is', 'in', 'me', 'he', 'do', 'or', 'are', 'has', 'her', 'main', 'par', 'per', 'sir', 'police', 'case', 'hit', 'help', 'husband', 'land',
+    'we', 'our', 'brother', 'mother', 'father', 'daughter', 'neighbour', 'house', 'people']) {
     assert.ok(!ENGLISH.has(w), w);
   }
   assert.equal((await transliterate(['my'], engine())).hindi, null);
@@ -186,10 +187,20 @@ test('English: a word of the list is never converted; a sentence is English by i
   assert.ok(isEnglishSentence(['my']));
   assert.ok(!isEnglishSentence(['but', 'police', 'ne']), 'but alone');
   assert.ok(!isEnglishSentence(['also', 'mujhe']), 'also alone');
-  assert.ok(isEnglishSentence(['also', 'when']));
+  assert.ok(!isEnglishSentence(['also', 'when']), 'one strong word after a weak first');
+  assert.ok(isEnglishSentence(['also', 'when', 'typing']));
   assert.ok(isEnglishSentence(['police', 'is', 'not', 'registering', 'my']));
   assert.ok(!isEnglishSentence(['police', 'is', 'not']));
   assert.ok(!isEnglishSentence([]));
+  // Nouns Hinglish borrows stay Hinglish: "mere father ne" is Hindi, not English.
+  assert.ok(!isEnglishSentence(['mere', 'father', 'ne', 'meri', 'mother', 'ko', 'mara']));
+  assert.ok(!isEnglishSentence(['meri', 'daughter', 'ko', 'pareshan', 'karte', 'hain']));
+  // One strong English word first makes the sentence English; a weak one needs a second.
+  assert.ok(isEnglishSentence(['my', 'father', 'beat', 'me']));
+  assert.ok(!isEnglishSentence(['and', 'phir', 'usne', 'mara']));
+  // An auxiliary second makes it English whatever the first word: "we have …".
+  assert.ok(isEnglishSentence(['we', 'have']));
+  assert.ok(!isEnglishSentence(['we', 'log']));
   // A mark ends a word, and stays: "karu?" → "करूं?".
   assert.equal(await type('police ne fir nahi likhi, ab kya karu?'), 'पुलिस ने एफआईआर नहीं लिखी, अब क्या करूं?');
 });

@@ -101,4 +101,7 @@ test('an English sentence: questions from the words the site knows in English, n
   assert.deepEqual(hintsFor(s, 'my brother hit me on the head'), []);
   // Not English: a phrase as before.
   assert.ok(texts('attempt to murder', 'phrase').includes('हत्या करने का प्रयत्न'));
+  // A sentence begun in Hindi isn't English for one English word in it: the Hindi word being typed
+  // is still completed.
+  assert.ok(texts('मेरे पति ने कहा that दहे', 'phrase').some((t) => t.includes('दहेज')), texts('मेरे पति ने कहा that दहे', 'phrase').join(' | '));
 });

@@ -32,12 +32,19 @@ const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|re
 /** An attack, in the reader's words ("हमला किया", "सिर फोड़ दिया", "मारा"). */
 const ATTACK = 'हमला|हमले|मारा|मारी|मारे|फोड़|घोंप|hamla|hamle|mara|maara|mari|phod|fod|ghonp|attack|attacked|stab|stabbed';
 /** Hitting someone, in the reader's words ("मुझे मारा", "थप्पड़ मारा", "पीटा"). Not "मार" alone ("मारने
- * की धमकी"), nor "pita" (पिता). */
+ * की धमकी"), nor "pita" (पिता). The English words are prefixes under five letters, which match only
+ * as prefixes: "hitt" finds "hitting" but not "sitting", "kick" not "picked", "slap" not "slipped",
+ * "punc" not "lunch" (a word of five letters or more also matches one letter away). */
 const HIT =
-  'मारा|मारी|मारे|मारकर|पीटा|पीटी|पीटे|पीटकर|थप्पड़|थप्पड|लात|घूंसा|घूँसा|मुक्का|maara|mara|maari|mari|maare|mare|peeta|peeti|peete|thappad|thapad|laat|ghoonsa|ghusa|mukka|slap|slapped|punch|punched|kick|kicked|beat|hit|hits|hitting';
+  'मारा|मारी|मारे|मारकर|पीटा|पीटी|पीटे|पीटकर|थप्पड़|थप्पड|लात|घूंसा|घूँसा|मुक्का|maara|mara|maari|mari|maare|mare|peeta|peeti|peete|thappad|thapad|laat|ghoonsa|ghusa|mukka|slap|punc|kick|beat|hit|hits|hitt';
 /** Whom or where: the reader, someone close, a part of the body ("मुझे सिर पर मारा"). */
 const WHOM =
-  'मुझे|मुझको|हमें|हमको|उसे|उसको|सिर|सर|हाथ|पैर|टांग|मुंह|मुँह|चेहरा|चेहरे|आंख|आँख|कान|पेट|पीठ|छाती|दांत|नाक|mujhe|mujhko|hame|hume|humko|use|usko|sir|sar|haath|hath|pair|taang|munh|muh|chehra|chehre|aankh|ankh|kaan|pet|peeth|chhati|daant|naak|me|him|her|head|face|eye|ear|nose|hand|leg|stomach|chest|teeth|mouth';
+  'मुझे|मुझको|हमें|हमको|उसे|उसको|सिर|सर|हाथ|पैर|टांग|मुंह|मुँह|चेहरा|चेहरे|आंख|आँख|कान|पेट|पीठ|छाती|दांत|नाक|mujhe|mujhko|hame|hume|humko|use|usko|sir|sar|haath|hath|pair|taang|munh|muh|chehra|chehre|aankh|ankh|kaan|pet|peeth|chhati|daant|naak|me|him|her|head|face|eye|ear|nose|hand|leg|stomach|teeth';
+/** A vehicle (Roman "car" and "bus" only: Devanagari कार and बस begin कारण and mean "enough"). */
+const VEHICLE =
+  'गाड़ी|गाडी|वाहन|ट्रक|बाइक|स्कूटर|स्कूटी|ट्रैक्टर|मोटरसाइकिल|gadi|gaadi|vehicle|truck|car|bus|bike|scooter|scooty|tractor|motorcycle';
+/** What a vehicle does to someone: "ट्रक ने टक्कर मारी", "a truck hit me". */
+const CRASH = 'टक्कर|ठोक|कुचल|takkar|thok|kuchal|hit|hits|knock|crash';
 /** What it was done with. */
 const WEAPON =
   'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|hathiyar|weapon|rod';
@@ -45,7 +52,8 @@ const WEAPON =
 export const TOPICS: Topic[] = [
   {
     name: 'FIR दर्ज न होना',
-    when: [['fir|एफआईआर|एफ़आईआर|ऍफ़आईआर'], ['प्रथम', 'इत्तिला|सूचना'], [COMPLAINT, NOT_TAKEN], [POLICE, COMPLAINT], ['zero|जीरो', 'fir|एफआईआर']],
+    // [POLICE, सुन]: the panel's follow-up "पुलिस न सुने तो क्या करें?".
+    when: [['fir|एफआईआर|एफ़आईआर|ऍफ़आईआर'], ['प्रथम', 'इत्तिला|सूचना'], [COMPLAINT, NOT_TAKEN], [POLICE, COMPLAINT], [POLICE, 'सुन|sun'], ['zero|जीरो', 'fir|एफआईआर']],
     ids: ['bnss/173', 'bnss/175', 'bnss/174'],
     search: 'संज्ञेय मामलों में सूचना पुलिस थाने का भारसाधक अधिकारी',
     question: 'पुलिस FIR दर्ज न करे तो क्या करें?',
@@ -247,7 +255,13 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'सड़क दुर्घटना का मुआवज़ा',
-    when: [['दुर्घटना|एक्सीडेंट|हादसा|accident|hadsa|haadsa'], ['मुआवज़ा|मुआवजा|muavza|muavja|compensation|claim', 'गाड़ी|गाडी|वाहन|सड़क|gadi|gaadi|vehicle|road']],
+    // A vehicle that hit the reader scores 3, above मारपीट's 2 for "hit me" ("a truck hit me").
+    when: [
+      ['दुर्घटना|एक्सीडेंट|हादसा|accident|hadsa|haadsa'],
+      ['मुआवज़ा|मुआवजा|muavza|muavja|compensation|claim', `${VEHICLE}|सड़क|road`],
+      [VEHICLE, CRASH],
+      [VEHICLE, CRASH, WHOM],
+    ],
     ids: ['mva/166', 'mva/165', 'mva/140'],
     search: 'दावा अधिकरण प्रतिकर के लिए आवेदन',
     question: 'सड़क दुर्घटना में मुआवज़ा कैसे मिलता है?',
