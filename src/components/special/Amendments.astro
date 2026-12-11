@@ -1,7 +1,6 @@
 ---
-// The right rail's second card on a section's page: the Acts that amended it, read from its
-// footnotes, each with what it did and links to the notes. `inline` repeats it under the text where
-// the rail is a drawer.
+// The second card under a section's text: the Acts that amended it, read from its footnotes, each
+// with what it did and links to the notes (`inline`).
 import type { Section } from '../../lib/special/data';
 import { amendments } from '../../lib/special/refs';
 
@@ -14,7 +13,7 @@ const { section, inline } = Astro.props;
 const list = amendments(section.footnotes);
 ---
 
-<section class:list={['ai-card', 'amend', inline && 'narrow-only']}>
+<section class:list={['ai-card', 'amend', inline && 'page-card']}>
   <div class="ai-head">
     <span class="ai-dot"></span>
     <h3>संशोधन</h3>

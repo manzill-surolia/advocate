@@ -1,6 +1,6 @@
 ---
 // The home page's overview card, in ActStats' markup: the site's counts, and where to start reading.
-// In the right rail on wide screens; `inline` repeats it under the hero where the rail is a drawer.
+// Under the hero (`inline`); the right rail is the AI सहायक's alone.
 import { acts, catalog, categories, listedCount, overviewPath } from '../../lib/special/data';
 import { href } from '../../lib/url';
 import { SPECIAL_NAME as SITE_NAME } from '../../lib/site.mjs';
@@ -18,7 +18,7 @@ const verified = sections.filter((s) => s.verified).length;
 const first = catalog.find((info) => acts[info.id]);
 ---
 
-<section class:list={['ai-card', inline && 'narrow-only']}>
+<section class:list={['ai-card', inline && 'page-card']}>
   <div class="ai-head">
     <span class="ai-dot"></span>
     <h3>{SITE_NAME}</h3>

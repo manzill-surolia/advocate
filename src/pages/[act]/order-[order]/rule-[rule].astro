@@ -52,8 +52,9 @@ const firstLine = rule.text_hi.join(' ').slice(0, 150);
     </p>
     <h1 class="doc-title"><span class="serial-chip">नियम {ruleLabel(rule)}</span>{rule.title_hi}</h1>
     <SectionMeta act={act.id} section={rule} rule={rule.number} />
-    <Counterpart act={act.id} number={rule.number} kind="rule" inline />
     <LawText section={rule} act={act.id} page={{ order: order.number, rule: rule.rule }} />
+
+    <Counterpart act={act.id} number={rule.number} kind="rule" inline />
 
     <nav class="pager" aria-label="पिछला और अगला नियम">
       {
@@ -81,6 +82,4 @@ const firstLine = rule.text_hi.join(' ').slice(0, 150);
       यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
     </p>
   </article>
-
-  <Counterpart slot="right" act={act.id} number={rule.number} kind="rule" />
 </Shell>
