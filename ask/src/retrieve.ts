@@ -1,10 +1,12 @@
 // The sections a question is answered from, all read through the MCP connector: the sections of the
 // everyday situations it matches (src/topics.ts: "पुलिस ने शिकायत नहीं लिखी" → BNSS 173), the page
-// the reader is on, the entries the site's own suggestions found for the question (they know the
-// English glossary and Hinglish), then the connector's search, in the statute's words when a topic
-// matched.
+// the reader is on (on an Act's home page, a question about the Act's reach reads its section 1), the
+// entries the site's own suggestions found for the question (they know the English glossary and
+// Hinglish), then the connector's search: in the statute's words when a topic matched, else kept to the
+// Act whose home page the reader is on.
 import { callTool, type FetchedItem, type Fetcher, type SearchHit } from './mcp.ts';
-import { topicIds, topicsFor } from './topics.ts';
+import { homeAct, scopeIds } from './acts.ts';
+import { fold, topicIds, topicsFor } from './topics.ts';
 
 export interface Source {
   /** The connector's id: "bns/80", "cpc/order-39/rule-1", "ndps/37". */
@@ -45,13 +47,20 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
   const topics = topicsFor(question.q);
   const fromTopics = topicIds(topics, MAX_TOPIC_SOURCES);
   const asId = (path: string) => path.replace(/^\/|\/$/g, '');
+  const act = homeAct(question.page);
   const first = [
     ...fromTopics,
+    ...(act ? scopeIds(act, fold(question.q)) : []),
     ...[question.page, ...(question.hints ?? []).slice(0, 2)].filter((p): p is string => !!p && isItemPath(p)).map(asId),
   ].filter((id, i, all) => all.indexOf(id) === i);
   const [fetched, found] = await Promise.all([
     Promise.all(first.map(read)),
-    callTool<{ results: SearchHit[] }>(mcp, 'search', { query: topics[0]?.search ?? question.q, limit: SEARCH_LIMIT }, ip),
+    callTool<{ results: SearchHit[] }>(
+      mcp,
+      'search',
+      topics.length ? { query: topics[0]!.search, limit: SEARCH_LIMIT } : { query: question.q, limit: SEARCH_LIMIT, ...(act ? { act } : {}) },
+      ip,
+    ),
   ]);
   const items: FetchedItem[] = [];
   const add = (item: FetchedItem | undefined) => {

@@ -17,6 +17,7 @@ the rail's box ──POST /ask──▶ advocate-ask (ask/)
   ◀── {answer, links, mode} ──  4. [[id]] markers kept only for the sections given; other ids dropped
 ```
 
+- **On an Act's home page** (`ask/src/acts.ts`): a question about the Act's reach ("… किन मामलों पर लागू होता है?", the panel's own starter there) reads its section 1 (every Act's title and extent; the BNSS and CrPC also section 4), and a question no topic matches is searched in that Act only (the connector's `act`). Before this, "भारतीय नागरिक सुरक्षा संहिता, 2023 किन मामलों पर लागू होता है?" got six unrelated BNSS sections and no answer (2026-12-11).
 - **Everyday situations first** (`ask/src/topics.ts`; see Topics below): the Acts rarely use the words readers do, so "पुलिस ने मेरी शिकायत नहीं लिखी" finds BNSS 173 through the table, not through search.
 - **One Gemini request a question**, so the free quota goes furthest. The Worker chooses the sections itself, so the model makes no tool calls.
 - **When Gemini doesn't answer, the reader still gets the matching sections** (`mode: "sections"`), with a one-line `reason`:
@@ -31,8 +32,13 @@ the rail's box ──POST /ask──▶ advocate-ask (ask/)
   - make up no section, punishment or number;
   - short sentences, explaining every legal word;
   - under 200 words;
-  - for a reader's own case, the sections that may apply and the next step, never a verdict;
-  - end with the advice to see a lawyer, or to get free legal aid from the जिला विधिक सेवा प्राधिकरण or helpline 15100 (NALSA's, checked on nalsa.gov.in).
+  - **advice on the reader's side** (the user's ask, 2026-12-11: the readers are rural and poor, and some have been strung along for years by lawyers' promises):
+    - "सबसे पहले …, फिर …": what to do, who to go to (thana, SP, magistrate, the legal services authority), what to give in writing and what to keep (receipt, copy, date);
+    - their rights and remedies first;
+    - what the sections make clear said plainly, without "शायद";
+    - where it turns on facts, which fact;
+  - never a verdict, guilt, or a promised result or date; a warning about anyone who promises one for money;
+  - end with the advice to see a lawyer, and to call helpline 15100 for a free lawyer and legal aid (NALSA's, checked on nalsa.gov.in), or go to the जिला विधिक सेवा प्राधिकरण.
 - **Nothing is stored.** The Worker logs only the mode, the reason, the model, the number of links and the time taken.
 
 ## Topics (`ask/src/topics.ts`)

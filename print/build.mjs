@@ -169,7 +169,7 @@ const a4Back = `<section class="sheet"><div class="trim">
   <div class="cta">
     ${qrBox(40, 2.6)}
     <div><p class="big">advocate.manzill.com</p>
-    <p class="small" style="font-size:11pt;color:#fff">मुफ़्त कानूनी सहायता (राष्ट्रीय विधिक सेवा प्राधिकरण): <b class="red" style="font-size:14pt">${HELPLINE}</b></p>
+    <p class="small" style="font-size:11pt;color:#fff">मुफ़्त वकील और कानूनी सहायता, फ़ोन करें (राष्ट्रीय विधिक सेवा प्राधिकरण, NALSA की हेल्पलाइन): <b class="red" style="font-size:14pt">${HELPLINE}</b></p>
     <p class="small">यह सूची पहचान के लिए है: एक पुरानी धारा कई नई धाराओं में बंटी हो सकती है, और नई धारा में बदलाव हो सकते हैं; पूरा पाठ और जोड़ियां साइट पर देखें।</p></div>
   </div>
 </div></section>`;
@@ -209,7 +209,7 @@ const pole = `<section class="sheet"><div class="trim">
   <p class="before">वकील के पास जाने से पहले<br><em>अपना कानून खुद समझें</em></p>
   <div class="qrwrap">${qrBox(220, 12)}</div>
   <p class="url">advocate.manzill.com</p>
-  <div class="band help"><p>मुफ़्त कानूनी सहायता</p><b>${HELPLINE}</b><p class="note">यह कानूनी सलाह नहीं है · कोई शुल्क नहीं, कोई लॉग-इन नहीं</p></div>
+  <div class="band help"><p>मुफ़्त वकील और कानूनी सहायता<br>फ़ोन करें</p><b>${HELPLINE}</b><p class="note">राष्ट्रीय विधिक सेवा प्राधिकरण (NALSA) की हेल्पलाइन<br>वेबसाइट मुफ़्त है · कोई लॉग-इन नहीं</p></div>
 </div></section>`;
 
 // -------------------------------------------------------------------------------------------------
@@ -242,7 +242,7 @@ const a5 = `<section class="sheet"><div class="trim">
   </div>
   <div class="qrwrap">${qrBox(54, 3.5)}</div>
   <p class="url">advocate.manzill.com</p>
-  <div class="band help"><p>मुफ़्त कानूनी सहायता: <b>${HELPLINE}</b></p><p class="note">यह कानूनी सलाह नहीं है · कोई शुल्क नहीं, कोई लॉग-इन नहीं</p></div>
+  <div class="band help"><p>मुफ़्त वकील और कानूनी सहायता, फ़ोन करें: <b>${HELPLINE}</b></p><p class="note">राष्ट्रीय विधिक सेवा प्राधिकरण (NALSA) की हेल्पलाइन · वेबसाइट मुफ़्त है, कोई लॉग-इन नहीं</p></div>
 </div></section>`;
 
 // -------------------------------------------------------------------------------------------------

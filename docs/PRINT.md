@@ -1,6 +1,8 @@
 # Pamphlets
 
-Print pieces for spreading the word: the owner hands the A4 to lawyers in person, and puts the pole poster and the A5 flyer up for the public, rural and low-income readers above all, so they can read their law before they go to a lawyer. Red and black, in Hindi, with a QR code to https://advocate.manzill.com/ and NALSA's free legal aid helpline, 15100 (checked on nalsa.gov.in).
+Print pieces for spreading the word: the owner hands the A4 to lawyers in person, and puts the pole poster and the A5 flyer up for the public, rural and low-income readers above all, so they can read their law before they go to a lawyer. Red and black, in Hindi, with a QR code to https://advocate.manzill.com/ and NALSA's free legal aid helpline, 15100 (checked on nalsa.gov.in). Every piece says what the number is: "मुफ़्त वकील और कानूनी सहायता, फ़ोन करें", NALSA's helpline (the user asked "what is 15100" on seeing the poster, 2026-12-11).
+
+The PDFs are committed: on GitHub, Code → `print` → `out` → a file → "Download raw file".
 
 | File | Size (trimmed) | For | What |
 |---|---|---|---|
