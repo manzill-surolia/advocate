@@ -72,7 +72,7 @@ export const HINGLISH = new Set(
   (
     'hai hain hu hoon hun ho tha thi ne ko ka ki ke se mein mai mujhe mujhko mera meri mere tera teri tere ' +
     'uska uski uske unka unki unke apna apni apne hamara hamari hamare humara humari kya kyu kyun kyon ' +
-    'kaise kab kahan kaun nahi nahin nhi aur bhi lekin magar agar kar karo kare karu karun karna karne ' +
+    'kaise kab kahan kaun nahi nahin nhi aur bhi lekin magar agar kar karo kare karu karna karne ' +
     'kiya kiye diye liya liye gayi gaye raha rahe sakta sakti sakte chahiye chahta chahti ' +
     'chahte milega milegi wala wali wale phir bahut koi kuch sab yeh ye woh wo vo ' +
     'toh haan'
@@ -109,6 +109,9 @@ const AFTER_SUBJECT = new Set([...AUX, 'will', 'is', 'are', 'am', 'has', 'had'])
 const BEFORE_SUBJECT = new Set('so sir please ok okay'.split(' '));
 /** Words after which "mere" is the English word: "a mere slap", "for mere possession". */
 const ARTICLES = new Set('a an the for of by at with from on'.split(' '));
+/** More words after which "mere" is English: "upon mere suspicion", "as mere formality". Not "in" (इन
+ * मेरे) nor "to" alone (तो मेरे). */
+const MERE_AFTER = new Set('upon under as like over against than about into beyond without'.split(' '));
 /** Where a clause ends: what comes after starts another (", ; :"). */
 const CLAUSE_END = /[,;:]$/;
 
@@ -151,8 +154,8 @@ function hindiWord(w: string, before: string | undefined, before2?: string): boo
   if (before !== undefined && /^[A-Z]/.test(w)) return false;
   if (before === undefined && key(w) === 'hai') return false;
   const b = before === undefined ? '' : key(before);
-  const due = b === 'to' && /^(due|owing|according|subject|prior|equal|limited|restricted)$/.test(key(before2 ?? ''));
-  if (key(w) === 'mere' && (ARTICLES.has(b) || ENGLISH.has(b) || AFTER_SUBJECT.has(b) || due)) return false;
+  const due = b === 'to' && /^(due|owing|according|subject|prior|equal|limited|restricted|reduced|amounts?|amounted|tantamount)$/.test(key(before2 ?? ''));
+  if (key(w) === 'mere' && (ARTICLES.has(b) || ENGLISH.has(b) || AFTER_SUBJECT.has(b) || MERE_AFTER.has(b) || due)) return false;
   if (key(w) === 'se' && (b === 'per' || b === 'inter')) return false;
   return true;
 }
@@ -182,6 +185,12 @@ export function englishFrom(words: string[]): number | null {
     const number = /\d$/.test(words[i - 1] ?? '') && /^\d/.test(words[i + 1] ?? '') && /^[,]$/.test(w);
     if (i < words.length - 1 && !number && CLAUSE_END.test(w) && !/\d,\d/.test(w)) clauses.push({ start: i + 1, letters: [], at: [], hindi: -1 });
   });
+  // "Mere" opening a clause, its only Hindi word, before English ("Mere suspicion cannot be ground for
+  // arrest"): the English word.
+  for (const c of clauses) {
+    const only = c.hindi === 0 && key(c.letters[0]!) === 'mere' && !c.letters.slice(1).some((w, k) => hindiWord(w, c.letters[k], c.letters[k - 1]));
+    if (only && c.letters.length > 2 && englishForm(c.letters.slice(1), true)) c.hindi = -1;
+  }
   const last = clauses.at(-1)!;
   if (last.hindi >= 0) {
     // The words after the last Hindi word, from the first that is English or a subject.

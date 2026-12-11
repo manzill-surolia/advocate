@@ -683,8 +683,21 @@ test('the ninth review: "hit … by" a vehicle however it is put; a beating "ko 
     'my father was hit by a truck driver, how to fight the case', 'my father was hit by a rashly and negligently driven truck', 'truck ne mere chhote bhai ko maar diya', "I was hit by my husband's car"])
     assert.equal(ids(q)[0], 'mva/166', q);
   for (const q of ['ghar me ghus kar mere papa ko mara gaya', 'mere bhai ko raste me rok kar mara gaya', 'gaon me mere chacha ko mara gaya']) assert.equal(ids(q)[0], 'bns/115', q);
-  assert.ok(!ids('hit by my husband in the car').includes('mva/166'));
+  // A vehicle, "hit" and "by" alone: an assault first, the accident's section after (`near`).
+  assert.notEqual(ids('hit by my husband in the car')[0], 'mva/166');
   assert.equal(ids('ghus maangi')[0], 'pca/7');
   assert.deepEqual(ids('मेरा बेटा मारा गया'), []);
+});
+
+test('the ninth review: both readings when a question reads both ways; a dowry killing; bribes spelled ghus ke, ghuskhor', () => {
+  const ids = (q: string) => { const s = scoredTopics(q); return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score)); };
+  for (const q of ['my father was hit by a man driving a car', 'my son was hit by a boy on a bike', 'my father was hit by a police vehicle', 'A car driven by a drunk man hit my brother', 'a truck coming at high speed hit my father'])
+    assert.equal(ids(q)[0], 'mva/166', q);
+  // Read both ways: both topics' sections.
+  for (const q of ['my son was hit by the auto driver after an argument', 'my father was hit by a truck driver who then abused us and ran away'])
+    assert.ok(ids(q).includes('mva/166') && ids(q).includes('bns/115'), q);
+  assert.deepEqual(ids('dahej ke liye meri behen ko maar diya').slice(0, 2), ['bns/80', 'bns/115']);
+  assert.ok(ids('my husband beat me, I want dahej back').includes('bns/115'));
+  for (const q of ['patwari ghus ke paise maang raha hai', 'bina ghus ke kaam nahi hota', 'patwari ghuskhor hai, kya karu']) assert.equal(ids(q)[0], 'pca/7', q);
 });
 

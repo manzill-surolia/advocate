@@ -192,6 +192,9 @@ test('English is never garbled: the words before a Hindi word stay as typed, and
     // The eighth review: a greeting, then a Hinglish clause opening on "my".
     ['Sir, my husband roz maarpeet karta hai', [1], [2, 3, 4, 5, 6]],
     ['please help, my bhai jail me hai', [2], [3, 4, 5, 6]],
+    // The ninth review: "Mere" opening English; a name.
+    ['Mere suspicion cannot be ground for arrest', [0, 1, 2, 3, 4, 5, 6], []],
+    ['Mere pati roz marte hai', [], [0, 1, 2, 3, 4]],
   ] as const) {
     const out = await typeSentence(q.split(' '), engine(stub));
     const typed = q.split(' ');
