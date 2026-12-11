@@ -102,6 +102,14 @@ test('only the ids of the sections given become links; made-up ones are dropped'
   const slips = cite('आवेदन करें [[bns/80(2)],। फिर [ipc/498a]] देखें, और [[bns/80]। [भारत] वही।', sources);
   assert.equal(slips.answer, 'आवेदन करें [[bns/80]]। फिर [[ipc/498A]] देखें, और [[bns/80]]। [भारत] वही।');
   assert.deepEqual(slips.links.map((l) => l.id), ['bns/80', 'ipc/498A']);
+  // The review of that fix: a bracketed pair the answer writes is its own text, kept; a comma is
+  // dropped only after a marker; a spaced clause, a third bracket, a markdown link are read.
+  const own = 'पुराने कानून [IPC/BNS] में, [FIR/शिकायत] दर्ज करें, डकैती,... आदि।';
+  assert.equal(cite(own, sources).answer, own);
+  assert.equal(
+    cite('देखें [[bns/80 (2)]], [[[ipc/498a]] और [bns/80](https://advocate.manzill.com/bns/80/)।', sources).answer,
+    'देखें [[bns/80]], [[ipc/498A]] और [[bns/80]]।',
+  );
 });
 
 test('a question is answered from the connector, once, by the first model', async () => {
