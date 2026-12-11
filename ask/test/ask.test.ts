@@ -281,6 +281,15 @@ test('attacks: जानलेवा हमला, with a weapon, a threat to li
   assert.equal(topicsFor('मेरी जान को खतरा है')[0]?.name, 'धमकी');
   assert.equal(topicsFor('जान से मारने की धमकी मिल रही है')[0]?.name, 'धमकी');
   assert.equal(topicsFor('रास्ते में हमला हुआ')[0]?.name, 'मारपीट');
+  // Hitting, in the reader's words (2026-12-11, on /bnss/: "मेरे भाई ने मुझे सिर पेर मारा" got BNSS 183).
+  assert.deepEqual(ids('मेरे भाई ने मुझे सिर पेर मारा'), ['bns/115', 'bns/117', 'bns/118']);
+  assert.deepEqual(ids('mere bhai ne mujhe sir per mara'), ['bns/115', 'bns/117', 'bns/118']);
+  assert.equal(topicsFor('पड़ोसी ने मुझे थप्पड़ मारा')[0]?.name, 'मारपीट');
+  assert.equal(topicsFor('उसने मुझे लात घूंसों से पीटा')[0]?.name, 'मारपीट');
+  assert.equal(topicsFor('he slapped me')[0]?.name, 'मारपीट');
+  assert.equal(topicsFor('मेरे भाई को मार डाला')[0]?.name, 'हत्या');
+  assert.equal(topicsFor('जान से मारने की धमकी दी')[0]?.name, 'धमकी', '"मारने" is no hitting');
+  assert.deepEqual(topicsFor('मेरे पिता ने जमीन बेच दी').map((t) => t.name).filter((n) => n === 'मारपीट'), [], '"पिता" is no "पीटा"');
   assert.deepEqual(topicsFor('वारंट कैसे निकलता है'), [], '"वार" is no attack');
 });
 

@@ -31,6 +31,13 @@ const COMPLAINT = 'शिकायत|रिपोर्ट|रपट|मुक�
 const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|registering|lodge|lodging|file|sun';
 /** An attack, in the reader's words ("हमला किया", "सिर फोड़ दिया", "मारा"). */
 const ATTACK = 'हमला|हमले|मारा|मारी|मारे|फोड़|घोंप|hamla|hamle|mara|maara|mari|phod|fod|ghonp|attack|attacked|stab|stabbed';
+/** Hitting someone, in the reader's words ("मुझे मारा", "थप्पड़ मारा", "पीटा"). Not "मार" alone ("मारने
+ * की धमकी"), nor "pita" (पिता). */
+const HIT =
+  'मारा|मारी|मारे|मारकर|पीटा|पीटी|पीटे|पीटकर|थप्पड़|थप्पड|लात|घूंसा|घूँसा|मुक्का|maara|mara|maari|mari|maare|mare|peeta|peeti|peete|thappad|thapad|laat|ghoonsa|ghusa|mukka|slap|slapped|punch|punched|kick|kicked|beat';
+/** Whom or where: the reader, someone close, a part of the body ("मुझे सिर पर मारा"). */
+const WHOM =
+  'मुझे|मुझको|हमें|हमको|उसे|उसको|सिर|सर|हाथ|पैर|टांग|मुंह|मुँह|चेहरा|चेहरे|आंख|आँख|कान|पेट|पीठ|छाती|दांत|नाक|mujhe|mujhko|hame|hume|humko|use|usko|sir|sar|haath|hath|pair|taang|munh|muh|chehra|chehre|aankh|ankh|kaan|pet|peeth|chhati|daant|naak|me|him|her';
 /** What it was done with. */
 const WEAPON =
   'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|hathiyar|weapon|rod';
@@ -183,7 +190,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'मारपीट',
-    when: [['मारपीट|मार-पीट|पिटाई|चोट|हमला|हमले|marpeet|maarpeet|marpit|pitai|chot|hamla|hamle|assault|attack|attacked|beaten|hurt|injury|injured']],
+    when: [['मारपीट|मार-पीट|पिटाई|चोट|हमला|हमले|marpeet|maarpeet|marpit|pitai|chot|hamla|hamle|assault|attack|attacked|beaten|hurt|injury|injured'], [HIT, WHOM]],
     ids: ['bns/115', 'bns/117', 'bns/118'],
     search: 'स्वेच्छया उपहति कारित करना',
     question: 'मारपीट होने पर कौन-सी धारा लगती है?',
@@ -260,7 +267,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'हत्या',
-    when: [['हत्या|कत्ल|क़त्ल|खून|qatl|katl|khoon|khun|murder|killed']],
+    when: [['हत्या|कत्ल|क़त्ल|खून|qatl|katl|khoon|khun|murder|killed'], ['मार|maar', 'डाला|डाली|डाले|dala|daala|dali|daali']],
     ids: ['bns/103', 'bns/101', 'bns/105'],
     search: 'हत्या के लिए दंड',
     question: 'हत्या की सज़ा क्या है?',
