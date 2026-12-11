@@ -361,8 +361,9 @@ How it works: [TERMS.md](TERMS.md).
     - the panel suggests the topic's question first, and leaves everyday words (नहीं, मेरी, क्या …) out of its hints;
     - everyday Hinglish words spelled right (shikayat → शिकायत, nahi → नहीं, police → पुलिस, case → केस, vakil → वकील …); "fir" narrowed to the cognizable-information sections;
   - ✅ a failed Gemini call no longer goes unexplained (the user's "AI not working", 2026-12-11: one of their questions was answered with the sections alone, `reason: error`, and the same question asked again was answered): a server error or a timeout gets a second try on the same model; every failed attempt is logged with Gemini's status and message (never the question); the deploy lists the models the key can call and warns for a wrong id in `MODELS` (PR #53; [ASSISTANT.md](ASSISTANT.md), "When an answer fails"); its first run found the fallback `gemma-4` was no model at all: `MODELS` now `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemma-4-26b-a4b-it` (PR #54);
+  - ✅ a whole Act's questions on its home page, and advice on the reader's side (PR F, the user's ask after a wrong answer on `/bnss/`, 2026-12-11): a question about the Act's reach reads its section 1 (BNSS, CrPC also 4), a search there keeps to that Act; the rules now say what to do first and next, on the reader's side, without hedging, never a verdict or a promised result, with a warning about false promises and the helpline 15100 to call ([ASSISTANT.md](ASSISTANT.md));
   - ⬜ the legal team's look at the topics table;
-  - ⬜ the legal team's look at the assistant's rules and a sample of its answers;
+  - ⬜ the legal team's look at the assistant's rules (advice on the reader's side, PR F) and a sample of its answers;
   - ⬜ later:
     - billing on, for higher limits (Google then no longer uses the questions);
     - an answer cache for suggested questions;
@@ -370,7 +371,8 @@ How it works: [TERMS.md](TERMS.md).
     - a vector search ("describe your problem → the sections") on the Worker.
 - 🔄 Pamphlets (red and black, Hindi, a QR code to the site; `print/`, [PRINT.md](PRINT.md)):
   - ✅ drafts built and checked (page sizes with 3 mm bleed, every QR code read back): an A4 handout for lawyers (features; 17 everyday old → new sections), a 12 × 36 inch pole poster and an A5 flyer for the public, with the free legal aid helpline 15100;
-  - ⬜ the user's look, and a proof from the print shop (the red in CMYK).
+  - ✅ each piece says what 15100 is: "मुफ़्त वकील और कानूनी सहायता, फ़ोन करें", NALSA's helpline (PR F; the PDFs at `print/out/`, sent to the user 2026-12-11);
+  - ⬜ a proof from the print shop (the red in CMYK).
 - ✅ MCP connector ([MCP.md](MCP.md), PR #20), live at https://advocate-mcp.manzill-surolia.workers.dev/mcp since 2026-11-06:
   - ✅ a Cloudflare Worker, `advocate-mcp` on workers.dev, open to anyone without sign-in (the user's choice), stateless (`createMcpHandler`, MCP SDK v2);
   - ✅ five read-only tools: `list_acts`, `contents`, `search`, `fetch`, `compare`; one item per call, at most 20 search results, 300 requests a minute per IP;

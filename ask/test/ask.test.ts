@@ -8,6 +8,8 @@ import { cite } from '../src/links.ts';
 import { mask, MASK } from '../src/mask.ts';
 import { PER_SOURCE, PER_TOPIC_SOURCE, retrieve, type Source } from '../src/retrieve.ts';
 import { fold, TOPICS, topicIds, topicsFor } from '../src/topics.ts';
+import { ACTS, homeAct, scopeIds } from '../src/acts.ts';
+import { RULES } from '../src/prompt.ts';
 import { existsSync, readFileSync } from 'node:fs';
 
 const SITE = 'https://advocate.manzill.com';
@@ -273,9 +275,50 @@ test("every topic: its sections are the connector's, and each row is complete", 
     assert.ok(!process.env.REQUIRE_MCP_DATA, 'build/mcp/data.txt: run node scripts/export_mcp.mjs first');
     return;
   }
-  const ids = new Set((JSON.parse(readFileSync(file, 'utf8')).items as { id: string }[]).map((item) => item.id));
+  const items = JSON.parse(readFileSync(file, 'utf8')).items as { id: string; act: string }[];
+  const ids = new Set(items.map((item) => item.id));
   const missing = TOPICS.flatMap((topic) => topic.ids.filter((id) => !ids.has(id)).map((id) => `${topic.name}: ${id}`));
   assert.deepEqual(missing, []);
+  // The Acts the Worker may pass as `act`, and the sections a question about an Act's reach reads.
+  assert.deepEqual([...ACTS].sort(), [...new Set(items.map((item) => item.act))].sort());
+  const scope = [...ACTS].flatMap((act) => scopeIds(act, fold('किन मामलों पर लागू होता है')));
+  assert.deepEqual(scope.filter((id) => !ids.has(id)), []);
+});
+
+test("on an Act's home page: a question about its reach reads its section 1; the search keeps to that Act", async () => {
+  assert.equal(homeAct('/bnss/'), 'bnss');
+  assert.equal(homeAct('/bns/80/'), undefined);
+  assert.equal(homeAct('/about/'), undefined);
+  assert.equal(homeAct('/'), undefined);
+  // The panel's own starter on /bnss/, answered from the wrong sections on the live site (2026-12-11).
+  const calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = [];
+  await retrieve(fakeMcp(calls), { q: 'भारतीय नागरिक सुरक्षा संहिता, 2023 किन मामलों पर लागू होता है?', page: '/bnss/' }, 'ip');
+  assert.deepEqual(calls.filter((c) => c.name === 'fetch').slice(0, 2).map((c) => c.args.id), ['bnss/1', 'bnss/4']);
+  assert.equal(calls.find((c) => c.name === 'search')!.args.act, 'bnss');
+  const pocso: typeof calls = [];
+  await retrieve(fakeMcp(pocso), { q: 'पॉक्सो अधिनियम किन मामलों पर लागू होता है?', page: '/pocso/' }, 'ip');
+  // "पॉक्सो" matches the POCSO topic too: its sections first, then section 1.
+  assert.deepEqual(pocso.filter((c) => c.name === 'fetch').map((c) => c.args.id).slice(0, 4), [...TOPICS.find((t) => t.ids[0] === 'pocso/4')!.ids, 'pocso/1']);
+  // Elsewhere: no section 1, no `act`.
+  for (const page of ['/bns/80/', '/about/', undefined]) {
+    const other: typeof calls = [];
+    await retrieve(fakeMcp(other), { q: 'यह कानून किन मामलों पर लागू होता है?', page }, 'ip');
+    assert.ok(!other.some((c) => c.name === 'fetch' && /\/1$/.test(String(c.args.id))), String(page));
+    assert.equal(other.find((c) => c.name === 'search')!.args.act, undefined, String(page));
+  }
+  // A question that matches a topic searches in the topic's words, over every Act.
+  const dowry: typeof calls = [];
+  await retrieve(fakeMcp(dowry), { q: 'दहेज के लिए परेशान करते हैं', page: '/dpa/' }, 'ip');
+  assert.equal(dowry.find((c) => c.name === 'search')!.args.act, undefined);
+});
+
+test('the rules: advice on the reader\'s side, first steps, no false promises, nothing made up', () => {
+  assert.match(RULES, /सबसे पहले/);
+  assert.match(RULES, /पक्ष में/);
+  assert.match(RULES, /वादा/);
+  assert.match(RULES, /अपनी ओर से न बनाएं/);
+  assert.match(RULES, /दोषी/);
+  assert.match(RULES, /हेल्पलाइन 15100 पर फ़ोन करें/);
 });
 
 test("a question that matches a topic reads its sections first, and searches in the statute's words", async () => {
