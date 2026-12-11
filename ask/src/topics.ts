@@ -38,7 +38,7 @@ export interface Topic {
 
 const POLICE = 'पुलिस|पोलिस|थान|police|pulis|polis|thana|thane|दरोगा|daroga|sho';
 const COMPLAINT = 'शिकायत|रिपोर्ट|रपट|मुकदमा|केस|shikayat|shikayt|report|riport|complaint|complain|case|mukadma';
-const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|registering|lodge|lodging|file|sun';
+const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|registering|lodge|lodging|file$|files$|filed$|sun';
 /** The Roman forms of मार that mean hitting, each a whole word ("$"): as prefixes or one letter away
  * they found "marital", "marijuana", "married" and "months", and as whole words alone they missed
  * "maar diya", "maarta hai". Not "mar" (मर गया, died), "marne" or "maarne" ("maarne ki dhamki"). */
@@ -73,8 +73,8 @@ const ROAD_VEHICLE = '(?:car|cars|bus|truck|lorry|bike|motorbike|motorcycle|scoo
 /** Not the people of a vehicle: "hurt by the bus driver" is an assault. */
 const NOT_PEOPLE = '(?!\\s+(?:driver|drivers|conductor|conductors|owner|owners|wala|wale|waala|waale|staff|mechanic|cleaner|helper|khalasi|passenger|passengers|keys?)\\b)';
 const ROAD_HIT = [
-  new RegExp(`\\b${ROAD_VEHICLE}\\s+(?:(?:suddenly|then|just|had|has|that|which|also)\\s+)?(?:hit|hits|knocked|ran\\s+over|run\\s+over|struck|rammed|crashed\\s+into|dashed)\\b`),
-  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed|injured|hurt)\\s+by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:\\w+\\s+){0,2}?${ROAD_VEHICLE}\\b${NOT_PEOPLE}`),
+  new RegExp(`(?<!\\b(?:in|on|inside|into|from|of)\\s+(?:(?:the|a|an|his|her|my|our|their|that|this)\\s+)?)\\b${ROAD_VEHICLE}\\s+(?:(?:suddenly|then|just|had|has|that|which|also)\\s+)?(?:hit|hits|knocked|ran\\s+over|run\\s+over|struck|rammed|crashed\\s+into|dashed)\\b`),
+  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed|injured|hurt)\\s+by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’]+\\s+){0,3}?${ROAD_VEHICLE}\\b${NOT_PEOPLE}`),
   new RegExp(`\\b${ROAD_VEHICLE}\\s+(?:wale\\s+)?ne\\s+(?:\\S+\\s+){0,2}?(?:hit|takkar|thok|kuchal)`),
   /\bhit(?:\s+|\s*-\s*)(?:and|n|&)(?:\s+|\s*-\s*)run\b/,
 ];
@@ -515,9 +515,13 @@ export function wordMatches(alternatives: string[], token: string): boolean {
 }
 
 /** "मारा गया", "मारे गए", "mara gaya": died or was killed, not hit ("एक्सीडेंट में मेरे पिता मारे गए" is an
- * accident, not मारपीट): left out before the triggers are read. */
+ * accident, not मारपीट): left out before the triggers are read, unless the question names who was hit
+ * or where (`BEATEN`): "मुझे सिर पर मारा गया", "मेरे भाई को चाकू मारा गया" are the passive of hitting, and
+ * so is "मारा जाता है" (beaten every day), which this leaves alone. */
 const DIED =
-  /(?<![\p{L}\p{M}])(?:मारा|मारी|मारे|मर|maara|maari|maare|mara|mari|mare|mar)\s+(?:गया|गई|गयी|गए|गये|जाता|जाती|जाते|gaya|gayi|gai|gaye|gae|gya|gyi|gye)(?![\p{L}\p{M}])/giu;
+  /(?<![\p{L}\p{M}])(?:मारा|मारी|मारे|मर|maara|maari|maare|mara|mari|mare|mar)\s+(?:गया|गई|गयी|गए|गये|gaya|gayi|gai|gaye|gae|gya|gyi|gye)(?![\p{L}\p{M}])/giu;
+/** Who was hit, or where: with one of these, "मारा गया" is "was beaten". */
+const BEATEN = /(?<![\p{L}\p{M}])(?:को|मुझे|मुझको|हमें|हमको|पर|ko|mujhe|mujhko|hame|hamein|humein|hume|par|per)(?![\p{L}\p{M}])/iu;
 
 /** What a matching phrase scores: as much as a trigger of three words. */
 const PHRASE = 3;
@@ -527,7 +531,8 @@ const prepared = TOPICS.map((topic) => ({ topic, when: topic.when.map((trigger) 
 /** The topics a question matches, the best first: the one whose matching trigger has the most words,
  * each with that number. */
 export function scoredTopics(text: string): { topic: Topic; score: number }[] {
-  const words = tokens(text.normalize('NFC').replace(DIED, ' '));
+  const nfc = text.normalize('NFC');
+  const words = tokens(BEATEN.test(nfc) ? nfc : nfc.replace(DIED, ' '));
   if (!words.length) return [];
   const lower = text.toLowerCase();
   const scored: { topic: Topic; score: number; order: number }[] = [];
@@ -553,9 +558,12 @@ export const topicsFor = (text: string): Topic[] => scoredTopics(text).map((s) =
 export function topicIds(topics: Topic[], max: number, scores: number[] = []): string[] {
   // A generic topic's sections come after every particular one's ("चेक बाउंस केस की समय सीमा": NI Act 138
   // and 142, then the Limitation Act).
+  // One place is kept for the generic topic's first section ("दहेज का केस करने की मियाद": BNS 80, DPA 3,
+  // then LA 3).
   if (topics.some((t) => t.generic) && topics.some((t) => !t.generic)) {
-    const out = topicIds(topics.filter((t) => !t.generic), max, scores.filter((_, i) => !topics[i]!.generic));
-    for (const t of topics.filter((t) => t.generic)) for (const id of t.ids) if (out.length < max && !out.includes(id)) out.push(id);
+    const generic = topics.filter((t) => t.generic).flatMap((t) => t.ids);
+    const out = topicIds(topics.filter((t) => !t.generic), max - 1, scores.filter((_, i) => !topics[i]!.generic));
+    for (const id of generic) if (out.length < max && !out.includes(id)) out.push(id);
     return out;
   }
   const out: string[] = [];

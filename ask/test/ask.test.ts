@@ -642,3 +642,18 @@ test("a topic's section keeps more of its text than a search hit", async () => {
   assert.equal(of('bnss/173'), PER_TOPIC_SOURCE + 2, 'BNSS 173(4) is about 2,700 characters in');
   assert.equal(of('bns/80'), PER_SOURCE + 2);
 });
+
+test('the sixth review: the passive of hitting, a vehicle as a place, filing, the generic topic kept', () => {
+  const ids = (q: string) => { const s = scoredTopics(q); return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score)); };
+  for (const q of ['थाने में मुझे मारा गया', 'मुझे सिर पर मारा गया', 'mujhe bahut mara gaya', 'मेरी पत्नी को ससुराल में मारा जाता है'])
+    assert.ok(ids(q).includes('bns/115') || ids(q).includes('bns/85'), q);
+  for (const q of ['मेरे भाई को चाकू मारा गया', 'mere bhai ko goli mari gayi']) assert.equal(ids(q)[0], 'bns/118', q);
+  assert.equal(ids('एक्सीडेंट में मेरे पिता मारे गए')[0], 'mva/166');
+  for (const q of ['a man in the bus hit me and touched me', 'people in the car hit me with rods']) assert.equal(ids(q)[0], 'bns/115', q);
+  for (const q of ['a truck hit me', "I was hit by my neighbour's car", 'I was hit by a very fast moving truck']) assert.equal(ids(q)[0], 'mva/166', q);
+  assert.equal(ids('What is the process of filing a divorce case?')[0], 'hma/13');
+  assert.equal(ids('process for filing a case for maintenance')[0], 'bnss/144');
+  assert.equal(ids('police refused to file my complaint')[0], 'bnss/173');
+  assert.ok(ids('दहेज का केस करने की मियाद क्या है').includes('la/3'));
+  assert.ok(ids('what is the limitation period for a divorce case').includes('la/3'));
+});

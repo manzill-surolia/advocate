@@ -117,11 +117,12 @@ const roman = (w: string) => /^[A-Za-z'’]+$/.test(w);
  * strong word of the list ("how …", "my …", "can …"), its second an auxiliary ("we have …"), a subject
  * and an auxiliary open it ("He will …", "Now he is …"), or two of its Roman words are on the list, one
  * of them strong ("but my husband …", "today … my son"; not "but already"). Not if it starts in
- * Devanagari. */
-function englishForm(letters: string[]): boolean {
+ * Devanagari. After Hindi words (`afterHindi`), it takes two strong words or a subject and an
+ * auxiliary: "pati ne mara, my saas bhi …" and "kya koi solution hai for this" are Hinglish. */
+function englishForm(letters: string[], afterHindi = false): boolean {
   const [first, second] = letters;
   if (!first || !roman(first)) return false;
-  if (strong(first)) return true;
+  if (strong(first) && !afterHindi) return true;
   if (second && AUX.has(key(second))) return true;
   const opens = (i: number) =>
     SUBJECT.has(key(letters[i - 1]!)) &&
@@ -129,37 +130,61 @@ function englishForm(letters: string[]): boolean {
     (i === 1 || isEnglishWord(letters[0]!) || BEFORE_SUBJECT.has(key(letters[0]!)));
   if ((letters.length > 1 && opens(1)) || (letters.length > 2 && opens(2))) return true;
   const strongs = letters.filter((w) => roman(w) && strong(w)).length;
+  if (afterHindi) return strongs >= 2;
   return strongs >= 1 && strongs + letters.filter((w) => roman(w) && weak(w)).length >= 2;
+}
+
+/** A Roman word that is Hindi here (`HINGLISH`), with the word before it: not one typed with a capital
+ * after a clause's first word (a name), nor "Hai" opening one ("Hai sir, …": hi), nor "mere" after an
+ * article, a preposition or an English word ("for mere possession", "can mere suspicion"), nor "se"
+ * after "per" or "inter" (per se). */
+function hindiWord(w: string, before: string | undefined): boolean {
+  if (!roman(w) || !HINGLISH.has(key(w))) return false;
+  if (before !== undefined && /^[A-Z]/.test(w)) return false;
+  if (before === undefined && w === 'Hai') return false;
+  const b = before === undefined ? '' : key(before);
+  if (key(w) === 'mere' && (ARTICLES.has(b) || ENGLISH.has(b) || AFTER_SUBJECT.has(b))) return false;
+  if (key(w) === 'se' && (b === 'per' || b === 'inter')) return false;
+  return true;
 }
 
 /** The words of a sentence so far, as typed, the last one included (marks on a word, or as words of
  * their own, as the box has them: "likhi," or "likhi", ","): where its English begins, or null if the
- * word being typed is not in English. A clause with a Hindi word (`HINGLISH`) is not English, and
- * closes what came before: the English is the clauses after the last such one, if they are English
- * together ("Today, police arrested my son"), or the last clause, if it is English alone ("police ne
- * meri complaint nahi likhi, what should I do"; "Please help, my husband beats me"). The index is into
- * `words`. */
+ * word being typed is not in English. The index is into `words`.
+ * - With no Hindi word (`HINGLISH`), the sentence is English by its form (`englishForm`), or its last
+ *   clause is ("Please help, my husband beats me").
+ * - A Hindi word closes what came before it: the English is the words after the last one, from the
+ *   first word of the list or subject among them, if they are English by the stricter form
+ *   (`afterHindi`): "police ne FIR nahi likhi so what should I do", "mujhe divorce chahiye how can I
+ *   file the case", "police ne meri complaint nahi likhi, what should I do". The clauses after a Hindi
+ *   one are read together ("…, today, how can I …"), or the last alone.
+ * A comma between digits ("50,000") ends no clause. */
 export function englishFrom(words: string[]): number | null {
-  const clauses: { start: number; letters: string[] }[] = [{ start: 0, letters: [] }];
+  type Clause = { start: number; letters: string[]; at: number[]; hindi: number };
+  const clauses: Clause[] = [{ start: 0, letters: [], at: [], hindi: -1 }];
   words.forEach((w, i) => {
+    const c = clauses.at(-1)!;
     const word = w.replace(/^[^\p{L}]+|[^\p{L}'’]+$/gu, '');
-    if (/\p{L}/u.test(word)) clauses.at(-1)!.letters.push(word);
-    if (i < words.length - 1 && CLAUSE_END.test(w)) clauses.push({ start: i + 1, letters: [] });
+    if (/\p{L}/u.test(word)) {
+      if (hindiWord(word, c.letters.at(-1))) c.hindi = c.letters.length;
+      c.letters.push(word);
+      c.at.push(i);
+    }
+    const number = /\d$/.test(words[i - 1] ?? '') && /^\d/.test(words[i + 1] ?? '') && /^[,]$/.test(w);
+    if (i < words.length - 1 && !number && CLAUSE_END.test(w) && !/\d,\d/.test(w)) clauses.push({ start: i + 1, letters: [], at: [], hindi: -1 });
   });
-  const hindi = ({ letters }: { letters: string[] }) =>
-    letters.some(
-      (w, k) =>
-        roman(w) &&
-        HINGLISH.has(key(w)) &&
-        (k === 0 || !/^[A-Z]/.test(w)) &&
-        !(key(w) === 'mere' && k > 0 && ARTICLES.has(key(letters[k - 1]!))),
-    );
   const last = clauses.at(-1)!;
-  if (hindi(last)) return null;
+  if (last.hindi >= 0) {
+    // The words after the last Hindi word, from the first that is English or a subject.
+    let j = last.hindi + 1;
+    while (j < last.letters.length && !isEnglishWord(last.letters[j]!) && !SUBJECT.has(key(last.letters[j]!)) && !BEFORE_SUBJECT.has(key(last.letters[j]!))) j++;
+    return j < last.letters.length && englishForm(last.letters.slice(j), true) ? last.at[j]! : null;
+  }
   let s = clauses.length - 1;
-  while (s > 0 && !hindi(clauses[s - 1]!)) s--;
-  if (englishForm(clauses.slice(s).flatMap((c) => c.letters))) return clauses[s]!.start;
-  if (s < clauses.length - 1 && englishForm(last.letters)) return last.start;
+  while (s > 0 && clauses[s - 1]!.hindi < 0) s--;
+  const after = s > 0;
+  if (englishForm(clauses.slice(s).flatMap((c) => c.letters), after)) return clauses[s]!.start;
+  if (s < clauses.length - 1 && englishForm(last.letters, after)) return last.start;
   return null;
 }
 

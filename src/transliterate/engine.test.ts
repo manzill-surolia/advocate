@@ -179,6 +179,13 @@ test('English is never garbled: the words before a Hindi word stay as typed, and
     // English, then a Hindi word: the words before it stay; it and the rest are Hindi.
     ['my husband ne mujhe ghar se nikal diya', [0, 1], [2, 3, 4, 5, 6, 7]],
     ['I don\'t know kya karu', [0, 1, 2], [3, 4]],
+    // The sixth review: an English question after Hindi words with no comma; "my" alone after Hindi
+    // words isn't English; a number's comma ends no clause.
+    ['police ne FIR nahi likhi so what should I do now', [5, 6, 7, 8, 9, 10], [0, 1, 3, 4]],
+    ['mujhe divorce chahiye how can I file the case', [3, 4, 5, 6, 7, 8], [0, 2]],
+    ['maine paise diye but he is not returning my money', [3, 4, 5, 6, 7, 8, 9], [0, 1, 2]],
+    ['pati ne mara, my saas bhi maarti hai', [3], [0, 1, 2, 4, 5, 6, 7]],
+    ['usne 50,000 my bachche ke liye nahi diye', [2], [0, 3, 4, 5, 6, 7]],
   ] as const) {
     const out = await typeSentence(q.split(' '), engine(stub));
     const typed = q.split(' ');
@@ -271,7 +278,11 @@ test('English: a word of the list is never converted; a sentence is English by i
   for (const q of english) assert.ok(isEnglishSentence(q.split(' ')), q);
   // Where the English begins: after the last clause with a Hindi word, or the last clause alone.
   assert.equal(englishFrom('police ne meri complaint nahi likhi, what should I do'.split(' ')), 6);
-  assert.equal(englishFrom(['police', 'ne', 'likhi', ',', 'what']), 4);
+  // After Hindi words one English word isn't enough ("what" itself is never converted); two are.
+  assert.equal(englishFrom(['police', 'ne', 'likhi', ',', 'what']), null);
+  assert.equal(englishFrom(['police', 'ne', 'likhi', ',', 'what', 'should']), 4);
+  assert.equal(englishFrom('police ne FIR nahi likhi so what should'.split(' ')), 5);
+  assert.equal(englishFrom('usne 50 , 000 my bachche'.split(' ')), null);
   assert.equal(englishFrom('Today, police arrested my son'.split(' ')), 0);
   assert.equal(englishFrom('Please help, my husband beats me'.split(' ')), 2);
   assert.equal(englishFrom('What should I do, pati roz marta hai'.split(' ')), null);
