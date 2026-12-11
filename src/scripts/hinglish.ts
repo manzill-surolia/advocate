@@ -257,7 +257,8 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     if (!toHindi || !s || document.activeElement !== field) return;
     void enqueue(async () => {
       // Every finished word before the caret, from the first; each one's place is found after the one
-      // before it is written.
+      // before it is written. `from` is where the word before ends: the pattern starts at the space
+      // after it (a word must follow a non-letter).
       let from = 0;
       for (;;) {
         const caret = field.selectionStart ?? field.value.length;
@@ -267,11 +268,11 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
         if (!match) break;
         const start = match.index + match[1]!.length;
         const typed = match[2]!;
-        if (LETTERS.test(typed)) from = (await writeWord(start, typed, field.value[start + typed.length]!)) + 1;
+        if (LETTERS.test(typed)) from = await writeWord(start, typed, field.value[start + typed.length]!);
         else {
           const fixed = s.canCorrect ? s.correctWord(typed) : null;
           if (fixed && fixed !== typed) edit(start, start + typed.length, fixed);
-          from = start + (fixed ?? typed).length + 1;
+          from = start + (fixed ?? typed).length;
         }
       }
     });

@@ -4,7 +4,9 @@
  * - `local`: the converter that writes a word when Google doesn't answer (`Suggester.convertWord`: a
  *   word the Acts or the everyday list use, found by its loose spelling, else plain rules,
  *   src/lib/roman.ts);
- * - `localChoices`: that converter's other candidates, for the chips.
+ * - `localChoices`: that converter's other candidates, for the chips;
+ * - `spell`: Google's word as the site spells it (`Suggester.siteSpelling`: a nukta the Acts don't
+ *   print dropped, "दहेज़" → दहेज, but ज़मीन as the everyday list writes it).
  */
 import type { Suggester } from '../lib/suggest-query.ts';
 import type { Remote } from './google.ts';
@@ -16,5 +18,6 @@ export function localSources(suggester: Suggester, remote?: Remote): Sources {
     remote,
     local: (word) => suggester.convertWord(word),
     localChoices: (word) => suggester.hinglish(word, false),
+    spell: (hindi) => suggester.siteSpelling(hindi),
   };
 }

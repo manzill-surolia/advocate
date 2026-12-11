@@ -137,6 +137,21 @@ test('choices for the chips: Google\'s other readings of the word, never the wor
   assert.ok(written.choices.length > 0 && written.choices.length <= 3);
   assert.ok(!written.choices.includes('सिर'));
   assert.equal(written.choices[0], 'सर');
+  assert.ok(!written.choices.some((c) => c.endsWith('\u094D')), `no word ending in a halant: ${written.choices.join(' ')}`);
+});
+
+test("Google's nukta where the Acts print none: दहेज़ → दहेज; ज़मीन as the everyday list writes it", async () => {
+  const remote: Remote = async (words) => [words.map((w) => (w === 'dahej' ? 'दहेज़' : w === 'zameen' ? 'ज़मीन' : 'राम'))];
+  assert.equal((await transliterate(['dahej'], engine(remote))).hindi, 'दहेज');
+  assert.equal((await transliterate(['zameen'], engine(remote))).hindi, 'ज़मीन');
+  assert.equal(suggester.siteSpelling('ज़ुबैर'), 'ज़ुबैर', 'a word the site does not know (a name) stays as it is');
+});
+
+test("a list's word offers the converter's other readings: fir → एफआईआर, or फिर", async () => {
+  const fir = await transliterate(['fir'], engine());
+  assert.equal(fir.hindi, 'एफआईआर');
+  assert.ok(fir.choices.includes('फिर'), fir.choices.join(' '));
+  assert.ok(!fir.choices.includes('एफआईआर'));
 });
 
 test("the site's converter: hamla, maar, chaku, gaon, per", () => {

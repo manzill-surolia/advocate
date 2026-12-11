@@ -408,6 +408,18 @@ export class Suggester {
     this.foldsByLength = byLength;
   }
 
+  /** A Hindi word written by another engine (Google's), as the site spells it: a nukta that no known
+   * spelling of the word has is dropped ("दहेज़" → दहेज, as the Acts print it), and one the everyday list
+   * or the glossary writes is kept (ज़मीन). A word the site doesn't know stays as it is. */
+  siteSpelling(word: string): string {
+    if (!word.includes('\u093C')) return word;
+    this.known();
+    const spellings = this.knownByFold!.get(fold(word)) ?? [];
+    if (spellings.includes(word)) return word;
+    const plain = word.replace(/\u093C/g, '');
+    return spellings.includes(plain) ? plain : word;
+  }
+
   /** What a finished Hindi word becomes in the box: the one known word it was meant to be, or null to
    * leave it as typed. A word the Acts or the everyday list use, a name ("रमेश"), or a word that could be
    * several stays as it is:

@@ -35,7 +35,9 @@ and the AI सहायक then found no section for the garbled words (PR I).
    the" → आए थे): after a Hindi word they are left to Google.
 2. **Google's engine** (`inputtools.google.com/request?itc=hi-t-i0-und`), with up to four earlier
    Roman words as context: "mujh per" → मुझ पर, where "per" alone is पेर. If Google's reading has
-   the wrong number of words, the word is asked alone.
+   the wrong number of words, the word is asked alone. Google's words are spelled as the site spells
+   them (`Suggester.siteSpelling`): a nukta that no known spelling of the word has is dropped
+   ("dahej" → दहेज़ → दहेज, as the Acts print it), one the everyday list writes is kept (ज़मीन).
 3. **The site's own converter**, when Google doesn't answer within 1.2 s, fails, or is turned off.
    A word never stays in Roman.
 
@@ -61,13 +63,27 @@ diya": निकल → निकाल). A word the site's lists wrote is never
 - **A queue:** words are written in the order they ended, each where it now is, however the reader
   typed on meanwhile.
 - **Backspace** right after a word brings back what was typed, after a picked chip too.
-- **The chips:** after a word turns Hindi, a row under the box shows "पर की जगह:" and up to three
-  other forms, then the word as typed. A tap swaps the word in; Escape or typing on closes the row.
+- **The chips:** after a word turns Hindi, a row under the box shows "सिर की जगह:" and up to three
+  other forms (Google's other readings, or for a word the lists wrote, the converter's: "fir" →
+  एफआईआर, with फिर), then the word as typed; never a form ending in a halant. No other form, no
+  row. A tap swaps the word in; Escape or typing on closes the row.
   They are 34 px buttons, 44 px on touch screens.
 - **On "पूछें" or Enter:** the last word is written first (`settle()`, at most 2.6 s), so the
   question sent is the Hindi the reader sees.
+- **Words typed before `/suggest.json` arrived** (a slow phone) are written when it does, one after
+  another, with their context.
 - **Phone keyboards** that compose words themselves are left alone, as before; the Devanagari
   autocorrect (PR G) is unchanged.
+
+## Checked in a browser (PR I)
+
+On the built site, served locally, with real Google and the Worker faked (Playwright, 25 checks): the
+reader's sentence exact in both boxes, on a desktop and a Galaxy S8; no request with a digit, a
+cookie or a referrer, and at most five words in one; the question sent as the Hindi, with no hints;
+a chip swapping a word and Backspace bringing the Roman back; "dahej" → दहेज; Google blocked: the
+sentence still exact, Google asked once; the अ/A switch off: nothing sent; a throttled phone (4× CPU,
+400 kbps): every word Hindi 4.6 s after the last one, typed before the data arrived; no console
+errors.
 
 ## The yardstick
 

@@ -28,6 +28,8 @@ export interface Sources {
   local(word: string): string | null;
   /** The site's converter's other candidates, the likeliest first. */
   localChoices?(word: string): string[];
+  /** A Hindi word from Google, as the site spells it ("दहेज़" → दहेज, as the Acts print it). */
+  spell?(hindi: string): string;
 }
 
 export type Source = 'list' | 'google' | 'local';
@@ -52,8 +54,9 @@ const MAX_CHOICES = 3;
 
 const LATIN_WORD = /^[A-Za-z]+$/;
 
+/** The chips' words: no repeat, not the word written, none ending in a halant ("सर्"). */
 const unique = (words: (string | undefined)[], not: string | null) =>
-  [...new Set(words.filter((w): w is string => !!w && w !== not))].slice(0, MAX_CHOICES);
+  [...new Set(words.filter((w): w is string => !!w && w !== not && !w.endsWith('\u094D')))].slice(0, MAX_CHOICES);
 
 /**
  * `words`: the Roman words of the sentence so far, as typed, the one to write last; only the last
@@ -64,19 +67,22 @@ export async function transliterate(words: string[], sources: Sources, afterHind
   const word = words.at(-1) ?? '';
   if (!LATIN_WORD.test(word)) return { hindi: null, choices: [] };
   const own = sources.own(word, afterHindi);
-  if (own !== undefined) return { hindi: own, source: own === null ? undefined : 'list', choices: [] };
+  if (own === null) return { hindi: null, choices: [] };
+  // A list's word, with the converter's other readings for the chips ("fir": एफआईआर, or फिर).
+  if (own !== undefined) return { hindi: own, source: 'list', choices: unique(sources.localChoices?.(word) ?? [], own) };
+  const spell = (reading: string[]) => (sources.spell ? reading.map((w) => sources.spell!(w)) : reading);
 
   if (sources.remote) {
     let context: string[] = [];
     for (let i = words.length - 2; i >= 0 && context.length < CONTEXT && LATIN_WORD.test(words[i]!); i--) context.unshift(words[i]!);
     const phrase = [...context, word];
     let readings = await sources.remote(phrase);
-    let aligned = readings?.filter((r) => r.length === phrase.length) ?? [];
+    let aligned = readings?.filter((r) => r.length === phrase.length).map(spell) ?? [];
     // Google read the words as more or fewer words ("jan leva" → जानलेवा): the word alone.
     if (context.length && !aligned.length) {
       context = [];
       readings = await sources.remote([word]);
-      aligned = readings?.filter((r) => r.length === 1) ?? [];
+      aligned = readings?.filter((r) => r.length === 1).map(spell) ?? [];
     }
     const top = aligned[0];
     if (top) {
