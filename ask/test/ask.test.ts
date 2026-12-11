@@ -1,0 +1,189 @@
+// The AI सहायक's Worker, with the MCP connector and Gemini both faked: `npm test` (node --test).
+// The real connector is tried by test/smoke.mjs under `wrangler dev`.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { handle, parse, type Env } from '../src/ask.ts';
+import { generate } from '../src/gemini.ts';
+import { cite } from '../src/links.ts';
+import { mask, MASK } from '../src/mask.ts';
+import type { Source } from '../src/retrieve.ts';
+
+const SITE = 'https://advocate.manzill.com';
+const ITEMS: Record<string, { id: string; title: string; text: string; url: string }> = {
+  'bns/80': { id: 'bns/80', title: 'बीएनएस धारा 80 — दहेज मृत्यु', text: 'दहेज मृत्यु का पाठ', url: `${SITE}/bns/80/` },
+  'ipc/498A': { id: 'ipc/498A', title: 'आईपीसी धारा 498क — क्रूरता', text: 'क्रूरता का पाठ', url: `${SITE}/ipc/498A/` },
+  'bnss/173': { id: 'bnss/173', title: 'बीएनएसएस धारा 173 — संज्ञेय मामलों में इत्तिला', text: 'इत्तिला का पाठ', url: `${SITE}/bnss/173/` },
+};
+
+/** A connector that knows ITEMS: `search` finds bns/80 and ipc/498A, `fetch` reads by id or path. */
+function fakeMcp(calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = []) {
+  return {
+    async fetch(_input: Request | string, init?: RequestInit) {
+      const message = JSON.parse(String(init!.body));
+      const { name, arguments: args } = message.params;
+      calls.push({ name, args, ip: new Headers(init!.headers).get('CF-Connecting-IP') });
+      let result: unknown;
+      if (name === 'search') {
+        const results = ['bns/80', 'ipc/498A'].map((id) => ({ id, title: ITEMS[id]!.title, url: ITEMS[id]!.url, snippet: '' }));
+        result = { content: [], structuredContent: { results } };
+      } else {
+        const key = String(args.id).replace(/^\/|\/$/g, '');
+        const item = ITEMS[key];
+        result = item
+          ? { content: [], structuredContent: { ...item, metadata: { act: key.split('/')[0], kind: 'section', counterparts: [] } } }
+          : { content: [{ type: 'text', text: 'नहीं मिला' }], isError: true };
+      }
+      // As the connector answers: one server-sent event.
+      return new Response(`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: message.id, result })}\n\n`, {
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    },
+  };
+}
+
+/** Gemini, faked through globalThis.fetch: each model answers with `replies[model]` (a status or a text). */
+function fakeGemini(replies: Record<string, number | string>, seen: { model: string; body: any }[] = []) {
+  globalThis.fetch = (async (input: string, init?: RequestInit) => {
+    const model = /models\/([^:]+):/.exec(String(input))![1]!;
+    seen.push({ model, body: JSON.parse(String(init!.body)) });
+    const reply = replies[model] ?? 500;
+    if (typeof reply === 'number') return new Response(reply === 400 ? '{"error":{"message":"User location is not supported for the API use."}}' : '{}', { status: reply });
+    return Response.json({ candidates: [{ content: { parts: [{ text: reply }] }, finishReason: 'STOP' }] });
+  }) as typeof fetch;
+  return seen;
+}
+
+const env = (extra: Partial<Env> = {}): Env => ({
+  MCP: fakeMcp(),
+  GEMINI_API_KEY: 'test-key',
+  MODELS: 'flash-lite,gemma-4',
+  ALLOWED_ORIGINS: SITE,
+  ...extra,
+});
+
+const post = (body: unknown, headers: Record<string, string> = {}, cf?: { country: string }) => {
+  const request = new Request('https://ask.test/ask', {
+    method: 'POST',
+    headers: { Origin: SITE, 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.9', ...headers },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+  return cf ? Object.assign(request, { cf }) : request;
+};
+
+test('numbers a reader should not send are masked; section numbers, years and amounts stay', () => {
+  assert.equal(mask('मेरा नंबर 9876543210 है'), `मेरा नंबर ${MASK} है`);
+  assert.equal(mask('+91 98765 43210 पर'), `${MASK} पर`);
+  assert.equal(mask('आधार 1234 5678 9012'), `आधार ${MASK}`);
+  assert.equal(mask('आधार १२३४५६७८९०१२'), `आधार ${MASK}`);
+  assert.equal(mask('PAN ABCDE1234F'), `PAN ${MASK}`);
+  assert.equal(mask('मेल ram.kumar@example.in पर'), `मेल ${MASK} पर`);
+  assert.equal(mask('खाता 001234567890'), `खाता ${MASK}`);
+  const kept = 'धारा 498क, IPC 302, 1 जुलाई 2024, 50000 रुपये, FIR 123/2024';
+  assert.equal(mask(kept), kept);
+});
+
+test('only the ids of the sections given become links; made-up ones are dropped', () => {
+  const sources: Source[] = [
+    { id: 'bns/80', title: 'बीएनएस धारा 80 — दहेज मृत्यु', label: 'बीएनएस धारा 80', path: '/bns/80/', text: '' },
+    { id: 'ipc/498A', title: 'आईपीसी धारा 498क — क्रूरता', label: 'आईपीसी धारा 498क', path: '/ipc/498A/', text: '' },
+  ];
+  const { answer, links } = cite('**दहेज मृत्यु** [[bns/80]] और [[ipc/498a]], पर [[bns/9999]] नहीं।', sources);
+  assert.equal(answer, 'दहेज मृत्यु [[bns/80]] और [[ipc/498A]], पर नहीं।');
+  assert.deepEqual(links.map((l) => l.id), ['bns/80', 'ipc/498A']);
+  // An answer that cites nothing still lists the sections it was given.
+  assert.deepEqual(cite('कोई हवाला नहीं', sources).links.map((l) => l.id), ['bns/80', 'ipc/498A']);
+});
+
+test('a question is answered from the connector, once, by the first model', async () => {
+  const calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = [];
+  const seen = fakeGemini({ 'flash-lite': 'उत्तर [[bns/80]]' });
+  const response = await handle(post({ q: 'दहेज मृत्यु, मेरा फ़ोन 9876543210', page: '/bnss/173/' }), env({ MCP: fakeMcp(calls) }));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), SITE);
+  const data = await response.json();
+  assert.equal(data.mode, 'ai');
+  assert.equal(data.model, 'flash-lite');
+  assert.equal(data.answer, 'उत्तर [[bns/80]]');
+  assert.deepEqual(data.links.map((l: { id: string }) => l.id), ['bns/80']);
+  assert.equal(seen.length, 1, 'one Gemini request a question');
+  const prompt = JSON.stringify(seen[0]!.body);
+  assert.ok(!prompt.includes('9876543210'), 'the phone number never reaches Gemini');
+  assert.ok(prompt.includes('[[bnss/173]]') && prompt.includes('[[bns/80]]') && prompt.includes('[[ipc/498A]]'), 'the page, then the search hits');
+  assert.ok(seen[0]!.body.systemInstruction, 'Gemini models get the rules as a system instruction');
+  // The connector: the search, and one fetch per section; the reader's IP goes with each call.
+  assert.deepEqual(calls.map((c) => c.name).sort(), ['fetch', 'fetch', 'fetch', 'search']);
+  assert.ok(calls.every((c) => c.ip === '203.0.113.9'));
+  assert.ok(!String(calls.find((c) => c.name === 'search')!.args.query).includes('9876543210'));
+});
+
+test('a quota or a location refusal moves to the next model; Gemma gets its rules in the first turn', async () => {
+  const seen = fakeGemini({ 'flash-lite': 429, 'gemma-4': 'गेमा का उत्तर [[bns/80]]' });
+  const data = await (await handle(post({ q: 'दहेज मृत्यु' }), env())).json();
+  assert.equal(data.mode, 'ai');
+  assert.equal(data.model, 'gemma-4');
+  assert.deepEqual(seen.map((s) => s.model), ['flash-lite', 'gemma-4']);
+  assert.equal(seen[1]!.body.systemInstruction, undefined);
+  assert.equal(seen[1]!.body.contents[0].role, 'user');
+  assert.match(seen[1]!.body.contents[0].parts[0].text, /^आप "नई–पुरानी धारा"/);
+
+  const location = await generate('rules', [], 'q', { key: 'k', models: ['a', 'b'], fetcher: async () => new Response('{"error":{"message":"User location is not supported"}}', { status: 400 }) });
+  assert.equal(location.reason, 'location');
+});
+
+test('when no model answers, the sections alone, with the reason', async () => {
+  fakeGemini({ 'flash-lite': 429, 'gemma-4': 429 });
+  const quota = await (await handle(post({ q: 'दहेज मृत्यु' }), env())).json();
+  assert.equal(quota.mode, 'sections');
+  assert.equal(quota.reason, 'quota');
+  assert.match(quota.answer, /मुफ़्त सीमा/);
+  assert.deepEqual(quota.links.map((l: { id: string }) => l.id), ['bns/80', 'ipc/498A']);
+
+  const seen = fakeGemini({ 'flash-lite': 'नहीं पूछा जाना चाहिए' });
+  const nokey = await (await handle(post({ q: 'दहेज मृत्यु' }), env({ GEMINI_API_KEY: undefined }))).json();
+  assert.equal(nokey.reason, 'nokey');
+  const region = await (await handle(post({ q: 'दहेज मृत्यु' }, {}, { country: 'DE' }), env())).json();
+  assert.equal(region.reason, 'region');
+  assert.equal(seen.length, 0, 'no Gemini request without a key or from the EEA, UK or Switzerland');
+  const india = await (await handle(post({ q: 'दहेज मृत्यु' }, {}, { country: 'IN' }), env())).json();
+  assert.equal(india.mode, 'ai');
+});
+
+test('nothing found: no Gemini request at all', async () => {
+  const seen = fakeGemini({ 'flash-lite': 'उत्तर' });
+  const empty = { async fetch(_: Request | string, init?: RequestInit) {
+    const { id } = JSON.parse(String(init!.body));
+    return Response.json({ jsonrpc: '2.0', id, result: { content: [], structuredContent: { results: [] } } });
+  } };
+  const data = await (await handle(post({ q: 'असंबंधित' }), env({ MCP: empty }))).json();
+  assert.equal(data.reason, 'none');
+  assert.equal(seen.length, 0);
+});
+
+test('origins, methods, sizes and the rate limit', async () => {
+  fakeGemini({ 'flash-lite': 'उत्तर' });
+  assert.equal((await handle(post({ q: 'x' }, { Origin: 'https://evil.example' }), env())).status, 403);
+  const noOrigin = new Request('https://ask.test/ask', { method: 'POST', body: '{"q":"x"}' });
+  assert.equal((await handle(noOrigin, env())).status, 403);
+  const preflight = await handle(new Request('https://ask.test/ask', { method: 'OPTIONS', headers: { Origin: SITE } }), env());
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('Access-Control-Allow-Methods'), 'POST, OPTIONS');
+  assert.equal((await handle(new Request('https://ask.test/ask', { headers: { Origin: SITE } }), env())).status, 405);
+  assert.equal((await handle(post('x'.repeat(40_000)), env())).status, 413);
+  assert.equal((await handle(post('not json'), env())).status, 400);
+  assert.equal((await handle(post({ q: 'x'.repeat(1001) }), env())).status, 400);
+  const limited = await handle(post({ q: 'x' }), env({ ASK_LIMITER: { limit: async () => ({ success: false }) } }));
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '60');
+  assert.equal((await handle(new Request('https://ask.test/other'), env())).status, 404);
+});
+
+test('the request is read strictly', () => {
+  assert.equal(parse('{"q":"  "}'), 'q');
+  assert.equal(parse('{"q":"a","page":"https://elsewhere"}'), 'page');
+  assert.equal(parse('{"q":"a","hints":["/a/1/",3]}'), 'hints');
+  const body = parse(JSON.stringify({ q: ' a ', hints: ['/a/1/', '/a/2/', '/a/3/', '/a/4/', '/a/5/', '/a/6/'], history: [{ role: 'user', text: 'x' }, { role: 'system', text: 'y' }, 'z'] }));
+  assert.ok(typeof body !== 'string');
+  assert.equal(body.q, 'a');
+  assert.equal(body.hints.length, 5);
+  assert.deepEqual(body.history, [{ role: 'user', text: 'x' }]);
+});

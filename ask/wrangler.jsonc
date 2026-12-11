@@ -1,0 +1,30 @@
+// The AI सहायक's Worker (docs/ASSISTANT.md). Deployed by .github/workflows/deploy-ask.yml.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "advocate-ask",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-20",
+  "compatibility_flags": ["nodejs_compat"],
+  // https://advocate-ask.<the account's subdomain>.workers.dev/ask; no preview URLs.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Run next to a Google Cloud region in the US: Gemini answers "User location is not supported" to
+  // some Cloudflare data centres in Asia (reported from India in October 2026). Where the Worker runs
+  // is what Gemini sees; the reader's own country still comes from request.cf.
+  "placement": { "region": "gcp:us-central1" },
+  // The law comes only from the MCP connector (mcp/), Worker to Worker.
+  "services": [{ "binding": "MCP", "service": "advocate-mcp" }],
+  // Per reader's IP: each question is one Gemini request from the site's shared free quota.
+  "ratelimits": [
+    { "name": "ASK_LIMITER", "namespace_id": "20261210", "simple": { "limit": 6, "period": 60 } }
+  ],
+  "vars": {
+    // Tried in order: the next one on a quota (429), a server error or a location refusal. Free-tier
+    // models; their ids come from the API's models.list.
+    "MODELS": "gemini-3.5-flash-lite,gemma-4",
+    // The pages that may call /ask, comma-separated. .dev.vars adds http://localhost:4321 for wrangler dev.
+    "ALLOWED_ORIGINS": "https://advocate.manzill.com"
+  }
+  // The secret GEMINI_API_KEY is put by the deploy workflow from the repo secret of the same name.
+}

@@ -187,7 +187,7 @@ Brought in from advocate1@af54c57 (PR B of the merge plan): `acts/<id>.json`, `s
 - ✅ A Schedule that is a long table is left to the PDF: the home page shows its title and links to its pages (`source.schedule_pages`, PMLA) (PR #5)
 - ✅ Acts in Parts with chapters inside them (Arbitration, Specific Relief): a Part heading above its chapters, "भाग 1, अध्याय 3" labels, Part and chapter counts; chapters repealed whole shown as notes (Contract Act); repealed section ranges as one section ("86–90", TPA) (PR #8)
 - ⬜ Going live: Pages, DNS for advocate1.manzill.com, Search Console (user)
-- ⬜ AI assistant backend · OCR reader for scanned PDFs · Schedule/forms pages (when needed)
+- 🔄 AI assistant backend (the AI सहायक, see Site-wide) · ⬜ OCR reader for scanned PDFs · Schedule/forms pages (when needed)
 
 ### Acts
 
@@ -312,7 +312,7 @@ How it works: [TERMS.md](TERMS.md).
 - ⬜ The Claude directory listing's description still says "not yet proofread by a person", and names only the seven codes: the user edits it (claude.ai/directory/manage/indian-bare-acts). The new wording, with the special Acts, is in [MCP.md](MCP.md).
 - ✅ advocate1 (विशेष अधिनियम, 33 special Acts) merged into this site (2026-12-09): pretty-printed HTML (PR #28), the import (PR #29), the special Acts' pages (PR #30: matched to advocate1's own build by the visible text of all 2,528 pages and by screenshots, desktop, phone and dark), the switcher, `/acts/` and `/about/#special` (PR #31). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13).
 - ⬜ The user: Search Console, change of address from advocate1.manzill.com to advocate.manzill.com; then archive advocate1 (Settings → General → Danger Zone → Archive this repository).
-- ✅ The MCP connector serves the special Acts too (PR #45, deployed 2026-12-10; the smoke test passes against the live URL):
+- ✅ The MCP connector serves the special Acts too (PR #45, deployed 2026-12-10; the smoke test passes against the live URL; Pages green, `/connector/` live):
   - their 2,495 sections and 41 Schedules, each with its edition note;
   - the Acts' names and nicknames as references ("NDPS 37", "NI Act 138", "UAPA पहली अनुसूची");
   - `list_acts` by category; `/connector/` and [MCP.md](MCP.md) updated.
@@ -334,18 +334,37 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ phrases as a kind of their own (PR C1, #37): 33 rows, "दुष्प्रेरण · पद · बीएनएस धारा 45 (आईपीसी 107)", each on the new law with its old pair (बल्वा → बीएनएस 191 (आईपीसी 146)); the printed spellings and the words joined (भरणपोषण, मुख्यपरीक्षा) find it; a phrase that is its section's whole title is left to the section's row;
   - ✅ the special Acts' phrases (PR C3, #42): each a row of its own, on its own section and named by its Act ("विशेष न्यायालय · पद · एनडीपीएस अधिनियम धारा 36");
   - ✅ C1b's criminal-code phrases, each on the new law with its old pair (मृत्युकालिक कथन → बीएसए 26(क) (आईईए 32)); 308 phrase rows, `/suggest.json` 270 KB gzipped;
+  - ✅ the same typing in the AI सहायक's box (PR #48): the Hinglish code shared (`src/scripts/hinglish.ts`), the topbar box unchanged;
   - ⬜ English section titles from the official English texts ("Attempt to murder"), so English search is exact: needs the 40 Acts' English PDFs (own PR);
   - ⬜ a search results page on the same index, if wanted;
   - ⬜ the legal team's look at the English glossary (a search aid, the site's own list).
-- ⬜ AI assistant backend:
-  - Claude API behind a Cloudflare Worker, key kept server-side;
-  - answers that link to sections (the panel already renders links);
-  - rate limits;
-  - "not legal advice" notice;
-  - privacy (DPDP Act, 2023);
-  - then in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click.
-  - The MCP connector's lookup and search code (`mcp/src/law.ts`) can serve as its tools.
-  - A vector search ("describe your problem → the sections") belongs here, on the Worker, not in the site's box.
+- 🔄 The AI सहायक (the right rail's assistant), on Gemini's free tier (the user's decision, 2026-12-10; [ASSISTANT.md](ASSISTANT.md)):
+  - ✅ PR A, the Worker `advocate-ask` (`ask/`, PR #47; live, in `sections` mode until the key):
+    - the law comes only through the MCP connector's `search` and `fetch`, over a service binding;
+    - one Gemini request a question, with a model fallback (`MODELS`);
+    - links only to the sections the connector gave;
+    - the matching sections alone when the day's free quota is used up, Gemini fails, there is no key yet, or the reader is in the EEA, UK or Switzerland (the free tier's terms);
+    - a rate limit of 6 a minute per IP; phone, Aadhaar, PAN and other long numbers masked;
+    - `placement.region` so Gemini sees a supported location;
+    - deployed by `deploy-ask.yml`, tested in the checks; tried end to end locally through the real connector, and live;
+  - ✅ PR B, the panel (PR #48; [ASSISTANT.md](ASSISTANT.md), "The panel"):
+    - a taller card in the rail, with the box turned on;
+    - the topbar box's Hindi, Hinglish and English typing, with suggestions of phrases and whole questions;
+    - answers in simple Hindi with links;
+    - "सुनें" (read aloud, on the device) and a mic;
+    - a one-time notice (DPDP Act);
+    - `/privacy/` and `/about/` updated;
+    - `robots.txt`: the major AI companies' crawlers welcome (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, Applebot-Extended, meta-externalagent); Bytespider, PanguBot, ChatGLM-Spider and CCBot still blocked;
+  - ⬜ the Gemini API key as the repo secret `GEMINI_API_KEY` (the user);
+  - ⬜ the legal team's look at the assistant's rules and a sample of its answers;
+  - ⬜ later:
+    - billing on, for higher limits (Google then no longer uses the questions);
+    - an answer cache for suggested questions;
+    - in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click;
+    - a vector search ("describe your problem → the sections") on the Worker.
+- 🔄 Pamphlets (red and black, Hindi, a QR code to the site; `print/`, [PRINT.md](PRINT.md)):
+  - ✅ drafts built and checked (page sizes with 3 mm bleed, every QR code read back): an A4 handout for lawyers (features; 17 everyday old → new sections), a 12 × 36 inch pole poster and an A5 flyer for the public, with the free legal aid helpline 15100;
+  - ⬜ the user's look, and a proof from the print shop (the red in CMYK).
 - ✅ MCP connector ([MCP.md](MCP.md), PR #20), live at https://advocate-mcp.manzill-surolia.workers.dev/mcp since 2026-11-06:
   - ✅ a Cloudflare Worker, `advocate-mcp` on workers.dev, open to anyone without sign-in (the user's choice), stateless (`createMcpHandler`, MCP SDK v2);
   - ✅ five read-only tools: `list_acts`, `contents`, `search`, `fetch`, `compare`; one item per call, at most 20 search results, 300 requests a minute per IP;
@@ -369,7 +388,7 @@ How it works: [TERMS.md](TERMS.md).
 - ✅ Going live (PR #15):
   - the repo is private, on GitHub Pro, so GitHub Pages serves it (CLAUDE.md, [GOING-LIVE.md](GOING-LIVE.md));
   - the sitemap lists every page and rebuilds on each deploy; Search Console is verified, by the user;
-  - `robots.txt`: AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; search engines and the agents AI assistants use to answer a reader open;
+  - `robots.txt`: until 2026-12-10, AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) blocked; ✅ since PR #48, the major AI companies' crawlers welcome, the low-cost Chinese ones and CCBot still blocked ([GOING-LIVE.md](GOING-LIVE.md)); search engines and the agents AI assistants use to answer a reader open;
   - not chosen: Cloudflare in front of the domain (it needs the nameservers moved), crawler detection, a copyright notice.
 - ✅ Pages deploys can stall in `syncing_files`: run #39 (PR #25) timed out and was cancelled on both attempts, like run #35. PR #26 raises `deploy-pages`' timeout to 30 minutes, and its merge deploys a new commit.
 - ✅ The Pages deploy of PR #21's merge failed on GitHub's side (stuck in `syncing_files`, then "Deployment cancelled" on re-run); the live site was unaffected, as #21 changed only `docs/`. PR #22 moved `deploy.yml` to `actions/deploy-pages@v5` (Node 24), and its merge deployed green (run #36).

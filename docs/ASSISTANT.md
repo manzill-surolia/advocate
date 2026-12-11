@@ -1,0 +1,93 @@
+# The AI सहायक
+
+The right rail's "AI सहायक — अपना मामला समझें": a reader asks in Hindi, Hinglish or English, and gets an answer in very simple Hindi with links to the sections it rests on. It is for lawyers and for people reading before they go to one, including rural readers.
+
+The user's decisions (2026-12-10):
+- **Gemini's free tier.** Google may use what the free tier receives to improve its products, and its reviewers may read it; the panel and `/privacy/` say so.
+- **The law comes only through the MCP connector** ([MCP.md](MCP.md)), never a second copy of the data.
+
+## How a question is answered
+
+```
+the rail's box ──POST /ask──▶ advocate-ask (ask/)
+  question, page path,          1. Origin, rate limit (6 a minute per IP), size; numbers masked
+  hints from /suggest.json,     2. the MCP connector, over a service binding (env.MCP → advocate-mcp):
+  last turns                       fetch(page) · fetch(hints) · search(question, 6) · fetch(hits) → ≤ 5 sections
+                                3. one Gemini request: rules (ask/src/prompt.ts) + sections + question
+  ◀── {answer, links, mode} ──  4. [[id]] markers kept only for the sections given; other ids dropped
+```
+
+- **One Gemini request a question**, so the free quota goes furthest. The Worker chooses the sections itself, so the model makes no tool calls.
+- **When Gemini doesn't answer, the reader still gets the matching sections** (`mode: "sections"`), with a one-line `reason`:
+  - `quota`: the day's free limit is used up;
+  - `nokey`: there is no key yet;
+  - `location`, `error`, `blocked`: Gemini refused or failed;
+  - `region`: the reader is in the EEA, Switzerland or the UK, where the free tier's terms don't allow serving users;
+  - `none`: nothing was found, and the model isn't asked.
+- **The rules** (`RULES` in `ask/src/prompt.ts`), in Hindi:
+  - answer only from the sections given;
+  - cite them as `[[id]]`;
+  - make up no section, punishment or number;
+  - short sentences, explaining every legal word;
+  - under 200 words;
+  - for a reader's own case, the sections that may apply and the next step, never a verdict;
+  - end with the advice to see a lawyer, or to get free legal aid from the जिला विधिक सेवा प्राधिकरण or helpline 15100 (NALSA's, checked on nalsa.gov.in).
+- **Nothing is stored.** The Worker logs only the mode, the reason, the model, the number of links and the time taken.
+
+## The panel (the site's side)
+
+- **The box** (`src/components/AssistantPanel.astro`, `src/scripts/assistant.ts`, `src/styles/advocate.css`): a taller card in the right rail (the drawer under 1280 px), a 17 px box of six lines that grows to about twelve; Enter sends, Shift+Enter makes a new line.
+- **Typing:** the topbar box's Hindi, Hinglish and English typing, from the same code (`src/scripts/hinglish.ts`: Roman words into Hindi as each ends, Backspace to undo, the shared "अ/A" switch; `src/scripts/suggest-data.ts`: one fetch of `/suggest.json` a page for both boxes).
+- **Suggestions** (`src/lib/ask-suggest.ts`, tested by `src/lib/ask-suggest.test.ts` in the checks):
+  - a phrase: the word or two being typed, completed with a title, term or phrase ("दहे" → दहेज मृत्यु); it replaces only those words;
+  - a question: whole sentences about the best match, by its Act and kind ("दहेज मृत्यु की सज़ा क्या है?", "आईपीसी धारा 498क अब नए कानून में कौन-सी धारा है?"); a long title is named by its section;
+  - starters in the empty box: about the page, then three common questions.
+  - ↑/↓ choose, Enter fills the box, Tab takes the first phrase, Esc closes.
+- **What is sent:** the question with its numbers masked (`ask/src/mask.ts`, the same file the Worker uses), the page's path, up to 3 hints (the paths of the question's best matches in `/suggest.json`, so an English question reaches the statute's Hindi) and the last 4 turns.
+- **Answers:** `[[id]]` markers become links in the text, built with the DOM; the cited sections are listed under it. `sections` mode shows its one-line reason. The green dot means an AI answer came back.
+- **"सुनें":** the device's own Hindi voice (`speechSynthesis`), shown only where one exists; nothing leaves the device.
+- **"बोलें":** the browser's speech recognition in Hindi (`webkitSpeechRecognition`), shown only where there is one; Chrome sends the voice to Google, as the button's tooltip and `/privacy/#assistant` say.
+- **The notice:** the first question in a browser shows what is sent to Google and asks for an OK, kept in `localStorage` (`ask-consent`): the notice and consent the DPDP Act asks for. `/privacy/#assistant` and `/about/#assistant` say the same.
+- **The address:** `ASK_URL` in `src/lib/site.mjs`; a build can point elsewhere with `PUBLIC_ASK_URL` (with `http://localhost:4321` in the Worker's `ALLOWED_ORIGINS`, as `.dev.vars` sets).
+
+## The parts
+
+| File | What |
+|---|---|
+| `ask/src/index.ts` | The Worker's entry: only the handler (a Worker's entry module may export nothing else) |
+| `ask/src/ask.ts` | `handle()`: routes, CORS (`ALLOWED_ORIGINS`), the rate limit, `parse()`, `ask()`, the sections-only messages, the countries without AI |
+| `ask/src/mcp.ts` | `callTool()`: one JSON-RPC `tools/call` POST to the connector (stateless, so no `initialize`), JSON or one server-sent event back; the reader's IP goes in `CF-Connecting-IP`, so the connector's limit stays per reader |
+| `ask/src/retrieve.ts` | The sections: the page, up to 2 hints, then search hits, at most 5, each cut to 3,000 characters |
+| `ask/src/prompt.ts` | The rules, the question turn, the history (4 turns, 1,500 characters each) |
+| `ask/src/gemini.ts` | `generate()`: `models/{model}:generateContent`, each model of `MODELS` in turn; Gemma gets the rules in the first turn (it takes no system instruction) |
+| `ask/src/links.ts` | `cite()`: `[[id]]` markers checked against the sections given (case aside), markdown dropped |
+| `ask/src/mask.ts` | Phone numbers, emails, Aadhaar, PAN and any run of 9+ digits → "[हटाया]". The site's script uses it too, before a question leaves the page |
+| `ask/wrangler.jsonc` | `advocate-ask` on workers.dev; `placement.region` `gcp:us-central1`; the service binding; the rate limit; `MODELS`, `ALLOWED_ORIGINS` |
+| `ask/test/ask.test.ts` | `npm test`: connector and Gemini faked |
+| `ask/test/smoke.mjs`, `ask/test/stub-gemini.mjs` | End to end through the real connector, locally with a stub Gemini, or live |
+| `.github/workflows/deploy-ask.yml` | Deploys on a merge that touches `ask/`, then puts `GEMINI_API_KEY` from the repo secret on the Worker |
+
+## Settings
+
+- **`MODELS`:** the models tried in order, from the free tier (`models.list` gives the ids). A change is a one-line edit in `wrangler.jsonc` and a merge.
+- **The key:** the repo secret `GEMINI_API_KEY`, from Google AI Studio (aistudio.google.com/apikey). The deploy puts it on the Worker. Without it, the Worker answers with the sections alone.
+- **Paid tier:** turn billing on for the key's project in AI Studio. Limits rise, and Google no longer uses the questions to improve its products. No code changes.
+- **Why `placement.region`:** in October 2026, developers in India reported Gemini answering "User location is not supported for the API use" to calls from some Cloudflare data centres in Asia. A placement hint runs the Worker next to a US Google Cloud region, so Gemini sees a supported location; the reader's own country still comes from `request.cf`.
+
+## Trying it
+
+```sh
+cd ask && npm ci && npm test && npm run check
+# Locally, through the real connector (needs build/mcp/data.txt: node scripts/export_mcp.mjs, and mcp/'s npm ci):
+printf 'ALLOWED_ORIGINS=https://advocate.manzill.com,http://localhost:4321\nGEMINI_BASE=http://127.0.0.1:8799\nGEMINI_API_KEY=dev\n' > .dev.vars
+node test/stub-gemini.mjs &        # a stand-in Gemini on :8799
+npm run dev                          # advocate-ask and advocate-mcp together, on :8787
+NO_PROXY=localhost,127.0.0.1 node test/smoke.mjs
+# Live:
+node test/smoke.mjs https://advocate-ask.manzill-surolia.workers.dev/ask
+```
+
+## Limits
+
+- **Gemini's free tier:** Google doesn't publish the daily cap. Developers report about 20–500 requests a day per project, depending on the model, reset at midnight Pacific time. AI Studio shows the project's own (Dashboard → Usage).
+- **Cloudflare Free plan:** 100,000 requests a day for the whole account, and 10 ms of CPU a request. Waiting on the connector and Gemini isn't CPU; a question takes about 1–2 ms of it.
