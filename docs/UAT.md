@@ -41,7 +41,10 @@ fail until then.
 2. **Typing, in both boxes:** Hindi with a slip ("शिक्यायत" → शिकायत); Hinglish; English sentences;
    mixed ("meri FIR nahi likhi"); references ("bns 103", "धारा 498A", "o39 r1"); Backspace; a chip;
    the अ/A switch; Tab, ↑/↓, Enter, Esc and Shift+Enter in the suggestions; a pasted sentence; a word
-   edited in the middle.
+   edited in the middle; the reviews' mixed sentences (PR K: "He will kill me", "Sir ji how can I …"
+   as typed; "my husband ne mujhe …" keeping "my husband"; "police ne … likhi, what should I do"
+   and "I don't know, kya karu" keeping both halves; "for mere possession" as typed; "Papa will likh …"
+   keeping "will"; "etc...", chained ellipses).
 3. **The conversation** (the Worker faked with an answer of about 220 words), at 1440 px (the right
    pane), 1100 px (the drawer), and a Galaxy S8 on `/` and in the drawer: no introduction or privacy
    line; the consent notice once; the whole answer, no scrollbar of its own; the question at the top
@@ -54,7 +57,7 @@ fail until then.
    registry, an Act's reach, two in English), each judged: an AI answer; one of the expected sections
    cited; nothing from an unrelated Act (an Act's old pair and the First Schedule's row are fine);
    no section listed as wrong for it; the 15100 line; Hindi; a first step (not for a how-it-works
-   question); for English, the "आपका प्रश्न:" line. Every answer is written to `answers.md`.
+   question); for English, the "आपका प्रश्न:" line, and for Hindi, none. Every answer is written to `answers.md`.
 5. **Failures:** Google's typing blocked (the site's converter writes it); the Worker down (a line
    saying so); the day's quota used (the sections listed); a slow phone (4× CPU, 400 kbps: every
    word Hindi once the word list has come, about 8 s).

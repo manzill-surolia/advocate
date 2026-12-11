@@ -6,10 +6,14 @@
 //
 // A row:
 // - `when`: triggers. A trigger is a list of words, all of which must be in the question; a word is
-//   alternatives joined by "|" (Hindi, Hinglish, English). A word matches a word of the question
+//   alternatives joined by "|" (Hindi, Hinglish, English). A Hindi word matches a word of the question
 //   that starts with it ("गिरफ्तार" → गिरफ्तारी), or, from five letters, one a letter away
-//   ("शिकायत" → "शिक्यायत"); a Roman word or number of three letters or less, or a Hindi word of
-//   two, must match exactly ("fir", "ले"). Never a word every question has (नहीं, मेरी, पुलिस alone).
+//   ("शिकायत" → "शिक्यायत"); an English or Roman one matches itself with an ending ("complaint" →
+//   complaints, "stab" → stabbed), never one letter away (`latinMatches`); one ending in "$" matches
+//   itself only ("hit$"); a Roman word or number of three letters or less, or a Hindi word of two,
+//   must match exactly ("fir", "ले"). Never a word every question has (नहीं, मेरी, पुलिस alone).
+// - `phrases`: word order, where the words alone can't tell ("a truck hit me" from "my husband hit me
+//   in the car").
 // - `ids`: the connector's ids, the most useful first. A new-law section brings its old pair and
 //   what changed with it, so the old law is rarely listed.
 // - `search`: the statute's own words, sent to the connector's search in place of the reader's.
@@ -21,42 +25,85 @@
 export interface Topic {
   name: string;
   when: string[][];
+  /** Phrases whose word order says what happened ("a truck hit me", "hit by a bus"), each scoring
+   * PHRASE, matched against the question in lower case. */
+  phrases?: RegExp[];
+  /** Weaker phrases, each scoring as a trigger of two words: as much as मारपीट, so a question that
+   * reads both ways gets both topics' sections ("a car driven by a drunk man hit my brother"). */
+  near?: RegExp[];
+  /** Topics that, when they match too, bring this one's score down to theirs, and so come before it
+   * (they come first in the table): "dahej ke liye meri behen ko maar diya" is a dowry death first. */
+  under?: string[];
+  /** A topic any more particular one comes before ("मुकदमे की समय-सीमा": the time limit for a cheque
+   * bounce is the NI Act's, for an FIR none): it is listed after every other topic that matched. */
+  generic?: boolean;
   ids: string[];
   search: string;
   question: string;
 }
 
 const POLICE = 'पुलिस|पोलिस|थान|police|pulis|polis|thana|thane|दरोगा|daroga|sho';
-const COMPLAINT = 'शिकायत|रिपोर्ट|रपट|मुकदमा|केस|shikayat|shikayt|report|riport|complaint|case|mukadma';
-const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|registering|lodge|lodging|file|sun';
-/** An attack, in the reader's words ("हमला किया", "सिर फोड़ दिया", "मारा"). */
-const ATTACK = 'हमला|हमले|मारा|मारी|मारे|फोड़|घोंप|hamla|hamle|mara|maara|mari|phod|fod|ghonp|attack|attacked|stab|stabbed';
-/** Hitting someone, in the reader's words ("मुझे मारा", "थप्पड़ मारा", "पीटा"). Not "मार" alone ("मारने
- * की धमकी"), nor "pita" (पिता). The English words are prefixes under five letters, which match only
- * as prefixes: "hitt" finds "hitting" but not "sitting", "kick" not "picked", "slap" not "slipped",
- * "punc" not "lunch" (a word of five letters or more also matches one letter away: WHOM's "chest" and
- * "mouth" also find "cheated" and "month", harmless as a hitting word is needed too). */
+const COMPLAINT = 'शिकायत|रिपोर्ट|रपट|मुकदमा|केस|shikayat|shikayt|report|riport|complaint|complain|case|mukadma';
+const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|registering|lodge|lodging|file$|files$|filed$|sun';
+/** The Roman forms of मार that mean hitting, each a whole word ("$"): as prefixes or one letter away
+ * they found "marital", "marijuana", "married" and "months", and as whole words alone they missed
+ * "maar diya", "maarta hai". Not "mar" (मर गया, died), "marne" or "maarne" ("maarne ki dhamki"). */
+const MAAR = 'maar$|maara$|maari$|maare$|maarta$|maarti$|maarte$|maarkar$|maaro$|mara$|mari$|mare$|marta$|marti$|marte$|markar$';
+/** An attack, in the reader's words ("हमला किया", "सिर फोड़ दिया", "चाकू मार दिया"): with a weapon or
+ * जानलेवा only, so "mar" (died, or "goli mar di") is safe here. */
+const ATTACK = `हमला|हमले|मारा|मारी|मारे|मार$|फोड़|घोंप|hamla|hamle|${MAAR}|mar$|phod|fod|ghonp|attack|attacked|stab|stabbed`;
+/** Hitting someone, in the reader's words ("मुझे मारा", "रोज़ मारता है", "थप्पड़ मारा", "पीटा"). Not "मार"
+ * alone nor मारने ("मारने की धमकी"), nor "pita" (पिता). The Roman and English forms are whole words
+ * ("$"), but "hitt" and "slap", which match only as prefixes ("hitting", "hitted", "slapped", "slaped";
+ * not "sitting", "slipped"): as prefixes or one letter away the others found "kickbacks", "puncture",
+ * "picked", "lunch". */
 const HIT =
-  'मारा|मारी|मारे|मारकर|पीटा|पीटी|पीटे|पीटकर|थप्पड़|थप्पड|लात|घूंसा|घूँसा|मुक्का|maara|mara|maari|mari|maare|mare|peeta|peeti|peete|thappad|thapad|laat|ghoonsa|ghusa|mukka|slap|punc|kick|beat|hit|hits|hitt';
-/** Whom or where: the reader, someone close, a part of the body ("मुझे सिर पर मारा"). */
+  `मारा|मारी|मारे|मारकर|मारता|मारती|मारते|पीट|थप्पड़|थप्पड|लात|घूंसा|घूँसा|मुक्का|${MAAR}|peet$|peeta$|peeti$|peete$|peetkar$|peetta$|peette$|thappad|thapad|laat$|laaten$|ghoonsa|ghusa$|mukka$|mukke$|hit$|hits$|hitt|slap|punch$|punches$|punched$|punching$|punchd$|kick$|kicks$|kicked$|kicking$|beat$|beats$|beaten$|beating$|beated$|thrash`;
+/** Whom or where: the reader, someone close, a part of the body ("मुझे सिर पर मारा", "hit my son"). */
 const WHOM =
-  'मुझे|मुझको|हमें|हमको|उसे|उसको|सिर|सर|हाथ|पैर|टांग|मुंह|मुँह|चेहरा|चेहरे|आंख|आँख|कान|पेट|पीठ|छाती|दांत|नाक|mujhe|mujhko|hame|hume|humko|use|usko|sir|sar|haath|hath|pair|taang|munh|muh|chehra|chehre|aankh|ankh|kaan|pet|peeth|chhati|daant|naak|me|him|her|head|face|eye|ear|nose|hand|leg|stomach|chest|mouth|teeth';
+  'मुझे|मुझको|हमें|हमको|उसे|उसको|भाई|बहन|बेटा|बेटे|बेटी|पिता|पापा|मां|माँ|पत्नी|पति|बच्चे|बच्चा|सिर|सर|हाथ|पैर|टांग|मुंह|मुँह|चेहरा|चेहरे|आंख|आँख|कान|पेट|पीठ|छाती|दांत|नाक|' +
+  'mujhe|mujhko|hame|hume|humko|use|usko|bhai$|bhaiya$|behen$|bahan$|beta$|bete$|beti$|papa$|pita$|maa$|mummy$|pati$|patni$|bachche$|bacche$|baccha$|bachcha$|' +
+  'sir|sar|haath|hath|pair|taang|munh|muh|chehra|chehre|aankh|ankh|kaan|pet|peeth|chhati|daant|naak|' +
+  'me|him|her|son$|sons$|daughter$|brother$|sister$|father$|mother$|wife$|husband$|child$|children$|kid$|kids$|head|face|eye|ear|nose|hand|leg|stomach|chest$|mouth$|teeth';
 /** A vehicle (Roman "car" and "bus" only: Devanagari कार and बस begin कारण and mean "enough"). */
 const VEHICLE =
   'गाड़ी|गाडी|वाहन|ट्रक|बाइक|स्कूटर|स्कूटी|ट्रैक्टर|मोटरसाइकिल|gadi|gaadi|vehicle|truck|car|bus|bike|scooter|scooty|tractor|motorcycle';
-/** What a vehicle does to someone: "ट्रक ने टक्कर मारी", "a truck knocked me down". Not "hit": "my
- * husband hit me in the car" is an assault; "hit by a truck" is its own trigger. */
-const CRASH = 'टक्कर|ठोक|कुचल|takkar|thok|kuchal|knock|crash|collid';
+/** What a vehicle does to someone: "ट्रक ने टक्कर मारी", "a truck knocked me down". Not "hit": a
+ * vehicle and "hit" in one question are as often an assault in it ("my husband hit me in the car",
+ * "the bus driver hit me"); `ROAD_HIT` reads the word order instead. */
+const CRASH = 'टक्कर|ठोक|कुचल|takkar|thok|kuchal|knock|crash|collid|collision';
+/** A vehicle that hit someone, by the word order: the vehicle right before "hit" ("a truck hit me", "a
+ * bus suddenly hit my father", "car ne mujhe hit kiya"), or right after "hit by" ("hit by a speeding
+ * bus"), and "hit and run"; not "my husband hit me in the car", "hit by my husband in the car", "the bus driver hit me". */
+const ROAD_VEHICLE = '(?:cars?|bus|buses|trucks?|lorry|lorries|bikes?|motorbikes?|motorcycles?|scooters?|scooty|tractors?|vehicles?|jeeps?|vans?|tempos?|dumpers?|autos?|gadi|gaadi|gaadiyan|gadiyan)';
+/** A quarrel: with one, a vehicle's driver who hit someone hit them himself. */
+const FIGHT = '(?:argument|argued|arguing|quarrel|quarrelled|jhagda|jhagde|jhagra|ladai|abused|abusing|slapped|punched|beat|beaten)\\b';
+/** A person, not his vehicle: "hit by my husband in the car" ("my neighbour's car" is the car). */
+const PERSON = "(?:husband|wife|man|men|woman|women|boy|boys|guy|guys|people|person|father|mother|brother|sister|son|daughter|neighbour|neighbor|boss|policeman|goons?|relatives?|friend|landlord|someone|somebody)(?=\\s)(?!\\s+(?:driving|riding|on\\s+(?:a|an|the|his|her|their)\\s))";
+/** Not the people of a vehicle: "hurt by the bus driver" is an assault. */
+const NOT_PEOPLE = '(?!\\s+(?:driver|drivers|conductor|conductors|owner|owners|wala|wale|waala|waale|staff|mechanic|cleaner|helper|khalasi|passenger|passengers|keys?)\\b)';
+const ROAD_HIT = [
+  new RegExp(`(?<!\\b(?:in|on|inside|into|from|of)\\s+(?:(?:the|a|an|his|her|my|our|their|that|this)\\s+)?)\\b${ROAD_VEHICLE}\\s+(?:(?:being\\s+)?driven\\s+by\\s+(?:\\S+\\s+){1,4}?|(?:(?!${PERSON}|driver|drivers|wala|wale|conductor|owner)[\\w'’-]+\\s+){0,5}?)(?:hit|hits|knocked|ran\\s+over|run\\s+over|struck|rammed|crashed\\s+into|dashed)\\b`),
+  // "hit by a car driver while crossing", "hit and killed by a truck", "hit by a rashly and negligently
+  // driven truck" are accidents; "hit by my husband in the car" (a person before the vehicle: `PERSON`),
+  // "hurt by the bus driver", "hit by the auto driver after an argument" (`FIGHT`) assaults.
+  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed)\\s+(?:\\S+\\s+){0,4}?by\\s+(?:(?!${PERSON})[\\w'’-]+\\s+){0,6}?${ROAD_VEHICLE}\\b(?!\\s+(?:driver|drivers|wala|wale|conductor|owner)\\b(?:\\s+\\S+){0,5}?\\s+${FIGHT})`),
+  new RegExp(`\\b(?:injured|hurt)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b${NOT_PEOPLE}`),
+  new RegExp(`\\b${ROAD_VEHICLE}\\s+(?:wale\\s+)?ne\\s+(?:\\S+\\s+){0,2}?(?:hit|takkar|thok|kuchal)`),
+  // "truck ne mere papa ko maar diya"; not "car wale ne …" (its driver).
+  new RegExp(`\\b${ROAD_VEHICLE}\\s+ne\\s+(?:\\S+\\s+){0,6}?(?:maar|mar|maara|mara|maari|mari|maare|mare)\\b`),
+  /\bhit(?:\s+|\s*-\s*)(?:and|n|&)(?:\s+|\s*-\s*)run\b/,
+];
 /** What it was done with. */
 const WEAPON =
-  'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|hathiyar|weapon|rod';
+  'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|knives|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|stick$|sticks$|hathiyar|weapon|rod';
 
 export const TOPICS: Topic[] = [
   {
     name: 'FIR दर्ज न होना',
     // [POLICE, सुने/सुनता …]: the panel's follow-up "पुलिस न सुने तो क्या करें?"; not सुन alone, which
-    // begins सुनवाई (a hearing) and names (सुनील).
-    when: [['fir|एफआईआर|एफ़आईआर|ऍफ़आईआर'], ['प्रथम', 'इत्तिला|सूचना'], [COMPLAINT, NOT_TAKEN], [POLICE, COMPLAINT], [POLICE, 'सुने|सुनत|sune|sunt'], ['zero|जीरो', 'fir|एफआईआर']],
+    // begins सुनवाई (a hearing) and names (सुनील, Suneel).
+    when: [['fir|एफआईआर|एफ़आईआर|ऍफ़आईआर'], ['प्रथम', 'इत्तिला|सूचना'], [COMPLAINT, NOT_TAKEN], [POLICE, COMPLAINT], [POLICE, 'सुने|सुनत|sun$|suna$|suni$|sune$|sunta$|sunti$|sunte$|sunega$|sunegi$|sunenge$|sunengi$|listen$|listens$|listening$|listened$'], ['zero|जीरो', 'fir|एफआईआर']],
     ids: ['bnss/173', 'bnss/175', 'bnss/174'],
     search: 'संज्ञेय मामलों में सूचना पुलिस थाने का भारसाधक अधिकारी',
     question: 'पुलिस FIR दर्ज न करे तो क्या करें?',
@@ -105,7 +152,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'ससुराल में क्रूरता',
-    when: [['ससुराल|sasural|inlaws|in-laws|सास|saas', 'मार|पीट|तंग|परेशान|ताने|क्रूर|maar|peet|tang|pareshan|harass|torture|cruel'], ['क्रूरता|cruelty', 'पति|husband|pati']],
+    when: [['ससुराल|sasural|sasuraal|inlaws|in-laws|सास|saas', 'मार|पीट|तंग|परेशान|ताने|क्रूर|maar|peet|tang|pareshan|pareshaan|harass|torture|cruel'], ['क्रूरता|cruelty', 'पति|husband|pati']],
     ids: ['bns/85', 'bns/86', 'pwdva/12'],
     search: 'महिला के पति या पति के नातेदार द्वारा क्रूरता',
     question: 'ससुराल वाले परेशान करें तो क्या करें?',
@@ -119,7 +166,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'माता-पिता और बुजुर्गों का भरणपोषण',
-    when: [['माता|पिता|मां|माँ|बाप|बुजुर्ग|बुज़ुर्ग|वरिष्ठ|parents|mata|pita|maa|baap|buzurg|bujurg|senior|elderly', 'भरण|खर्च|गुजारा|देखभाल|निकाल|bharan|kharcha|gujara|guzara|maintenance|care|nikal']],
+    when: [['माता|पिता|मां|माँ|बाप|बुजुर्ग|बुज़ुर्ग|वरिष्ठ|parents|mata|pita|maa|baap|buzurg|bujurg|senior|elderly', 'भरण|खर्च|गुजारा|देखभाल|निकाल|bharan|kharcha|gujara|guzara|maintenance|care$|cares$|cared$|caring$|nikal']],
     ids: ['mwpsca/5', 'mwpsca/23', 'bnss/144'],
     search: 'वरिष्ठ नागरिक माता-पिता भरणपोषण के लिए आवेदन',
     question: 'बुजुर्ग माता-पिता बच्चों से खर्चा कैसे ले सकते हैं?',
@@ -175,7 +222,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'चोरी',
-    when: [['चोरी|चुरा|chori|chura|theft|stolen|steal']],
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal']],
     ids: ['bns/303', 'bns/305', 'bns/306'],
     search: 'चोरी',
     question: 'चोरी होने पर क्या करें और सज़ा क्या है?',
@@ -194,7 +241,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'हथियार से हमला',
-    when: [[ATTACK, WEAPON], ['गोली|goli', 'चला|chala|मार|maar|mar'], ['फायरिंग|फ़ायरिंग|firing'], ['फायर|फ़ायर|fire', 'गोली|बंदूक|कट्टा|तमंचा|goli|bandook|banduk|gun|pistol|katta|tamancha']],
+    when: [[ATTACK, WEAPON], [HIT, WEAPON], ['गोली|goli', 'चला|chala|मार|maar|mar'], ['फायरिंग|फ़ायरिंग|firing$'], ['फायर|फ़ायर|fire', 'गोली|बंदूक|कट्टा|तमंचा|goli|bandook|banduk|gun|pistol|katta|tamancha']],
     ids: ['bns/118', 'bns/109', 'bns/115'],
     search: 'खतरनाक आयुधों या साधनों द्वारा स्वेच्छया उपहति',
     question: 'चाकू, लाठी या गोली से हमले पर कौन-सी धारा लगती है?',
@@ -202,6 +249,8 @@ export const TOPICS: Topic[] = [
   {
     name: 'मारपीट',
     when: [['मारपीट|मार-पीट|पिटाई|चोट|हमला|हमले|marpeet|maarpeet|marpit|pitai|chot|hamla|hamle|assault|attack|attacked|beaten|hurt|injury|injured'], [HIT, WHOM]],
+    // A dowry death, a death in custody: those first ("dahej ke liye meri behen ko maar diya"; `KILLED`).
+    under: ['दहेज', 'गिरफ्तारी और उसके अधिकार'],
     ids: ['bns/115', 'bns/117', 'bns/118'],
     search: 'स्वेच्छया उपहति कारित करना',
     question: 'मारपीट होने पर कौन-सी धारा लगती है?',
@@ -237,36 +286,40 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'बच्चों से यौन अपराध',
-    when: [['पॉक्सो|पोक्सो|pocso|poxo'], ['बच्च|बालक|बालिका|नाबालिग|लड़की|लडकी|bachch|bacch|bachi|nabalig|child|minor|girl', 'यौन|लैंगिक|गलत|बलात्कार|छेड़|छेड|yaun|sexual|rape|molest|abuse|touch']],
+    when: [['पॉक्सो|पोक्सो|pocso|poxo'], ['बच्च|बालक|बालिका|नाबालिग|लड़की|लडकी|bachch|bacch|bachi|nabalig|child|children|minor|girl', 'यौन|लैंगिक|गलत|बलात्कार|छेड़|छेड|yaun|sexual|rape|molest|abuse|touch']],
     ids: ['pocso/4', 'pocso/3', 'pocso/19'],
     search: 'प्रवेशन लैंगिक हमला बालक',
     question: 'बच्चे के साथ यौन अपराध हो तो क्या करें?',
   },
   {
     name: 'बाल विवाह',
-    when: [['बाल|child|nabalig|नाबालिग', 'विवाह|शादी|shadi|shaadi|vivah|marriage']],
+    when: [['बाल|child|children|nabalig|नाबालिग', 'विवाह|शादी|shadi|shaadi|vivah|marriage']],
     ids: ['pcma/9', 'pcma/3', 'pcma/2'],
     search: 'बाल-विवाह',
     question: 'बाल विवाह पर क्या सज़ा है?',
   },
   {
     name: 'जाति के आधार पर अत्याचार',
-    when: [['जाति|जातिसूचक|दलित|आदिवासी|jati|jaati|caste|casteist|dalit|adivasi|sc/st|scst|एससी/एसटी'], ['एससी|sc', 'एसटी|st']],
+    when: [['जाति|जातिसूचक|दलित|आदिवासी|jati|jaati|caste|dalit|adivasi|sc/st|scst|एससी/एसटी'], ['एससी|sc', 'एसटी|st']],
     ids: ['scst/3', 'scst/4', 'scst/18'],
     search: 'अत्याचार के अपराधों के लिए दंड',
     question: 'जाति के आधार पर अपमान या अत्याचार हो तो क्या करें?',
   },
   {
     name: 'सड़क दुर्घटना का मुआवज़ा',
-    // A vehicle that struck the reader scores 3, above मारपीट's 2 for "टक्कर मारी … मुझे"; "hit" only
-    // with "by" ("I was hit by a truck"), as "he hit me in the car" is an assault.
+    // A vehicle that struck the reader scores 3, above मारपीट's 2 for "टक्कर मारी … मुझे", and so does
+    // a vehicle that hit someone by the word order ("a truck hit me", "hit by a bus": `ROAD_HIT`). A
+    // vehicle and "hit" anywhere else is no accident ("my husband hit me in the car").
     when: [
       ['दुर्घटना|एक्सीडेंट|हादसा|accident|hadsa|haadsa'],
       ['मुआवज़ा|मुआवजा|muavza|muavja|compensation|claim', `${VEHICLE}|सड़क|road`],
       [VEHICLE, CRASH],
       [VEHICLE, CRASH, WHOM],
-      [VEHICLE, 'hit|hits', 'by'],
     ],
+    phrases: ROAD_HIT,
+    // A vehicle, "hit" and "by" in any order (as the live site read it): an accident or an assault, so
+    // it ties with मारपीट and both are read.
+    near: [new RegExp(`^(?=.*\\b${ROAD_VEHICLE}\\b)(?=.*\\bhit\\b|.*\\bhits\\b)(?=.*\\bby\\b)`)],
     ids: ['mva/166', 'mva/165', 'mva/140'],
     search: 'दावा अधिकरण प्रतिकर के लिए आवेदन',
     question: 'सड़क दुर्घटना में मुआवज़ा कैसे मिलता है?',
@@ -315,14 +368,15 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'मुकदमे की समय-सीमा',
-    when: [['समय-सीमा|समयसीमा|परिसीमा|मियाद|limitation|miyad|time-limit']],
+    when: [['समय-सीमा|समयसीमा|परिसीमा|मियाद|limitation|miyad|time-limit'], ['time|समय|samay', 'limit|सीमा|seema|sima', 'case|suit|claim|mukadma|मुकदमा|केस|दावा']],
+    generic: true,
     ids: ['la/3'],
     search: 'परिसीमा द्वारा वर्जन',
     question: 'मुकदमा कितने समय के भीतर करना होता है?',
   },
   {
     name: 'नशीले पदार्थ',
-    when: [['ड्रग|गांजा|अफीम|चरस|स्मैक|नशीले|नशा|एनडीपीएस|drug|drugs|ganja|afeem|charas|smack|ndps|nasha']],
+    when: [['ड्रग|गांजा|अफीम|चरस|स्मैक|नशीले|नशा|एनडीपीएस|drug|drugs|ganja|afeem|charas|smack$|ndps|nasha']],
     ids: ['ndps/20', 'ndps/21', 'ndps/8'],
     search: 'स्वापक ओषधि कैनेबिस उल्लंघन के लिए दंड',
     question: 'नशीले पदार्थ रखने पर क्या सज़ा है?',
@@ -336,7 +390,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'रिश्वत',
-    when: [['रिश्वत|घूस|rishwat|rishvat|ghoos|ghus|bribe|bribery|corruption|भ्रष्टाचार']],
+    when: [['रिश्वत|घूस|rishwat|rishvat|ghoos|ghus$|ghuskhor|ghooskhor|bribe|bribery|corruption|भ्रष्टाचार']],
     ids: ['pca/7', 'pca/8'],
     search: 'लोक सेवक द्वारा परितोषण लिया जाना',
     question: 'रिश्वत मांगने पर क्या करें?',
@@ -419,32 +473,142 @@ function nearby(a: string, b: string): boolean {
   return edits + (x.length - i) + (y.length - j) <= 1;
 }
 
-function wordMatches(alternatives: string[], token: string): boolean {
+/** English words that begin with a trigger word but are another word ("patient" is not pati, "policy"
+ * is not police, "career" is not care): found by matching every trigger against the 25,000 commonest
+ * English words and reading each match (docs/ASSISTANT.md, "Topics"). */
+const NOT_A_TRIGGER = new Set<string>(
+  (
+    // Names and places
+    'casey bailey beatles beatrice beatty hathaway gujarat goliath levant armstrong dalai hamlet ' +
+    // pati, police, polis, free, check, bail, steal, stab
+    'patient patients patience patiently patio policies polish polished polishing freedom freedoms freeze ' +
+    'freezes freezing freezer freeman freestyle freelance freeway checkout checklist checkpoint checkpoints ' +
+    'bouncer bailout stealth stable stables stability stabilize stabilized stabilizing stabilization stoner ' +
+    // Where a blow lands: head, face, hand
+    'heading headed headquarters headquartered headline headlines headache headaches header headers ' +
+    'headphone headphones headset headlights headmaster facebook facet facets handle handles handled ' +
+    'handling handler handlers handed handedly handing handsome handful handy handbook handmade handicap ' +
+    'handicapped handwriting handwritten handbag handbags handheld handshake handgun handcuffs handkerchief ' +
+    'handouts ' +
+    // fire, night, tang, seema, suit, child, minor, girl, sexual, touch, shadi
+    'fireworks firefighter firefighters fireplace firefox firewall fireman firemen fireball firewood firefly ' +
+    'nightmare nightmares nightingale tangible tango tangled tangent seemed seemingly seeming suitable ' +
+    'suitably suitability suitcase suite suites suited childish childbirth childcare minority minorities ' +
+    'girlfriend girlfriends girly sexuality touchdown touchdowns touchy shading ' +
+    // road, knock, labor, plot, land, house, occupy
+    'roadmap knockout laboratory laboratories plotting plotted landing landings landscape landscapes ' +
+    'landscaping landmark landmarks landslide landfill lander housewife housewives housekeeper housekeeping ' +
+    'occupational casing casting castor castillo'
+  ).split(/\s+/),
+);
+const LATIN = /^[a-z0-9/]+$/;
+
+/** An English or Roman word of four letters or more: any word it starts, with its endings ("complaints",
+ * "harassment", "cybercrime", "fraudster"; "likhi", "dhamkaya", "bachche", "pareshani"), but those of
+ * `NOT_A_TRIGGER`; a last vowel may change before an ending ("injury" → injured, "divorce" →
+ * divorcing, "defame" → defamatory, "dhokha" → dhokhe, "hadsa" → hadse). Never one letter away: in
+ * English that finds other words ("chest" for "cheat", "punishment" for "pulis", "right" for "night"). */
+function latinMatches(alt: string, token: string): boolean {
+  if (NOT_A_TRIGGER.has(token)) return false;
+  if (token.startsWith(alt)) return true;
+  // "file" → filing, "lodge" → lodging: a final "e" dropped before "ing".
+  if (alt.endsWith('e') && /^(ing|ings)$/.test(token.slice(alt.length - 1)) && token.startsWith(alt.slice(0, -1))) return true;
+  if (alt.length < 5 || !/[aey]$/.test(alt)) return false;
+  const stem = alt.slice(0, -1);
+  return token.length > stem.length && token.startsWith(stem) && /[aeiou]/.test(token[stem.length]!);
+}
+
+export function wordMatches(alternatives: string[], token: string): boolean {
   return alternatives.some((alt) => {
+    // "hit$": this word only.
+    if (alt.endsWith('$')) return token === alt.slice(0, -1);
     const n = [...alt].length;
-    if (n <= 2 || (n <= 3 && /^[a-z0-9/]+$/.test(alt))) return token === alt;
+    // An English or Roman word: of three letters or less, itself only ("fir", "sc/st"); longer, as
+    // `latinMatches` reads it.
+    if (LATIN.test(alt)) return n <= 3 ? token === alt : latinMatches(alt, token);
+    // A Hindi word of two letters or less, itself only ("ले"); longer, any word it starts
+    // ("गिरफ्तार" → गिरफ्तारी), or from five letters one a letter away, at the whole word or at the
+    // start of a longer one ("शिकायत" → "शिक्यायत").
+    if (n <= 2) return token === alt;
     if (token.startsWith(alt)) return true;
-    // From five letters, one letter away, at the whole word or at the start of a longer one.
     return n >= 5 && (nearby(token, alt) || nearby([...token].slice(0, n).join(''), alt) || nearby([...token].slice(0, n + 1).join(''), alt));
   });
 }
+
+/** "मारा गया", "मारे गए", "mara gaya": died or was killed, not hit ("एक्सीडेंट में मेरे पिता मारे गए" is an
+ * accident, not मारपीट): left out before the triggers are read, unless the question names who was hit
+ * or where (`BEATEN`): "मुझे सिर पर मारा गया", "मेरे भाई को चाकू मारा गया" are the passive of hitting, and
+ * so is "मारा जाता है" (beaten every day), which this leaves alone. */
+const DIED =
+  /(?<![\p{L}\p{M}])(?:मारा|मारी|मारे|मर|maara|maari|maare|mara|mari|mare|mar)\s+(?:गया|गई|गयी|गए|गये|gaya|gayi|gai|gaye|gae|gya|gyi|gye)(?![\p{L}\p{M}])/giu;
+/** The reader or "him" hit, a part of the body hit, or a weapon: with one of these, "मारा गया" is "was beaten" or "was
+ * attacked". Not "को" or "पर" alone: "दहेज के लिए मेरी बहन को मारा गया", "हाईवे पर एक्सीडेंट में मेरे पिता
+ * मारे गए", "हिरासत में मेरे भाई को मारा गया" are deaths, read with their own topics. */
+const BEATEN = new RegExp(
+  `(?<![\\p{L}\\p{M}])(?:मुझे|मुझको|हमें|हमको|उसे|उसको|उन्हें|उनको|mujhe|mujhko|hame|hamein|humein|hume|use|usko|unhe|unhen|unko|(?:सिर|हाथ|पीठ|पैर|टांग|चेहरे|चेहरा|मुंह|मुँह|आंख|आँख|कान|पेट|छाती|गाल|sir|sar|hath|haath|peeth|pith|pair|taang|chehre|chehra|munh|muh|mooh|aankh|ankh|kaan|pet|chhati|gaal)\\s+(?:पर|पे|par|pe|per)|${WEAPON.replace(/\$/g, '')})(?![\\p{L}\\p{M}])`,
+  'iu',
+);
+
+/** "घुसकर", "ghus kar": barged in, not a bribe (घूस). */
+const BARGED = /(?<![\p{L}\p{M}])(?:घुसकर|घुस\s+कर|घुस\s+आए|घुस\s+आये|ghuskar|ghus\s+kar|ghus\s+kr|ghus\s+aaye|ghus\s+aaya|ghus\s+aye|ghus\s+gaye|ghus\s+gaya|ghus\s+gye)(?![\p{L}\p{M}])/giu;
+
+/** What a matching phrase scores: as much as a trigger of three words. */
+const PHRASE = 3;
+/** A killing, or a death: "maar diya", "मार डाला", "mara gaya". */
+const KILLED = /(?<![\p{L}\p{M}])(?:मार|मारा|मारी|मारे|maar|mar|maara|mara|maari|mari|maare|mare)\s*(?:दिया|दी|दिए|डाला|डाली|डाले|गया|गई|गयी|गए|diya|di|diye|dala|daala|dali|daali|gaya|gayi|gai|gaye|gae)(?![\p{L}\p{M}])/iu;
+/** What a near phrase scores. */
+const NEAR = 2;
 
 const prepared = TOPICS.map((topic) => ({ topic, when: topic.when.map((trigger) => trigger.map((word) => word.split('|').map(fold))) }));
 
 /** The topics a question matches, the best first: the one whose matching trigger has the most words,
  * each with that number. */
 export function scoredTopics(text: string): { topic: Topic; score: number }[] {
-  const words = tokens(text);
+  const nfc = text.normalize('NFC').replace(BARGED, ' ');
+  // "मारा गया" without the reader, a part of the body or a weapon is a death, read with its own topic
+  // (dowry, an accident, custody); with none, and someone "को" it was done to, a beating ("mere bhai ko
+  // raste me rok kar mara gaya").
+  if (!BEATEN.test(nfc) && DIED.test(nfc)) {
+    DIED.lastIndex = 0;
+    const died = scoreText(nfc.replace(DIED, ' '));
+    // "मेरा बेटा मारा गया" (no "को"): died, and no topic says more.
+    if (!/(?<![\p{L}\p{M}])(?:को|ko)(?![\p{L}\p{M}])/iu.test(nfc)) return died;
+    // With "को" it may be either: the topics the question has without it ("chori ke shak me", "दहेज के
+    // लिए", "हिरासत में") and the beating, no higher than they score, so both are read.
+    if (died.length) {
+      const cap = Math.max(...died.map((d) => d.score));
+      const names = new Set(died.map((d) => d.topic.name));
+      return scoreText(nfc)
+        .map((t) => (names.has(t.topic.name) ? t : { ...t, score: Math.min(t.score, cap) }))
+        .sort((a, b) => Number(!!a.topic.generic) - Number(!!b.topic.generic) || b.score - a.score || TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic));
+    }
+  }
+  return scoreText(nfc);
+}
+
+function scoreText(nfc: string): { topic: Topic; score: number }[] {
+  const words = tokens(nfc);
   if (!words.length) return [];
+  const lower = nfc.toLowerCase();
   const scored: { topic: Topic; score: number; order: number }[] = [];
   prepared.forEach(({ topic, when }, order) => {
     let score = 0;
     for (const trigger of when) {
       if (trigger.every((alternatives) => words.some((token) => wordMatches(alternatives, token)))) score = Math.max(score, trigger.length);
     }
+    if (topic.phrases?.some((re) => re.test(lower))) score = Math.max(score, PHRASE);
+    if (topic.near?.some((re) => re.test(lower))) score = Math.max(score, NEAR);
     if (score) scored.push({ topic, score, order });
   });
-  return scored.sort((a, b) => b.score - a.score || a.order - b.order).map(({ topic, score }) => ({ topic, score }));
+  // Only for a killing ("maar diya", "मार डाला", "mara gaya"): "my husband beat me, I want dahej back"
+  // is a beating.
+  for (const s of KILLED.test(nfc) ? scored : []) {
+    const over = scored.filter((o) => s.topic.under?.includes(o.topic.name));
+    if (over.length) s.score = Math.min(s.score, Math.max(...over.map((o) => o.score)));
+  }
+  return scored
+    .sort((a, b) => Number(!!a.topic.generic) - Number(!!b.topic.generic) || b.score - a.score || a.order - b.order)
+    .map(({ topic, score }) => ({ topic, score }));
 }
 
 /** The topics a question matches, the best first. */
@@ -454,6 +618,16 @@ export const topicsFor = (text: string): Topic[] => scoredTopics(text).map((s) =
  * topic's first, and so on. A topic that matched more of the question's words than any other
  * (`scores`: "जान लेवा हमला" over "हमला") gives all its sections first. */
 export function topicIds(topics: Topic[], max: number, scores: number[] = []): string[] {
+  // A generic topic's sections come after every particular one's ("चेक बाउंस केस की समय सीमा": NI Act 138
+  // and 142, then the Limitation Act).
+  // One place is kept for the generic topic's first section ("दहेज का केस करने की मियाद": BNS 80, DPA 3,
+  // then LA 3).
+  if (topics.some((t) => t.generic) && topics.some((t) => !t.generic)) {
+    const generic = topics.filter((t) => t.generic).flatMap((t) => t.ids);
+    const out = topicIds(topics.filter((t) => !t.generic), max - 1, scores.filter((_, i) => !topics[i]!.generic));
+    for (const id of generic) if (out.length < max && !out.includes(id)) out.push(id);
+    return out;
+  }
   const out: string[] = [];
   if (topics.length > 1 && (scores[0] ?? 0) > (scores[1] ?? 0)) {
     for (const id of topics[0]!.ids.slice(0, max)) out.push(id);

@@ -14,7 +14,7 @@
 import type { Suggester } from '../lib/suggest-query';
 import { chipRow, type ChipRow } from '../transliterate/chips';
 import { CONTEXT, REVISE, transliterate, type Source } from '../transliterate/engine';
-import { isEnglishSentence, SENTENCE_END } from '../transliterate/english';
+import { englishFrom, SENTENCE_END } from '../transliterate/english';
 import { googleSource } from '../transliterate/google';
 import { localSources } from '../transliterate/local';
 import { loadWords } from './suggest-data';
@@ -161,12 +161,18 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     return i + 1;
   };
 
-  /** The sentence's words from `from` to `to`, as typed: a word the box wrote, as it was typed. */
-  const typedWords = (from: number, to: number): string[] => {
-    const out: string[] = [];
-    for (const m of field.value.slice(from, to).matchAll(/[A-Za-z'’]+|[^\sA-Za-z'’]+/g)) {
-      const word = all.find((w) => w.start === from + m.index! && present(w));
-      out.push(...(word ? word.typed.split(' ') : [m[0]]));
+  /** The sentence's words from `from` to `to`, as typed (a word the box wrote, as it was typed), each
+   * with where it starts. */
+  const typedWords = (from: number, to: number): { text: string; start: number }[] => {
+    const out: { text: string; start: number }[] = [];
+    // Words and marks apart ("लिखी" and ","): a mark can end a clause.
+    let past = from;
+    for (const m of field.value.slice(from, to).matchAll(/[A-Za-z'’]+|[\p{L}\p{M}\p{N}]+|[^\s\p{L}\p{M}\p{N}'’]+/gu)) {
+      const start = from + m.index!;
+      if (start < past) continue;
+      const word = all.find((w) => w.start === start && present(w));
+      for (const text of word ? word.typed.split(' ') : [m[0]]) out.push({ text, start });
+      past = start + (word ? word.text.length : m[0].length);
     }
     return out;
   };
@@ -185,19 +191,21 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     if (!last || !present(last) || last.start + last.text.length + 1 !== start) run = [];
     const before = run.at(-1);
 
-    // An English sentence: what the box wrote in it goes back to what was typed, and the word stays.
+    // An English sentence: what the box wrote in it, from where its English begins (a clause after a
+    // Hindi one: "police ne … likhi, what should I do"), goes back to what was typed, and the word stays.
     // A word after an apostrophe ("don't", "ma'am", "D'Souza") is the end of a word typed in English:
     // it stays as typed, and the sentence only if it is English.
-    const from = sentenceStart(start);
-    const words = typedWords(from, start);
+    const words = typedWords(sentenceStart(start), start);
     const apostrophe = APOSTROPHE.test(field.value.slice(0, start));
-    if (apostrophe && words.length) words[words.length - 1] += typed;
-    else words.push(typed);
-    const english = isEnglishSentence(words);
+    if (apostrophe && words.length) words[words.length - 1]!.text += typed;
+    else words.push({ text: typed, start });
+    const from = englishFrom(words.map((w) => w.text));
+    const english = from !== null;
     if (apostrophe || english) {
       if (english) {
+        const back = words[from]!.start;
         for (const w of all) {
-          if (w.start >= from && w.start < start && w.text !== w.typed && present(w)) {
+          if (w.start >= back && w.start < start && w.text !== w.typed && present(w)) {
             start += replace(w, w.typed);
             w.source = undefined;
           }
@@ -302,8 +310,10 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     // A word ends with a space or a line break in a box of several lines, or with a mark after a word
     // that stands alone ("likhi,", "karu?", "karu.."); "." and ":" only once a space follows
     // ("karu. "), so a link, an e-mail or "I.P.C." stays as typed.
-    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before) ?? /(^|[\s"'(“‘])([A-Za-z]+)([,?!;।…]|\.\.)$/.exec(before);
-    if (roman) {
+    // A word after an ellipsis stands alone too ("nahi...kya?"); an abbreviation before one doesn't end
+    // ("etc...").
+    const roman = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before) ?? /(^|[\s"'(“‘…]|\.\.)([A-Za-z]+)([,?!;।…]|\.\.)$/.exec(before);
+    if (roman && !(/^(\.\.|…)$/.test(roman[3]!) && ABBREVIATION.test(roman[2]!))) {
       const typed = roman[2]!;
       const mark = roman[3]!;
       void later(caret - typed.length - mark.length, (start) => writeWord(start, typed, mark[0]!));
@@ -344,8 +354,10 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
         const typed = match[2]!;
         // A Roman word that ends at a mark is a word only if it stands alone, as onWordEnd reads it.
         const end = field.value[start + typed.length] ?? '';
-        const ellipsis = end === '…' || field.value.startsWith('..', start + typed.length);
-        if (LETTERS.test(typed) && !/[ \n]/.test(end) && (!/^$|[\s"'(“‘]/.test(match[1]!) || (end === '.' && !ellipsis && ABBREVIATION.test(typed)))) {
+        // After an ellipsis, a word stands alone too ("nahi...kya?"); an abbreviation stays, before "." or
+        // an ellipsis ("etc.", "etc...").
+        const alone = /^$|[\s"'(“‘…]/.test(match[1]!) || (match[1] === '.' && field.value[start - 2] === '.');
+        if (LETTERS.test(typed) && !/[ \n]/.test(end) && (!alone || ((end === '.' || end === '…') && ABBREVIATION.test(typed)))) {
           from = start + typed.length;
           continue;
         }
@@ -414,7 +426,7 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
       const caret = field.selectionStart ?? field.value.length;
       const match = /(^|[^A-Za-z])([A-Za-z]+)([,.?!;:।…]*)$/.exec(field.value.slice(0, caret));
       // Not an abbreviation ("etc.", "Rs."), as when typed on.
-      if (match && toHindi && suggester() && field.selectionStart === field.selectionEnd && !(match[3] === '.' && ABBREVIATION.test(match[2]!))) {
+      if (match && toHindi && suggester() && field.selectionStart === field.selectionEnd && !(/^(\.+|…)$/.test(match[3]!) && ABBREVIATION.test(match[2]!))) {
         const typed = match[2]!;
         const mark = match[3]!;
         void later(caret - mark.length - typed.length, (start) => writeWord(start, typed, mark.slice(0, 1)));

@@ -5,7 +5,7 @@
  * refresh.ts (Google live, to refresh that file).
  */
 import { REVISE, transliterate, type Source, type Sources } from './engine.ts';
-import { isEnglishSentence } from './english.ts';
+import { englishFrom } from './english.ts';
 
 export interface Sentence {
   roman: string[];
@@ -40,10 +40,12 @@ export async function typeSentence(roman: string[], sources: Sources, english = 
   let run: string[] = [];
   const letters = (w: string) => w.replace(/[,.?!;:।]+$/, '');
   for (const [i, typed] of roman.entries()) {
-    if (english && isEnglishSentence(roman.slice(0, i + 1).map(letters))) {
-      out.splice(0, out.length, ...roman.slice(0, i));
+    // As the box does: from where the English begins, the words go back to what was typed.
+    const at = english ? englishFrom(roman.slice(0, i + 1)) : null;
+    if (at !== null) {
+      out.splice(at, out.length - at, ...roman.slice(at, i));
       out.push(typed);
-      from.splice(0, from.length, ...out.map(() => undefined));
+      from.splice(at, from.length - at, ...out.slice(at).map(() => undefined));
       run = [];
       continue;
     }

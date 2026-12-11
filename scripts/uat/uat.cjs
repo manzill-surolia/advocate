@@ -286,7 +286,8 @@ const groups = {
       const { context, page } = await open(browser, '/bns/80/');
       await page.click('#siteSearch');
       await page.keyboard.type('dahej', { delay: 60 });
-      await page.waitForSelector('#suggestList li', { timeout: 10_000 }).catch(() => null);
+      // The list answers each letter; on a slow network it can still show "d"'s rows: wait for the word's.
+      await page.waitForFunction(() => [...document.querySelectorAll('#suggestList li')].some((li) => li.textContent.trim().startsWith('दहेज')), null, { timeout: 10_000 }).catch(() => null);
       const rows = await suggestionTexts(page, '#suggestList');
       check('topbar "dahej": दहेज suggested', rows.some((r) => r.startsWith('दहेज')), rows.slice(0, 4).join(' | '));
       await snap(page, 'topbar-dahej');
@@ -323,6 +324,19 @@ const groups = {
       ['an ellipsis without a space', 'pata nahi...kya karu ', 'पता नहीं...क्या करूं '],
       ['English begun by "But": as typed', 'But my husband hit me ', 'But my husband hit me '],
       ['"will" (वसीयत) in Hinglish', 'meri will kaise banaye ', /^मेरी will कैसे बन/],
+      ['"He will kill me" as typed', 'He will kill me ', 'He will kill me '],
+      ['Hinglish with English words mixed in stays Hinglish', 'mera husband roz marta hai and dahej mangta hai what to do ', /^मेरा .*है and दहेज .*है what/],
+      ['"etc..." as typed', 'dahej, maarpeet etc... ', 'दहेज, मारपीट etc... '],
+      ['chained ellipses', 'sir...mujhe...bail chahiye ', /^[^A-Za-z]+$/],
+      ['"Now he will kill me" as typed', 'Now he will kill me ', 'Now he will kill me '],
+      ['"Sir ji …" English as typed', 'Sir ji how can I get bail for my son ', 'Sir ji how can I get bail for my son '],
+      ['English, then a Hindi word: the words before stay as typed', 'my husband ne mujhe ghar se nikal diya ', /^my husband [^A-Za-z]+$/],
+      ['a Hindi clause, then an English one: both kept', 'police ne meri complaint nahi likhi, what should I do ', /^[^A-Za-z]+, what should I do $/],
+      ['an English clause, then a Hindi tag: the English kept', "I don't know, kya karu ", /^I don't know, [^A-Za-z]+$/],
+      ['Hindi, then an English question with no comma: both kept', 'mujhe divorce chahiye how can I file the case ', /^[^A-Za-z]+ how can I file the case $/],
+      ['after Hindi words, "my" alone is no English: Hinglish', 'pati ne mara, my saas bhi maarti hai ', /^[^A-Za-z]+, my [^A-Za-z]+$/],
+      ['"mere" the English word', 'What is the punishment for mere possession of ganja ', 'What is the punishment for mere possession of ganja '],
+      ['"will" (वसीयत) after a name', 'Papa will likh kar gaye the ', /^पापा will लिख/],
     ];
     for (const [name, typed, want] of cases) {
       await clearBox(page, '#aiInput');
@@ -634,6 +648,7 @@ const groups = {
         hindi < 0.8 && `Hindi ${Math.round(hindi * 100)}%`,
         !info && !/पहले|सबसे पहले|1\./.test(answer) && 'no first step',
         english && !/^\s*आपका प्रश्न:/.test(answer) && 'English: no "आपका प्रश्न:" line',
+        !english && /^\s*आपका प्रश्न:/.test(answer) && 'Hindi: an "आपका प्रश्न:" line',
       ].filter(Boolean);
       check(`"${q}"${page ? ` on ${page}` : ''}`, problems.length === 0, problems.length ? `${problems.join('; ')} — cited ${ids.join(' ')}` : `cited ${ids.join(' ')}`);
       lines.push(`### ${q}\n\ncited: ${ids.join(', ') || '(none)'} · mode ${data.mode}\n\n${answer}\n`);
