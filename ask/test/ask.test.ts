@@ -677,3 +677,14 @@ test('the eighth review: beaten on any part of the body or "him"; a driver\'s ca
   for (const q of ['I was hurt by the bus driver', 'car wale ne mujhe maar diya', 'the bus driver hit me']) assert.equal(ids(q)[0], 'bns/115', q);
 });
 
+test('the ninth review: "hit … by" a vehicle however it is put; a beating "ko … mara gaya"; barging in is no bribe', () => {
+  const ids = (q: string) => { const s = scoredTopics(q); return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score)); };
+  for (const q of ['my father was hit and killed by a truck', 'my son was hit badly by a truck', 'I was hit head-on by a truck on the highway', 'my uncle was hit near the market by a bus',
+    'my father was hit by a truck driver, how to fight the case', 'my father was hit by a rashly and negligently driven truck', 'truck ne mere chhote bhai ko maar diya', "I was hit by my husband's car"])
+    assert.equal(ids(q)[0], 'mva/166', q);
+  for (const q of ['ghar me ghus kar mere papa ko mara gaya', 'mere bhai ko raste me rok kar mara gaya', 'gaon me mere chacha ko mara gaya']) assert.equal(ids(q)[0], 'bns/115', q);
+  assert.ok(!ids('hit by my husband in the car').includes('mva/166'));
+  assert.equal(ids('ghus maangi')[0], 'pca/7');
+  assert.deepEqual(ids('मेरा बेटा मारा गया'), []);
+});
+

@@ -189,6 +189,9 @@ test('English is never garbled: the words before a Hindi word stay as typed, and
     // The seventh review: "he is" after Hindi words is है इस; "what to do now" after them is English.
     ['mere pati ne complaint di he is baare me kya karu', [], [0, 1, 2, 3, 4, 5, 7, 8, 9, 10]],
     ['kya karu what to do now', [2, 3, 4, 5], [0, 1]],
+    // The eighth review: a greeting, then a Hinglish clause opening on "my".
+    ['Sir, my husband roz maarpeet karta hai', [1], [2, 3, 4, 5, 6]],
+    ['please help, my bhai jail me hai', [2], [3, 4, 5, 6]],
   ] as const) {
     const out = await typeSentence(q.split(' '), engine(stub));
     const typed = q.split(' ');
@@ -287,7 +290,11 @@ test('English: a word of the list is never converted; a sentence is English by i
   assert.equal(englishFrom('police ne FIR nahi likhi so what should'.split(' ')), 5);
   assert.equal(englishFrom('usne 50 , 000 my bachche'.split(' ')), null);
   assert.equal(englishFrom('Today, police arrested my son'.split(' ')), 0);
-  assert.equal(englishFrom('Please help, my husband beats me'.split(' ')), 2);
+  // The last clause alone, after one that isn't English, by the stricter form: "my" and one word
+  // aren't enough ("Sir, my husband roz maarpeet karta hai" is Hinglish; live reads both alike).
+  assert.equal(englishFrom('Please help, my husband beats me'.split(' ')), null);
+  assert.equal(englishFrom('Please help, how can I get bail'.split(' ')), 0);
+  assert.equal(englishFrom('Sir, my husband roz maarpeet karta'.split(' ')), null);
   assert.equal(englishFrom('What should I do, pati roz marta hai'.split(' ')), null);
   assert.equal(englishFrom('mera bhai, jo police me hai'.split(' ')), null);
   // Every word of HINGLISH is Hindi only: none is on the English list, none in an English sentence.

@@ -144,13 +144,15 @@ function englishForm(letters: string[], afterHindi = false): boolean {
 /** A Roman word that is Hindi here (`HINGLISH`), with the word before it: not one typed with a capital
  * after a clause's first word (a name), nor "Hai" opening one ("Hai sir, …": hi), nor "mere" after an
  * article, a preposition or an English word ("for mere possession", "can mere suspicion"), nor "se"
- * after "per" or "inter" (per se). */
-function hindiWord(w: string, before: string | undefined): boolean {
+ * after "per" or "inter" (per se); "hai" opening one is "hi" ("hai sir, …"), and "mere" after "due to",
+ * "owing to" … is English ("due to mere suspicion"). */
+function hindiWord(w: string, before: string | undefined, before2?: string): boolean {
   if (!roman(w) || !HINGLISH.has(key(w))) return false;
   if (before !== undefined && /^[A-Z]/.test(w)) return false;
-  if (before === undefined && w === 'Hai') return false;
+  if (before === undefined && key(w) === 'hai') return false;
   const b = before === undefined ? '' : key(before);
-  if (key(w) === 'mere' && (ARTICLES.has(b) || ENGLISH.has(b) || AFTER_SUBJECT.has(b))) return false;
+  const due = b === 'to' && /^(due|owing|according|subject|prior|equal|limited|restricted)$/.test(key(before2 ?? ''));
+  if (key(w) === 'mere' && (ARTICLES.has(b) || ENGLISH.has(b) || AFTER_SUBJECT.has(b) || due)) return false;
   if (key(w) === 'se' && (b === 'per' || b === 'inter')) return false;
   return true;
 }
@@ -173,7 +175,7 @@ export function englishFrom(words: string[]): number | null {
     const c = clauses.at(-1)!;
     const word = w.replace(/^[^\p{L}]+|[^\p{L}'’]+$/gu, '');
     if (/\p{L}/u.test(word)) {
-      if (hindiWord(word, c.letters.at(-1))) c.hindi = c.letters.length;
+      if (hindiWord(word, c.letters.at(-1), c.letters.at(-2))) c.hindi = c.letters.length;
       c.letters.push(word);
       c.at.push(i);
     }
@@ -191,7 +193,8 @@ export function englishFrom(words: string[]): number | null {
   while (s > 0 && clauses[s - 1]!.hindi < 0) s--;
   const after = s > 0;
   if (englishForm(clauses.slice(s).flatMap((c) => c.letters), after)) return clauses[s]!.start;
-  if (s < clauses.length - 1 && englishForm(last.letters, after)) return last.start;
+  // The last clause alone, after one that isn't English ("Sir, my husband roz …"), by the stricter form.
+  if (s < clauses.length - 1 && englishForm(last.letters, true)) return last.start;
   return null;
 }
 

@@ -71,18 +71,21 @@ const CRASH = 'टक्कर|ठोक|कुचल|takkar|thok|kuchal|knock|c
  * bus"), and "hit and run"; not "my husband hit me in the car", "hit by my husband in the car", "the bus driver hit me". */
 const ROAD_VEHICLE = '(?:car|cars|bus|truck|lorry|bike|motorbike|motorcycle|scooter|scooty|tractor|vehicle|jeep|van|tempo|dumper|auto)';
 /** A quarrel: with one, a vehicle's driver who hit someone hit them himself. */
-const FIGHT = '(?:argument|argued|arguing|fight|fought|fighting|quarrel|quarrelled|jhagda|jhagde|jhagra|ladai|abused|abusing|slapped|punched|beat|beaten)\\b';
+const FIGHT = '(?:argument|argued|arguing|quarrel|quarrelled|jhagda|jhagde|jhagra|ladai|abused|abusing|slapped|punched|beat|beaten)\\b';
+/** A person, not his vehicle: "hit by my husband in the car" ("my neighbour's car" is the car). */
+const PERSON = "(?:husband|wife|man|men|woman|women|boy|boys|guy|guys|people|person|father|mother|brother|sister|son|daughter|neighbour|neighbor|boss|policeman|police|goons?|relatives?|friend|landlord|someone|somebody)(?=\\s)";
 /** Not the people of a vehicle: "hurt by the bus driver" is an assault. */
 const NOT_PEOPLE = '(?!\\s+(?:driver|drivers|conductor|conductors|owner|owners|wala|wale|waala|waale|staff|mechanic|cleaner|helper|khalasi|passenger|passengers|keys?)\\b)';
 const ROAD_HIT = [
   new RegExp(`(?<!\\b(?:in|on|inside|into|from|of)\\s+(?:(?:the|a|an|his|her|my|our|their|that|this)\\s+)?)\\b${ROAD_VEHICLE}\\s+(?:(?:suddenly|then|just|had|has|that|which|also)\\s+)?(?:hit|hits|knocked|ran\\s+over|run\\s+over|struck|rammed|crashed\\s+into|dashed)\\b`),
-  // "hit by a car driver while crossing" is an accident; "hurt by the bus driver", "hit by the auto
-  // driver after an argument" assaults (`FIGHT`).
-  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b(?!\\s+(?:driver|drivers|wala|wale|conductor|owner)\\b.*\\b${FIGHT})`),
+  // "hit by a car driver while crossing", "hit and killed by a truck", "hit by a rashly and negligently
+  // driven truck" are accidents; "hit by my husband in the car" (a person before the vehicle: `PERSON`),
+  // "hurt by the bus driver", "hit by the auto driver after an argument" (`FIGHT`) assaults.
+  new RegExp(`\\b(?:hit|knocked(?:\\s+down)?|run\\s+over|ran\\s+over|struck|crushed)\\s+(?:\\S+\\s+){0,4}?by\\s+(?:(?!${PERSON})[\\w'’-]+\\s+){0,6}?${ROAD_VEHICLE}\\b(?!\\s+(?:driver|drivers|wala|wale|conductor|owner)\\b.*\\b${FIGHT})`),
   new RegExp(`\\b(?:injured|hurt)\\s+(?:from\\s+(?:the\\s+)?(?:behind|back|front|side)\\s+)?by\\s+(?:(?:a|an|the|one|some)\\s+)?(?:[\\w'’-]+\\s+){0,3}?${ROAD_VEHICLE}\\b${NOT_PEOPLE}`),
   new RegExp(`\\b${ROAD_VEHICLE}\\s+(?:wale\\s+)?ne\\s+(?:\\S+\\s+){0,2}?(?:hit|takkar|thok|kuchal)`),
   // "truck ne mere papa ko maar diya"; not "car wale ne …" (its driver).
-  new RegExp(`\\b${ROAD_VEHICLE}\\s+ne\\s+(?:\\S+\\s+){0,3}?(?:maar|mar|maara|mara|maari|mari|maare|mare)\\b`),
+  new RegExp(`\\b${ROAD_VEHICLE}\\s+ne\\s+(?:\\S+\\s+){0,6}?(?:maar|mar|maara|mara|maari|mari|maare|mare)\\b`),
   /\bhit(?:\s+|\s*-\s*)(?:and|n|&)(?:\s+|\s*-\s*)run\b/,
 ];
 /** What it was done with. */
@@ -376,7 +379,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'रिश्वत',
-    when: [['रिश्वत|घूस|rishwat|rishvat|ghoos|ghus|bribe|bribery|corruption|भ्रष्टाचार']],
+    when: [['रिश्वत|घूस|rishwat|rishvat|ghoos|ghus$|bribe|bribery|corruption|भ्रष्टाचार']],
     ids: ['pca/7', 'pca/8'],
     search: 'लोक सेवक द्वारा परितोषण लिया जाना',
     question: 'रिश्वत मांगने पर क्या करें?',
@@ -535,6 +538,9 @@ const BEATEN = new RegExp(
   'iu',
 );
 
+/** "घुसकर", "ghus kar": barged in, not a bribe (घूस). */
+const BARGED = /(?<![\p{L}\p{M}])(?:घुसकर|घुस\s+कर|घुसके|घुस\s+के|ghuskar|ghus\s+kar|ghus\s+kr|ghuske|ghus\s+ke|ghus\s+aaye|ghus\s+aaya|ghus\s+aye|ghus\s+gaye|ghus\s+gaya|ghus\s+gye)(?![\p{L}\p{M}])/giu;
+
 /** What a matching phrase scores: as much as a trigger of three words. */
 const PHRASE = 3;
 
@@ -543,10 +549,23 @@ const prepared = TOPICS.map((topic) => ({ topic, when: topic.when.map((trigger) 
 /** The topics a question matches, the best first: the one whose matching trigger has the most words,
  * each with that number. */
 export function scoredTopics(text: string): { topic: Topic; score: number }[] {
-  const nfc = text.normalize('NFC');
-  const words = tokens(BEATEN.test(nfc) ? nfc : nfc.replace(DIED, ' '));
+  const nfc = text.normalize('NFC').replace(BARGED, ' ');
+  // "मारा गया" without the reader, a part of the body or a weapon is a death, read with its own topic
+  // (dowry, an accident, custody); with none, and someone "को" it was done to, a beating ("mere bhai ko
+  // raste me rok kar mara gaya").
+  if (!BEATEN.test(nfc) && DIED.test(nfc)) {
+    DIED.lastIndex = 0;
+    const died = scoreText(nfc.replace(DIED, ' '));
+    // "मेरा बेटा मारा गया" (no "को"): died, and no topic says more.
+    if (died.length || !/(?<![\p{L}\p{M}])(?:को|ko)(?![\p{L}\p{M}])/iu.test(nfc)) return died;
+  }
+  return scoreText(nfc);
+}
+
+function scoreText(nfc: string): { topic: Topic; score: number }[] {
+  const words = tokens(nfc);
   if (!words.length) return [];
-  const lower = text.toLowerCase();
+  const lower = nfc.toLowerCase();
   const scored: { topic: Topic; score: number; order: number }[] = [];
   prepared.forEach(({ topic, when }, order) => {
     let score = 0;

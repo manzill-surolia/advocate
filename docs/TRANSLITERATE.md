@@ -130,6 +130,10 @@ diya": निकल → निकाल). A word the site's lists wrote is never
     the case" keeps "how can I file the case"; but "pati ne mara, my saas bhi …" and "kya koi solution
     hai for this" stay Hinglish ("my" and "for this" are never converted, being on the list);
   - "jab" and "tab" are not on `HINGLISH` (a jab, a tab);
+  - the last clause alone, after one that isn't English, by the same stricter form: "Sir, my husband
+    roz maarpeet karta hai" and "please help, my bhai jail me hai" are Hinglish (PR K's ninth review);
+  - "hai" opening a clause is "hi" ("hai sir how can i get bail"); "mere" after "due to", "owing to" …
+    is English ("due to mere suspicion");
   - not Hindi, though on `HINGLISH`: "mere" after an English word ("Can mere suspicion"), "se" in "per
     se", "Hai" opening a clause ("Hai sir, …": hi); a comma between digits ("50,000") ends no clause;
   - the rule is checked on a labelled set of mixed sentences from PR J's reviews (`engine.test.ts`);
