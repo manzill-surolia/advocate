@@ -68,19 +68,19 @@ Readers ask in their own words ("शिकायत", "FIR", "तलाक", "�
 | `ask/src/index.ts` | The Worker's entry: only the handler (a Worker's entry module may export nothing else) |
 | `ask/src/ask.ts` | `handle()`: routes, CORS (`ALLOWED_ORIGINS`), the rate limit, `parse()`, `ask()`, the sections-only messages, the countries without AI |
 | `ask/src/mcp.ts` | `callTool()`: one JSON-RPC `tools/call` POST to the connector (stateless, so no `initialize`), JSON or one server-sent event back; the reader's IP goes in `CF-Connecting-IP`, so the connector's limit stays per reader |
-| `ask/src/retrieve.ts` | The sections: the page, up to 2 hints, then search hits, at most 5, each cut to 3,000 characters |
+| `ask/src/retrieve.ts` | The sections: a matched topic's (up to 3, each cut to 6,000 characters), the page, up to 2 hints, then search hits, at most 6, each cut to 3,000 |
 | `ask/src/prompt.ts` | The rules, the question turn, the history (4 turns, 1,500 characters each) |
-| `ask/src/gemini.ts` | `generate()`: `models/{model}:generateContent`, each model of `MODELS` in turn; Gemma gets the rules in the first turn (it takes no system instruction) |
+| `ask/src/gemini.ts` | `generate()`: `models/{model}:generateContent`, each model of `MODELS` in turn; Gemma gets the rules in the first turn (it takes no system instruction); a server error (500, 502, 503, 504) or a timeout is tried once more on the same model, 800 ms later; every failed attempt is logged as `{gemini, attempt, status, detail}` (Google's message, never the question), an empty answer as `{gemini, status, finish, block}` |
 | `ask/src/links.ts` | `cite()`: `[[id]]` markers checked against the sections given (case aside), markdown dropped |
 | `ask/src/mask.ts` | Phone numbers, emails, Aadhaar, PAN and any run of 9+ digits → "[हटाया]". The site's script uses it too, before a question leaves the page |
 | `ask/wrangler.jsonc` | `advocate-ask` on workers.dev; `placement.region` `gcp:us-central1`; the service binding; the rate limit; `MODELS`, `ALLOWED_ORIGINS` |
 | `ask/test/ask.test.ts` | `npm test`: connector and Gemini faked |
 | `ask/test/smoke.mjs`, `ask/test/stub-gemini.mjs` | End to end through the real connector, locally with a stub Gemini, or live |
-| `.github/workflows/deploy-ask.yml` | Deploys on a merge that touches `ask/`, then puts `GEMINI_API_KEY` from the repo secret on the Worker |
+| `.github/workflows/deploy-ask.yml` | Deploys on a merge that touches `ask/`, then puts `GEMINI_API_KEY` from the repo secret on the Worker, and prints the models the key can call (`ask/scripts/check-models.mjs`): a warning for an id in `MODELS` that isn't among them |
 
 ## Settings
 
-- **`MODELS`:** the models tried in order, from the free tier (`models.list` gives the ids). A change is a one-line edit in `wrangler.jsonc` and a merge.
+- **`MODELS`:** the models tried in order, from the free tier (`models.list` gives the ids; the deploy's log lists them and warns for a wrong one). A change is a one-line edit in `wrangler.jsonc` and a merge.
 - **The key:** the repo secret `GEMINI_API_KEY`, from Google AI Studio (aistudio.google.com/apikey). The deploy puts it on the Worker. Without it, the Worker answers with the sections alone.
 - **Paid tier:** turn billing on for the key's project in AI Studio. Limits rise, and Google no longer uses the questions to improve its products. No code changes.
 - **Why `placement.region`:** in October 2026, developers in India reported Gemini answering "User location is not supported for the API use" to calls from some Cloudflare data centres in Asia. A placement hint runs the Worker next to a US Google Cloud region, so Gemini sees a supported location; the reader's own country still comes from `request.cf`.
@@ -97,6 +97,12 @@ NO_PROXY=localhost,127.0.0.1 node test/smoke.mjs
 # Live:
 node test/smoke.mjs https://advocate-ask.manzill-surolia.workers.dev/ask
 ```
+
+## When an answer fails
+
+- **What the reader sees:** "AI सहायक अभी उत्तर नहीं दे पा रहा। ये धाराएं …": the matching sections, with links, and `reason` `error` (or `location`, `quota`, `blocked`) in the response.
+- **Why:** each question logs one line, `{mode, reason, model, links, ms}`, and each failed Gemini attempt one more (above). Read them in the Cloudflare dashboard (Workers & Pages → advocate-ask → Logs; `observability` is on), with `npx wrangler tail advocate-ask` while it happens, or through the API (`POST /accounts/{id}/workers/observability/telemetry/query`, filter `$metadata.service` = `advocate-ask`).
+- **Seen so far (2026-12-11):** one question in about 20 failed as `error` in 2.5 s, and the same question asked again was answered. That is how Gemini's free tier refuses when it is busy (503), so a server error now gets a second try.
 
 ## Limits
 

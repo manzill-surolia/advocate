@@ -360,6 +360,7 @@ How it works: [TERMS.md](TERMS.md).
     - a hand-written table of 41 situations readers ask about (`ask/src/topics.ts`: FIR not registered → BNSS 173, 175; bail, arrest, dowry, domestic violence, cheque bounce, maintenance, land disputes …), matched loosely (typos one letter away), read first by the Worker, and searched in the statute's words; every id checked against the connector's data;
     - the panel suggests the topic's question first, and leaves everyday words (नहीं, मेरी, क्या …) out of its hints;
     - everyday Hinglish words spelled right (shikayat → शिकायत, nahi → नहीं, police → पुलिस, case → केस, vakil → वकील …); "fir" narrowed to the cognizable-information sections;
+  - ✅ a failed Gemini call no longer goes unexplained (PR E, the user's "AI not working", 2026-12-11: one of their questions was answered with the sections alone, `reason: error`, and the same question asked again was answered): a server error or a timeout gets a second try on the same model; every failed attempt is logged with Gemini's status and message (never the question); the deploy lists the models the key can call and warns for a wrong id in `MODELS` ([ASSISTANT.md](ASSISTANT.md), "When an answer fails");
   - ⬜ the legal team's look at the topics table;
   - ⬜ the legal team's look at the assistant's rules and a sample of its answers;
   - ⬜ later:

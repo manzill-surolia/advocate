@@ -133,6 +133,53 @@ test('a quota or a location refusal moves to the next model; Gemma gets its rule
   assert.equal(location.reason, 'location');
 });
 
+test('a server error is tried once more on the same model; every failure is logged, never the question', async () => {
+  const replies: Response[] = [
+    new Response('{"error":{"code":503,"status":"UNAVAILABLE","message":"The model is overloaded."}}', { status: 503 }),
+    Response.json({ candidates: [{ content: { parts: [{ text: 'दूसरी बार का उत्तर' }] }, finishReason: 'STOP' }] }),
+  ];
+  const models: string[] = [];
+  const logged: Record<string, unknown>[] = [];
+  const fetcher = (async (input: string) => {
+    models.push(/models\/([^:]+):/.exec(String(input))![1]!);
+    return replies.shift()!;
+  }) as typeof fetch;
+  const again = await generate('rules', [], 'मेरा प्रश्न', { key: 'k', models: ['a', 'b'], fetcher, retryMs: 0, log: (e) => logged.push(e) });
+  assert.equal(again.text, 'दूसरी बार का उत्तर');
+  assert.equal(again.model, 'a');
+  assert.deepEqual(models, ['a', 'a']);
+  assert.deepEqual(logged, [{ gemini: 'a', attempt: 1, status: 503, detail: 'UNAVAILABLE The model is overloaded.' }]);
+
+  // Twice a server error, then a timeout twice: on to the next model; then nothing left.
+  const statuses = [503, 503];
+  const twice: Record<string, unknown>[] = [];
+  const next = await generate('rules', [], 'मेरा प्रश्न', {
+    key: 'k', models: ['a', 'b'], retryMs: 0, log: (e) => twice.push(e),
+    fetcher: (async () => {
+      const status = statuses.shift();
+      if (status) return new Response('{}', { status });
+      throw Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    }) as typeof fetch,
+  });
+  assert.equal(next.reason, 'error');
+  assert.deepEqual(twice.map((e) => [e.gemini, e.attempt, e.status]), [['a', 1, 503], ['a', 2, 503], ['b', 1, 0], ['b', 2, 0]]);
+  assert.equal(twice[2]!.detail, 'TimeoutError');
+
+  // An empty answer says why; a 404 (a wrong model id) is logged with Google's message.
+  const empty: Record<string, unknown>[] = [];
+  await generate('rules', [], 'q', {
+    key: 'k', models: ['gone', 'thinking'], retryMs: 0, log: (e) => empty.push(e),
+    fetcher: (async (input: string) => String(input).includes('gone')
+      ? new Response('{"error":{"status":"NOT_FOUND","message":"models/gone is not found"}}', { status: 404 })
+      : Response.json({ candidates: [{ content: { parts: [{ text: 'सोच', thought: true }] }, finishReason: 'MAX_TOKENS' }] })) as typeof fetch,
+  });
+  assert.deepEqual(empty, [
+    { gemini: 'gone', status: 404, detail: 'NOT_FOUND models/gone is not found' },
+    { gemini: 'thinking', status: 200, finish: 'MAX_TOKENS', block: null },
+  ]);
+  assert.ok(!JSON.stringify([logged, twice, empty]).includes('प्रश्न'), 'the question is never logged');
+});
+
 test('when no model answers, the sections alone, with the reason', async () => {
   fakeGemini({ 'flash-lite': 429, 'gemma-4': 429 });
   const quota = await (await handle(post({ q: 'दहेज मृत्यु' }), env())).json();

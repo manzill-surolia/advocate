@@ -47,3 +47,14 @@ jobs:
           else
             echo "::warning::GEMINI_API_KEY is not set: the AI सहायक answers with the sections alone."
           fi
+
+      # The models this key can call: a wrong id in MODELS (wrangler.jsonc) would fail every question
+      # it gets. Only model names are printed, never the key.
+      - name: Check MODELS against the key's model list
+        working-directory: ask
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          [ -n "$GEMINI_API_KEY" ] || exit 0
+          curl -sS -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000" > models.json
+          node scripts/check-models.mjs models.json wrangler.jsonc
