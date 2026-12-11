@@ -68,6 +68,9 @@ export interface SuggestData {
   stop: string[];
   /** English words of the Acts' names: left in Roman letters in the box. */
   latin: string[];
+  /** Everyday Hindi words no title uses (content/terms/hindi-words.txt), for the autocorrect: a word,
+   * then the slips to fix to it, if any ("नहीं नही"). */
+  k?: string[];
 }
 
 export interface Suggestion {
@@ -106,6 +109,44 @@ const DEFINITION_WORDS = new Set(['परिभाषा', 'परिभाष�
 /** How much a Roman word's Hindi candidate counts, by how close its spelling is: the same spelling,
  * the same loose key, a longer word it begins, anything else under the key. */
 const TIER_WEIGHT = [8, 4, 2, 1];
+
+/** A Hindi word, without digits or the danda. */
+const DEVANAGARI_WORD = /^[\u0900-\u0963\u0970-\u097F]+$/;
+const VOWEL_SIGNS = new Set([...'ािीुूृेैोौ']);
+/** The shortest word, in letters and signs once folded, that a letter added, dropped or changed is
+ * fixed in: शिकायत, अदालत, पुलिस; not shorter words, where one letter makes another word. */
+const MIN_NEAR = 5;
+
+/**
+ * A word as the autocorrect compares it: no nukta, halant, anusvara or chandrabindu, short vowels
+ * for long ones, so the usual slips meet the word ("नही" and नहीं, "गिरफतारी" and गिरफ्तारी). The same
+ * as the AI सहायक's (ask/src/topics.ts `fold`).
+ */
+export function fold(word: string): string {
+  return word
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[\u200c\u200d\u093c\u0902\u0901\u094d]/g, '')
+    .replace(/ी/g, 'ि')
+    .replace(/ू/g, 'ु')
+    .replace(/ई/g, 'इ')
+    .replace(/ऊ/g, 'उ');
+}
+
+/** One letter added, dropped or changed, and not at the word's end: an ending added or changed is
+ * another form of the same word (शिकायत, शिकायतें; लड़का, लड़के). */
+function oneEdit(a: string[], b: string[]): boolean {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (long.length - short.length > 1) return false;
+  if (short.every((ch, i) => long[i] === ch)) return false;
+  let i = 0;
+  while (i < short.length && short[i] === long[i]) i++;
+  if (short.length === long.length) {
+    if (i === short.length - 1 && VOWEL_SIGNS.has(short[i]!) && VOWEL_SIGNS.has(long[i]!)) return false;
+    return short.slice(i + 1).every((ch, k) => long[i + 1 + k] === ch);
+  }
+  return short.slice(i).every((ch, k) => long[i + 1 + k] === ch);
+}
 
 /** A word typed with its number ("o39", "r1", "ipc302", "302ipc"), cut in two; "41a" stays a number. */
 function splitToken(token: string): string[] {
@@ -272,6 +313,98 @@ export class Suggester {
   convertPhrase(romans: string[]): string | null {
     const key = romans.map((w) => w.toLowerCase()).join(' ');
     return this.english.get(key)?.written ?? null;
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // The box: a Hindi word, once typed, spelled right.
+
+  /** Every word the index and the everyday list know, by its folded spelling (`fold`): the ways it
+   * is written. Built the first time a word is checked. */
+  private knownByFold?: Map<string, string[]>;
+  private knownNormal?: Set<string>;
+  /** Every word the Acts' text uses (/hindi-words.txt): left as typed. Until it is added, no word is
+   * fixed. */
+  private vocabulary?: Set<string>;
+
+  /** /hindi-words.txt's words, one a line. */
+  addWords(text: string) {
+    this.vocabulary = new Set(text.split('\n').filter(Boolean).map((word) => normalize(word)));
+  }
+
+  /** Whether the autocorrect has its words. */
+  get canCorrect(): boolean {
+    return this.vocabulary !== undefined;
+  }
+  private foldsByLength?: Map<number, string[]>;
+
+  private known() {
+    if (this.knownByFold) return;
+    const byFold = new Map<string, string[]>();
+    const normal = new Set<string>();
+    // Slips the index itself prints ("नही", "मे"): not known, so typed they are fixed.
+    const slips = new Map<string, string>();
+    for (const line of this.data.k ?? []) {
+      const [word, ...wrong] = line.split(' ');
+      for (const slip of wrong) slips.set(normalize(slip), word!);
+    }
+    const add = (word: string) => {
+      if (!DEVANAGARI_WORD.test(word)) return;
+      const n = normalize(word);
+      if (normal.has(n) || slips.has(n)) return;
+      normal.add(n);
+      const f = fold(word);
+      byFold.set(f, [...(byFold.get(f) ?? []), word]);
+    };
+    // Everyday words and the glossary's written forms first: as people write them (ज़मीन, शिकायत).
+    for (const line of this.data.k ?? []) add(line.split(' ')[0]!);
+    for (const [, , written] of this.data.en) for (const word of (written ?? '').split(/\s+/)) add(word);
+    const walk = (trie: Trie, prefix: string, roman: boolean) => {
+      for (const [ch, child] of Object.entries(trie)) {
+        if (ch !== '$') walk(child as Trie, prefix + ch, roman);
+        else if (roman) for (const [word] of child as [string, number][]) add(word);
+        else add(prefix);
+      }
+    };
+    walk(this.data.r, '', true);
+    walk(this.data.w, '', false);
+    const byLength = new Map<number, string[]>();
+    for (const f of byFold.keys()) {
+      const n = [...f].length;
+      byLength.set(n, [...(byLength.get(n) ?? []), f]);
+    }
+    for (const [slip, word] of slips) if (!byFold.has(fold(slip))) byFold.set(fold(slip), [word]);
+    this.knownByFold = byFold;
+    this.knownNormal = normal;
+    this.foldsByLength = byLength;
+  }
+
+  /** What a finished Hindi word becomes in the box: the one known word it was meant to be, or null to
+   * leave it as typed. A word the Acts or the everyday list use, a name ("रमेश"), or a word that could be
+   * several stays as it is:
+   * - the same letters but for a nukta, a halant, a nasal sign or a vowel's length ("नही" → नहीं,
+   *   "गिरफतारी" → गिरफ्तारी, "मे" → में), when only one known word is spelled so;
+   * - in a longer word (`MIN_NEAR`), one letter added, dropped or changed ("शिक्यायत" → शिकायत),
+   *   when only one known word is so near; a word that only adds or changes an ending ("शिकायतें",
+   *   "लड़को") is another form of the word, not a slip, and is left alone. */
+  correctWord(word: string): string | null {
+    if (!this.vocabulary || !DEVANAGARI_WORD.test(word) || [...word].length < 2) return null;
+    this.known();
+    const n = normalize(word);
+    if (this.knownNormal!.has(n) || this.vocabulary.has(n)) return null;
+    const f = fold(word);
+    const same = this.knownByFold!.get(f);
+    // A slip listed with its word: fixed even when its letters are not the word's.
+    if (same) return same.length === 1 ? same[0]! : null;
+    const chars = [...f];
+    if (chars.length < MIN_NEAR) return null;
+    const near: string[] = [];
+    for (const n of [chars.length - 1, chars.length, chars.length + 1]) {
+      for (const other of this.foldsByLength!.get(n) ?? []) {
+        if (oneEdit(chars, [...other])) near.push(...this.knownByFold!.get(other)!);
+        if (near.length > 1) return null;
+      }
+    }
+    return near[0] ?? null;
   }
 
   // -------------------------------------------------------------------------------------------

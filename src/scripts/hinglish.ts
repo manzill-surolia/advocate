@@ -1,8 +1,11 @@
 // Hindi typed in Roman letters, shared by the topbar's box (scripts/suggest.ts) and the AI सहायक's box
 // (scripts/assistant.ts). A word in Roman letters turns Hindi when it ends ("dahej " → "दहेज "), unless
 // the "अ/A" switch is off; Backspace right after brings the Roman word back, as Google's input tools do.
+// A Hindi word with a slip is fixed the same way when it ends ("शिक्यायत " → "शिकायत ", Suggester's
+// `correctWord`), and Backspace brings back what was typed.
 // A word being composed (phone keyboards, IMEs) is left alone until it is done.
 import type { Suggester } from '../lib/suggest-query';
+import { loadWords } from './suggest-data';
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
@@ -46,6 +49,7 @@ interface Converted {
   start: number;
   /** Where the Hindi word and its space end. */
   end: number;
+  /** What was typed: the Roman word, or the Hindi word as spelled. */
   roman: string;
 }
 
@@ -69,7 +73,10 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     const before = field.value.slice(0, caret);
     // A word ends with a space, or with a line break in a box of several lines.
     const match = /(^|[^A-Za-z])([A-Za-z]+)([ \n])$/.exec(before);
-    if (!match) return;
+    if (!match) {
+      fixHindi(s, before, caret);
+      return;
+    }
     const roman = match[2]!;
     const end = match[3]!;
     const start = caret - roman.length - 1;
@@ -89,12 +96,36 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     last = end === ' ' ? { start, end: start + hindi.length + 1, roman } : undefined;
   };
 
+  /** A Hindi word just ended: spelled right, if it was a slip. */
+  const fixHindi = (s: Suggester, before: string, caret: number) => {
+    const match = /(^|[^\u0900-\u0963\u0970-\u097F])([\u0900-\u0963\u0970-\u097F]+)([ \n])$/.exec(before);
+    if (!match) return;
+    const typed = match[2]!;
+    const end = match[3]!;
+    const start = caret - typed.length - 1;
+    if (kept && kept.start === start && kept.roman === typed) return;
+    if (!s.canCorrect) {
+      // The words come with the first Hindi word; then what was typed so far is fixed too.
+      loadWords(s).then(() => {
+        convertTyped();
+        changed();
+      }, () => {});
+      return;
+    }
+    const fixed = s.correctWord(typed);
+    if (!fixed || fixed === typed) return;
+    field.setRangeText(`${fixed}${end}`, start, caret, 'end');
+    last = end === ' ' ? { start, end: start + fixed.length + 1, roman: typed } : undefined;
+  };
+
   const convertTyped = () => {
     const s = suggester();
     if (!toHindi || !s || document.activeElement !== field) return;
     const caret = field.selectionStart ?? field.value.length;
     const before = field.value.slice(0, caret);
-    const converted = before.replace(/(^|[^A-Za-z])([A-Za-z]+)(?=[ \n])/g, (whole, lead: string, roman: string) => `${lead}${s.convertWord(roman) ?? roman}`);
+    const converted = before
+      .replace(/(^|[^A-Za-z])([A-Za-z]+)(?=[ \n])/g, (whole, lead: string, roman: string) => `${lead}${s.convertWord(roman) ?? roman}`)
+      .replace(/(^|[^\u0900-\u0963\u0970-\u097F])([\u0900-\u0963\u0970-\u097F]+)(?=[ \n])/g, (whole, lead: string, hindi: string) => `${lead}${s.correctWord(hindi) ?? hindi}`);
     if (converted === before) return;
     field.setRangeText(converted, 0, caret, 'end');
     last = kept = undefined;

@@ -56,6 +56,8 @@ test('references', () => {
 });
 
 test('Acts by name', () => {
+  // "dowry" turns Hindi in the box; the Act is still found.
+  assert.equal(paths('दहेज prohibition act ')[0], '/dpa/');
   for (const name of ['pocso', 'posco', 'पॉक्सो', 'pocso act']) assert.equal(paths(name)[0], '/pocso/', name);
   assert.equal(paths('dowry act')[0], '/dpa/');
   assert.equal(paths('indian penal code')[0], '/ipc/');
@@ -122,11 +124,48 @@ test('Hinglish: each word in Hindi in the box', () => {
     ['hatya', 'हत्या'], ['apradh', 'अपराध'], ['apraadh', 'अपराध'], ['chhal', 'छल'], ['chori', 'चोरी'],
     ['jamanat', 'जमानत'], ['zamanat', 'जमानत'], ['balatkar', 'बलात्कार'], ['talak', 'तलाक'],
   ]) assert.equal(s.convertWord(roman!), hindi, roman);
-  // English, an Act's name in English, and numbers stay as typed.
-  for (const word of ['murder', 'attempt', 'section', 'breach', 'trust', 'dowry', 'posco', '302']) {
+  // Everyday English words in everyday Hindi, as a reader mixes them ("court me case" → अदालत में केस).
+  assert.equal(box('police ne meri complaint nahi likhi'), 'पुलिस ने मेरी शिकायत नहीं लिखी');
+  assert.equal(box('court me case chal raha hai'), 'अदालत में केस चल रहा है');
+  assert.equal(box('mera pati mujhe marta hai'), 'मेरा पति मुझे मारता है');
+  assert.equal(box('beti ki shadi'), 'बेटी की शादी');
+  for (const [english, hindi] of [
+    ['murder', 'हत्या'], ['bail', 'जमानत'], ['divorce', 'तलाक'], ['witness', 'गवाह'], ['land', 'ज़मीन'], ['dowry', 'दहेज'],
+    ['daughter', 'बेटी'], ['lawyer', 'वकील'],
+  ]) {
+    assert.equal(s.convertWord(english!), hindi, english);
+  }
+  // English words with several everyday meanings ("fine", "charge"), an Act's name in English, and numbers
+  // stay as typed.
+  for (const word of ['fine', 'charge', 'attempt', 'section', 'breach', 'trust', 'prohibition', 'posco', '302']) {
     assert.equal(s.convertWord(word), null, word);
   }
   assert.equal(s.convertPhrase(['gujara', 'bhatta']), 'गुजारा भत्ता');
+});
+
+test('Hindi autocorrect: a slip fixed as the word ends', () => {
+  const fixer = new Suggester(data);
+  assert.equal(fixer.correctWord('शिक्यायत'), null, 'nothing fixed before /hindi-words.txt is added');
+  fixer.addWords(readFileSync(`${dist}/hindi-words.txt`, 'utf8'));
+  const box = (text: string) => text.split(' ').map((w) => fixer.correctWord(w) ?? w).join(' ');
+  for (const [typed, fixed] of [
+    ['शिक्यायत', 'शिकायत'], ['गिरफतारी', 'गिरफ्तारी'], ['नही', 'नहीं'], ['मे', 'में'], ['पुलीस', 'पुलिस'],
+    ['अदालात', 'अदालत'], ['जमानात', 'जमानत'], ['कबजा', 'कब्ज़ा'], ['दवारा', 'द्वारा'], ['सरंक्षक', 'संरक्षक'],
+  ]) assert.equal(fixer.correctWord(typed!), fixed, typed);
+  assert.equal(box('पुलिस ने मेरी शिक्यायत नही लिखी'), 'पुलिस ने मेरी शिकायत नहीं लिखी');
+  // Names, other forms of a word, and words two forms could be stay as typed.
+  for (const word of ['रमेश', 'सुनीता', 'शिकायतें', 'लड़को', 'कर्ता', 'होंगी', 'हों', 'करे', 'थीं', 'परंतु', 'इतनी', 'चाहे', 'जाति', 'जाती', 'कि', 'की']) {
+    assert.equal(fixer.correctWord(word), null, word);
+  }
+  for (const sentence of [
+    'मेरे पति ने मुझे घर से निकाल दिया और दहेज मांगते हैं',
+    'मेरा भाई जेल में है उसकी जमानत कैसे होगी',
+    'बेटी को ससुराल वाले परेशान करते हैं',
+    'हमारे खेत पर पड़ोसी ने कब्ज़ा कर लिया पटवारी सुनता नहीं',
+  ]) assert.equal(box(sentence), sentence);
+  // No word of the Acts' text, nor an everyday word, is changed.
+  const changed = readFileSync(`${dist}/hindi-words.txt`, 'utf8').split('\n').filter((w) => w && fixer.correctWord(w));
+  assert.deepEqual(changed, []);
 });
 
 test('Hinglish: what it finds', () => {
@@ -145,7 +184,7 @@ test('Hinglish: what it finds', () => {
 test('English: the glossary into the statute’s Hindi', () => {
   const attempt = s.query('attempt to murder section');
   assert.equal(attempt.suggestions[0]?.path, '/bns/109/');
-  assert.equal(attempt.reading, 'हत्या प्रयत्न');
+  assert.equal(attempt.reading, 'हत्या का प्रयास');
   assert.ok(paths('murder').includes('/bns/103/'));
   assert.ok(paths('murd').includes('/bns/103/'), 'a word still being typed');
   assert.equal(paths('theft')[0], '/bns/303/');

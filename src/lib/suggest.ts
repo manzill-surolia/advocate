@@ -15,6 +15,7 @@
  *   statute's own Hindi words.
  */
 import englishCsv from '../../content/terms/english.csv?raw';
+import hindiWordsTxt from '../../content/terms/hindi-words.txt?raw';
 import { ALIASES, FILLER } from '../../mcp/src/law.ts';
 import { normalize, words } from '../../mcp/src/words.ts';
 import * as codes from './data';
@@ -22,7 +23,7 @@ import { coarseKey, hindiToRoman } from './roman.ts';
 import * as special from './special/data';
 import { NICKNAMES } from './special/nicknames';
 import { allActs, definitionsOf, phraseRows, phraseTarget, termKey, type Definition } from './terms';
-import { KIND, type Entry, type SuggestData, type Trie } from './suggest-query.ts';
+import { fold, KIND, type Entry, type SuggestData, type Trie } from './suggest-query.ts';
 
 const ERA_ORDER = { new: 0, unchanged: 1, special: 2, old: 3 } as const;
 
@@ -48,6 +49,22 @@ function englishRows(): { english: string; hindi: string[][]; written: string }[
   }
   return rows;
 }
+
+/** content/terms/hindi-words.txt: everyday words no title uses, one a line, as usually written; after a
+ * word, the slips to fix to it ("नहीं नही"). */
+function hindiWords(): string[] {
+  const seen = new Map<string, string>();
+  for (const line of hindiWordsTxt.split(/\r?\n/)) {
+    const text = line.trim().normalize('NFC').replace(/\s+/g, ' ');
+    if (!text || text.startsWith('#')) continue;
+    const word = text.split(' ')[0]!;
+    if (!seen.has(word) || text.length > seen.get(word)!.length) seen.set(word, text);
+  }
+  return [...seen.values()].sort();
+}
+
+/** How often an everyday word counts in the Roman trie: below the statute's common words. */
+const EVERYDAY_COUNT = 50;
 
 function addToTrie(trie: Trie, key: string, value: unknown) {
   let node = trie;
@@ -286,6 +303,12 @@ export function buildSuggest(): SuggestData {
   const vocabulary = new Map<string, number>();
   for (const [word, ids] of postings) if (/[ऀ-ॿ]/.test(word)) vocabulary.set(word, ids.length);
   for (const word of FILLER) if (/[ऀ-ॿ]/.test(word)) vocabulary.set(word, Math.max(vocabulary.get(word) ?? 0, 1000));
+  // Everyday words (content/terms/hindi-words.txt), as they are written: "beti" → बेटी, "meri" → मेरी.
+  const everyday = hindiWords();
+  for (const line of everyday) {
+    const word = line.split(' ')[0]!;
+    if (!vocabulary.has(normalize(word))) vocabulary.set(word, EVERYDAY_COUNT);
+  }
   for (const [word, count] of [...vocabulary].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const key = coarseKey(hindiToRoman(word));
     if (key) addToTrie(r, key, [word, count]);
@@ -315,8 +338,48 @@ export function buildSuggest(): SuggestData {
     en,
     stop: [...stopWords].sort(),
     latin: [...latinWords].sort(),
+    k: everyday,
   };
 }
 
 /** "41A" → "41क", as src/lib/data.ts prints an id. */
 const hindiId = (id: string) => id.replace(/[A-L]/g, (ch) => 'कखगघङचछजझञटठ'[ch.charCodeAt(0) - 65]!);
+
+/**
+ * /hindi-words.txt: every Hindi word the Acts' text uses at least twice, with the everyday words and the
+ * glossary's written forms, one a line. The autocorrect (src/lib/suggest-query.ts `correctWord`) leaves
+ * these as typed; fetched only once the reader types a Hindi word. A word spelled as a much commoner word
+ * but for its signs ("दवारा", 44 times, beside द्वारा) is a slip of the printed text or of OCR, and left
+ * out, so typed it is fixed; so are the slips content/terms/hindi-words.txt lists.
+ */
+export function buildHindiWords(): string {
+  const counts = new Map<string, number>();
+  for (const act of allActs().values()) {
+    const text = JSON.stringify([...act.sections.values()]);
+    for (const word of text.match(/[\u0900-\u0963\u0970-\u097F]+/g) ?? []) {
+      const n = word.normalize('NFC');
+      counts.set(n, (counts.get(n) ?? 0) + 1);
+    }
+  }
+  const everyday = new Set<string>();
+  const slips = new Set<string>();
+  for (const line of hindiWords()) {
+    const [word, ...wrong] = line.split(' ');
+    everyday.add(word!);
+    for (const slip of wrong) slips.add(normalize(slip));
+  }
+  for (const row of englishRows()) for (const word of row.written.split(/\s+/)) if (/[ऀ-ॿ]/.test(word)) everyday.add(word);
+  const commonest = new Map<string, number>();
+  for (const [word, n] of counts) commonest.set(fold(word), Math.max(commonest.get(fold(word)) ?? 0, n));
+  const out = new Set<string>(everyday);
+  for (const [word, n] of counts) {
+    if (n < 2 || [...word].length < 2 || slips.has(normalize(word))) continue;
+    // … but a form ending in a nasal sign is another form of the word (थीं, करें, जातीं), not a slip.
+    if (commonest.get(fold(word))! >= n * VARIANT_RATIO && !/[ंँ]$/.test(word)) continue;
+    out.add(word);
+  }
+  return [...out].sort().join('\n') + '\n';
+}
+
+/** How much commoner a word must be for a variant of its spelling to count as a slip. */
+const VARIANT_RATIO = 20;
