@@ -27,11 +27,14 @@ export interface Question {
   hints?: string[];
 }
 
-/** At most this many sections go to the model, each cut to PER_SOURCE characters. */
+/** At most this many sections go to the model, each cut to PER_SOURCE characters; a topic's section
+ * to PER_TOPIC_SOURCE, so its later clauses stay (BNSS 173(4), the complaint to the SP, starts
+ * about 2,700 characters in). */
 export const MAX_SOURCES = 6;
 /** Of them, at most this many from the question's topics. */
 export const MAX_TOPIC_SOURCES = 3;
 export const PER_SOURCE = 3000;
+export const PER_TOPIC_SOURCE = 6000;
 const SEARCH_LIMIT = 6;
 
 /** An item page ("/bns/80/", "/cpc/order-39/rule-1/"), not an Act's home page or another page. */
@@ -57,11 +60,11 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
   fetched.forEach(add);
   const more = (found?.results ?? []).filter((hit) => !items.some((i) => i.id === hit.id)).slice(0, MAX_SOURCES - items.length);
   (await Promise.all(more.map((hit) => read(hit.id)))).forEach(add);
-  return items.map(toSource);
+  return items.map((item) => toSource(item, fromTopics.includes(item.id) ? PER_TOPIC_SOURCE : PER_SOURCE));
 }
 
-function toSource(item: FetchedItem): Source {
+function toSource(item: FetchedItem, limit: number): Source {
   const url = new URL(item.url);
-  const cut = item.text.length > PER_SOURCE ? `${item.text.slice(0, PER_SOURCE)} …` : item.text;
+  const cut = item.text.length > limit ? `${item.text.slice(0, limit)} …` : item.text;
   return { id: item.id, title: item.title, label: item.title.split(' — ')[0]!, path: url.pathname + url.hash, text: cut };
 }

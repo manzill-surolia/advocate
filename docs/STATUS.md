@@ -356,7 +356,7 @@ How it works: [TERMS.md](TERMS.md).
     - `/privacy/` and `/about/` updated;
     - `robots.txt`: the major AI companies' crawlers welcome (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, Applebot-Extended, meta-externalagent); Bytespider, PanguBot, ChatGLM-Spider and CCBot still blocked;
   - ✅ the Gemini API key as the repo secret `GEMINI_API_KEY` (the user, 2026-12-11); the Worker redeployed with it: the live smoke test's 6 questions all answered by `gemini-3.5-flash-lite` (`mode: "ai"`), in simple Hindi, with section links and the 15100 helpline;
-  - 🔄 everyday questions find the right sections (PR D; [ASSISTANT.md](ASSISTANT.md), "Topics"): a reader's "पोलिक्के ने मेरी शिक्यायत नही लिखी" found BSA 2 and Contract Act 185 by their "नहीं"; now:
+  - ✅ everyday questions find the right sections (PR #50, its deploy fixed in #51, a topic's sections kept to 6,000 characters in #52; [ASSISTANT.md](ASSISTANT.md), "Topics"; checked live: the screenshot's question answered by AI from BNSS 173 and 174): a reader's "पोलिक्के ने मेरी शिक्यायत नही लिखी" found BSA 2 and Contract Act 185 by their "नहीं"; now:
     - a hand-written table of 41 situations readers ask about (`ask/src/topics.ts`: FIR not registered → BNSS 173, 175; bail, arrest, dowry, domestic violence, cheque bounce, maintenance, land disputes …), matched loosely (typos one letter away), read first by the Worker, and searched in the statute's words; every id checked against the connector's data;
     - the panel suggests the topic's question first, and leaves everyday words (नहीं, मेरी, क्या …) out of its hints;
     - everyday Hinglish words spelled right (shikayat → शिकायत, nahi → नहीं, police → पुलिस, case → केस, vakil → वकील …); "fir" narrowed to the cognizable-information sections;
