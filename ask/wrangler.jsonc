@@ -22,7 +22,7 @@
   "vars": {
     // Tried in order: the next one on a quota (429), a server error or a location refusal. Free-tier
     // models; their ids come from the API's models.list.
-    "MODELS": "gemini-3.5-flash-lite,gemma-4",
+    "MODELS": "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemma-4-26b-a4b-it",
     // The pages that may call /ask, comma-separated. .dev.vars adds http://localhost:4321 for wrangler dev.
     "ALLOWED_ORIGINS": "https://advocate.manzill.com"
   }
