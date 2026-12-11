@@ -6,7 +6,7 @@ import { handle, parse, type Env } from '../src/ask.ts';
 import { generate } from '../src/gemini.ts';
 import { cite } from '../src/links.ts';
 import { mask, MASK } from '../src/mask.ts';
-import { retrieve, type Source } from '../src/retrieve.ts';
+import { PER_SOURCE, PER_TOPIC_SOURCE, retrieve, type Source } from '../src/retrieve.ts';
 import { fold, TOPICS, topicIds, topicsFor } from '../src/topics.ts';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -239,4 +239,23 @@ test("a question that matches a topic reads its sections first, and searches in 
   const search = calls.find((c) => c.name === 'search')!;
   assert.equal(search.args.query, TOPICS.find((t) => t.ids[0] === 'bnss/173')!.search);
   assert.ok(!calls.some((c) => c.name === 'fetch' && c.args.id === 'bnss'), "an Act's home page is not read as a section");
+});
+
+test("a topic's section keeps more of its text than a search hit", async () => {
+  const long = 'क'.repeat(7000);
+  const mcp = {
+    async fetch(_input: Request | string, init?: RequestInit) {
+      const message = JSON.parse(String(init!.body));
+      const { name, arguments: args } = message.params;
+      const result =
+        name === 'search'
+          ? { content: [], structuredContent: { results: [{ id: 'bns/80', title: 'बीएनएस धारा 80', url: `${SITE}/bns/80/`, snippet: '' }] } }
+          : { content: [], structuredContent: { id: args.id, title: `${args.id} — शीर्षक`, text: long, url: `${SITE}/${args.id}/`, metadata: {} } };
+      return Response.json({ jsonrpc: '2.0', id: message.id, result });
+    },
+  };
+  const sources = await retrieve(mcp, { q: 'पुलिस ने मेरी शिकायत नहीं लिखी' }, '203.0.113.9');
+  const of = (id: string) => sources.find((s) => s.id === id)!.text.length;
+  assert.equal(of('bnss/173'), PER_TOPIC_SOURCE + 2, 'BNSS 173(4) is about 2,700 characters in');
+  assert.equal(of('bns/80'), PER_SOURCE + 2);
 });
