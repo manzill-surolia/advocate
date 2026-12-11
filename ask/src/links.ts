@@ -12,7 +12,10 @@ export interface Link {
   title: string;
 }
 
-const MARKER = /\[\[\s*([^\]]+?)\s*\]\]/g;
+// A marker as the model writes it, slips included: one bracket or two on either side ("[[bnss/173],",
+// seen live 2026-12-12), but an id with a slash between them, so a bracket the text itself prints
+// ("[भारत]") is never taken for one.
+const MARKER = /\[\[\s*([^\[\]]+?)\s*\]\]|\[{1,2}\s*([a-z][a-z0-9-]*\/[^\[\]\s,।]+?)\s*\]{1,2}/gi;
 
 const idOf = (raw: string) =>
   raw
@@ -29,14 +32,17 @@ export function cite(text: string, sources: Source[]): { answer: string; links: 
   const byId = new Map(sources.map((s) => [s.id.toLowerCase(), s]));
   const cited: Source[] = [];
   const answer = plain(text)
-    .replace(MARKER, (_, raw: string) => {
-      const source = byId.get(idOf(raw).toLowerCase());
+    .replace(MARKER, (_, whole: string | undefined, loose: string | undefined) => {
+      const id = idOf(whole ?? loose ?? '').toLowerCase();
+      // A clause after the section ("bnss/173(4)") cites the section.
+      const source = byId.get(id) ?? byId.get(id.replace(/(?:\([^()]*\))+$/, ''));
       if (!source) return '';
       if (!cited.includes(source)) cited.push(source);
       return `[[${source.id}]]`;
     })
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/ +([।,.;:)])/g, '$1')
+    .replace(/,+(?=[।.])/g, '')
     .replace(/\(\s*\)/g, '')
     .trim();
   return { answer, links: cited.map(linkOf) };

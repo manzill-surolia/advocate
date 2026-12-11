@@ -97,6 +97,11 @@ test('only the ids of the sections given become links; made-up ones are dropped'
   // An answer that cites nothing lists nothing: the sections it was given didn't fit (2026-12-11, an
   // attack asked on BNSS 14 listed six unrelated sections).
   assert.deepEqual(cite('कोई हवाला नहीं', sources).links, []);
+  // Markers with a bracket short, or a clause after the section, as the model wrote one live
+  // (2026-12-12: "… आवेदन कर सकते हैं [[bnss/173(4)],।"); a bracket the text prints stays.
+  const slips = cite('आवेदन करें [[bns/80(2)],। फिर [ipc/498a]] देखें, और [[bns/80]। [भारत] वही।', sources);
+  assert.equal(slips.answer, 'आवेदन करें [[bns/80]]। फिर [[ipc/498A]] देखें, और [[bns/80]]। [भारत] वही।');
+  assert.deepEqual(slips.links.map((l) => l.id), ['bns/80', 'ipc/498A']);
 });
 
 test('a question is answered from the connector, once, by the first model', async () => {
