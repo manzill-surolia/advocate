@@ -106,8 +106,11 @@ const REFERENCE_WORDS: Record<string, string> = {
 /** English words the box leaves as typed that are Hindi words too, typed among Hindi ones: "police to
  * aayi", "is dhara me", "in logon ne", "aaye the". */
 const HINDI_TOO = new Set(['to', 'is', 'in', 'the']);
-// … and as the box may write them once a word ends: "rule" → रूल, "o" → ओ, "r" → र.
-const ORDER_WORDS = new Set(['आदेश', 'order', 'aadesh', 'adesh', 'o', 'ओ', 'ऑर्डर', 'आर्डर']);
+const ORDER_WORDS = new Set(['आदेश', 'order', 'aadesh', 'adesh', 'o']);
+/** "order" and "o" as the box may write them once the word ends (Google's ऑर्डर, आर्डर, ओर्डर; the
+ * site's converter's ओरदेर; ओ): an Order only with a rule after it ("ओरदेर 39 रुले 1"), as ओ and
+ * आर्डर are Hindi words too ("मजिस्ट्रेट का आर्डर 302" keeps its धारा 302). */
+const ORDER_WORDS_WRITTEN = new Set(['ओ', 'ऑर्डर', 'आर्डर', 'ओर्डर', 'ओर्डेर', 'ओरदेर']);
 /** Words a filter box drops (readings(), scripts/filter-hinglish.ts, which drops them before the
  * index has loaded too): धारा is on every section's label, the words for "law" on every Act's name or
  * category ("dahej ka kanoon" is the Dowry Act), and the grammar words of Hindi, which are inside
@@ -117,7 +120,8 @@ export const DROP_IN_FILTER = new Set([
   'की', 'का', 'के', 'कि', 'को', 'में', 'मे', 'से', 'और', 'या', 'पर', 'ने', 'है', 'हैं', 'था', 'थी', 'थे', 'तो', 'भी', 'ही', 'लिए',
   'क्या', 'कैसे', 'कब', 'कौन', 'कौनसी', 'कौन-सी', 'मेरा', 'मेरी', 'मेरे', 'मुझे',
 ]);
-const RULE_WORDS = new Set(['नियम', 'rule', 'niyam', 'r', 'रूल', 'रुल', 'रुले', 'र']);
+/** … and as the box may write them: रूल, रुल, रुले, रूले, र (read only after an Order and its number). */
+const RULE_WORDS = new Set(['नियम', 'rule', 'niyam', 'r', 'रूल', 'रुल', 'रुले', 'रूले', 'र']);
 /** Words of a title that only says it defines something: “दहेज” की परिभाषा. */
 const DEFINITION_WORDS = new Set(['परिभाषा', 'परिभाषाएं', 'अर्थ']);
 /** How much a Roman word's Hindi candidate counts, by how close its spelling is: the same spelling,
@@ -502,23 +506,23 @@ export class Suggester {
     return { unit: dedupe(unit), reading };
   }
 
-  /** The words a word typed in a filter box may be (the left rail's and the Act bar's, scripts/
-   * filter-hinglish.ts), as the topbar's box reads it, the one it reads first leading, a phrase's words
+  /** The words a word typed in the left rail's filter may be (scripts/filter-hinglish.ts; its items are
+   * Acts), as the topbar's box reads it, the one it reads first leading, a phrase's words
    * as one string:
    * - a Roman or English word: its Hindi words ("bhar" → भार, भारत …; "murder" → हत्या; "child" →
    *   बच्चा, बालक; "order", "rule" → आदेश, नियम);
    * - an Act's abbreviation or id ("mva", "bsa"): only its glossary row ("arms" → आयुध), else none:
    *   it is found as typed;
-   * - `names` (the left rail, whose items are Acts): a word of an Act's English name keeps only the
-   *   Hindi words of the Acts' names ("nyaya" → न्याय, not नया; "uapa" none);
+   * - a word of an Act's English name keeps only the Hindi words of the Acts' names ("nyaya" → न्याय,
+   *   not नया; "uapa" none);
    * - null for a word to drop (DROP_IN_FILTER, the Roman fillers: "ki", "of", "section").
    * - a Hindi word: the statute's words for it, if the glossary has them (बच्चा → बालक, शिशु);
    * [] for a word nothing knows. */
-  readings(token: string, prefix: boolean, names = false): string[] | null {
+  readings(token: string, prefix: boolean): string[] | null {
     const w = token.toLowerCase();
     if (DROP_IN_FILTER.has(w)) return null;
     // A Hindi word the statute says otherwise: the glossary's words (बच्चा → बालक, शिशु; बलात्कार →
-    // बलात्संग), as the query reads it; the Act bar writes "child " as बच्चा.
+    // बलात्संग), as the query reads it.
     if (!LATIN.test(w)) return (this.written.get(words(w).join(' ')) ?? []).map((phrase) => phrase.join(' ')).filter((x) => x !== w);
     if (this.stop.has(w)) return null;
     if (ORDER_WORDS.has(w)) return ['आदेश'];
@@ -541,11 +545,9 @@ export class Suggester {
     // The statute's words for a colloquial reading ("shadi" → शादी → विवाह; "saza" → सज़ा → दंड).
     out = out.flatMap((x) => [x, ...(this.written.get(words(x).join(' ')) ?? []).map((phrase) => phrase.join(' '))]);
     if (this.aliases.some((alias) => alias.words.includes(w))) {
-      // A word of an Act's English name: the Acts' own Hindi words ("nyaya" → न्याय, not नया), only
-      // those in the left rail (`names`), first in the Act bar.
+      // A word of an Act's English name: the Acts' own Hindi words only ("nyaya" → न्याय, not नया).
       const known = this.nameWords();
-      const own = (x: string) => x.split(' ').every((part) => known.has(part));
-      out = names ? out.filter(own) : [...out.filter(own), ...out.filter((x) => !own(x))];
+      out = out.filter((x) => x.split(' ').every((part) => known.has(part)));
     }
     return [...new Set(out)].filter((x) => x !== w).slice(0, 8);
   }
@@ -602,11 +604,13 @@ export class Suggester {
       return page >= 0 ? [page, ...rest] : rest;
     };
     for (let i = 0; i < tokens.length; i++) {
-      if (used[i] || !ORDER_WORDS.has(tokens[i]!)) continue;
+      const written = ORDER_WORDS_WRITTEN.has(tokens[i]!);
+      if (used[i] || !(ORDER_WORDS.has(tokens[i]!) || written)) continue;
       const order = tokens[i + 1];
       if (!order || !NUMBER.test(order)) continue;
       const ruleAt = RULE_WORDS.has(tokens[i + 2] ?? '') ? i + 3 : -1;
       const rule = ruleAt > 0 ? tokens[ruleAt] : undefined;
+      if (written && !(rule && NUMBER.test(rule))) continue;
       for (const a of actsToTry()) {
         if (rule && NUMBER.test(rule)) pushRef(this.byRef.get(`${a}:r${latinId(order)}-${latinId(rule)}`));
         else pushRef(this.byRef.get(`${a}:o${latinId(order)}`));
@@ -714,8 +718,10 @@ export class Suggester {
       let most = 0;
       for (const n of matched.values()) if (n > most) most = n;
       const firsts = (units[0] ?? []).map((alt) => normalize(alt[0] ?? '')).filter(Boolean);
-      // The page's own Act first, after the titles that start with the word, as a number is (the Act
-      // bar's own search box went in PR R: "dahej" on a BSA page → BSA 118 first).
+      // The page's Act: its old sections shown with their new ones are let through (on the IPC's pages
+      // "hatya" finds IPC 300 and 302), and its two best sections whose title starts with the word go
+      // first, as a number's does (the Act bar's own box went in PR R: "dahej" on a BSA page → BSA 118).
+      // Two only: another Act typed by name on this one's pages ("भारतीय" on the IPC's) still shows.
       const pageIndex = pageAct ? this.data.acts.findIndex((act) => act.id === pageAct) : -1;
       const ranked = [...matched]
         .filter(([e, n]) => {
@@ -723,7 +729,7 @@ export class Suggester {
           const [, a, , , x] = this.data.e[e]!;
           if (actFilter.size && !actFilter.has(a)) return false;
           // An old section shown with its new one stays out, unless its own Act was asked for.
-          return x?.m === undefined || actFilter.has(a);
+          return x?.m === undefined || actFilter.has(a) || a === pageIndex;
         })
         .map(([e]) => {
           const [kind, a, , title, x] = this.data.e[e]!;
@@ -733,10 +739,14 @@ export class Suggester {
           const starts = firsts.some((f) => first.startsWith(f) || joined.startsWith(f)) ? 0 : 1;
           const weight = x?.r ? KIND_WEIGHT[KIND.section]! + 0.5 : (KIND_WEIGHT[kind] ?? 9);
           // Its length as the index spells it: "दण्ड" and "दंड" are one length.
-          return { e, starts, own: a === pageIndex ? 0 : 1, length: [...titleKey(title)].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };
+          // Sections, Orders, rules and forms only: a term's or an Act's row is not lifted (BNS 80's “दहेज”
+          // explanation would take the Dowry Act's definition's place).
+          const own = a === pageIndex && starts === 0 && kind >= KIND.section && kind <= KIND.form;
+          return { e, own, starts, length: [...titleKey(title)].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };
         })
-        .sort((x, y) => x.starts - y.starts || x.own - y.own || x.length - y.length || x.kind - y.kind || x.era - y.era || x.e - y.e);
-      for (const { e } of ranked) {
+        .sort((x, y) => x.starts - y.starts || x.length - y.length || x.kind - y.kind || x.era - y.era || x.e - y.e);
+      const lifted = ranked.filter((r) => r.own).slice(0, 2);
+      for (const { e } of [...lifted, ...ranked]) {
         if (suggestions.length >= limit) break;
         take(e);
       }

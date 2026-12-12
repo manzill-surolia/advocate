@@ -49,8 +49,8 @@ export function attachFilter(input: HTMLInputElement, changed: () => void): void
 }
 
 /** What a query finds: per word, the strings any of which it matches (normalized as the index is:
- * दण्ड = दंड, सज़ा = सजा): the word itself, and a Roman word's Hindi words (Suggester.readings, in its
- * Act names mode). A word to drop ("ki", "of", की, धारा, कानून) is left out, before the index has
+ * दण्ड = दंड, सज़ा = सजा): the word itself, and a Roman word's Hindi words (Suggester.readings).
+ * A word to drop ("ki", "of", की, धारा, कानून) is left out, before the index has
  * loaded too; a Roman word of one or two letters is not read ("ni" would be नि, inside every अधिनियम). */
 export function terms(query: string): string[][] {
   const tokens = normalize(query).match(WORD) ?? [];
@@ -62,7 +62,7 @@ export function terms(query: string): string[][] {
     // The era words ("new", "old", "naya", "purana"; all-acts.ts' find text) as typed: the index drops
     // "new" and "old" as stop words, and reads "naya" as न्याय too (किशोर न्याय).
     if (ERA.test(token)) return void out.push([token]);
-    const read = suggester ? suggester.readings(token, prefix, true) : [];
+    const read = suggester ? suggester.readings(token, prefix) : [];
     if (read === null) return;
     out.push(hindiOn() && !/^[a-z]{1,2}$/.test(token) ? [token, ...read.map(normalize)] : [token]);
   });

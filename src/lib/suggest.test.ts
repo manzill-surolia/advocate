@@ -52,6 +52,10 @@ test('references', () => {
   assert.equal(paths('order 39 रूल 1')[0], '/cpc/order-39/rule-1/');
   assert.equal(paths('ओ 39 र 1')[0], '/cpc/order-39/rule-1/');
   assert.equal(paths('order 39 रूल 2a')[0], '/cpc/order-39/rule-2A/');
+  assert.equal(paths('ओरदेर 39 रुले 1')[0], '/cpc/order-39/rule-1/');
+  // ओ, आर्डर without a rule are Hindi words: the number stays a section's.
+  assert.ok(paths('मजिस्ट्रेट का आर्डर 302').some((p) => /^\/(bns|ipc|bnss|crpc)\/302\//.test(p)));
+  assert.ok(!paths('ओ 2').every((p) => p.startsWith('/cpc/order-2/')));
   assert.equal(paths('ni act 138')[0], '/nia/138/');
   assert.equal(paths('motor vehicle act 185')[0], '/mva/185/');
   // A bare number: the page's own Act first.
@@ -60,7 +64,12 @@ test('references', () => {
   // Words too, since the Act bar's own search box went (PR R): the page's Act's titles that start with
   // the word come first.
   assert.equal(paths('dahej', 'bsa')[0], '/bsa/118/');
-  assert.match(paths('दहेज', 'ipc')[0]!, /^\/ipc\/304B\//);
+  assert.equal(paths('दहेज', 'ipc')[0], '/ipc/304B/');
+  // On an old code's pages its own sections, shown elsewhere beside their new ones, come back first.
+  assert.deepEqual(paths('hatya', 'ipc').slice(0, 2), ['/ipc/300/', '/ipc/302/']);
+  // Two at most: another Act typed by name still shows; a term's row is not lifted.
+  assert.ok(paths('भारतीय', 'ipc').includes('/bns/'));
+  assert.equal(paths('dahej', 'bns').filter((p) => p.startsWith('/dpa/2/')).length, 1);
   assert.equal(paths('dahej')[0] !== '/bsa/118/', true);
 });
 

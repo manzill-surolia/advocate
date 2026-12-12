@@ -88,6 +88,11 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   rail.addEventListener('click', (e) => {
     if ((e.target as Element).closest('a.nav-link')) setOpen(false);
   });
+  // Keyboard focus leaving the bar (Tab past its last link) closes it too: it would cover the text.
+  bar.addEventListener('focusout', (e) => {
+    const to = (e as FocusEvent).relatedTarget as Node | null;
+    if (!rail.hidden && to && !bar.contains(to)) setOpen(false);
+  });
   bar.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !rail.hidden) {
       setOpen(false);
