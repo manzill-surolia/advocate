@@ -37,6 +37,14 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
     - numbers match as whole numbers; "order 39 rule 1", "आदेश 39 नियम 1", "o39 r1" find that rule by its "39/1" (Enter opens it);
     - a partial match says so: "सभी शब्द नहीं मिले; सबसे नज़दीकी:" ("consumer protection" no longer looks like a confident list);
     - print resets the shadows too;
+  - a third review, of the second fix commit (`wf_0fec44e3-d2c`): 9 findings confirmed, all fixed:
+    - rules with a letter and short forms: "order 39 rule 2a", "O.39 R.2A", "o 39 r 1" → that rule (a Latin letter read as क, ख …; "o" and "r" left as typed in the box);
+    - a section number after a dropped word is exact: "धारा 3" → धारा 3 alone (not 30–39, 300s), "section 498a" → IPC 498क; the whole-query shortcut only without digits;
+    - items and words compared normalized as the index is (दण्ड = दंड, सज़ा = सजा): "chori ki saza" on the IPC → 379;
+    - Roman readings also reach the statute's words ("shadi" → विवाह); a two-word reading matches across a hyphen ("तलाक" → विवाह-विच्छेद, HMA 13, 13क, 13ख);
+    - "नया कानून", "पुराना कानून", "naya kanoon" find the new and old codes (era words in `all-acts.ts`' find text);
+    - the page's own Act named with other words is no missed word ("ipc 302" on the IPC → 302; "arms" alone on the Arms Act still reads आयुध);
+    - a bare number never loads `/suggest.json`;
   - checked: build (6,155 pages), `check:html`, the suggestion tests (13); Playwright at 1440 px, 1100 px and a Galaxy S8: Act bar "bhar" → धारा 100–108 (भार), "evidence" → साक्ष्य/सबूत titles, "saboot " → सबूत in the box, "17" → धारा 17 alone; rail "dahej", "dowry" → दहेज प्रतिषेध, "sakshya" → both Evidence Acts, "ni act" → NI Act, "pocso", "ipc", "motor"; the switcher opens and navigates; dark on a fresh visit, light kept after the toggle; no console errors.
 
 - **PR P, slimmer search boxes, bold Act names** (PR #70, merged and checked live 2026-12-12: on advocate.manzill.com the rail's box 34 px, the Act's 36 px, the topbar's 34 px, the names weight 600, 16 px on a phone; branch `claude/eloquent-pasteur-46niqg`, session_01GDnwPz827K3Xhob94nJf8F; the user's ask on seeing PR O live, 2026-12-12: the rail's and the Act's search boxes "look bit big and odd … should give vibe of Google search", "make acts texts in left navigation bold, they look faded"): `.rail-search` gets the topbar box's icon, 34 px, 13.5 px text, sunken; `.act-search` and `.act-toggle` 36 px, sunken, 14 px; inputs keep 16 px below 980 px (no zoom on iOS); `.acts-link .nav-title` 13.6 px, 600, `var(--text)`. CSS and two icons only: no page's text changes.

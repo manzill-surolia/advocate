@@ -39,6 +39,9 @@ const CODE_FIND: Record<codes.ActId, string> = {
   cpc: 'code of civil procedure cpc civil',
 };
 
+// "नया कानून", "old law": the new codes and the old ones.
+const ERA_FIND = { new: 'नया नए नई new naya naye nai', old: 'पुराना पुराने पुरानी old purana purane purani', unchanged: '' } as const;
+
 const number = (n: number) => n.toLocaleString('en-IN');
 
 export const actGroups: ActGroup[] = [
@@ -55,7 +58,7 @@ export const actGroups: ActGroup[] = [
           path: codes.overviewPath(info.id),
           size: [`${number(codes.listedCount(act))} धाराएं`, ...(act.rules.size ? [`${number(act.rules.size)} नियम`] : [])].join(' · '),
           about: info.about_hi,
-          find: [info.short_hi, CODE_FIND[info.id]].join(' ').toLowerCase(),
+          find: [info.short_hi, CODE_FIND[info.id], ERA_FIND[era]].join(' ').toLowerCase(),
         };
       }),
   })),

@@ -537,11 +537,24 @@ export class Suggester {
     if (!out.length) out = this.hinglish(w, false);
     // A filter drops only the grammar words ("ki" → की, "mujhe" → मुझे), once typed.
     if (!prefix && out.length && DROP_IN_FILTER.has(out[0]!)) return null;
-    if (names && this.aliases.some((alias) => alias.words.includes(w))) {
+    // The statute's words for a colloquial reading ("shadi" → शादी → विवाह; "saza" → सज़ा → दंड).
+    out = out.flatMap((x) => [x, ...(this.written.get(words(x).join(' ')) ?? []).map((phrase) => phrase.join(' '))]);
+    if (this.aliases.some((alias) => alias.words.includes(w))) {
+      // A word of an Act's English name: the Acts' own Hindi words ("nyaya" → न्याय, not नया), only
+      // those in the left rail (`names`), first in the Act bar.
       const known = this.nameWords();
-      out = out.filter((x) => x.split(' ').every((part) => known.has(part)));
+      const own = (x: string) => x.split(' ').every((part) => known.has(part));
+      out = names ? out.filter(own) : [...out.filter(own), ...out.filter((x) => !own(x))];
     }
-    return [...new Set(out)].slice(0, 8);
+    return [...new Set(out)].filter((x) => x !== w).slice(0, 8);
+  }
+
+  /** The Act a single word names ("ipc", "आईपीसी", "pocso"), if any: the Act bar leaves its own Act's
+   * name out of a query ("ipc 302" on the IPC's pages). */
+  actNamed(token: string): string | undefined {
+    const w = token.toLowerCase();
+    const alias = this.latinAlias.get(w) ?? this.aliases.find((a) => a.words.length === 1 && a.words[0] === w)?.act;
+    return alias === undefined ? this.data.acts.find((act) => act.id === w)?.id : this.data.acts[alias]!.id;
   }
 
   private names?: Set<string>;
