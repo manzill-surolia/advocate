@@ -78,13 +78,14 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   }
 
   async function applyFilters() {
-    const q = query.trim().toLowerCase();
+    // Normalized as the items are: Devanagari digits read as digits ("धारा ३" is धारा 3), दण्ड = दंड.
+    const q = normalizeText(query.trim());
     const filtering = q !== '';
     const words = terms(query, false, act);
-    // A section number: "17" finds धारा 17, not 117 or 170; "41a" and "41क" both find धारा 41क; also
+    // A section number: "17" finds धारा 17, not 117 or 170; "41a" and "41क", "376ab" and "376कख" find धारा 41क, 376कख; also
     // after धारा or "section", which are dropped ("धारा 3", "section 498a").
     const number = words.length === 1 && words[0]!.length === 1 ? words[0]![0]! : q;
-    const exact = /^\d+([a-z]|[\u0915-\u0920])?$/.test(number);
+    const exact = /^\d+([a-z]{1,2}|[\u0915-\u0920]{1,2})?$/.test(number);
     // "order 39 rule 1", "आदेश 39 नियम 2क", "O.39 R.2A", "o39 r1": that rule, by its "39/2क" (a rule's
     // data-find), a Latin letter read as the Devanagari one the rules are numbered with.
     const pair = /(?:^|\s)(?:order|आदेश|aadesh|adesh|o)[.\s]*(\d+[\u0915-\u0920a-l]?)[.,\s]+(?:rule|नियम|niyam|r)[.\s]*(\d+[\u0915-\u0920a-l]?)(?![\p{L}\d])/u.exec(q);
@@ -98,7 +99,7 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
     const lis = chapters.map((d) => [...d.querySelectorAll<HTMLElement>('li[data-section]')]);
     // The whole query as typed, in a title, counts as every word ("हत्या के लिए"); not with a number, which
     // must match whole ("धारा 3" is not inside "धारा 30").
-    const whole = /\d/.test(q) ? '' : normalizeText(q);
+    const whole = /\d/.test(q) ? '' : q;
     const scores = lis.flat().map((li) => {
       if (exact) return li.dataset.section!.toLowerCase() === number || li.dataset.label === number ? 1 : 0;
       // A rule is also found by its full name or "21/58" (data-find).

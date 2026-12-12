@@ -40,6 +40,8 @@ const WORD = /[\p{L}\p{M}\p{N}]+/gu;
  * but the converter would write "rule" as रुले, "o" as ओ. */
 const KEEP = /^(order|rule|o|r)$/i;
 
+const ERA = /^(new|old|naya|naye|nai|purana|purane|purani)$/;
+
 /** A filter box reads Roman letters: `changed` runs when the readings arrive or, with `convert`, the
  * box rewrites a word, so the list is filtered again (it may come after the reader has left the box). */
 export function attachFilter(input: HTMLInputElement, changed: () => void, convert: boolean): void {
@@ -71,6 +73,9 @@ export function terms(query: string, names = false, ownAct?: string): string[][]
     const prefix = partial && i === tokens.length - 1;
     if (DROP_IN_FILTER.has(token)) return;
     if (others && own(token)) return;
+    // The left rail's era words ("new", "old", "naya", "purana"; all-acts.ts' find text) as typed: the
+    // index drops "new" and "old" as stop words, and reads "naya" as न्याय too (किशोर न्याय).
+    if (names && ERA.test(token)) return void out.push([token]);
     const read = suggester ? suggester.readings(token, prefix, names) : [];
     if (read === null) return;
     out.push(hindiOn() && !/^[a-z]{1,2}$/.test(token) ? [token, ...read.map(normalize)] : [token]);
