@@ -16,6 +16,10 @@ const { current } = Astro.props;
 ---
 
 <label class="rail-search">
+  <svg class="rail-search-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+    <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+  </svg>
   <span class="visually-hidden">कानून खोजें</span>
   <input type="search" data-catalog-filter placeholder={`${totals.laws} कानूनों में खोजें…`} autocomplete="off" />
 </label>

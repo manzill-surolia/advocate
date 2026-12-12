@@ -127,15 +127,18 @@ details.nav-group[open] > summary { color: var(--text-soft); margin-bottom: 4px;
 /* A section listed in the chapter whose text isn't uploaded yet. */
 .nav-link.is-missing { cursor: default; opacity: .55; }
 .nav-link.is-missing:hover { background: none; }
-/* The Act's own filter, at the top of its rail (the topbar's box suggests from every Act). */
-.rail-search { display: block; margin: 0 0 12px; padding: 0 8px; }
+/* The left rail's filter, slim like the topbar's box (#siteSearch): a search icon, a sunken field. */
+.rail-search { position: relative; display: block; margin: 0 0 10px; padding: 0 8px; }
+.rail-search-icon { position: absolute; left: 19px; top: 50%; transform: translateY(-50%); color: var(--text-faint); pointer-events: none; }
 .rail-search input {
-  width: 100%; height: 36px; padding: 0 12px;
-  font: inherit; font-size: 16px;
+  width: 100%; height: 34px; padding: 0 12px 0 32px;
+  font: inherit; font-size: 13.5px;
   color: var(--text); background: var(--bg-sunken);
   border: 1px solid var(--border); border-radius: 8px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
 }
 .rail-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.rail-search:focus-within .rail-search-icon { color: var(--accent-text); }
 .nav-empty { margin: 0; padding: 6px 10px; font-size: 12.6px; color: var(--text-faint); }
 .nav-empty a { color: var(--accent-text); }
 li[hidden], details.nav-group[hidden] { display: none; }
@@ -145,6 +148,8 @@ li[hidden], details.nav-group[hidden] { display: none; }
 /* Every Act in the left rail (ActsNav.astro): its name, its size under it. */
 .acts-link { display: grid; gap: 2px; }
 .acts-link .nav-serial { font-family: inherit; font-weight: 500; letter-spacing: 0; }
+/* The Act's name dark and bold, so the list reads at a glance (the user's ask, 2026-12-12: "they look faded"). */
+.acts-link .nav-title { font-size: 13.6px; font-weight: 600; color: var(--text); }
 .acts-group .nav-group-title > span:first-child { font-weight: 650; }
 
 /* ---------------------------------------------------------------- the Act's bar (ActBar.astro) */
@@ -153,19 +158,21 @@ li[hidden], details.nav-group[hidden] { display: none; }
 .act-bar { position: relative; z-index: 20; margin: 0 0 22px; }
 .act-bar-row { display: flex; gap: 10px; align-items: stretch; }
 .act-search { position: relative; flex: 1; min-width: 0; }
-.act-search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-faint); pointer-events: none; }
+.act-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-faint); pointer-events: none; }
+/* Slim like the topbar's box (#siteSearch), the user's ask (2026-12-12): "should give vibe of Google search". */
 .act-search input {
-  width: 100%; height: 42px; padding: 0 14px 0 38px;
-  font: inherit; font-size: 16px;
-  color: var(--text); background: var(--surface);
-  border: 1px solid var(--border-strong); border-radius: 10px; outline: none;
+  width: 100%; height: 36px; padding: 0 12px 0 34px;
+  font: inherit; font-size: 14px;
+  color: var(--text); background: var(--bg-sunken);
+  border: 1px solid var(--border); border-radius: 8px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
 }
-.act-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.act-search input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
 .act-search:focus-within .act-search-icon { color: var(--accent-text); }
 .act-toggle {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px;
-  font: inherit; font-size: 14px; font-weight: 600; color: var(--text-soft);
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; cursor: pointer;
+  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--text-soft);
+  background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
 }
 .act-toggle:hover, .act-bar.is-open .act-toggle { color: var(--accent-text); border-color: var(--accent); }
 .act-toggle-arrow { transition: transform .15s ease; }
@@ -177,6 +184,9 @@ li[hidden], details.nav-group[hidden] { display: none; }
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg);
 }
 .act-panel[hidden] { display: none; }
+@media (max-width: 980px) {
+  .act-search input, .rail-search input { font-size: 16px; }
+}
 @media (max-width: 600px) {
   .act-bar-row { flex-wrap: wrap; }
   .act-toggle { flex: 1 1 100%; justify-content: center; }
