@@ -16,6 +16,7 @@ How the site is served, how search engines find it, and which crawlers may read 
   
   New Acts and pages appear in it by themselves.
 - **Google Search Console:** verified by the user, who submitted the sitemap; nothing to keep in the code.
+- **Site name (since PR #66, 2026-12-12):** "Advocate" (`SITE_NAME` in `src/lib/site.mjs`), in every title and `og:site_name`. `/` carries schema.org `WebSite` with `name` and `alternateName` (`SITE_ALT_NAMES`: advocate.manzill.com, Advocate Manzill, and the first title नई–पुरानी धारा), Google's site-name markup. A new name shows in results only once Google recrawls `/`: Search Console → URL inspection → `https://advocate.manzill.com/` → Request indexing.
 - **Every page has:** a canonical URL, `lang="hi"`, a title and a description. `404.html` is `noindex`.
 
 ## Crawlers (`public/robots.txt`)

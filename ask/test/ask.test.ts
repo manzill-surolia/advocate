@@ -153,7 +153,7 @@ test('a quota or a location refusal moves to the next model; Gemma gets its rule
   assert.deepEqual(seen.map((s) => s.model), ['flash-lite', 'gemma-4']);
   assert.equal(seen[1]!.body.systemInstruction, undefined);
   assert.equal(seen[1]!.body.contents[0].role, 'user');
-  assert.match(seen[1]!.body.contents[0].parts[0].text, /^आप "नई–पुरानी धारा"/);
+  assert.match(seen[1]!.body.contents[0].parts[0].text, /^आप "Advocate"/);
 
   const location = await generate('rules', [], 'q', { key: 'k', models: ['a', 'b'], fetcher: async () => new Response('{"error":{"message":"User location is not supported"}}', { status: 400 }) });
   assert.equal(location.reason, 'location');

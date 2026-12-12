@@ -1,5 +1,12 @@
 // Site-wide constants shared by the pages and layouts.
-export const SITE_NAME = 'नई–पुरानी धारा';
+export const SITE_NAME = 'Advocate';
+
+/** Other names the site goes by, for Google's site-name markup (WebSite.alternateName on `/`). The first
+ * Hindi working title, नई–पुरानी धारा, stays here so it still finds the site. */
+export const SITE_ALT_NAMES = ['advocate.manzill.com', 'Advocate Manzill', 'नई–पुरानी धारा'];
+
+/** The phone front page's "मुख्य कानून" (src/components/Landing.astro): the Acts readers ask about most. */
+export const MAJOR_ACTS = ['bns', 'bnss', 'bsa', 'ipc', 'crpc', 'iea', 'cpc', 'ndps', 'pocso', 'pwdva', 'dpa', 'mva', 'nia', 'scst', 'hma'];
 
 /** The act the landing page shows, and the first one in every list. Its overview's canonical URL is "/". */
 export const LANDING_ACT = 'bnss';

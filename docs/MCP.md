@@ -64,7 +64,7 @@ The server's instructions tell the assistant:
 
 ## Adding it to an assistant
 
-- **claude.ai** (and the desktop and mobile apps): Settings → Connectors → Add custom connector. Give a name ("नई–पुरानी धारा") and the URL ending in `/mcp`. No OAuth fields. Then turn it on in a chat from the "+" (tools) menu.
+- **claude.ai** (and the desktop and mobile apps): Settings → Connectors → Add custom connector. Give a name ("Advocate") and the URL ending in `/mcp`. No OAuth fields. Then turn it on in a chat from the "+" (tools) menu.
 - **Claude Code:**
   ```bash
   claude mcp add --transport http advocate https://advocate-mcp.manzill-surolia.workers.dev/mcp
@@ -124,7 +124,7 @@ The table below was the suggestion; where the submitted listing differs, the sub
 
 | Step | Field | Value |
 |---|---|---|
-| 1 Connection | Add custom connector | name `नई–पुरानी धारा`, URL `https://advocate-mcp.manzill-surolia.workers.dev/mcp`; "Users connect to different URLs" unchecked |
+| 1 Connection | Add custom connector | name `Advocate`, URL `https://advocate-mcp.manzill-surolia.workers.dev/mcp`; "Users connect to different URLs" unchecked |
 | 3 Listing | Name | `नई–पुरानी धारा · Indian Bare Acts in Hindi (BNS, BNSS, BSA, IPC, CrPC, CPC)` (submitted: **Indian-Bare-Acts-in-Hindi**) |
 | | Slug (permanent) | `nai-purani-dhara` (submitted: `indian-bare-acts`) |
 | | One-liner | `Official Hindi text of India's new criminal laws (BNS, BNSS, BSA) and the laws they replaced (IPC, CrPC, Evidence Act), each section linked to its counterpart, plus the CPC.` Since PR #45, to paste: `Official Hindi text of 40 Indian Acts: the new criminal laws (BNS, BNSS, BSA), each section linked to the old one it replaced (IPC, CrPC, Evidence Act), the CPC, and 33 special Acts such as NDPS, POCSO and the NI Act.` |

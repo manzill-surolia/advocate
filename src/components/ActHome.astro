@@ -29,7 +29,7 @@ import {
   unitOf,
   type ActId,
 } from '../lib/data';
-import { LANDING_ACT, OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
+import { LANDING_ACT, OFFICIAL_SOURCES, SITE_ALT_NAMES, SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 import ActStats from './ActStats.astro';
 import Landing from './Landing.astro';
@@ -69,6 +69,7 @@ const lede = landing
 const website = {
   '@type': 'WebSite',
   name: SITE_NAME,
+  alternateName: SITE_ALT_NAMES,
   description: siteLede,
   url: Astro.site!.href,
   inLanguage: 'hi',
@@ -85,7 +86,7 @@ const website = {
 >
   <ChapterNav slot="left" act={actId} />
 
-  <div class="home">
+  <div class={front ? 'home home--front' : 'home'}>
     {front && <Landing />}
     <header class="hero">
       <p class="eyebrow">हिंदी में, धारा-दर-धारा</p>

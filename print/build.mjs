@@ -136,7 +136,7 @@ const a4Css = `
 
 const a4Front = `<section class="sheet"><div class="trim">
   <header class="band"><div class="inner">
-    <div><h1>नई–पुरानी धारा</h1><p class="tag">भारत के कानून, हिंदी में: नई धारा, पुरानी धारा, और क्या बदला</p></div>
+    <div><h1>Advocate</h1><p class="tag">भारत के कानून, हिंदी में: नई धारा, पुरानी धारा, और क्या बदला</p></div>
     <span class="free">मुफ़्त · बिना लॉग-इन</span>
   </div></header>
   <div class="inner grid">

@@ -1,0 +1,79 @@
+---
+// The header's acts strip (the user's ask, 2026-12-12): every Act on the site by its short name, in one
+// row that scrolls sideways, in the topbar's right side over the AI सहायक's pane. Desktop only (from
+// 1281 px, where that pane is a column; advocate.css), and in the switcher's order (ActSwitcher.astro):
+// the new codes, the old ones, the CPC, then the special Acts by category. The page's own Act is marked.
+import { acts, catalog, overviewPath, type ActId } from '../lib/data';
+import * as special from '../lib/special/data';
+import { href } from '../lib/url';
+
+interface Props {
+  /** The page's Act, if it has one. */
+  current?: string;
+}
+const { current } = Astro.props;
+
+// " अधिनियम" is left off a special Act's name here: the strip has room for a word or two a chip.
+const short = (name: string) => name.replace(/ अधिनियम$/, '');
+const items = [
+  ...(['new', 'old', 'unchanged'] as const).flatMap((era) =>
+    catalog
+      .filter((info) => info.era === era && acts[info.id])
+      .map((info) => ({ id: info.id, label: info.short_hi, name: info.name_hi, path: overviewPath(info.id as ActId) })),
+  ),
+  ...special
+    .categories()
+    .flatMap((group) => group.items)
+    .filter((info) => special.acts[info.id])
+    .map((info) => ({ id: info.id, label: short(info.short_hi), name: info.name_hi, path: special.overviewPath(info.id) })),
+];
+---
+
+<nav class="act-strip" aria-label="सभी कानून">
+  <button class="act-strip-btn" type="button" data-step="-1" aria-label="पिछले कानून" disabled>‹</button>
+  <ul class="act-strip-list">
+    {
+      items.map((item) => (
+        <li>
+          <a href={href(item.path)} title={item.name} aria-current={item.id === current ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <button class="act-strip-btn" type="button" data-step="1" aria-label="अगले कानून">›</button>
+</nav>
+
+<script>
+  // ‹ › scroll by most of the strip's width and grey out at either end; a vertical wheel scrolls it
+  // sideways; the page's own Act is brought into view by the strip's own scroll, never the page's.
+  for (const strip of document.querySelectorAll<HTMLElement>('.act-strip')) {
+    const list = strip.querySelector<HTMLElement>('.act-strip-list');
+    if (!list) continue;
+    const buttons = strip.querySelectorAll<HTMLButtonElement>('.act-strip-btn');
+    const update = () => {
+      const end = list.scrollWidth - list.clientWidth - 1;
+      buttons.forEach((button) => {
+        button.disabled = Number(button.dataset.step) < 0 ? list.scrollLeft <= 0 : list.scrollLeft >= end;
+      });
+    };
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => list.scrollBy({ left: Number(button.dataset.step) * list.clientWidth * 0.8, behavior: 'smooth' })),
+    );
+    list.addEventListener('scroll', update, { passive: true });
+    list.addEventListener(
+      'wheel',
+      (event) => {
+        if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || list.scrollWidth <= list.clientWidth) return;
+        event.preventDefault();
+        list.scrollLeft += event.deltaY;
+      },
+      { passive: false },
+    );
+    const here = list.querySelector<HTMLElement>('[aria-current="page"]');
+    if (here) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2;
+    addEventListener('resize', update);
+    update();
+  }
+</script>
