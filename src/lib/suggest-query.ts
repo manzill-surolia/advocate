@@ -563,9 +563,10 @@ export class Suggester {
    * (आईपीसी 300)" on the IPC's pages) come before other Acts', three at most, in the slots sections
    * already hold: a definition's, a phrase's or an Act's row keeps its place, and nothing else joins
    * the list (the Act bar's own box went in PR R: "dahej" on a BSA page → BSA 118 high). Not when an
-   * Act or a reference is asked for. */
-  query(text: string, pageAct?: string, limit = 8): Result {
-    const page = pageAct ? this.data.acts.findIndex((act) => act.id === pageAct) : -1;
+   * Act or a reference is asked for. Only with `ownFirst` (the topbar's box): the AI सहायक's panel reads
+   * the same list for its questions and its hints, where the page's Act counts only when asked about. */
+  query(text: string, pageAct?: string, limit = 8, ownFirst = false): Result {
+    const page = ownFirst && pageAct ? this.data.acts.findIndex((act) => act.id === pageAct) : -1;
     if (page < 0) return this.collect(text, pageAct, limit);
     const result = this.collect(text, pageAct, limit * 2);
     const list = result.suggestions;

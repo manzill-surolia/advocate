@@ -12,8 +12,9 @@ const raw = readFileSync(`${dist}/suggest.json`, 'utf8');
 const data = JSON.parse(raw) as SuggestData;
 const s = new Suggester(data);
 
-const paths = (text: string, page?: string) => s.query(text, page).suggestions.map((x) => x.path);
-const titles = (text: string, page?: string) => s.query(text, page).suggestions.map((x) => x.title);
+// As the topbar's box asks (the page's Act's sections first, PR R).
+const paths = (text: string, page?: string) => s.query(text, page, 8, true).suggestions.map((x) => x.path);
+const titles = (text: string, page?: string) => s.query(text, page, 8, true).suggestions.map((x) => x.title);
 
 test('one file, within its budget', () => {
   const kb = gzipSync(raw).length / 1024;
@@ -74,6 +75,8 @@ test('references', () => {
   // An Act or a reference asked for keeps its place: "ipc 420" on the BNS's pages is IPC 420 first.
   assert.equal(paths('ipc 420', 'bns')[0], '/ipc/420/');
   assert.equal(paths('ipc 302 murder', 'bns')[0], '/ipc/302/');
+  // Not for the AI सहायक's panel, which asks without it: its list is as it was.
+  assert.equal(s.query('साक्ष्य', 'cpc', 6).suggestions[1]?.path, '/arb/47/');
   assert.equal(paths('dahej')[0] !== '/bsa/118/', true);
 });
 
