@@ -2,7 +2,7 @@
 // /acts/, in the page's cards, and any group left empty. Roman letters and English are read as the
 // topbar's box reads them ("dahej" → दहेज प्रतिषेध अधिनियम; scripts/filter-hinglish.ts).
 import { revealNav } from './drawer.ts';
-import { attachFilter, readingOf, score, shown, terms } from './filter-hinglish';
+import { attachFilter, hintOf, score, shown, terms } from './filter-hinglish';
 
 const filters = [...document.querySelectorAll<HTMLInputElement>('[data-catalog-filter]')];
 const items = [...document.querySelectorAll<HTMLElement>('[data-catalog-find]')];
@@ -11,14 +11,14 @@ const empty = document.querySelector<HTMLElement>('[data-catalog-empty]');
 const hint = document.querySelector<HTMLElement>('[data-catalog-reading]');
 
 function apply(query: string) {
-  const words = terms(query);
-  const reading = query.trim() ? readingOf(query) : undefined;
-  if (hint) {
-    hint.hidden = !reading;
-    hint.textContent = reading ? `खोजा: ${reading}` : '';
-  }
-  const show = shown(items.map((item) => score(`${item.dataset.catalogFind} ${item.textContent}`.toLowerCase(), words)), words.length);
+  const words = terms(query, true);
+  const { show, partial } = shown(items.map((item) => score(`${item.dataset.catalogFind} ${item.textContent}`.toLowerCase(), words)), words.length);
   items.forEach((item, i) => (item.hidden = !show[i]));
+  const note = query.trim() ? hintOf(words, partial) : undefined;
+  if (hint) {
+    hint.hidden = !note;
+    hint.textContent = note ?? '';
+  }
   for (const group of groups) {
     group.hidden = group.querySelector('[data-catalog-find]:not([hidden])') === null;
     if (group instanceof HTMLDetailsElement && words.length) group.open = true;

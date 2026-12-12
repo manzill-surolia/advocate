@@ -4,7 +4,7 @@
 // closes on Esc or a click outside. Only the current chapter's sections are rendered into the page;
 // the others load from /data/<act>.json when opened or searched. Roman letters and English are read as
 // the topbar's box reads them ("bhar" → भार, भारत …; scripts/filter-hinglish.ts).
-import { attachFilter, readingOf, score, shown, terms } from './filter-hinglish';
+import { attachFilter, hintOf, score, shown, terms } from './filter-hinglish';
 
 interface NavSection {
   n: string;
@@ -84,12 +84,10 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
     // "41a" and "41क" both find धारा 41क). Words: each by itself or, typed in Roman letters, by its
     // Hindi words.
     const exact = /^\d+([a-z]|[\u0915-\u0920])?$/.test(q);
+    // "order 39 rule 1", "आदेश 39 नियम 1", "o39 r1": that rule, by its "39/1" (a rule's data-find).
+    const pair = /(?:^|\s)(?:order|आदेश|aadesh|adesh|o)\s*(\d+[\u0915-\u0920a-z]*)\s+(?:rule|नियम|niyam|r)\s*(\d+[\u0915-\u0920a-z]*)/u.exec(q);
+    const pairKey = pair ? `${pair[1]}/${pair[2]}` : '';
     const words = exact ? [] : terms(query);
-    const reading = filtering && !exact ? readingOf(query) : undefined;
-    if (hint) {
-      hint.hidden = !reading;
-      hint.textContent = reading ? `खोजा: ${reading}` : '';
-    }
     if (filtering) {
       savedOpen ??= new Map(chapters.map((d) => [d, d.open]));
       await Promise.all(chapters.map(ensureLoaded));
@@ -102,7 +100,18 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
       if (exact) return li.dataset.section!.toLowerCase() === q || li.dataset.label === q ? 1 : 0;
       return text.includes(q) ? words.length : score(text, words);
     });
-    const show = q ? shown(scores, exact ? 1 : words.length) : scores.map(() => true);
+    // The rule asked for by order and number, if the Act has it, before anything else that has the words.
+    if (pairKey) {
+      const flat = lis.flat();
+      const hits = flat.map((li) => (li.dataset.find ?? '').toLowerCase().split(/\s+/).includes(pairKey));
+      if (hits.some(Boolean)) hits.forEach((hit, i) => (scores[i] = hit ? words.length : 0));
+    }
+    const { show, partial } = q ? shown(scores, exact ? 1 : words.length) : { show: scores.map(() => true), partial: false };
+    const note = filtering && !exact ? hintOf(words, partial) : undefined;
+    if (hint) {
+      hint.hidden = !note;
+      hint.textContent = note ?? '';
+    }
     let visible = 0;
     let k = 0;
     chapters.forEach((d, c) => {

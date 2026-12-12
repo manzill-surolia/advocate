@@ -55,7 +55,7 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
 ## The two filter boxes (PR Q)
 
 The left rail's filter ("40 कानूनों में खोजें…", `scripts/catalog.ts`) and the Act bar's ("531 धाराओं में खोजें…", `scripts/nav.ts`) read Roman letters and English through the same index, `src/scripts/filter-hinglish.ts`:
-- `/suggest.json` is fetched on the first Roman letter typed there (Hindi readers fetch nothing more);
+- `/suggest.json` is fetched on the first letter typed there (a Hindi word the statute says otherwise reads through it: "बलात्कार" → बलात्संग, "बच्चा" → बालक, शिशु);
 - words to drop are dropped: fillers in Roman letters or Hindi ("ki", "of", की, में), धारा and the words for "law" (kanoon, अधिनियम); an Act's abbreviation ("mva") is found as typed; "order"/"rule" are read आदेश/नियम;
 - when no item has every word, those with the most are shown ("chori ki saza" → the theft sections);
 - each word is found by itself (a Roman word only at a word's start: "ni" finds "ni act", not "laundering") or by any of its Hindi words, `Suggester.readings(token, prefix)`: the query's own per-word reading (`romanUnit`), so the boxes read a word as the topbar's does ("bhar" → भार, भारत, भारतीय; "dowry" → दहेज; "murder" → हत्या); a word of an Act's English name falls back to its Hindi spellings ("sakshya" → साक्ष्य); words to drop ("ki", "section") are dropped; one or two Roman letters are not read;

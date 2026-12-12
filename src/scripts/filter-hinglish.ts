@@ -6,9 +6,10 @@
 // - In the Act bar, a finished Roman word turns Hindi in the box (scripts/hinglish.ts, the same अ/A
 //   setting; Backspace brings it back). Not in the left rail, where Acts are typed by their
 //   abbreviations ("ni act", "pocso"): there "ni " would become नई and find nothing.
-// The suggestions' file (/suggest.json, shared with the topbar's box) is fetched on the first Roman
-// letter typed, so a reader typing Hindi fetches nothing more.
-import type { Suggester } from '../lib/suggest-query';
+// The suggestions' file (/suggest.json, shared with the topbar's box, which fetches it as the pointer
+// comes near) is fetched on the first letter typed: a Hindi word the statute says otherwise reads
+// through it too ("बलात्कार" → बलात्संग).
+import { DROP_IN_FILTER, type Suggester } from '../lib/suggest-query';
 import { attachHinglish, hindiOn } from './hinglish';
 import { loadSuggester } from './suggest-data';
 
@@ -32,7 +33,6 @@ function load() {
   );
 }
 
-const LATIN = /[A-Za-z]/;
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 
 /** The words the Act bar leaves as typed: "order 21 rule 58" is read as आदेश 21 नियम 58, but the
@@ -48,49 +48,55 @@ export function attachFilter(input: HTMLInputElement, changed: () => void, conve
     if (input.value.trim()) changed();
   });
   input.addEventListener('input', () => {
-    if (!suggester && LATIN.test(input.value)) load();
+    if (!suggester && input.value.trim()) load();
   });
 }
 
 /** What a query finds: per word, the strings any of which it matches (lower-cased): the word itself,
- * and a Roman word's Hindi words (Suggester.readings). A word to drop ("ki", "of", की, धारा) is left
- * out; a Roman word of one or two letters is not read ("ni" would be नि, inside every अधिनियम). */
-export function terms(query: string): string[][] {
+ * and a Roman word's Hindi words (Suggester.readings; `names`: the left rail, whose items are Acts).
+ * A word to drop ("ki", "of", की, धारा, कानून) is left out, before the index has loaded too; a Roman
+ * word of one or two letters is not read ("ni" would be नि, inside every अधिनियम). */
+export function terms(query: string, names = false): string[][] {
   const tokens = query.toLowerCase().match(WORD) ?? [];
   const partial = !/[\s,.;:]$/.test(query);
   const out: string[][] = [];
   tokens.forEach((token, i) => {
     const prefix = partial && i === tokens.length - 1;
-    const read = suggester ? suggester.readings(token, prefix) : [];
+    if (DROP_IN_FILTER.has(token)) return;
+    const read = suggester ? suggester.readings(token, prefix, names) : [];
     if (read === null) return;
     out.push(hindiOn() && !/^[a-z]{1,2}$/.test(token) ? [token, ...read] : [token]);
   });
   return out;
 }
 
-/** "खोजा: भारत", as the topbar's box shows it, when a word was read from Roman letters. */
-export function readingOf(query: string): string | undefined {
-  const words = terms(query);
-  if (!words.some((alts) => alts.length > 1)) return undefined;
-  return words.map((alts) => alts[1] ?? alts[0]).join(' ');
+/** What the box shows under it: "खोजा: भारत" when a word was read from Roman letters (as the topbar's
+ * box shows it), and a note when no item had every word and the closest are listed. */
+export function hintOf(words: string[][], partial: boolean): string | undefined {
+  const reading = words.some((alts) => alts.length > 1) ? `खोजा: ${words.map((alts) => alts[1] ?? alts[0]).join(' ')}` : '';
+  const note = partial ? 'सभी शब्द नहीं मिले; सबसे नज़दीकी:' : '';
+  return [reading, note].filter(Boolean).join(' · ') || undefined;
 }
 
-/** How many of the words `text` (lower-cased) has, each by any of its strings: a Roman word at the
- * start of a word ("ni" → "ni act", not "laundering"), anything else anywhere (Hindi words inflect). */
 const atStart = new Map<string, RegExp>();
+/** A Roman word at the start of a word ("ni" → "ni act", not "laundering"); a number as a whole
+ * number ("1" not inside "21", "39" not inside "139"); anything else anywhere (Hindi words inflect). */
 const found = (text: string, a: string) => {
-  if (!/^[a-z]+$/.test(a)) return text.includes(a);
+  const roman = /^[a-z]+$/.test(a);
+  if (!roman && !/^\d+$/.test(a)) return text.includes(a);
   let re = atStart.get(a);
-  if (!re) atStart.set(a, (re = new RegExp(`(^|[^a-z])${a}`)));
+  if (!re) atStart.set(a, (re = roman ? new RegExp(`(^|[^a-z])${a}`) : new RegExp(`(^|\\D)${a}(\\D|$)`)));
   return re.test(text);
 };
+
+/** How many of the words `text` (lower-cased) has, each by any of its strings. */
 export const score = (text: string, words: string[][]) => words.filter((alts) => alts.some((a) => found(text, a))).length;
 
 /** Which items to show: those with every word or, if none has them all, those with the most (a word
- * no title has, "kanoon" in "dahej ka kanoon", "saza" in "chori ki saza", doesn't empty the list).
+ * no title has, "saza" in "chori ki saza", doesn't empty the list; `partial` says so, for the note).
  * `scores[i]` is item i's score; all are shown when there are no words. */
-export function shown(scores: number[], words: number): boolean[] {
-  if (!words) return scores.map(() => true);
+export function shown(scores: number[], words: number): { show: boolean[]; partial: boolean } {
+  if (!words) return { show: scores.map(() => true), partial: false };
   const best = Math.max(0, ...scores);
-  return scores.map((n) => best > 0 && n === best);
+  return { show: scores.map((n) => best > 0 && n === best), partial: best > 0 && best < words };
 }
