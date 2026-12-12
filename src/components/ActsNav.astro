@@ -51,11 +51,13 @@ const { current } = Astro.props;
 <script>
   import '../scripts/catalog.ts';
 
-  // The page's own Act in view inside the rail, without scrolling the page.
+  // The page's own Act in view inside the rail, without scrolling the page; left where it is when
+  // it is in view already, so the filter and the counts at the top stay visible.
   const rail = document.getElementById('railLeft');
   const here = rail?.querySelector<HTMLElement>('.acts-link.is-current');
   if (rail && here) {
-    const offset = here.getBoundingClientRect().top - rail.getBoundingClientRect().top;
-    rail.scrollTop += offset - rail.clientHeight / 3;
+    const r = rail.getBoundingClientRect();
+    const b = here.getBoundingClientRect();
+    if (b.bottom > r.bottom || b.top < r.top) rail.scrollTop += b.top - r.top - rail.clientHeight / 3;
   }
 </script>

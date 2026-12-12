@@ -9,7 +9,7 @@ const empty = document.querySelector<HTMLElement>('[data-catalog-empty]');
 
 function apply(query: string) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  for (const item of items) item.hidden = !words.every((w) => item.dataset.catalogFind!.includes(w));
+  for (const item of items) item.hidden = !words.every((w) => `${item.dataset.catalogFind} ${item.textContent}`.toLowerCase().includes(w));
   for (const group of groups) {
     group.hidden = group.querySelector('[data-catalog-find]:not([hidden])') === null;
     if (group instanceof HTMLDetailsElement && words.length) group.open = true;

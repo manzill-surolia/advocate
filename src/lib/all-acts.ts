@@ -5,7 +5,6 @@
  */
 import * as codes from './data';
 import * as special from './special/data';
-import { findText } from './special/catalog';
 
 export interface ActEntry {
   id: string;
@@ -17,7 +16,8 @@ export interface ActEntry {
   size: string;
   /** Two lines on what it covers (about_hi). */
   about: string;
-  /** Every name it is found by, lower-cased (scripts/catalog.ts). */
+  /** The names it is found by besides its full name, which the link shows (scripts/catalog.ts reads both),
+   * lower-cased: kept short, as the rail is on every page. */
   find: string;
 }
 
@@ -55,7 +55,7 @@ export const actGroups: ActGroup[] = [
           path: codes.overviewPath(info.id),
           size: [`${number(codes.listedCount(act))} धाराएं`, ...(act.rules.size ? [`${number(act.rules.size)} नियम`] : [])].join(' · '),
           about: info.about_hi,
-          find: [info.name_hi, info.short_hi, info.id, CODE_FIND[info.id]].join(' ').toLowerCase(),
+          find: [info.short_hi, CODE_FIND[info.id]].join(' ').toLowerCase(),
         };
       }),
   })),
@@ -70,7 +70,7 @@ export const actGroups: ActGroup[] = [
         path: special.overviewPath(info.id),
         size: `${number(special.listedCount(special.acts[info.id]!))} धाराएं`,
         about: info.about_hi,
-        find: findText(info),
+        find: [info.short_hi, ...(info.aka_hi ?? []), info.name_en ?? '', info.category_hi, info.id].join(' ').toLowerCase(),
       })),
   })),
 ].filter((group) => group.items.length > 0);

@@ -445,7 +445,9 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   }
   .act-strip-btn:hover:not(:disabled) { color: var(--text); background: var(--bg-sunken); }
   .act-strip-btn:disabled { opacity: .3; cursor: default; }
-  .act-strip-play { font-size: 12px; }
+  .act-strip-play { display: inline-flex; align-items: center; justify-content: center; }
+  .act-strip-play .icon-play, .act-strip-play.is-stopped .icon-pause { display: none; }
+  .act-strip-play.is-stopped .icon-play { display: block; }
   .act-strip-play[hidden] { display: none; }
 }
 .site-search .search-wrap { position: relative; flex: 1; min-width: 0; }
