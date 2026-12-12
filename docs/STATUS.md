@@ -412,6 +412,8 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ PR M (2026-12-12), from a review of PR L: a bracketed pair the answer writes ("[IPC/BNS]", "[FIR/शिकायत]") had been taken for a marker and deleted; a loose marker naming no section given now stays as written; the comma rule only after a marker; "bnss/173 (4)", a third "[" and a markdown link "[bns/80](…)" read as the section; its own review (`wf_5613b785-983`): a pair linked in markdown ("[IPC/BNS](url)") keeps its words, an aside keeps its closing "]", a comma after a dropped marker goes too, a raw site id not given ("[ipc/304B]") is dropped, no slow backtracking on long runs of spaces;
   - ⬜ the legal team's look at the topics table;
   - ⬜ the legal team's look at the assistant's rules (advice on the reader's side, PR F) and a sample of its answers;
+  - ⬜ watch for a word Gemini garbles ("पर्ा९एं" for पर्चियां, seen once in the user's live check, 2026-12-12); a check in `ask.ts` if it recurs;
+  - ✅ the user's own live check (2026-12-12): "working fine" (a Hindi question, a Hindi follow-up, an English question, all from the right sections);
   - ⬜ later:
     - billing on, for higher limits (Google then no longer uses the questions);
     - an answer cache for suggested questions;
