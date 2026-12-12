@@ -91,19 +91,54 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - The user asked not to use a vector database: the links come from the Acts' own text. The suggestions (PR #35) use the same term index.
 - The branch `claude/vibrant-cerf-urc8po-stack` was only a backup of the stack before #27 merged; it can be deleted.
 
-## Next
+## Next: the backlog
 
-1. **The user:**
-   - Search Console: add advocate1.manzill.com's change of address to advocate.manzill.com (Settings → Change of address).
-   - Archive advocate1: github.com/manzill-surolia/advocate1 → Settings → General → Danger Zone → Archive this repository. The redirects stay served; the DNS record can go once traffic stops.
-   - The pamphlets (`print/out/*.pdf`): a look, then a proof from the print shop (3 mm bleed, the red in CMYK).
-   - Edit the Claude directory listing's description (claude.ai/directory/manage/indian-bare-acts): it still says "not yet proofread by a person", and names only the seven codes. The new text, with the special Acts, is in MCP.md, "The Claude directory listing".
-2. **The MCP connector, later if wanted:** the citations each item makes (NDPS 36A → CrPC 439), as a special Act's page lists them under its text, in `fetch`'s answer.
-3. **Word and phrase links:** done once C1b is merged; session_01GDnwQ2BSnUiHh9M1GMz5Zr is told then, and may work on `phrases.csv`, `terms.ts`, `links.ts`, `suggest*.ts` and `terms_report.mjs` again. A new phrase follows TERMS.md, "Changing it". The legal team's spot-check of the targets and phrases is the one item left.
-4. **Suggestions, next steps** ([SUGGEST.md](SUGGEST.md)): English section titles from the official English PDFs (own PR); a results page, if the user asks. Phrases are in since PR #37.
-5. **Before every push:** for a change to the panel, the typing, the suggestions or the Worker, the UAT on a local build ([UAT.md](UAT.md)), and again live after the merge; `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base (`--mask` for the switcher's list); `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`; `node --test src/lib/suggest.test.ts` after the build. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
-6. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
-7. **Typing, next:** English questions opening with "Is" ("Is section 498A still valid under BNS?", "Is it legal to record a call") are still partly written in Devanagari (live before PR K too): a longer English word list in `english.ts`, with `english.tsv` rows and a review. Then rescore with the blind sets (`scratchpad/k/eval/`, if the container still has them; else write new ones blind).
+Every open item in one place, in the order to take them; each is a PR of its own, with a plan that ends with STATUS (CLAUDE.md). A session takes the first item it can do end to end. Add new findings here as they come, and strike nothing without a PR or the user's word.
+
+### For a session (ready to start)
+
+1. **Typing: English questions opening with "Is"** (the user's ask, 2026-12-12). "Is section 498A still valid under BNS?", "Is it legal to record a call", "Is live in relationship legal in India" are still partly written in Devanagari (live before PR K too; 10 of the 11 misses in the blind typing set are of this kind).
+   - Where: `src/transliterate/english.ts` (`englishFrom`, `englishForm`, the `ENGLISH` list, `HINGLISH`); "is" stays Hinglish alone (इस: "is case me kya hoga").
+   - Likely fix: "Is" opening a sentence followed by an English subject or determiner (it, this, that, there, the, a, an, my, your, his, her, section, an Act's name or an acronym) makes the sentence a question in English; and more everyday English words on `ENGLISH` (valid, legal, illegal, consent, evidence, admissible, criminal, offence, relationship, still, under, now, recording …), each checked against the Hinglish they could be (no word that is also a Hindi word in Roman).
+   - Tests: rows in `src/transliterate/english.tsv` (kept exactly as typed) and the labelled set in `engine.test.ts`; "is case me kya hoga", "is baat ka kya", "is mamle me" must stay Hindi.
+   - Checks: the yardstick (`refresh.mjs`) still 99.6% on the Hinglish set; rescore the blind sets (`scratchpad/k/eval/`, gone with this container: write new ones blind, 80 English and Hinglish sentences labelled by agents that do not see the code, and score live against the change); a review of every fix commit; the UAT locally and live.
+2. **Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.** The Schedule pages list offences by section number; each row could link to the section (`src/lib/cites.ts` already links "धारा N" with an Act named).
+3. **Show the "भाग" (Part) headings and the chapter sub-headings.** They are in `chapters.json` (BNS and IPC sub-headings, the BSA's and IEA's Parts, the CPC's 30 sub-headings) but no page shows them: a layout change in the rail and the Act's home page; `check:html` and `dist_diff.py` against the base.
+4. **Tables on the site.** The Limitation Act's, NDPS's and PMLA's Schedules are left to the PDF, and the Electricity Act's धारा 152 is shown as lines: a table reader (ruling lines, as the CPC's Appendices) and a renderer would bring all four onto the site.
+5. **The AI सहायक, later:**
+   - a check for a word Gemini garbles ("पर्ा९एं" for पर्चियां, seen once, 2026-12-12), if it recurs: flag a word mixing Devanagari letters with a Devanagari digit, and ask once more;
+   - an answer cache for the suggested questions;
+   - in-page navigation (Astro's `ClientRouter`), so an answer still being written survives a click;
+   - a vector search ("describe your problem → the sections") on the Worker;
+   - billing on, for higher limits (the user's decision: Google then no longer uses the questions).
+6. **Suggestions** ([SUGGEST.md](SUGGEST.md)): English section titles from the official English texts ("Attempt to murder"), once the 40 Acts' English PDFs are uploaded; a search results page, if the user asks.
+7. **The MCP connector, if wanted:** the citations each item makes (NDPS 36A → CrPC 439) in `fetch`'s answer; the deploy token's expiry date noted here; ChatGPT's app directory and the official MCP Registry (`server.json`); `mcp.manzill.com` if the directory's review asks for a matching domain.
+8. **Word and phrase links:** new phrases follow [TERMS.md](TERMS.md), "Changing it".
+
+### Waiting on a PDF or a decision from the user
+
+9. **New Acts, once their Hindi PDFs are uploaded** (India Code's don't download from here; [special/SOURCES.md](special/SOURCES.md)): RTI 2005, IT 2000, अनैतिक व्यापार 1956, हिंदू उत्तराधिकार 1956, हिंदू दत्तक तथा भरण-पोषण 1956, वेतन संहिता 2019, SARFAESI 2002, माल-विक्रय 1930, अधिवक्ता 1961, न्यायालय अवमान 1971, स्टाम्प 1899, भारतीय उत्तराधिकार 1925; then [special/ADDING-AN-ACT.md](special/ADDING-AN-ACT.md). No Hindi PDF found yet: Consumer Protection 2019, POSH 2013, the three Labour Codes of 2020, the Commercial Courts Act.
+10. **Decisions:** the Income-tax Act, 2025 (it replaced the 1961 Act from 1 April 2026: which one, and its PDF); which state's laws first; the court-site copies of the Family Courts Act 1984 and the Legal Services Authorities Act 1987.
+11. **Newer editions:** a CrPC Hindi copy with the 2018 amendment and the 2019 §1(2) change; an IEA copy after 2018 and its source URL (for "स्रोत ↗" and "आधिकारिक पाठ ↗"); the MV Act after 2019; each special Act's edition note names what its copy misses.
+
+### For the user (their own logins)
+
+12. **The Claude directory listing:** Go to claude.ai/directory/manage/indian-bare-acts, then paste the new description from [MCP.md](MCP.md), "The Claude directory listing" (it still says "not yet proofread by a person" and names only the seven codes).
+13. **Search Console:** Go to Search Console, then the advocate1.manzill.com property → Settings → Change of address → advocate.manzill.com.
+14. **Archive advocate1:** Go to github.com/manzill-surolia/advocate1, then Settings → General → Danger Zone → Archive this repository. The redirects stay served; the DNS record can go once traffic stops.
+15. **The pamphlets:** a proof from the print shop of `print/out/*.pdf` (3 mm bleed, the red in CMYK).
+
+### For the legal team
+
+16. The AI सहायक's topics table (`ask/src/topics.ts`), its rules (advice on the reader's side, `ask/src/prompt.ts`) and a sample of its answers (the UAT's `answers.md`).
+17. The term targets and phrases (`content/terms/phrases.csv`, `extracted/terms/report.txt`), the English glossary (`content/terms/english.csv`), the typing yardstick's sentences.
+
+### Every session
+
+18. **Before every push:** for a change to the panel, the typing, the suggestions or the Worker, the UAT on a local build ([UAT.md](UAT.md)), and again live after the merge; `sh scripts/gate.sh` and `sh scripts/gate_special.sh`; `npm run build`; `scripts/dist_diff.py` against a build of the base (`--mask` for the switcher's list); `node scripts/export_mcp.mjs && cd mcp && SITE_DIST=../dist npm test && npm run check`; `node --test src/lib/suggest.test.ts` after the build. Browser checks: `NODE_PATH=$(npm root -g) node script.cjs`.
+19. **After a merge that changes content:** "Deploy site to GitHub Pages" and "Deploy the MCP connector" green, then `cd mcp && node test/smoke.mjs https://advocate-mcp.manzill-surolia.workers.dev/mcp`. If Pages stalls, deploy a new commit (Gotchas).
+20. **For the AI सहायक's Worker:** after its deploy, `node ask/test/smoke.mjs https://advocate-ask.manzill-surolia.workers.dev/ask` (6 of 6 by AI), and the UAT live (`BASE=https://advocate.manzill.com … scripts/uat/uat.cjs`).
+21. **A review of every fix commit before the merge** (a reviewer and a refuting verifier): each round of PR K and the cite() fixes found what the last fix had brought in. For a change with a long tail, judge the merge by a blind evaluation against live, not by zero findings.
 
 ## Gotchas
 
@@ -235,7 +270,7 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 | Date | Session | Work | PR |
 |---|---|---|---|
 | 2026-12-11 | https://claude.ai/code/session_01GDnwQ3YRPGwzgXkax1me2s | PR I merged (#59) and checked live, screenshots sent; PR J (#60, merged, live UAT 149/151, live screenshots sent), then PR K (a third review's fixes and the live UAT's findings); PR J: the AI सहायक as a conversation (answers whole, the box continuing it, follow-ups read with the last answer's sections), English left as typed with a Hindi answer opening on the question, the suggestions under the buttons, the panel's introduction and privacy lines removed; the UAT script (`scripts/uat/uat.cjs`, UAT.md), run locally until clean; BNSS 126 for threats, found by it | #59, #60, K |
-| 2026-12-12 | https://claude.ai/code/session_01GDnwQ3YRPGwzgXkax1me2s | PR K: reviews seven to ten (typing: English after Hindi, "mere", particles; the Worker: deaths, road accidents, both readings kept), a blind evaluation against live (Worker 62 vs 58, typing 69 vs 67), merged (#61) and checked live (UAT 162/164, smoke 6/6, screenshots sent); PR L: malformed citation markers (#62); PR M: its review's fix (#63); the user's live check, "working fine" | #61, #62, M |
+| 2026-12-12 | https://claude.ai/code/session_01GDnwQ3YRPGwzgXkax1me2s | "Next" rewritten as one ordered backlog, first item the English questions opening with "Is" (the user's ask); PR K: reviews seven to ten (typing: English after Hindi, "mere", particles; the Worker: deaths, road accidents, both readings kept), a blind evaluation against live (Worker 62 vs 58, typing 69 vs 67), merged (#61) and checked live (UAT 162/164, smoke 6/6, screenshots sent); PR L: malformed citation markers (#62); PR M: its review's fix (#63); the user's live check, "working fine" | #61, #62, M |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwPzaL8h1BkGo5K9gYwS | The MCP connector serves the 33 special Acts: their sections and Schedules with edition notes, names and nicknames as references, Schedules by ordinal, search scoped by a named Act, `list_acts` by category; faster ranking with the same answers; `/connector/` and MCP.md for Cloudflare's new limits | #45 |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ3YRPGwzgXkax1me2s | The AI सहायक planned (Gemini's free tier, through the MCP connector; the user's choices: a taller rail card, read-aloud and mic, the major AI crawlers welcome, pamphlets after); Cloudflare checked; PR A: the Worker `advocate-ask`, merged and live (sections mode until the key); PR B: the panel, its suggestions, read-aloud and mic, privacy, robots, merged 2026-12-11 and checked live; PR C: the pamphlets (`print/`); the Gemini key in and AI answers live; PR D: everyday questions → the right sections (`ask/src/topics.ts`); #53/#54: failed answers logged, real fallback models; #55: a whole Act's questions, advice on the reader's side, the pamphlets' 15100; #56: English everyday words typed in Hindi, Hindi autocorrect; PR H: the AI सहायक alone in the right pane, the page's cards in the page, a phone landing on `/`; PR I: Hindi typing as a feature of its own (`src/transliterate/`, Google's engine with context, the site's lists and converter, chips, a yardstick), attack questions → BNS 109/118/117 | #47, #48, #49, #50, #51, #52, #53, #54, #55, #56, #57, #58, PR I |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #38 (C2) merged and checked live; PR C3: the special Acts' phrases, 284 rows from a proposer and skeptic pass over 11 groups of Acts, suggestions split so a special Act's phrase is never a code's pair; C1b's rows finalized by a workflow; #42 merged; C1b: 87 rows and 9 widened, from the workflow's rows with hand decisions | #42, #44 |
