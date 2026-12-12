@@ -48,9 +48,9 @@ export const MAX_BODY = 32_000;
 export const MAX_QUESTION = 1000;
 const MAX_HINTS = 5;
 
-const HOME = `<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>नई–पुरानी धारा — AI सहायक</title>
+const HOME = `<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Advocate — AI सहायक</title>
 <body style="font:16px/1.6 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem">
-<h1>नई–पुरानी धारा — AI सहायक</h1>
+<h1>Advocate — AI सहायक</h1>
 <p>यह <a href="https://advocate.manzill.com/">advocate.manzill.com</a> के AI सहायक का सर्वर है; सहायक साइट के हर पृष्ठ पर दाईं ओर है। <a href="https://advocate.manzill.com/privacy/#assistant">गोपनीयता</a></p>`;
 
 export async function handle(request: Request, env: Env): Promise<Response> {

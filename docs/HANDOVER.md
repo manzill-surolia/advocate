@@ -15,9 +15,17 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **Hindi typing (PR I, [TRANSLITERATE.md](TRANSLITERATE.md)):** Roman words in both boxes become Hindi through `src/transliterate/`: the site's own lists first, then Google's engine with the sentence as context, then the site's own converter; "did you mean" chips under the box; a 62-sentence yardstick in the checks (99.6% of words right, against 84.5% for the old converter). Live since PR #59 (2026-12-11); since PR #60 (PR J), a sentence typed in English stays as typed. PR K (#61, merged 2026-12-12): ten review rounds' fixes; PR L: malformed citation markers.
 - **Base branch:** `claude/upbeat-tesla-rm4vy8`, at `048c9bf` (PR #63's merge, PR M). Deploys: Pages and the MCP connector green on every merge since #27.
 - **advocate1 merged (2026-12-09):** PRs #27 (proofreading), #28 (pretty HTML), #29 (the import), #30 (the special Acts' pages), #31 (switcher, `/acts/`, `/about/#special`, `dist_diff.py --mask`). advocate1.manzill.com redirects every page to the same page here (advocate1 PR #13: `/` → `/acts/`, `/about/` → `/about/#special`, anything else by its 404 page).
+- **The name "Advocate", the acts strip, the phone `/` (PR N, #66, 2026-12-12):** the site is named "Advocate" (`SITE_NAME`; the old title kept as an `alternateName` for Google); a strip of all 40 Acts in the header's right side from 1281 px (`ActStrip.astro`); on phones `/` is the landing alone, with "मुख्य कानून" (`MAJOR_ACTS`).
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
 ## In progress
+
+- **PR N, the name "Advocate", the acts strip and the phone `/`** (PR #66, branch `claude/eloquent-pasteur-46niqg`, session_01GDnwPz827K3Xhob94nJf8F; the user's asks of 2026-12-12, with a screenshot of Google's AI Overview not finding the site by "advocate manzill.com"):
+  - the name: `SITE_NAME = 'Advocate'`, `SITE_ALT_NAMES` as `WebSite.alternateName` on `/`; the brand one word (`.brand-lead` gone); the old name replaced in `/connector/`, `/privacy/`, `/about/`, `mcp/src/index.ts`, `ask/src/ask.ts` and `prompt.ts` (and its test), `print/build.mjs` (the PDFs rebuilt), README, CLAUDE.md, MCP.md (the listing's submitted name kept as history);
+  - `src/components/ActStrip.astro` in `.topbar-side--end`: 40 links in the switcher's order (a special Act's " अधिनियम" left off), ‹ ›, the wheel, the current Act brought into view by `scrollLeft`; CSS from 1281 px only, the end side `min-width: 0` so the 40 chips don't widen it;
+  - `Landing.astro`: "मुख्य कानून" (`MAJOR_ACTS`; the codes keep their year, as BSA and IEA share a name; linked at `/<id>/` so BNSS opens `/bnss/`, not the landing again), the counts last; `ActHome`'s `home--front` hides the rest of `/` on phones;
+  - checked: build, `check:html`, `dist_diff` (with the title, `og:` lines, brand, strip and its script masked, only `/`'s landing and JSON-LD and the end side's line breaks differ), the suggestion tests, term links (0 broken), the ask tests (28) and bundle, the MCP tests (11) and bundle, the pamphlets' QR codes, both gates; Playwright at 1440, 1920 and 1100 px (strip shown and scrolling, hidden at 1100 with सहायक shown; the box's centre as on the base or nearer) and on a Galaxy S8 (`/` 1,616 px tall; hero and chapters hidden; BNSS link → `/bnss/` with its 591 cards); dark mode; no console errors.
+  - Next: the deploys, then the live check (screenshots to the user).
 
 - **The MCP connector serves the special Acts** (PR #45, branch `claude/serene-feynman-13z9pv`, session_01GDnwPzaL8h1BkGo5K9gYwS): merged and deployed 2026-12-10.
   - `scripts/export_mcp.mjs` also exports `src/lib/special/data.ts`: 2,495 sections and 41 Schedules (`<act>/schedule-N`, at `/<act>/#schedule-N`), after the codes' items; 6,228 items in all;
@@ -127,6 +135,8 @@ Every open item in one place, in the order to take them; each is a PR of its own
 13. **Search Console:** Go to Search Console, then the advocate1.manzill.com property → Settings → Change of address → advocate.manzill.com.
 14. **Archive advocate1:** Go to github.com/manzill-surolia/advocate1, then Settings → General → Danger Zone → Archive this repository. The redirects stay served; the DNS record can go once traffic stops.
 15. **The pamphlets:** a proof from the print shop of `print/out/*.pdf` (3 mm bleed, the red in CMYK).
+
+15a. **Google and the new name:** Go to Search Console → URL inspection → enter `https://advocate.manzill.com/` → Request indexing; then Sitemaps → resubmit `sitemap.xml`. After a few days, search `site:advocate.manzill.com` and "advocate manzill" in Google. A session has no Search Console login.
 
 ### For the legal team
 
@@ -269,6 +279,7 @@ Every open item in one place, in the order to take them; each is a PR of its own
 
 | Date | Session | Work | PR |
 |---|---|---|---|
+| 2026-12-12 | https://claude.ai/code/session_01GDnwPz827K3Xhob94nJf8F | PR N: the site renamed "Advocate" (old title kept as Google's alternateName), a strip of all 40 Acts in the header's right side on desktop, the phone `/` shortened to the search box, the AI सहायक and "मुख्य कानून" | #66 |
 | 2026-12-11 | https://claude.ai/code/session_01GDnwQ3YRPGwzgXkax1me2s | PR I merged (#59) and checked live, screenshots sent; PR J (#60, merged, live UAT 149/151, live screenshots sent), then PR K (a third review's fixes and the live UAT's findings); PR J: the AI सहायक as a conversation (answers whole, the box continuing it, follow-ups read with the last answer's sections), English left as typed with a Hindi answer opening on the question, the suggestions under the buttons, the panel's introduction and privacy lines removed; the UAT script (`scripts/uat/uat.cjs`, UAT.md), run locally until clean; BNSS 126 for threats, found by it | #59, #60, K |
 | 2026-12-12 | https://claude.ai/code/session_01GDnwQ3YRPGwzgXkax1me2s | "Next" rewritten as one ordered backlog, first item the English questions opening with "Is" (the user's ask); PR K: reviews seven to ten (typing: English after Hindi, "mere", particles; the Worker: deaths, road accidents, both readings kept), a blind evaluation against live (Worker 62 vs 58, typing 69 vs 67), merged (#61) and checked live (UAT 162/164, smoke 6/6, screenshots sent); PR L: malformed citation markers (#62); PR M: its review's fix (#63); the user's live check, "working fine" | #61, #62, M |
 | 2026-12-10 | https://claude.ai/code/session_01GDnwPzaL8h1BkGo5K9gYwS | The MCP connector serves the 33 special Acts: their sections and Schedules with edition notes, names and nicknames as references, Schedules by ordinal, search scoped by a named Act, `list_acts` by category; faster ranking with the same answers; `/connector/` and MCP.md for Cloudflare's new limits | #45 |

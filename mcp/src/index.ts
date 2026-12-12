@@ -1,4 +1,4 @@
-// The MCP connector for नई–पुरानी धारा (advocate.manzill.com): a stateless Cloudflare Worker
+// The MCP connector for Advocate (advocate.manzill.com): a stateless Cloudflare Worker
 // (createMcpHandler, MCP SDK v2) with five read-only tools over the site's data. The data is
 // build/mcp/data.txt, made by scripts/export_mcp.mjs from the same files the site is built from;
 // it is bundled into the Worker, so a deploy carries the content of its commit. See docs/MCP.md.
@@ -24,7 +24,7 @@ const ACTS = law.acts.map((a) => a.id) as [string, ...string[]];
 const act = z.enum(ACTS);
 const SPECIAL = law.acts.filter((a) => a.era === 'special');
 
-const INSTRUCTIONS = `नई–पुरानी धारा (${law.site}) has the official Hindi text of India's new criminal laws, in force from 1 July 2024 — the Bharatiya Nagarik Suraksha Sanhita (bnss), Bharatiya Nyaya Sanhita (bns) and Bharatiya Sakshya Adhiniyam (bsa), all of 2023 — and of the laws they replaced: the Code of Criminal Procedure 1973 (crpc), Indian Penal Code 1860 (ipc) and Indian Evidence Act 1872 (iea). Each section is linked to its counterpart in the other law, with a line on what changed. It also has the Code of Civil Procedure 1908 (cpc), which the 2023 laws left unchanged: its sections, the First Schedule's Orders and rules, and its Appendices' forms.
+const INSTRUCTIONS = `Advocate (${law.site}) has the official Hindi text of India's new criminal laws, in force from 1 July 2024 — the Bharatiya Nagarik Suraksha Sanhita (bnss), Bharatiya Nyaya Sanhita (bns) and Bharatiya Sakshya Adhiniyam (bsa), all of 2023 — and of the laws they replaced: the Code of Criminal Procedure 1973 (crpc), Indian Penal Code 1860 (ipc) and Indian Evidence Act 1872 (iea). Each section is linked to its counterpart in the other law, with a line on what changed. It also has the Code of Civil Procedure 1908 (cpc), which the 2023 laws left unchanged: its sections, the First Schedule's Orders and rules, and its Appendices' forms.
 
 It also has ${SPECIAL.length} special and civil Acts, section by section, with their Schedules; the 2023 laws did not replace them, so they have no counterpart: ${SPECIAL.map((a) => `${a.name_en ?? a.name} (${a.id})`).join('; ')}.
 
@@ -47,7 +47,7 @@ const choices = (items: Item[]) =>
 
 function createServer() {
   const server = new McpServer(
-    { name: 'advocate-manzill', title: 'नई–पुरानी धारा', version: law.built, websiteUrl: law.site },
+    { name: 'advocate-manzill', title: 'Advocate', version: law.built, websiteUrl: law.site },
     { instructions: INSTRUCTIONS },
   );
 
@@ -167,10 +167,10 @@ function createServer() {
 const mcp = createMcpHandler(createServer, { route: '/mcp' });
 
 const HOME = `<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>नई–पुरानी धारा — MCP</title>
+<title>Advocate — MCP</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png">
 <body style="font:16px/1.6 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem">
-<h1>नई–पुरानी धारा — MCP कनेक्टर</h1>
+<h1>Advocate — MCP कनेक्टर</h1>
 <p>यह <a href="${law.site}">${law.site.replace('https://', '')}</a> का MCP सर्वर है: Claude या किसी दूसरे AI सहायक में इसे जोड़ें, तो वह ${law.acts.length} कानूनों में खोज सकता है, धारा पढ़ सकता है, और उसकी नई या पुरानी जोड़ीदार धारा और क्या बदला, बता सकता है।</p>
 <p>पता: <code>https://&lt;यह-पता&gt;/mcp</code></p>
 <p>This is the MCP server for ${law.site}. Add <code>/mcp</code> on this host as a custom connector (Streamable HTTP, no sign-in).</p>

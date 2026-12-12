@@ -1,7 +1,8 @@
 ---
 // The site's front door on phones (`/` only, up to 980 px; the user's ask, 2026-12-11): what the site
-// holds, a big search box and the AI सहायक open in the page, before the BNSS home page that follows.
-// Readers on cheap phones never scroll to the end of a long page, so this is what they see first.
+// holds, a big search box, the AI सहायक open in the page and links to the main Acts. Readers on cheap
+// phones never scroll to the end of a long page, so on phones `/` is this alone: the BNSS home page that
+// follows it on desktop is hidden there (advocate.css, .home--front; the user's ask, 2026-12-12).
 // - The search box is a button that opens the topbar's own box (src/components/SiteSearch.astro): one
 //   box, one set of ids.
 // - The AI सहायक is the right rail's own panel, moved here by the script below on phones and back on
@@ -9,6 +10,7 @@
 // Hidden from 981 px, where the topbar's box and the right pane are on screen.
 import * as codes from '../lib/data';
 import * as special from '../lib/special/data';
+import { MAJOR_ACTS } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
 const sections =
@@ -17,18 +19,25 @@ const rules = codes.actList.reduce((n, act) => n + act.rules.size, 0);
 const forms = codes.actList.reduce((n, act) => n + act.forms.length, 0);
 const lawCount = codes.actList.length + special.actList.length;
 const number = (n: number) => n.toLocaleString('en-IN');
+// "मुख्य कानून": each by its short name, and its full name without the year under it. An id that is not
+// on the site fails the build. The new Acts' pairs share a name (भारतीय साक्ष्य अधिनियम), so the codes keep
+// their year.
+const major = MAJOR_ACTS.map((id) => {
+  const code = codes.catalog.find((info) => info.id === id && codes.acts[info.id]);
+  const info = code ?? (special.isSpecial(id) ? special.actOf(id) : undefined);
+  if (!info) throw new Error(`MAJOR_ACTS: ${id} is not on the site`);
+  return {
+    label: info.short_hi.replace(/ अधिनियम$/, ''),
+    name: code ? info.name_hi : info.name_hi.replace(/,\s*\d{4}$/, ''),
+    // `/bnss/`, not `/`: on phones `/` is this landing alone, so the BNSS link opens its whole home page.
+    path: `/${id}/`,
+  };
+});
 ---
 
 <section class="landing" aria-labelledby="landingTitle">
   <p class="landing-title" id="landingTitle">हर कानून, हिंदी में</p>
   <p class="landing-lede">धारा, अधिनियम या अपनी समस्या लिखें: हिंदी, रोमन या अंग्रेज़ी में।</p>
-  <a class="landing-counts" href={href('/acts/')}>
-    <span><strong>{lawCount}</strong> कानून</span>
-    <span><strong>{number(sections)}</strong> धाराएं</span>
-    <span><strong>{number(rules)}</strong> नियम</span>
-    <span><strong>{number(forms)}</strong> प्ररूप</span>
-    <span class="landing-all">सभी कानून देखें <span aria-hidden="true">→</span></span>
-  </a>
   <button class="landing-search" id="landingSearch" type="button" aria-controls="siteSearch">
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
@@ -37,6 +46,29 @@ const number = (n: number) => n.toLocaleString('en-IN');
     <span>धारा, अधिनियम या शब्द खोजें…</span>
   </button>
   <div class="landing-assistant" id="landingAssistant"></div>
+  <p class="landing-acts-title" id="landingActs">मुख्य कानून</p>
+  <ul class="landing-acts" aria-labelledby="landingActs">
+    {
+      major.map((act) => (
+        <li>
+          <a href={href(act.path)}>
+            <strong>{act.label}</strong>
+            <span>{act.name}</span>
+          </a>
+        </li>
+      ))
+    }
+    <li class="landing-acts-all">
+      <a href={href('/acts/')}><strong>सभी {special.actList.length} विशेष अधिनियम →</strong></a>
+    </li>
+  </ul>
+  <a class="landing-counts" href={href('/acts/')}>
+    <span><strong>{lawCount}</strong> कानून</span>
+    <span><strong>{number(sections)}</strong> धाराएं</span>
+    <span><strong>{number(rules)}</strong> नियम</span>
+    <span><strong>{number(forms)}</strong> प्ररूप</span>
+    <span class="landing-all">सभी कानून देखें <span aria-hidden="true">→</span></span>
+  </a>
 </section>
 
 <script>

@@ -1,4 +1,4 @@
-# नई–पुरानी धारा
+# Advocate (advocate.manzill.com)
 
 भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) की हर धारा का हिंदी पाठ, दंड प्रक्रिया संहिता, 1973 (CrPC) की समकक्ष धारा के लिंक और बदलाव के सार के साथ।
 
@@ -12,7 +12,7 @@ Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle a
 
 What is done and what is pending, for these and the other Acts: [docs/STATUS.md](docs/STATUS.md). Where the work stands right now: [docs/HANDOVER.md](docs/HANDOVER.md).
 
-> "नई–पुरानी धारा" is a working title. Change `SITE_NAME` in `src/lib/site.mjs`.
+> The site is named "Advocate" (`SITE_NAME` in `src/lib/site.mjs`); its first working title was "नई–पुरानी धारा", kept as an alternate name for search engines (`SITE_ALT_NAMES`).
 
 ## Status
 

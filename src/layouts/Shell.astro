@@ -5,6 +5,7 @@
 import '../styles/ccaf.css';
 import '../styles/advocate.css';
 import '../styles/site.css';
+import ActStrip from '../components/ActStrip.astro';
 import ActSwitcher from '../components/ActSwitcher.astro';
 import AssistantPanel from '../components/AssistantPanel.astro';
 import SiteSearch from '../components/SiteSearch.astro';
@@ -38,8 +39,6 @@ const hasLeft = Astro.slots.has('left');
 // Pages with rails (every page but /about/ and 404) have the assistant in the right one.
 const rails = hasLeft;
 const canonical = new URL(Astro.props.canonical ? href(Astro.props.canonical) : Astro.url.pathname, Astro.site);
-// Narrow topbars show only the site name's last word (advocate.css).
-const brandCut = SITE_NAME.lastIndexOf(' ') + 1;
 // "<" is escaped so the data can never close the script element.
 const ld = (data: Record<string, unknown>) =>
   JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c');
@@ -84,15 +83,14 @@ const ld = (data: Record<string, unknown>) =>
           )
         }
         <div class="brand">
-          <a class="brand-mark" href={href('/')} aria-label={SITE_NAME}>
-            <span class="brand-lead">{SITE_NAME.slice(0, brandCut)}</span>{SITE_NAME.slice(brandCut)}
-          </a>
+          <a class="brand-mark" href={href('/')} lang="en">{SITE_NAME}</a>
           <a class="brand-sub" href="https://manzill.com">manzill.com</a>
         </div>
         {act && <ActSwitcher current={act} variant="topbar" />}
       </div>
       <SiteSearch act={act} />
       <div class="topbar-side topbar-side--end">
+        <ActStrip current={act} />
         {
           rails && (
             <button class="icon-btn ai-toggle" id="aiToggle" type="button" aria-label="AI सहायक दिखाएं" aria-controls="railRight" aria-expanded="false">

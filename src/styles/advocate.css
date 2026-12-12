@@ -44,9 +44,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto
 
 .brand-sub:hover { color: var(--text-soft); text-decoration: underline; text-underline-offset: 2px; }
 .brand-mark { white-space: nowrap; }
-@media (max-width: 980px) {
-  .brand-lead { display: none; }
-}
 
 .act-menu { position: relative; min-width: 0; }
 .act-menu > summary {
@@ -308,6 +305,20 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .landing-counts strong { font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
   .landing-all { flex-basis: 100%; text-align: center; font-size: 14px; font-weight: 600; color: var(--accent-text); }
   .landing .assistant .ai-ask textarea { min-height: 0; height: 5.4em; }
+  /* "मुख्य कानून": two columns of links to the Acts readers ask about most, and one to all of them. */
+  .landing-acts-title { margin: 6px 0 -4px; font-family: var(--hindi); font-size: 17px; font-weight: 700; }
+  .landing-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .landing-acts a {
+    display: grid; gap: 1px; height: 100%; padding: 9px 12px; font-family: var(--hindi); text-decoration: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .landing-acts a:hover, .landing-acts a:focus-visible { border-color: var(--accent); }
+  .landing-acts strong { font-size: 15.5px; font-weight: 700; color: var(--accent-text); }
+  .landing-acts span { font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
+  .landing-acts .landing-acts-all a { align-content: center; justify-items: center; background: var(--bg-sunken); }
+  /* `/` on phones is the landing alone: the BNSS home that follows it on desktop is hidden here (its
+     chapters are still in the ☰ drawer, and the page is whole for search engines). */
+  .home--front > :not(.landing, .disclaimer) { display: none; }
   /* The panel is in the page: no drawer to open. */
   body.landing-ai .ai-toggle { display: none; }
 }
@@ -359,6 +370,34 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 @media (min-width: 1281px) {
   .topbar-side { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: max-content; }
   .topbar-side--end { justify-content: flex-end; }
+}
+/* The acts strip (ActStrip.astro): in the right side's share of the bar, over the AI सहायक's pane, from
+   1281px only. That side gives up its max-content width (40 chips) and the strip takes what is left of
+   the side's share; the two sides still share the free space equally, so the box stays at the centre. */
+.act-strip { display: none; }
+@media (min-width: 1281px) {
+  .topbar-side--end { min-width: 0; }
+  .act-strip { display: flex; align-items: center; gap: 2px; flex: 1 1 0; min-width: 0; max-width: 520px; margin-left: 12px; }
+  .act-strip-list {
+    position: relative; display: flex; gap: 6px; flex: 1; min-width: 0; margin: 0; padding: 2px 0; list-style: none;
+    overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+  .act-strip-list::-webkit-scrollbar { display: none; }
+  .act-strip-list li { flex: none; scroll-snap-align: start; }
+  .act-strip-list a {
+    display: block; padding: 4px 11px; font-family: var(--hindi); font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+    color: var(--text-soft); text-decoration: none; background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .act-strip-list a:hover { color: var(--accent-text); border-color: var(--accent); }
+  .act-strip-list a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .act-strip-list a[aria-current="page"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .act-strip-btn {
+    flex: none; width: 28px; height: 28px; padding: 0; font-size: 20px; line-height: 1; color: var(--text-soft);
+    background: transparent; border: 0; border-radius: 999px; cursor: pointer;
+  }
+  .act-strip-btn:hover:not(:disabled) { color: var(--text); background: var(--bg-sunken); }
+  .act-strip-btn:disabled { opacity: .3; cursor: default; }
 }
 .site-search .search-wrap { position: relative; flex: 1; min-width: 0; }
 .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-faint); pointer-events: none; }
