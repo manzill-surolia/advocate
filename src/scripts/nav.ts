@@ -4,7 +4,7 @@
 // closes on Esc or a click outside. Only the current chapter's sections are rendered into the page;
 // the others load from /data/<act>.json when opened or searched. Roman letters and English are read as
 // the topbar's box reads them ("bhar" → भार, भारत …; scripts/filter-hinglish.ts).
-import { attachFilter, matches, readingOf, terms } from './filter-hinglish';
+import { attachFilter, readingOf, score, shown, terms } from './filter-hinglish';
 
 interface NavSection {
   n: string;
@@ -94,20 +94,27 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
       savedOpen ??= new Map(chapters.map((d) => [d, d.open]));
       await Promise.all(chapters.map(ensureLoaded));
     }
+    // Every section's score first: if none has every word, those with the most are shown.
+    const lis = chapters.map((d) => [...d.querySelectorAll<HTMLElement>('li[data-section]')]);
+    const scores = lis.flat().map((li) => {
+      // A rule is also found by its full name or "21/58" (data-find).
+      const text = `${li.dataset.find ?? ''} ${li.textContent ?? ''}`.toLowerCase();
+      if (exact) return li.dataset.section!.toLowerCase() === q || li.dataset.label === q ? 1 : 0;
+      return text.includes(q) ? words.length : score(text, words);
+    });
+    const show = q ? shown(scores, exact ? 1 : words.length) : scores.map(() => true);
     let visible = 0;
-    for (const d of chapters) {
+    let k = 0;
+    chapters.forEach((d, c) => {
       let chapterVisible = 0;
-      d.querySelectorAll<HTMLElement>('li[data-section]').forEach((li) => {
-        // A rule is also found by its full name or "21/58" (data-find).
-        const text = `${li.dataset.find ?? ''} ${li.textContent ?? ''}`.toLowerCase();
-        const show = !q || (exact ? li.dataset.section!.toLowerCase() === q || li.dataset.label === q : text.includes(q) || matches(text, words));
-        li.hidden = !show;
-        if (show) chapterVisible++;
-      });
+      for (const li of lis[c]!) {
+        li.hidden = !show[k++];
+        if (!li.hidden) chapterVisible++;
+      }
       d.hidden = filtering && chapterVisible === 0;
       if (filtering && chapterVisible > 0) d.open = true;
       visible += chapterVisible;
-    }
+    });
     noResults.hidden = !filtering || visible > 0;
     if (!filtering && savedOpen) {
       for (const [d, open] of savedOpen) d.open = open;
@@ -152,8 +159,18 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
       clearTimeout(timer);
       timer = setTimeout(() => void applyFilters(), 120);
     };
-    // The box rewrote a word, or the readings arrived.
-    attachFilter(filter, typed, true);
+    // The box rewrote a word, or the readings arrived: filtered again, but opened only while the reader
+    // is in the box (they may have closed it meanwhile).
+    attachFilter(
+      filter,
+      () => {
+        if (document.activeElement === filter) return typed();
+        query = filter.value;
+        for (const other of filters) if (other !== filter) other.value = query;
+        void applyFilters();
+      },
+      true,
+    );
     filter.addEventListener('input', typed);
     filter.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {

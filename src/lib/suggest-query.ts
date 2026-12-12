@@ -107,6 +107,9 @@ const REFERENCE_WORDS: Record<string, string> = {
  * aayi", "is dhara me", "in logon ne", "aaye the". */
 const HINDI_TOO = new Set(['to', 'is', 'in', 'the']);
 const ORDER_WORDS = new Set(['आदेश', 'order', 'aadesh', 'adesh', 'o']);
+/** Words a filter box drops (readings()): धारा is on every section's label, and the words for "law"
+ * on every Act's name or category ("dahej ka kanoon" is the Dowry Act). */
+const DROP_IN_FILTER = new Set(['dhara', 'dharaa', 'धारा', 'धाराएं', 'kanoon', 'kanun', 'kaanoon', 'qanoon', 'qanun', 'कानून', 'क़ानून', 'adhiniyam', 'अधिनियम']);
 const RULE_WORDS = new Set(['नियम', 'rule', 'niyam', 'r']);
 /** Words of a title that only says it defines something: “दहेज” की परिभाषा. */
 const DEFINITION_WORDS = new Set(['परिभाषा', 'परिभाषाएं', 'अर्थ']);
@@ -493,23 +496,41 @@ export class Suggester {
   }
 
   /** The words a word typed in a filter box may be (the left rail's and the Act bar's, scripts/
-   * filter-hinglish.ts): a Roman or English word's Hindi words, as the topbar's box reads it
-   * ("bhar" → भार, भारत …; "murder" → हत्या), the one it reads first leading; a phrase's words as one
-   * string. [] for a word nothing knows (or not a Roman word); null for a word to drop ("ki", "ka",
-   * "section"). */
+   * filter-hinglish.ts), as the topbar's box reads it, the one it reads first leading, a phrase's words
+   * as one string:
+   * - a Roman or English word: its Hindi words ("bhar" → भार, भारत …; "murder" → हत्या; "order",
+   *   "rule" → आदेश, नियम);
+   * - an Act's abbreviation ("mva", "bsa"): none, it is found as typed;
+   * - a word of an Act's English name ("nyaya", "sakshya", "uapa"): only the Hindi words of the Acts'
+   *   names (न्याय, not नया; साक्ष्य; none for "uapa");
+   * - null for a word to drop: a filler, Roman or Hindi ("ki", "of", "section", की, में), धारा and
+   *   the words for "law" (DROP_IN_FILTER); a Hindi filler still being typed is kept.
+   * [] for a word nothing knows. */
   readings(token: string, prefix: boolean): string[] | null {
     const w = token.toLowerCase();
-    if (!LATIN.test(w)) return [];
+    if (DROP_IN_FILTER.has(w)) return null;
+    if (!LATIN.test(w)) return DEVANAGARI_WORD.test(w) && !prefix && this.stop.has(w) ? null : [];
     if (this.stop.has(w)) return null;
+    if (ORDER_WORDS.has(w)) return ['आदेश'];
+    if (RULE_WORDS.has(w)) return ['नियम'];
     if (REFERENCE_WORDS[w]) return [REFERENCE_WORDS[w]!];
+    if (this.latinAlias.has(w) || this.data.acts.some((act) => act.id === w)) return [];
     const read = this.romanUnit(w, prefix);
     if (!read) return null;
-    const out = (read?.unit ?? []).map((phrase) => phrase.join(' ')).filter((x) => x !== w);
-    if (read?.reading && !out.includes(read.reading)) out.unshift(read.reading);
-    // A word of an Act's English name ("sakshya") is read as itself by the query; a filter wants its
-    // Hindi too (साक्ष्य).
-    if (!out.length) out.push(...this.hinglish(w, prefix));
+    let out = read.unit.map((phrase) => phrase.join(' ')).filter((x) => x !== w);
+    if (read.reading && !out.includes(read.reading)) out.unshift(read.reading);
+    if (this.aliases.some((alias) => alias.words.includes(w))) {
+      const names = this.nameWords();
+      const pool = out.length ? out : this.candidates(w, false).map((c) => c.word);
+      out = pool.filter((x) => x.split(' ').every((part) => names.has(part)));
+    }
     return [...new Set(out)].slice(0, 8);
+  }
+
+  private names?: Set<string>;
+  /** Every Hindi word of the Acts' names. */
+  private nameWords(): Set<string> {
+    return (this.names ??= new Set(this.data.acts.flatMap((act) => act.keys.flatMap((key) => key.split(/\s+/))).filter((x) => DEVANAGARI.test(x))));
   }
 
   query(text: string, pageAct?: string, limit = 8): Result {
