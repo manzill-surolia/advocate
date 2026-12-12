@@ -12,8 +12,9 @@ const raw = readFileSync(`${dist}/suggest.json`, 'utf8');
 const data = JSON.parse(raw) as SuggestData;
 const s = new Suggester(data);
 
-const paths = (text: string, page?: string) => s.query(text, page).suggestions.map((x) => x.path);
-const titles = (text: string, page?: string) => s.query(text, page).suggestions.map((x) => x.title);
+// As the topbar's box asks (the page's Act's sections first, PR R).
+const paths = (text: string, page?: string) => s.query(text, page, 8, true).suggestions.map((x) => x.path);
+const titles = (text: string, page?: string) => s.query(text, page, 8, true).suggestions.map((x) => x.title);
 
 test('one file, within its budget', () => {
   const kb = gzipSync(raw).length / 1024;
@@ -48,11 +49,35 @@ test('references', () => {
   assert.equal(paths('आदेश 39 नियम 1')[0], '/cpc/order-39/rule-1/');
   assert.equal(paths('order 39 rule 1')[0], '/cpc/order-39/rule-1/');
   assert.equal(paths('o39 r1')[0], '/cpc/order-39/rule-1/');
+  // As the box writes the words once they end ("rule " → रूल), now that the Act bar's box is gone (PR R).
+  assert.equal(paths('order 39 रूल 1')[0], '/cpc/order-39/rule-1/');
+  assert.equal(paths('ओ 39 र 1')[0], '/cpc/order-39/rule-1/');
+  assert.equal(paths('order 39 रूल 2a')[0], '/cpc/order-39/rule-2A/');
+  assert.equal(paths('ओरदेर 39 रुले 1')[0], '/cpc/order-39/rule-1/');
+  // ओ, आर्डर without a rule are Hindi words: the number stays a section's.
+  assert.ok(paths('मजिस्ट्रेट का आर्डर 302').some((p) => /^\/(bns|ipc|bnss|crpc)\/302\//.test(p)));
+  assert.ok(!paths('ओ 2').every((p) => p.startsWith('/cpc/order-2/')));
   assert.equal(paths('ni act 138')[0], '/nia/138/');
   assert.equal(paths('motor vehicle act 185')[0], '/mva/185/');
   // A bare number: the page's own Act first.
   assert.equal(paths('dhara 302', 'bns')[0], '/bns/302/');
   assert.equal(paths('धारा 302', 'ipc')[0], '/ipc/302/');
+  // Words too, since the Act bar's own search box went (PR R): the page's Act's sections come before
+  // other Acts' in the sections' places; a definition's or an Act's row keeps its place.
+  assert.deepEqual(paths('dahej', 'bsa').slice(0, 2), ['/dpa/2/#para-1', '/bsa/118/']);
+  assert.equal(paths('narcotic', 'jj')[2], '/jj/77/');
+  // A new section shown with this Act's old one counts as this Act's (BNS 101 "(आईपीसी 300)").
+  assert.equal(paths('hatya', 'ipc')[0], '/bns/101/');
+  // Three at most, and nothing else joins: another Act typed by name still shows.
+  for (const act of ['/bns/', '/bsa/', '/iea/']) assert.ok(paths('भारतीय', 'ipc').includes(act), act);
+  assert.equal(paths('dahej', 'dpa').filter((p) => p.startsWith('/dpa/2/')).length, 1);
+  assert.equal(paths('charge', 'bnss')[0], '/bnss/2/#clause-f');
+  // An Act or a reference asked for keeps its place: "ipc 420" on the BNS's pages is IPC 420 first.
+  assert.equal(paths('ipc 420', 'bns')[0], '/ipc/420/');
+  assert.equal(paths('ipc 302 murder', 'bns')[0], '/ipc/302/');
+  // Not for the AI सहायक's panel, which asks without it: its list is as it was.
+  assert.equal(s.query('साक्ष्य', 'cpc', 6).suggestions[1]?.path, '/arb/47/');
+  assert.equal(paths('dahej')[0] !== '/bsa/118/', true);
 });
 
 test('Acts by name', () => {

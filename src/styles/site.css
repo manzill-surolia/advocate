@@ -64,4 +64,4 @@
 :where(.special) .site-home .card-serial { font-family: var(--hindi); }
 
 /* The home page's filter hides cards and groups that have their own display. */
-:where(.special) .site-home [data-find][hidden], :where(.special) .site-home [data-catalog-group][hidden] { display: none; }
+:where(.special) .site-home [data-catalog-group][hidden] { display: none; }

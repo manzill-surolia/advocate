@@ -1,32 +1,23 @@
 ---
-// The bar at the top of the middle pane on every page of an Act (the user's ask, 2026-12-12): the Act's
-// own search ("531 धाराओं में खोजें…") and a dropdown of its chapters and sections, which the left rail
-// held before it listed every Act (ActsNav.astro). The groups are ChapterNav's, passed in the slot;
-// scripts/nav.ts loads them lazily, filters them as the reader types and opens and closes the panel.
+// The bar at the top of the middle pane on every page of an Act (the user's ask, 2026-12-12): a dropdown
+// of its chapters and sections, which the left rail held before it listed every Act (ActsNav.astro). The
+// groups are ChapterNav's, passed in the slot; scripts/nav.ts loads them lazily and opens and closes the
+// panel. Its search box was removed (PR R, the user's ask, 2026-12-12): the topbar's box searches, the
+// page's Act first.
 import { href } from '../lib/url';
 
 interface Props {
   act: string;
-  /** The search box's placeholder: "531 धाराओं में खोजें…". */
-  placeholder: string;
   /** The dropdown's button: "अध्याय और धाराएं". */
   label: string;
   /** The panel's head: "531 धाराएं · 39 अध्याय". */
   head: string;
 }
-const { act, placeholder, label, head } = Astro.props;
+const { act, label, head } = Astro.props;
 ---
 
 <nav class="act-bar" aria-label="इस कानून की धाराएं">
   <div class="act-bar-row">
-    <label class="act-search">
-      <svg class="act-search-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
-        <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-      </svg>
-      <span class="visually-hidden">इस कानून में धारा खोजें</span>
-      <input type="search" data-nav-filter placeholder={placeholder} autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="actPanel" />
-    </label>
     <button class="act-toggle" id="actToggle" type="button" aria-expanded="false" aria-controls="actPanel">
       {label} <span class="act-toggle-arrow" aria-hidden="true">▾</span>
     </button>
@@ -35,7 +26,6 @@ const { act, placeholder, label, head } = Astro.props;
     <div class="rail-head" data-nav-root data-act={act} data-base={href('')} data-src={href(`/data/${act}.json`)}>
       <span>{head}</span>
     </div>
-    <p class="filter-reading" data-nav-reading hidden></p>
     <slot />
   </div>
 </nav>

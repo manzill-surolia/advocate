@@ -2,16 +2,14 @@
 // Compliance's ControlNav (CCAF's index rail): one group per chapter, and in the CPC one per Order of
 // its First Schedule and one per Appendix, in the dropdown of the bar at the top of the Act's pages
 // (ActBar.astro; the left rail lists every Act since 2026-12-12). Only the current group's entries are
-// rendered into the page; the others load from /data/<act>.json when opened or searched.
+// rendered into the page; the others load from /data/<act>.json when opened.
 import {
   actOf,
   annexPath,
-  appendixFind,
   appendixName,
   appendixSerial,
   chapterHeading,
   chapterName,
-  filterPlaceholder,
   formPath,
   formSerial,
   formsHeading,
@@ -21,7 +19,6 @@ import {
   orderPath,
   rulePath,
   rulesOf,
-  ruleName,
   ruleSerial,
   schedulePath,
   sectionPath,
@@ -59,7 +56,7 @@ const head = `${total} धाराएं · ${unitCount(act)} ${unitOf(actId)}$
 const label = act.orders.length > 0 ? 'धाराएं, आदेश और परिशिष्ट' : `${unitOf(actId)} और धाराएं`;
 ---
 
-<ActBar act={actId} placeholder={filterPlaceholder(act)} label={label} head={head}>
+<ActBar act={actId} label={label} head={head}>
 {
   act.chapters.map((chapter) => {
     const open = chapter.number === currentChapter || (!currentChapter && !currentOrder && act.chapters.length === 1);
@@ -115,7 +112,7 @@ const label = act.orders.length > 0 ? 'धाराएं, आदेश और �
             rulesOf(act, order).map((rule) => {
               const current = rule.rule === currentRule;
               return (
-                <li data-section={`r${rule.number}`} data-label="" data-find={`${ruleName(act, rule)} ${order.label ?? order.number}/${rule.label ?? rule.rule}`}>
+                <li data-section={`r${rule.number}`} data-label="">
                   <a class:list={['nav-link', current && 'is-current']} href={href(rulePath(actId, order.number, rule.rule))} aria-current={current ? 'page' : undefined}>
                     <span class="nav-serial">{ruleSerial(rule)}</span>
                     <span class="nav-title">{rule.title_hi}</span>
@@ -155,7 +152,7 @@ const label = act.orders.length > 0 ? 'धाराएं, आदेश और �
         <ul class="nav-list" data-chapter-list data-loaded={open ? '' : undefined}>
           {open ? (
             forms.map((form) => (
-              <li data-section={`f${form.number}`} data-label="" data-find={appendixFind(act, form)}>
+              <li data-section={`f${form.number}`} data-label="">
                 <a class:list={['nav-link', form.number === currentForm && 'is-current']} href={href(formPath(actId, form.number))} aria-current={form.number === currentForm ? 'page' : undefined}>
                   <span class="nav-serial">{appendixSerial(form)}</span>
                   <span class="nav-title">{form.title_hi}</span>
@@ -178,7 +175,7 @@ const label = act.orders.length > 0 ? 'धाराएं, आदेश और �
         <span class="nav-group-count">1</span>
       </summary>
       <ul class="nav-list" data-chapter-list data-loaded>
-        <li data-section="annex" data-label="" data-find={`${act.annex.title_hi} ${act.annex.heading_hi.join(' ')}`}>
+        <li data-section="annex" data-label="">
           <a class:list={['nav-link', currentAnnex && 'is-current']} href={href(annexPath(actId))} aria-current={currentAnnex ? 'page' : undefined}>
             <span class="nav-serial">{act.annex.title_hi}</span>
             <span class="nav-title">{act.annex.heading_hi[0]}</span>
@@ -233,5 +230,4 @@ const label = act.orders.length > 0 ? 'धाराएं, आदेश और �
     </details>
   )
 }
-<p class="nav-empty" data-nav-no-results hidden>कोई धारा नहीं मिली।</p>
 </ActBar>

@@ -83,7 +83,7 @@ function init(wrap: HTMLElement) {
       void load();
       return;
     }
-    const result = suggester.query(text, pageAct);
+    const result = suggester.query(text, pageAct, 8, true);
     shown = result.suggestions;
     hint.hidden = !result.reading;
     hint.textContent = result.reading ? `खोजा: ${result.reading}` : '';

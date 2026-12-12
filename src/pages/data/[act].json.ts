@@ -2,7 +2,6 @@ import type { APIRoute } from 'astro';
 import {
   actList,
   actOf,
-  appendixFind,
   appendixSerial,
   formPath,
   formSerial,
@@ -11,7 +10,6 @@ import {
   orderPath,
   rulePath,
   rulesOf,
-  ruleName,
   ruleSerial,
   type ActId,
 } from '../../lib/data';
@@ -57,8 +55,7 @@ export const GET: APIRoute = ({ params }) => {
       })),
     });
   }
-  // The CPC's Orders, one group each: a rule has its own link and label, and words to be found by
-  // ("आदेश 21 नियम 58 21/58"). An Order with no rules printed (Order 15) links its own page.
+  // The CPC's Orders, one group each: a rule has its own link and label. An Order with no rules printed (Order 15) links its own page.
   for (const order of act.orders) {
     const rules = rulesOf(act, order);
     chapters.push({
@@ -71,12 +68,11 @@ export const GET: APIRoute = ({ params }) => {
             a: true,
             h: rulePath(act.id, order.number, rule.rule),
             s: ruleSerial(rule),
-            f: `${ruleName(act, rule)} ${order.label ?? order.number}/${rule.label ?? rule.rule}`,
           }))
         : [{ n: `o${order.number}`, l: '', t: 'इस प्रति में नहीं छपा', a: true, h: orderPath(act.id, order.number), s: orderName(order) }],
     });
   }
-  // The CPC's Appendices, a group each, found like rules ("परिशिष्ट ख 4क ख/4क").
+  // The CPC's Appendices, a group each.
   for (const appendix of act.appendices) {
     chapters.push({
       number: `appendix-${appendix.number}`,
@@ -87,7 +83,6 @@ export const GET: APIRoute = ({ params }) => {
         a: true,
         h: formPath(act.id, form.number),
         s: appendixSerial(form),
-        f: appendixFind(act, form),
       })),
     });
   }
