@@ -2,7 +2,9 @@
 // in the bar at the top of an Act's pages (ActBar.astro): the search box filters the Act's chapters
 // and sections in the dropdown under it, which opens as the reader types or from its button, and
 // closes on Esc or a click outside. Only the current chapter's sections are rendered into the page;
-// the others load from /data/<act>.json when opened or searched.
+// the others load from /data/<act>.json when opened or searched. Roman letters and English are read as
+// the topbar's box reads them ("bhar" → भार, भारत …; scripts/filter-hinglish.ts).
+import { attachFilter, matches, readingOf, terms } from './filter-hinglish';
 
 interface NavSection {
   n: string;
@@ -34,6 +36,7 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   const filters = [...bar.querySelectorAll<HTMLInputElement>('[data-nav-filter]')];
   let query = '';
   const noResults = rail.querySelector<HTMLElement>('[data-nav-no-results]')!;
+  const hint = rail.querySelector<HTMLElement>('[data-nav-reading]');
   const chapters = [...rail.querySelectorAll<HTMLDetailsElement>('details.nav-group')];
   let savedOpen: Map<HTMLDetailsElement, boolean> | null = null;
   let data: Promise<NavChapter[]> | null = null;
@@ -77,6 +80,16 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   async function applyFilters() {
     const q = query.trim().toLowerCase();
     const filtering = q !== '';
+    // A bare number matches the section number exactly ("17" finds धारा 17, not 117 or 170;
+    // "41a" and "41क" both find धारा 41क). Words: each by itself or, typed in Roman letters, by its
+    // Hindi words.
+    const exact = /^\d+([a-z]|[\u0915-\u0920])?$/.test(q);
+    const words = exact ? [] : terms(query);
+    const reading = filtering && !exact ? readingOf(query) : undefined;
+    if (hint) {
+      hint.hidden = !reading;
+      hint.textContent = reading ? `खोजा: ${reading}` : '';
+    }
     if (filtering) {
       savedOpen ??= new Map(chapters.map((d) => [d, d.open]));
       await Promise.all(chapters.map(ensureLoaded));
@@ -85,12 +98,9 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
     for (const d of chapters) {
       let chapterVisible = 0;
       d.querySelectorAll<HTMLElement>('li[data-section]').forEach((li) => {
-        // A bare number matches the section number exactly ("17" finds धारा 17, not 117 or 170;
-        // "41a" and "41क" both find धारा 41क).
-        const exact = /^\d+([a-z]|[\u0915-\u0920])?$/.test(q);
         // A rule is also found by its full name or "21/58" (data-find).
         const text = `${li.dataset.find ?? ''} ${li.textContent ?? ''}`.toLowerCase();
-        const show = !q || (exact ? li.dataset.section!.toLowerCase() === q || li.dataset.label === q : text.includes(q));
+        const show = !q || (exact ? li.dataset.section!.toLowerCase() === q || li.dataset.label === q : text.includes(q) || matches(text, words));
         li.hidden = !show;
         if (show) chapterVisible++;
       });
@@ -135,13 +145,16 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   for (const filter of filters) {
-    filter.addEventListener('input', () => {
+    const typed = () => {
       query = filter.value;
       for (const other of filters) if (other !== filter) other.value = query;
       if (query.trim()) setOpen(true);
       clearTimeout(timer);
       timer = setTimeout(() => void applyFilters(), 120);
-    });
+    };
+    // The box rewrote a word, or the readings arrived.
+    attachFilter(filter, typed, true);
+    filter.addEventListener('input', typed);
     filter.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();

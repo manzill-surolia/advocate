@@ -453,6 +453,65 @@ export class Suggester {
   // -------------------------------------------------------------------------------------------
   // A query.
 
+  /** What a Roman word (not a dropped or reference word) may be, as the query reads it: the Hindi words
+   * of its glossary row or its Hindi spellings, and the word itself if the index has it in Roman letters
+   * (an Act's English name); null: a word to drop. `prefix`: the word is still being typed. */
+  private romanUnit(token: string, prefix: boolean): { unit: Unit; reading?: string } | null {
+    const unit: Unit = [];
+    let reading: string | undefined;
+    const english = this.english.get(token);
+    if (english) {
+      unit.push(...english.hindi);
+      reading = english.written ?? english.hindi[0]?.join(' ');
+    }
+    if (prefix && token.length >= 3) {
+      let more = 0;
+      for (const key of this.englishKeys) {
+        if (more >= 4) break;
+        if (key !== token && !key.includes(' ') && key.startsWith(token)) {
+          const row = this.english.get(key)!;
+          unit.push(...row.hindi);
+          reading ??= row.written ?? row.hindi[0]?.join(' ');
+          more++;
+        }
+      }
+    }
+    const latinWord = this.latin.has(token) || !!this.node(this.data.w, token)?.$;
+    if (!english) {
+      const all = this.candidates(token, prefix);
+      // Spelt the same, a word keeps only its own spelling and the longer words it begins ("hatya" is
+      // हत्या, not हटाया); an English word of an Act's name ("dowry"), only its own spelling.
+      const exact = all.some((c) => c.tier === 0);
+      const kept = latinWord ? all.filter((c) => c.tier === 0) : exact ? all.filter((c) => c.tier !== 1) : all;
+      const hindi = kept.slice(0, 3).map((c) => c.word);
+      if (hindi.length && this.stop.has(hindi[0]!) && !prefix) return null;
+      unit.push(...hindi.map((w) => [w]));
+      reading ??= hindi[0];
+    }
+    if (this.node(this.data.w, token)) unit.push([token]);
+    return { unit: dedupe(unit), reading };
+  }
+
+  /** The words a word typed in a filter box may be (the left rail's and the Act bar's, scripts/
+   * filter-hinglish.ts): a Roman or English word's Hindi words, as the topbar's box reads it
+   * ("bhar" → भार, भारत …; "murder" → हत्या), the one it reads first leading; a phrase's words as one
+   * string. [] for a word nothing knows (or not a Roman word); null for a word to drop ("ki", "ka",
+   * "section"). */
+  readings(token: string, prefix: boolean): string[] | null {
+    const w = token.toLowerCase();
+    if (!LATIN.test(w)) return [];
+    if (this.stop.has(w)) return null;
+    if (REFERENCE_WORDS[w]) return [REFERENCE_WORDS[w]!];
+    const read = this.romanUnit(w, prefix);
+    if (!read) return null;
+    const out = (read?.unit ?? []).map((phrase) => phrase.join(' ')).filter((x) => x !== w);
+    if (read?.reading && !out.includes(read.reading)) out.unshift(read.reading);
+    // A word of an Act's English name ("sakshya") is read as itself by the query; a filter wants its
+    // Hindi too (साक्ष्य).
+    if (!out.length) out.push(...this.hinglish(w, prefix));
+    return [...new Set(out)].slice(0, 8);
+  }
+
   query(text: string, pageAct?: string, limit = 8): Result {
     const typed = normalize(text);
     let tokens = (typed.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).flatMap(splitToken);
@@ -554,44 +613,15 @@ export class Suggester {
         continue;
       }
       if (this.stop.has(token) || REFERENCE_WORDS[token]) continue;
-      const unit: Unit = [];
-      let reading: string | undefined;
-      const english = this.english.get(token);
-      if (english) {
-        unit.push(...english.hindi);
-        reading = english.written ?? english.hindi[0]?.join(' ');
-      }
-      if (prefix && token.length >= 3) {
-        let more = 0;
-        for (const key of this.englishKeys) {
-          if (more >= 4) break;
-          if (key !== token && !key.includes(' ') && key.startsWith(token)) {
-            const row = this.english.get(key)!;
-            unit.push(...row.hindi);
-            reading ??= row.written ?? row.hindi[0]?.join(' ');
-            more++;
-          }
-        }
-      }
-      const latinWord = this.latin.has(token) || !!this.node(this.data.w, token)?.$;
-      if (!english) {
-        const all = this.candidates(token, prefix);
-        // Spelt the same, a word keeps only its own spelling and the longer words it begins ("hatya" is
-        // हत्या, not हटाया); an English word of an Act's name ("dowry"), only its own spelling.
-        const exact = all.some((c) => c.tier === 0);
-        const kept = latinWord ? all.filter((c) => c.tier === 0) : exact ? all.filter((c) => c.tier !== 1) : all;
-        const hindi = kept.slice(0, 3).map((c) => c.word);
-        if (hindi.length && this.stop.has(hindi[0]!) && !prefix) continue;
-        unit.push(...hindi.map((w) => [w]));
-        reading ??= hindi[0];
-      }
-      if (this.node(this.data.w, token)) unit.push([token]);
+      const read = this.romanUnit(token, prefix);
+      if (!read) continue;
+      const { unit, reading } = read;
       if (!unit.length) {
         // Nothing knows it: still read it, so the hint shows Hindi, but it finds nothing.
         readings.push(romanToHindi(token));
         continue;
       }
-      units.push(dedupe(unit));
+      units.push(unit);
       readings.push(reading ?? token);
     }
 

@@ -1,15 +1,23 @@
 // The left rail's filter (ActsNav.astro): hides the Acts whose names don't match, in the rail and, on
-// /acts/, in the page's cards, and any group left empty.
+// /acts/, in the page's cards, and any group left empty. Roman letters and English are read as the
+// topbar's box reads them ("dahej" → दहेज प्रतिषेध अधिनियम; scripts/filter-hinglish.ts).
 import { revealNav } from './drawer.ts';
+import { attachFilter, matches, readingOf, terms } from './filter-hinglish';
 
 const filters = [...document.querySelectorAll<HTMLInputElement>('[data-catalog-filter]')];
 const items = [...document.querySelectorAll<HTMLElement>('[data-catalog-find]')];
 const groups = [...document.querySelectorAll<HTMLElement>('[data-catalog-group]')];
 const empty = document.querySelector<HTMLElement>('[data-catalog-empty]');
+const hint = document.querySelector<HTMLElement>('[data-catalog-reading]');
 
 function apply(query: string) {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  for (const item of items) item.hidden = !words.every((w) => `${item.dataset.catalogFind} ${item.textContent}`.toLowerCase().includes(w));
+  const words = terms(query);
+  const reading = query.trim() ? readingOf(query) : undefined;
+  if (hint) {
+    hint.hidden = !reading;
+    hint.textContent = reading ? `खोजा: ${reading}` : '';
+  }
+  for (const item of items) item.hidden = !matches(`${item.dataset.catalogFind} ${item.textContent}`.toLowerCase(), words);
   for (const group of groups) {
     group.hidden = group.querySelector('[data-catalog-find]:not([hidden])') === null;
     if (group instanceof HTMLDetailsElement && words.length) group.open = true;
@@ -18,6 +26,8 @@ function apply(query: string) {
 }
 
 for (const filter of filters) {
+  // The readings arrived (the box is not rewritten here: "ni act", see filter-hinglish.ts).
+  attachFilter(filter, () => apply(filter.value), false);
   filter.addEventListener('input', () => {
     for (const other of filters) if (other !== filter) other.value = filter.value;
     revealNav();

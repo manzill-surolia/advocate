@@ -14,7 +14,7 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
 | `src/lib/roman.ts` | Hindi ↔ Roman spellings: `hindiToRoman`, `fineKey`, `coarseKey`, `romanToHindi` |
 | `content/terms/english.csv` | The glossary: `english,hindi,written` (below) |
 | `src/components/SiteSearch.astro`, `src/scripts/suggest.ts` | The box (ARIA combobox and listbox), the "अ/A" switch, the phone button; the script fetches the file when the reader comes to the box |
-| `src/layouts/Shell.astro` (`.topbar-side`), `src/styles/advocate.css` ("the topbar's box") | Where the box sits: between the topbar's two sides. From 1281 px the sides share the free space equally, so the box (up to 560 px) is at the page's centre, or just after the Act's name when that is wider than its share. Narrower, the sides are `display: contents` and the box takes the middle of the free space, shrinking to 240 px before the Act's name is cut. Up to 600 px it opens from the "खोजें" button |
+| `src/layouts/Shell.astro` (`.topbar-side`), `src/styles/advocate.css` ("the topbar's box") | Where the box sits: between the topbar's two sides. From 1281 px the sides share the free space equally, so the box (up to 560 px) is at the page's centre (the Act's name left the topbar in PR Q: its switcher is the line above the Act's bar). Narrower, the sides are `display: contents` and the box takes the middle of the free space, shrinking to 240 px before the Act's name is cut. Up to 600 px it opens from the "खोजें" button |
 | `src/lib/suggest.test.ts` | `node --test src/lib/suggest.test.ts` after a build (`SITE_DIST`, default `dist`); in the checks |
 
 ## What it holds
@@ -51,6 +51,14 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
    - A title at most twice; a defined term once.
    - A section that only defines a term already shown ("“दहेज” की परिभाषा") is left out.
    - One letter still being typed shows nothing yet.
+
+## The two filter boxes (PR Q)
+
+The left rail's filter ("40 कानूनों में खोजें…", `scripts/catalog.ts`) and the Act bar's ("531 धाराओं में खोजें…", `scripts/nav.ts`) read Roman letters and English through the same index, `src/scripts/filter-hinglish.ts`:
+- `/suggest.json` is fetched on the first Roman letter typed there (Hindi readers fetch nothing more);
+- each word is found by itself (a Roman word only at a word's start: "ni" finds "ni act", not "laundering") or by any of its Hindi words, `Suggester.readings(token, prefix)`: the query's own per-word reading (`romanUnit`), so the boxes read a word as the topbar's does ("bhar" → भार, भारत, भारतीय; "dowry" → दहेज; "murder" → हत्या); a word of an Act's English name falls back to its Hindi spellings ("sakshya" → साक्ष्य); words to drop ("ki", "section") are dropped; one or two Roman letters are not read;
+- "खोजा: …" under the box, as the topbar shows it;
+- the Act bar also writes a finished Roman word in Hindi (`attachHinglish`, the same अ/A setting); the left rail doesn't, as Acts are typed there by abbreviation ("ni " would become नई).
 
 ## Hinglish
 

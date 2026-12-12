@@ -9,8 +9,8 @@ import { href } from '../lib/url';
 interface Props {
   /** The page's Act: one of the seven codes, or a special Act. */
   current: string;
-  /** "topbar": compact title in the header. "hero": the page's h1. */
-  variant: 'topbar' | 'hero';
+  /** "bar": the line above the Act's bar in the middle pane. "hero": the page's h1 (its home page). */
+  variant: 'bar' | 'hero';
 }
 
 const { current, variant } = Astro.props;

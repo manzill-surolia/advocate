@@ -25,7 +25,7 @@ const { act, placeholder, label, head } = Astro.props;
         <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
       </svg>
       <span class="visually-hidden">इस कानून में धारा खोजें</span>
-      <input type="search" data-nav-filter placeholder={placeholder} autocomplete="off" aria-controls="actPanel" />
+      <input type="search" data-nav-filter placeholder={placeholder} autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="actPanel" />
     </label>
     <button class="act-toggle" id="actToggle" type="button" aria-expanded="false" aria-controls="actPanel">
       {label} <span class="act-toggle-arrow" aria-hidden="true">▾</span>
@@ -35,6 +35,7 @@ const { act, placeholder, label, head } = Astro.props;
     <div class="rail-head" data-nav-root data-act={act} data-base={href('')} data-src={href(`/data/${act}.json`)}>
       <span>{head}</span>
     </div>
+    <p class="filter-reading" data-nav-reading hidden></p>
     <slot />
   </div>
 </nav>
