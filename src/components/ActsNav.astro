@@ -21,8 +21,9 @@ const { current } = Astro.props;
     <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
   </svg>
   <span class="visually-hidden">कानून खोजें</span>
-  <input type="search" data-catalog-filter placeholder={`${totals.laws} कानूनों में खोजें…`} autocomplete="off" />
+  <input type="search" data-catalog-filter placeholder={`${totals.laws} कानूनों में खोजें…`} autocomplete="off" autocapitalize="off" spellcheck="false" />
 </label>
+<p class="filter-reading" data-catalog-reading hidden></p>
 <div class="rail-head">
   <span>{totalsLine}</span>
 </div>

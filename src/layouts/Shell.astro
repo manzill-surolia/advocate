@@ -24,13 +24,16 @@ interface Props {
   canonical?: string;
   /** Structured data (schema.org), emitted as JSON-LD. */
   jsonLd?: Record<string, unknown>[];
-  /** Shows the act switcher in the topbar: one of the seven codes, or a special Act. The topbar's box
-   * reads a bare "धारा 302" as this Act's. */
+  /** The page's Act: one of the seven codes, or a special Act. Its switcher is the line above the Act's
+   * bar in the middle pane (the user's ask, 2026-12-12); the topbar's box reads a bare "धारा 302" as
+   * this Act's. */
   act?: ActId | string;
   /** A page of the special Acts with no Act of its own (their catalogue, /acts/): advocate1's styles. */
   special?: boolean;
   /** The rails (every Act in the left one, the AI सहायक in the right) on a page with no Act of its own. */
   rails?: boolean;
+  /** The page's h1 is the Act switcher (an Act's home page): no switcher line above the Act's bar. */
+  hero?: boolean;
 }
 
 const { title, description, jsonLd = [], act } = Astro.props;
@@ -50,7 +53,7 @@ const ld = (data: Record<string, unknown>) =>
 ---
 
 <!doctype html>
-<html lang="hi" data-theme="light">
+<html lang="hi" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -91,7 +94,6 @@ const ld = (data: Record<string, unknown>) =>
           <a class="brand-mark" href={href('/')} lang="en">{SITE_NAME}</a>
           <a class="brand-sub" href="https://manzill.com">manzill.com</a>
         </div>
-        {act && <ActSwitcher current={act} variant="topbar" />}
       </div>
       <SiteSearch act={act} />
       <div class="topbar-side topbar-side--end">
@@ -118,6 +120,7 @@ const ld = (data: Record<string, unknown>) =>
             </div>
           </nav>
           <main class="content" id="content">
+            {act && hasActNav && !Astro.props.hero && <ActSwitcher current={act} variant="bar" />}
             {hasActNav && <slot name="act-nav" />}
             <slot />
           </main>

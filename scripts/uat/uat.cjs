@@ -71,17 +71,18 @@ function fakeAnswer(body) {
   return { answer: text, links, mode: 'ai' };
 }
 
-async function open(browser, url, { device, viewport = { width: 1440, height: 900 }, ask = 'live', blockGoogle = false, slowGoogle = 0, dark = false, consent = true, slow = false } = {}) {
+async function open(browser, url, { device, viewport = { width: 1440, height: 900 }, ask = 'live', blockGoogle = false, slowGoogle = 0, dark = false, setTheme = true, consent = true, slow = false } = {}) {
   const context = await browser.newContext({ ...(device ? devices[device] : { viewport }), ignoreHTTPSErrors: true, colorScheme: dark ? 'dark' : 'light' });
   await context.addInitScript(
-    ({ consent, dark }) => {
+    ({ consent, dark, setTheme }) => {
       try {
         if (consent && !sessionStorage.getItem('uat-init')) localStorage.setItem('ask-consent', '1');
-        if (dark) localStorage.setItem('advocate-theme', 'dark');
+        // Each run says its theme: dark is the default since PR Q, so the light runs must ask for it.
+        if (setTheme && !localStorage.getItem('advocate-theme')) localStorage.setItem('advocate-theme', dark ? 'dark' : 'light');
         sessionStorage.setItem('uat-init', '1');
       } catch {}
     },
-    { consent, dark },
+    { consent, dark, setTheme },
   );
   const page = await context.newPage();
   const log = { google: [], ask: [], errors: [] };
@@ -550,6 +551,12 @@ const groups = {
       await send(page);
       await snap(page, 'dark');
       check('dark mode: the page is dark', (await page.getAttribute('html', 'data-theme')) === 'dark');
+      await context.close();
+    }
+    // A first visit, with no theme saved: dark (the default since PR Q).
+    {
+      const { context, page } = await open(browser, '/bns/80/', { ask: 'fake', setTheme: false });
+      check('a first visit is dark', (await page.getAttribute('html', 'data-theme')) === 'dark');
       await context.close();
     }
     // The reader goes elsewhere while the answer is written: the focus stays where they put it, and a

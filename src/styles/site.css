@@ -65,7 +65,3 @@
 
 /* The home page's filter hides cards and groups that have their own display. */
 :where(.special) .site-home [data-find][hidden], :where(.special) .site-home [data-catalog-group][hidden] { display: none; }
-/* On phones the act title replaces the brand in the topbar; with no Act (the home page), the brand stays. */
-@media (max-width: 600px) {
-  :where(.special) .topbar:not(:has(.act-menu)) .brand { display: flex; flex: 1; }
-}
