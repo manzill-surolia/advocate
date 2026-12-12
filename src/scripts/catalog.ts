@@ -11,7 +11,7 @@ const empty = document.querySelector<HTMLElement>('[data-catalog-empty]');
 const hint = document.querySelector<HTMLElement>('[data-catalog-reading]');
 
 function apply(query: string) {
-  const words = terms(query, true);
+  const words = terms(query);
   const { show, partial } = shown(items.map((item) => score(normalizeText(`${item.dataset.catalogFind} ${item.textContent}`), words)), words.length);
   items.forEach((item, i) => (item.hidden = !show[i]));
   const note = query.trim() ? hintOf(words, partial) : undefined;
@@ -28,7 +28,7 @@ function apply(query: string) {
 
 for (const filter of filters) {
   // The readings arrived (the box is not rewritten here: "ni act", see filter-hinglish.ts).
-  attachFilter(filter, () => apply(filter.value), false);
+  attachFilter(filter, () => apply(filter.value));
   filter.addEventListener('input', () => {
     for (const other of filters) if (other !== filter) other.value = filter.value;
     revealNav();

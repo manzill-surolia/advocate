@@ -546,13 +546,6 @@ export function appendixFormName(act: Act, form: Form): string {
   return `${name}, ${division ? `${DIVISION_FORMS[division]} संख्यांक` : 'संख्यांक'} ${form.label}`;
 }
 
-/** Words the rail's filter finds a CPC form by: "परिशिष्ट ख 4क", "ख/4क", and its full name. */
-export function appendixFind(act: Act, form: Form): string {
-  const appendix = appendixOf(act, form);
-  const label = form.label ? appendixSerial(form).replace(/^संख्यांक /, '') : appendixSerial(form);
-  return appendix ? `${appendixName(appendix)} ${label} ${appendix.label}/${label} ${appendixFormName(act, form)}` : '';
-}
-
 /** A CPC form in a short list: "ख 4क", "क वादपत्र 12". */
 export const appendixFormShort = (act: Act, form: Form) => `${appendixOf(act, form)?.label ?? ''} ${appendixSerial(form)}`;
 
@@ -586,14 +579,6 @@ export const ruleName = (act: Act, rule: Rule) => {
 /** An Order's rules, in printed order. */
 export const rulesOf = (act: Act, order: Order): Rule[] =>
   order.rules.flatMap((id) => act.rules.get(`${order.number}-${id}`) ?? []);
-
-/** The rail's search box: "531 धाराओं में खोजें…", or with the CPC's rules and forms too. */
-export const filterPlaceholder = (act: Act) =>
-  act.appendices.length
-    ? 'धाराओं, नियमों और प्ररूपों में खोजें…'
-    : act.rules.size
-      ? `${listedCount(act)} धाराओं और ${act.rules.size} नियमों में खोजें…`
-      : `${listedCount(act)} धाराओं में खोजें…`;
 
 export interface OrderPage {
   act: Act;

@@ -48,11 +48,20 @@ test('references', () => {
   assert.equal(paths('आदेश 39 नियम 1')[0], '/cpc/order-39/rule-1/');
   assert.equal(paths('order 39 rule 1')[0], '/cpc/order-39/rule-1/');
   assert.equal(paths('o39 r1')[0], '/cpc/order-39/rule-1/');
+  // As the box writes the words once they end ("rule " → रूल), now that the Act bar's box is gone (PR R).
+  assert.equal(paths('order 39 रूल 1')[0], '/cpc/order-39/rule-1/');
+  assert.equal(paths('ओ 39 र 1')[0], '/cpc/order-39/rule-1/');
+  assert.equal(paths('order 39 रूल 2a')[0], '/cpc/order-39/rule-2A/');
   assert.equal(paths('ni act 138')[0], '/nia/138/');
   assert.equal(paths('motor vehicle act 185')[0], '/mva/185/');
   // A bare number: the page's own Act first.
   assert.equal(paths('dhara 302', 'bns')[0], '/bns/302/');
   assert.equal(paths('धारा 302', 'ipc')[0], '/ipc/302/');
+  // Words too, since the Act bar's own search box went (PR R): the page's Act's titles that start with
+  // the word come first.
+  assert.equal(paths('dahej', 'bsa')[0], '/bsa/118/');
+  assert.match(paths('दहेज', 'ipc')[0]!, /^\/ipc\/304B\//);
+  assert.equal(paths('dahej')[0] !== '/bsa/118/', true);
 });
 
 test('Acts by name', () => {

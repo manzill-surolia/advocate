@@ -271,9 +271,6 @@ export function sectionPages(): SectionPage[] {
   });
 }
 
-/** The rail's search box: "223 धाराओं में खोजें…". */
-export const filterPlaceholder = (act: Act) => `${listedCount(act)} धाराओं में खोजें…`;
-
 /** True while any section still holds placeholder text; such builds stay out of search engines. */
 export const hasSample = actList.some((act) => [...act.sections.values()].some((s) => s.sample));
 

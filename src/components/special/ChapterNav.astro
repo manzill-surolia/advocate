@@ -3,7 +3,7 @@
 // dropdown of the bar at the top of the Act's pages (ActBar.astro). Only
 // the current chapter's sections are rendered into the page; the others load from /data/<act>.json
 // when opened or searched (scripts/nav.ts).
-import { actOf, chapterHeading, chapterName, filterPlaceholder, labelOf, sectionPath, sizeLine, unitCount, unitOf, type ActId } from '../../lib/special/data';
+import { actOf, chapterHeading, chapterName, labelOf, sectionPath, sizeLine, unitCount, unitOf, type ActId } from '../../lib/special/data';
 import { href } from '../../lib/url';
 import ActBar from '../ActBar.astro';
 
@@ -18,7 +18,7 @@ const act = actOf(actId);
 const label = unitCount(act) ? `${unitOf(actId)} और धाराएं` : 'सभी धाराएं';
 ---
 
-<ActBar act={actId} placeholder={filterPlaceholder(act)} label={label} head={sizeLine(actId, act)}>
+<ActBar act={actId} label={label} head={sizeLine(actId, act)}>
 {
   act.chapters.filter((chapter) => chapter.sections.length > 0).map((chapter) => {
     const open = chapter.number === currentChapter || (!currentChapter && act.chapters.length === 1);
@@ -61,5 +61,4 @@ const label = unitCount(act) ? `${unitOf(actId)} और धाराएं` : '�
     );
   })
 }
-<p class="nav-empty" data-nav-no-results hidden>कोई धारा नहीं मिली।</p>
 </ActBar>

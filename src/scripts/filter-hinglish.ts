@@ -1,17 +1,15 @@
-// Hindi typed in Roman letters, and English, in the two filter boxes: the left rail's "40 कानूनों में
-// खोजें…" (scripts/catalog.ts) and the Act bar's "531 धाराओं में खोजें…" (scripts/nav.ts), as the
-// topbar's box reads them (the user's ask, 2026-12-12: "bhar" found nothing there).
-// - A word being typed is read as the topbar's box reads it (Suggester.readings): "bhar" finds भार,
-//   भारत, भारतीय; "dowry" दहेज; "murder" हत्या; words to drop ("ki", "section") are dropped.
-// - In the Act bar, a finished Roman word turns Hindi in the box (scripts/hinglish.ts, the same अ/A
-//   setting; Backspace brings it back). Not in the left rail, where Acts are typed by their
-//   abbreviations ("ni act", "pocso"): there "ni " would become नई and find nothing.
+// Hindi typed in Roman letters, and English, in the left rail's filter ("40 कानूनों में खोजें…",
+// scripts/catalog.ts, also /acts/'s cards), as the topbar's box reads them (the user's ask, 2026-12-12).
+// A word being typed is read as the topbar's box reads it (Suggester.readings): "dahej" finds दहेज
+// प्रतिषेध अधिनियम, "dowry" दहेज, "sakshya" both Evidence Acts; words to drop ("ki", "ka kanoon") are
+// dropped. The box itself is left as typed: Acts are typed by their abbreviations ("ni act", "pocso"),
+// and "ni " would become नई. (The Act bar's box, which read words the same way, was removed in PR R.)
 // The suggestions' file (/suggest.json, shared with the topbar's box, which fetches it as the pointer
 // comes near) is fetched on the first letter typed: a Hindi word the statute says otherwise reads
 // through it too ("बलात्कार" → बलात्संग).
 import { normalize } from '../../mcp/src/words';
 import { DROP_IN_FILTER, type Suggester } from '../lib/suggest-query';
-import { attachHinglish, hindiOn } from './hinglish';
+import { hindiOn } from './hinglish';
 import { loadSuggester } from './suggest-data';
 
 let suggester: Suggester | undefined;
@@ -36,18 +34,12 @@ function load() {
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 
-/** The words the Act bar leaves as typed: "order 21 rule 58", "o 39 r 1" are read as आदेश 21 नियम 58,
- * but the converter would write "rule" as रुले, "o" as ओ. */
-const KEEP = /^(order|rule|o|r)$/i;
-
 const ERA = /^(new|old|naya|naye|nai|purana|purane|purani)$/;
 
-/** A filter box reads Roman letters: `changed` runs when the readings arrive or, with `convert`, the
- * box rewrites a word, so the list is filtered again (it may come after the reader has left the box). */
-export function attachFilter(input: HTMLInputElement, changed: () => void, convert: boolean): void {
-  const hinglish = convert ? attachHinglish(input, () => suggester, changed, undefined, (word) => KEEP.test(word)) : undefined;
+/** A filter box reads Roman letters: `changed` runs when the readings arrive, so the list is filtered
+ * again. */
+export function attachFilter(input: HTMLInputElement, changed: () => void): void {
   waiting.add(() => {
-    if (document.activeElement === input) hinglish?.convertTyped();
     if (input.value.trim()) changed();
   });
   input.addEventListener('input', () => {
@@ -57,26 +49,20 @@ export function attachFilter(input: HTMLInputElement, changed: () => void, conve
 }
 
 /** What a query finds: per word, the strings any of which it matches (normalized as the index is:
- * दण्ड = दंड, सज़ा = सजा): the word itself, and a Roman word's Hindi words (Suggester.readings; `names`:
- * the left rail, whose items are Acts; `ownAct`: the Act bar's Act, whose name is left out).
- * A word to drop ("ki", "of", की, धारा, कानून) is left out, before the index has loaded too; a Roman
- * word of one or two letters is not read ("ni" would be नि, inside every अधिनियम). */
-export function terms(query: string, names = false, ownAct?: string): string[][] {
+ * दण्ड = दंड, सज़ा = सजा): the word itself, and a Roman word's Hindi words (Suggester.readings, in its
+ * Act names mode). A word to drop ("ki", "of", की, धारा, कानून) is left out, before the index has
+ * loaded too; a Roman word of one or two letters is not read ("ni" would be नि, inside every अधिनियम). */
+export function terms(query: string): string[][] {
   const tokens = normalize(query).match(WORD) ?? [];
   const partial = !/[\s,.;:]$/.test(query);
   const out: string[][] = [];
-  // The page's own Act named in its bar ("ipc 302" on the IPC's pages): every section has it. Alone
-  // ("arms" on the Arms Act's pages), it is read as any other word.
-  const own = (token: string) => !!ownAct && suggester?.actNamed(token) === ownAct;
-  const others = tokens.some((t) => !DROP_IN_FILTER.has(t) && !own(t));
   tokens.forEach((token, i) => {
     const prefix = partial && i === tokens.length - 1;
     if (DROP_IN_FILTER.has(token)) return;
-    if (others && own(token)) return;
-    // The left rail's era words ("new", "old", "naya", "purana"; all-acts.ts' find text) as typed: the
-    // index drops "new" and "old" as stop words, and reads "naya" as न्याय too (किशोर न्याय).
-    if (names && ERA.test(token)) return void out.push([token]);
-    const read = suggester ? suggester.readings(token, prefix, names) : [];
+    // The era words ("new", "old", "naya", "purana"; all-acts.ts' find text) as typed: the index drops
+    // "new" and "old" as stop words, and reads "naya" as न्याय too (किशोर न्याय).
+    if (ERA.test(token)) return void out.push([token]);
+    const read = suggester ? suggester.readings(token, prefix, true) : [];
     if (read === null) return;
     out.push(hindiOn() && !/^[a-z]{1,2}$/.test(token) ? [token, ...read.map(normalize)] : [token]);
   });

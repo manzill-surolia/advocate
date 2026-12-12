@@ -106,7 +106,8 @@ const REFERENCE_WORDS: Record<string, string> = {
 /** English words the box leaves as typed that are Hindi words too, typed among Hindi ones: "police to
  * aayi", "is dhara me", "in logon ne", "aaye the". */
 const HINDI_TOO = new Set(['to', 'is', 'in', 'the']);
-const ORDER_WORDS = new Set(['आदेश', 'order', 'aadesh', 'adesh', 'o']);
+// … and as the box may write them once a word ends: "rule" → रूल, "o" → ओ, "r" → र.
+const ORDER_WORDS = new Set(['आदेश', 'order', 'aadesh', 'adesh', 'o', 'ओ', 'ऑर्डर', 'आर्डर']);
 /** Words a filter box drops (readings(), scripts/filter-hinglish.ts, which drops them before the
  * index has loaded too): धारा is on every section's label, the words for "law" on every Act's name or
  * category ("dahej ka kanoon" is the Dowry Act), and the grammar words of Hindi, which are inside
@@ -116,7 +117,7 @@ export const DROP_IN_FILTER = new Set([
   'की', 'का', 'के', 'कि', 'को', 'में', 'मे', 'से', 'और', 'या', 'पर', 'ने', 'है', 'हैं', 'था', 'थी', 'थे', 'तो', 'भी', 'ही', 'लिए',
   'क्या', 'कैसे', 'कब', 'कौन', 'कौनसी', 'कौन-सी', 'मेरा', 'मेरी', 'मेरे', 'मुझे',
 ]);
-const RULE_WORDS = new Set(['नियम', 'rule', 'niyam', 'r']);
+const RULE_WORDS = new Set(['नियम', 'rule', 'niyam', 'r', 'रूल', 'रुल', 'रुले', 'र']);
 /** Words of a title that only says it defines something: “दहेज” की परिभाषा. */
 const DEFINITION_WORDS = new Set(['परिभाषा', 'परिभाषाएं', 'अर्थ']);
 /** How much a Roman word's Hindi candidate counts, by how close its spelling is: the same spelling,
@@ -549,14 +550,6 @@ export class Suggester {
     return [...new Set(out)].filter((x) => x !== w).slice(0, 8);
   }
 
-  /** The Act a single word names ("ipc", "आईपीसी", "pocso"), if any: the Act bar leaves its own Act's
-   * name out of a query ("ipc 302" on the IPC's pages). */
-  actNamed(token: string): string | undefined {
-    const w = token.toLowerCase();
-    const alias = this.latinAlias.get(w) ?? this.aliases.find((a) => a.words.length === 1 && a.words[0] === w)?.act;
-    return alias === undefined ? this.data.acts.find((act) => act.id === w)?.id : this.data.acts[alias]!.id;
-  }
-
   private names?: Set<string>;
   /** Every Hindi word of the Acts' names. */
   private nameWords(): Set<string> {
@@ -721,6 +714,9 @@ export class Suggester {
       let most = 0;
       for (const n of matched.values()) if (n > most) most = n;
       const firsts = (units[0] ?? []).map((alt) => normalize(alt[0] ?? '')).filter(Boolean);
+      // The page's own Act first, after the titles that start with the word, as a number is (the Act
+      // bar's own search box went in PR R: "dahej" on a BSA page → BSA 118 first).
+      const pageIndex = pageAct ? this.data.acts.findIndex((act) => act.id === pageAct) : -1;
       const ranked = [...matched]
         .filter(([e, n]) => {
           if (n < most) return false;
@@ -737,9 +733,9 @@ export class Suggester {
           const starts = firsts.some((f) => first.startsWith(f) || joined.startsWith(f)) ? 0 : 1;
           const weight = x?.r ? KIND_WEIGHT[KIND.section]! + 0.5 : (KIND_WEIGHT[kind] ?? 9);
           // Its length as the index spells it: "दण्ड" and "दंड" are one length.
-          return { e, starts, length: [...titleKey(title)].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };
+          return { e, starts, own: a === pageIndex ? 0 : 1, length: [...titleKey(title)].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };
         })
-        .sort((x, y) => x.starts - y.starts || x.length - y.length || x.kind - y.kind || x.era - y.era || x.e - y.e);
+        .sort((x, y) => x.starts - y.starts || x.own - y.own || x.length - y.length || x.kind - y.kind || x.era - y.era || x.e - y.e);
       for (const { e } of ranked) {
         if (suggestions.length >= limit) break;
         take(e);

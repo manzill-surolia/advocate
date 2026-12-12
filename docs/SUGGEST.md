@@ -52,15 +52,16 @@ The topbar's box, on every page, suggests from all 40 Acts as the reader types: 
    - A section that only defines a term already shown ("“दहेज” की परिभाषा") is left out.
    - One letter still being typed shows nothing yet.
 
-## The two filter boxes (PR Q)
+## The left rail's filter (PR Q)
 
-The left rail's filter ("40 कानूनों में खोजें…", `scripts/catalog.ts`) and the Act bar's ("531 धाराओं में खोजें…", `scripts/nav.ts`) read Roman letters and English through the same index, `src/scripts/filter-hinglish.ts`:
+The left rail's filter ("40 कानूनों में खोजें…", `scripts/catalog.ts`, also `/acts/`'s cards) reads Roman letters and English through the same index, `src/scripts/filter-hinglish.ts`. The Act bar had a box of its own ("531 धाराओं में खोजें…") from PR O; PR R removed it (the user's ask, 2026-12-12: a word its Act didn't have, "dahej" on `/cpc/1/`, left only grey lines), so the topbar's box is the one search: it ranks the page's own Act first for words too (after the titles that start with the word: "dahej" on `/bsa/118/` → BSA 118 first), and reads "order 39 rule 1" after the box has written "rule" as रूल (`ORDER_WORDS`, `RULE_WORDS`).
+
 - `/suggest.json` is fetched on the first letter typed there (a Hindi word the statute says otherwise reads through it: "बलात्कार" → बलात्संग, "बच्चा" → बालक, शिशु);
 - words to drop are dropped: fillers in Roman letters or Hindi ("ki", "of", की, में), धारा and the words for "law" (kanoon, अधिनियम); an Act's abbreviation ("mva") is found as typed; "order"/"rule" are read आदेश/नियम;
 - when no item has every word, those with the most are shown ("chori ki saza" → the theft sections);
 - each word is found by itself (a Roman word only at a word's start: "ni" finds "ni act", not "laundering") or by any of its Hindi words, `Suggester.readings(token, prefix)`: the query's own per-word reading (`romanUnit`), so the boxes read a word as the topbar's does ("bhar" → भार, भारत, भारतीय; "dowry" → दहेज; "murder" → हत्या); a word of an Act's English name falls back to its Hindi spellings ("sakshya" → साक्ष्य); words to drop ("ki", "section") are dropped; one or two Roman letters are not read;
 - "खोजा: …" under the box, as the topbar shows it;
-- the Act bar also writes a finished Roman word in Hindi (`attachHinglish`, the same अ/A setting); the left rail doesn't, as Acts are typed there by abbreviation ("ni " would become नई).
+- the box is left as typed, as Acts are typed there by abbreviation ("ni " would become नई); the era words ("naya", "purana", "new", "old") are matched as typed against `all-acts.ts`' find text.
 
 ## Hinglish
 

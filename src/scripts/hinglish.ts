@@ -98,14 +98,7 @@ export interface Hinglish {
 
 /** `changed` runs after every edit the reader makes, after a word is written, and after a word is put
  * back by Backspace. `chips`: where the "did you mean" row goes. */
-export function attachHinglish(
-  field: Field,
-  suggester: () => Suggester | undefined,
-  changed: () => void,
-  chips?: HTMLElement,
-  /** Words this box leaves as typed (the Act bar's "order", "rule"). */
-  keep?: (word: string) => boolean,
-): Hinglish {
+export function attachHinglish(field: Field, suggester: () => Suggester | undefined, changed: () => void, chips?: HTMLElement): Hinglish {
   /** The run of words being typed, each right after the one before; the last few. */
   let run: Word[] = [];
   /** Every word the box wrote or left since the text was last replaced, for an English sentence to
@@ -235,7 +228,7 @@ export function attachHinglish(
         return before.start + phrase.length;
       }
     }
-    if ((kept && kept.start === start && kept.typed === typed) || keep?.(typed)) {
+    if (kept && kept.start === start && kept.typed === typed) {
       remember({ start, text: typed, typed });
       return start + typed.length;
     }
