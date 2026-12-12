@@ -558,7 +558,30 @@ export class Suggester {
     return (this.names ??= new Set(this.data.acts.flatMap((act) => act.keys.flatMap((key) => key.split(/\s+/))).filter((x) => DEVANAGARI.test(x))));
   }
 
+  /** The suggestions for what is typed in the topbar's box on `pageAct`'s pages. The page's Act's
+   * sections (Orders, rules, forms; a new section shown with this Act's old one: "बीएनएस धारा 101
+   * (आईपीसी 300)" on the IPC's pages) come before other Acts', three at most, in the slots sections
+   * already hold: a definition's, a phrase's or an Act's row keeps its place, and nothing else joins
+   * the list (the Act bar's own box went in PR R: "dahej" on a BSA page → BSA 118 high). */
   query(text: string, pageAct?: string, limit = 8): Result {
+    const page = pageAct ? this.data.acts.findIndex((act) => act.id === pageAct) : -1;
+    if (page < 0) return this.collect(text, pageAct, limit);
+    const result = this.collect(text, pageAct, limit * 2);
+    const list = result.suggestions;
+    const movable = (s: Suggestion) => s.kind >= KIND.section && s.kind <= KIND.form;
+    const own = (s: Suggestion) => {
+      const [, a, , , x] = this.data.e[s.entry]!;
+      return a === page || (x?.o !== undefined && this.data.e[x.o]![1] === page);
+    };
+    const slots = list.flatMap((s, i) => (movable(s) ? [i] : []));
+    const rows = slots.map((i) => list[i]!);
+    const first = rows.filter(own).slice(0, 3);
+    const order = [...first, ...rows.filter((s) => !first.includes(s))];
+    slots.forEach((i, k) => (list[i] = order[k]!));
+    return { ...result, suggestions: list.slice(0, limit) };
+  }
+
+  private collect(text: string, pageAct: string | undefined, limit: number): Result {
     const typed = normalize(text);
     let tokens = (typed.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).flatMap(splitToken);
     let lastPartial = !/[\s,.;:/]$/.test(text);
@@ -718,18 +741,13 @@ export class Suggester {
       let most = 0;
       for (const n of matched.values()) if (n > most) most = n;
       const firsts = (units[0] ?? []).map((alt) => normalize(alt[0] ?? '')).filter(Boolean);
-      // The page's Act: its old sections shown with their new ones are let through (on the IPC's pages
-      // "hatya" finds IPC 300 and 302), and its two best sections whose title starts with the word go
-      // first, as a number's does (the Act bar's own box went in PR R: "dahej" on a BSA page → BSA 118).
-      // Two only: another Act typed by name on this one's pages ("भारतीय" on the IPC's) still shows.
-      const pageIndex = pageAct ? this.data.acts.findIndex((act) => act.id === pageAct) : -1;
       const ranked = [...matched]
         .filter(([e, n]) => {
           if (n < most) return false;
           const [, a, , , x] = this.data.e[e]!;
           if (actFilter.size && !actFilter.has(a)) return false;
           // An old section shown with its new one stays out, unless its own Act was asked for.
-          return x?.m === undefined || actFilter.has(a) || a === pageIndex;
+          return x?.m === undefined || actFilter.has(a);
         })
         .map(([e]) => {
           const [kind, a, , title, x] = this.data.e[e]!;
@@ -739,14 +757,10 @@ export class Suggester {
           const starts = firsts.some((f) => first.startsWith(f) || joined.startsWith(f)) ? 0 : 1;
           const weight = x?.r ? KIND_WEIGHT[KIND.section]! + 0.5 : (KIND_WEIGHT[kind] ?? 9);
           // Its length as the index spells it: "दण्ड" and "दंड" are one length.
-          // Sections, Orders, rules and forms only: a term's or an Act's row is not lifted (BNS 80's “दहेज”
-          // explanation would take the Dowry Act's definition's place).
-          const own = a === pageIndex && starts === 0 && kind >= KIND.section && kind <= KIND.form;
-          return { e, own, starts, length: [...titleKey(title)].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };
+          return { e, starts, length: [...titleKey(title)].length, kind: weight, era: this.data.era[this.data.acts[a]!.era] ?? 9 };
         })
         .sort((x, y) => x.starts - y.starts || x.length - y.length || x.kind - y.kind || x.era - y.era || x.e - y.e);
-      const lifted = ranked.filter((r) => r.own).slice(0, 2);
-      for (const { e } of [...lifted, ...ranked]) {
+      for (const { e } of ranked) {
         if (suggestions.length >= limit) break;
         take(e);
       }

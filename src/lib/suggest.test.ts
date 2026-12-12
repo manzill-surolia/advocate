@@ -61,15 +61,16 @@ test('references', () => {
   // A bare number: the page's own Act first.
   assert.equal(paths('dhara 302', 'bns')[0], '/bns/302/');
   assert.equal(paths('धारा 302', 'ipc')[0], '/ipc/302/');
-  // Words too, since the Act bar's own search box went (PR R): the page's Act's titles that start with
-  // the word come first.
-  assert.equal(paths('dahej', 'bsa')[0], '/bsa/118/');
-  assert.equal(paths('दहेज', 'ipc')[0], '/ipc/304B/');
-  // On an old code's pages its own sections, shown elsewhere beside their new ones, come back first.
-  assert.deepEqual(paths('hatya', 'ipc').slice(0, 2), ['/ipc/300/', '/ipc/302/']);
-  // Two at most: another Act typed by name still shows; a term's row is not lifted.
-  assert.ok(paths('भारतीय', 'ipc').includes('/bns/'));
-  assert.equal(paths('dahej', 'bns').filter((p) => p.startsWith('/dpa/2/')).length, 1);
+  // Words too, since the Act bar's own search box went (PR R): the page's Act's sections come before
+  // other Acts' in the sections' places; a definition's or an Act's row keeps its place.
+  assert.deepEqual(paths('dahej', 'bsa').slice(0, 2), ['/dpa/2/#para-1', '/bsa/118/']);
+  assert.equal(paths('narcotic', 'jj')[2], '/jj/77/');
+  // A new section shown with this Act's old one counts as this Act's (BNS 101 "(आईपीसी 300)").
+  assert.equal(paths('hatya', 'ipc')[0], '/bns/101/');
+  // Three at most, and nothing else joins: another Act typed by name still shows.
+  for (const act of ['/bns/', '/bsa/', '/iea/']) assert.ok(paths('भारतीय', 'ipc').includes(act), act);
+  assert.equal(paths('dahej', 'dpa').filter((p) => p.startsWith('/dpa/2/')).length, 1);
+  assert.equal(paths('charge', 'bnss')[0], '/bnss/2/#clause-f');
   assert.equal(paths('dahej')[0] !== '/bsa/118/', true);
 });
 
