@@ -1,6 +1,9 @@
 // Site-wide constants shared by the pages and layouts.
 export const SITE_NAME = 'Advocate';
 
+/** The front page's title (`/`; the user's ask, 2026-12-12). */
+export const HOME_TITLE = 'Advocate Manzill | हिंदी में सभी धाराएं';
+
 /** Other names the site goes by, for Google's site-name markup (WebSite.alternateName on `/`). The first
  * Hindi working title, नई–पुरानी धारा, stays here so it still finds the site. */
 export const SITE_ALT_NAMES = ['advocate.manzill.com', 'Advocate Manzill', 'नई–पुरानी धारा'];

@@ -56,6 +56,8 @@ export interface ActData {
   short: string;
   /** "special": one of the special Acts (acts/<id>.json), with no counterpart. */
   era: 'new' | 'old' | 'unchanged' | 'special';
+  /** What it covers, in one or two plain Hindi sentences. */
+  about?: string;
   pair?: string;
   savings?: string;
   savings_hi?: string;
@@ -575,6 +577,7 @@ export class Law {
         const c = a.counts;
         const lines = [
           `## ${a.id}: ${a.name} (${a.short})`,
+          ...(a.about ? [`- ${a.about}`] : []),
           `- ${era[a.era]}${pair ? `; जोड़ीदार: ${pair.id} (${pair.name})` : ''}`,
           `- ${c.sections} धाराएं${c.rules ? `, ${c.rules} नियम` : ''}${c.forms ? `, ${c.forms} प्ररूप` : ''}; सत्यापित: ${c.verified}`,
           `- पेज: ${this.url(a)}${a.source ? `; स्रोत: ${a.source}` : ''}`,
@@ -595,6 +598,7 @@ export class Law {
         const names = [...(a.name.startsWith(a.short) ? [] : [a.short]), ...(a.name_en ? [a.name_en] : [])].join('; ');
         const schedules = a.schedules?.length ? `, ${a.schedules.length} अनुसूची` : '';
         out.push(`- ${a.id}: ${a.name}${names ? ` (${names})` : ''} — ${a.counts.sections} धाराएं${schedules}; सत्यापित: ${a.counts.verified}; ${this.url(a)}`);
+        if (a.about) out.push(`  ${a.about}`);
       }
     }
     return out.join('\n');

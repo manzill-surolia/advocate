@@ -28,6 +28,7 @@ An Act is one file, `acts/<id>.json`, plus its official PDF. The site, the sitem
   "act_no_hi": "1881 का अधिनियम संख्यांक 26",
   "enacted": "1881-12-09",
   "category_hi": "वाणिज्य",
+  "about_hi": "चेक, वचन-पत्र और विनिमय-पत्र का कानून; चेक बाउंस होने पर धारा 138 का अपराध, नोटिस और शिकायत की प्रक्रिया।",
   "edition_hi": "… तक के संशोधन शामिल हैं; … इसमें नहीं।",
   "source": { "pdf": "source/nia/….pdf", "url": null, "label": "… — विधायी विभाग का हिंदी पाठ", "pages": [1, 40] },
   "pipeline": { "font_table": "ArialUnicodeMS", "body_size": [9.5, 12.5], "marker_max": 7.5, "footnote_number_max": 6.0 }
@@ -36,6 +37,7 @@ An Act is one file, `acts/<id>.json`, plus its official PDF. The site, the sitem
 
 - **`id`** is the URL (`/nia/185/`). It is short, lowercase and never changes.
 - **`category_hi`** groups the switcher and the home page. Use one already in use if it fits: परिवहन, वाणिज्य, परिवार, विशेष आपराधिक, श्रम, न्यायालय, सिविल, पर्यावरण.
+- **`about_hi`** is one or two plain Hindi sentences (at most 240 characters; the build fails without it) on what the Act covers: under its title, in its meta description, on `/acts/` and in the connector's `list_acts`. Write it from the Act's own text, in its own words (छल, not धोखाधड़ी), true of the site's edition; cite a section only if it says so; have a second reader try to refute it.
 - **`source.url`** is the official page. Leave it `null` until it is known: the "स्रोत ↗" link is hidden then.
 - **`pages`** are the PDF pages the Act's text is on. Leave out any contents list.
 - **`source.schedule_pages`** (optional): a Schedule that is a long table, such as PMLA's list of offences, is left to the PDF at these pages. The site can't show a table yet, so the Act's home page shows the Schedule's title and links to those pages.

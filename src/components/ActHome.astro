@@ -29,7 +29,7 @@ import {
   unitOf,
   type ActId,
 } from '../lib/data';
-import { LANDING_ACT, OFFICIAL_SOURCES, SITE_ALT_NAMES, SITE_NAME } from '../lib/site.mjs';
+import { HOME_TITLE, LANDING_ACT, OFFICIAL_SOURCES, SITE_ALT_NAMES, SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 import ActStats from './ActStats.astro';
 import Landing from './Landing.astro';
@@ -78,19 +78,20 @@ const website = {
 ---
 
 <Shell
-  title={`${act.name_hi} — हिंदी में सभी धाराएं | ${SITE_NAME}`}
-  description={`${lede} ${total} धाराएं, ${unitCount(act)} ${unitOf(actId)}${act.orders.length ? `; ${act.orders.length} आदेश, ${act.rules.size} नियम` : ''}${act.appendices.length ? `; ${act.appendices.length} परिशिष्ट, ${act.forms.filter((form) => form.label).length} प्ररूप` : ''}।`}
+  title={front ? HOME_TITLE : `${act.name_hi} — हिंदी में सभी धाराएं | ${SITE_NAME}`}
+  description={`${landing ? '' : `${act.about_hi} `}${lede} ${total} धाराएं, ${unitCount(act)} ${unitOf(actId)}${act.orders.length ? `; ${act.orders.length} आदेश, ${act.rules.size} नियम` : ''}${act.appendices.length ? `; ${act.appendices.length} परिशिष्ट, ${act.forms.filter((form) => form.label).length} प्ररूप` : ''}।`}
   canonical={overviewPath(actId)}
   jsonLd={landing ? [website] : []}
   act={actId}
 >
-  <ChapterNav slot="left" act={actId} />
+  <ChapterNav slot="act-nav" act={actId} />
 
   <div class={front ? 'home home--front' : 'home'}>
     {front && <Landing />}
     <header class="hero">
       <p class="eyebrow">हिंदी में, धारा-दर-धारा</p>
       <ActSwitcher current={actId} variant="hero" />
+      <p class="act-about">{act.about_hi}</p>
       <p class="lede">{lede}</p>
       <div class="hero-actions">
         {first && <a class="btn primary" href={href(sectionPath(actId, first))}>धारा {labelOf(actId, first)} से पढ़ें</a>}

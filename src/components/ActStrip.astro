@@ -3,8 +3,11 @@
 // row that scrolls sideways, in the topbar's right side over the AI सहायक's pane. Desktop only (from
 // 1281 px, where that pane is a column; advocate.css), and in the switcher's order (ActSwitcher.astro):
 // the new codes, the old ones, the CPC, then the special Acts by category. The page's own Act is marked.
-import { acts, catalog, overviewPath, type ActId } from '../lib/data';
-import * as special from '../lib/special/data';
+// It moves by itself (the user's ask, 2026-12-12): one chip every 3 s, back to the start at the end;
+// it stands still under the pointer, with focus in it, for a while after the reader scrolls it, in a
+// hidden tab and for readers who ask for less motion; the pause button stops it for good (WCAG 2.2.2), kept in
+// localStorage.
+import { allActs } from '../lib/all-acts';
 import { href } from '../lib/url';
 
 interface Props {
@@ -14,22 +17,10 @@ interface Props {
 const { current } = Astro.props;
 
 // " अधिनियम" is left off a special Act's name here: the strip has room for a word or two a chip.
-const short = (name: string) => name.replace(/ अधिनियम$/, '');
-const items = [
-  ...(['new', 'old', 'unchanged'] as const).flatMap((era) =>
-    catalog
-      .filter((info) => info.era === era && acts[info.id])
-      .map((info) => ({ id: info.id, label: info.short_hi, name: info.name_hi, path: overviewPath(info.id as ActId) })),
-  ),
-  ...special
-    .categories()
-    .flatMap((group) => group.items)
-    .filter((info) => special.acts[info.id])
-    .map((info) => ({ id: info.id, label: short(info.short_hi), name: info.name_hi, path: special.overviewPath(info.id) })),
-];
+const items = allActs.map((act) => ({ ...act, label: act.short.replace(/ अधिनियम$/, '') }));
 ---
 
-<nav class="act-strip" aria-label="सभी कानून">
+<nav class="act-strip" aria-label="कानूनों की पट्टी">
   <button class="act-strip-btn" type="button" data-step="-1" aria-label="पिछले कानून" disabled>‹</button>
   <ul class="act-strip-list">
     {
@@ -43,6 +34,10 @@ const items = [
     }
   </ul>
   <button class="act-strip-btn" type="button" data-step="1" aria-label="अगले कानून">›</button>
+  <button class="act-strip-btn act-strip-play" type="button" aria-label="पट्टी रोकें">
+    <svg class="icon-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" /><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" /></svg>
+    <svg class="icon-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.8C4.7 1.2 4 1.6 4 2.2z" fill="currentColor" /></svg>
+  </button>
 </nav>
 
 <script>
@@ -51,7 +46,7 @@ const items = [
   for (const strip of document.querySelectorAll<HTMLElement>('.act-strip')) {
     const list = strip.querySelector<HTMLElement>('.act-strip-list');
     if (!list) continue;
-    const buttons = strip.querySelectorAll<HTMLButtonElement>('.act-strip-btn');
+    const buttons = strip.querySelectorAll<HTMLButtonElement>('.act-strip-btn[data-step]');
     const update = () => {
       const end = list.scrollWidth - list.clientWidth - 1;
       buttons.forEach((button) => {
@@ -75,5 +70,52 @@ const items = [
     if (here) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2;
     addEventListener('resize', update);
     update();
+
+    // Moving by itself.
+    const KEY = 'advocate-strip-stopped';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const play = strip.querySelector<HTMLButtonElement>('.act-strip-play');
+    let stopped = false;
+    try {
+      stopped = localStorage.getItem(KEY) === '1';
+    } catch {}
+    let hover = false;
+    let focus = false;
+    // Still for 4 s after the page loads, with its own Act in view, and 8 s after the reader moves it.
+    let holdUntil = Date.now() + 4000;
+    const hold = () => (holdUntil = Date.now() + 8000);
+    const showPlay = () => {
+      if (!play) return;
+      play.hidden = reduce.matches;
+      play.classList.toggle('is-stopped', stopped);
+      play.setAttribute('aria-label', stopped ? 'पट्टी चलाएं' : 'पट्टी रोकें');
+    };
+    showPlay();
+    reduce.addEventListener('change', showPlay);
+    play?.addEventListener('click', () => {
+      stopped = !stopped;
+      try {
+        localStorage.setItem(KEY, stopped ? '1' : '0');
+      } catch {}
+      showPlay();
+    });
+    strip.addEventListener('pointerenter', () => (hover = true));
+    strip.addEventListener('pointerleave', () => (hover = false));
+    strip.addEventListener('focusin', () => (focus = true));
+    strip.addEventListener('focusout', (event) => (focus = strip.contains(event.relatedTarget as Node | null)));
+    for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown']) list.addEventListener(type, hold, { passive: true });
+    buttons.forEach((button) => button.addEventListener('click', hold));
+    setInterval(() => {
+      if (stopped || reduce.matches || hover || focus || document.hidden || Date.now() < holdUntil) return;
+      if (list.scrollWidth <= list.clientWidth || getComputedStyle(strip).display === 'none') return;
+      if (list.scrollLeft >= list.scrollWidth - list.clientWidth - 1) {
+        list.scrollTo({ left: 0, behavior: 'smooth' });
+        return;
+      }
+      // The next chip to the left edge.
+      const edge = list.getBoundingClientRect().left;
+      const next = [...list.children].find((li) => li.getBoundingClientRect().left > edge + 4);
+      if (next) list.scrollBy({ left: next.getBoundingClientRect().left - edge, behavior: 'smooth' });
+    }, 3000);
   }
 </script>

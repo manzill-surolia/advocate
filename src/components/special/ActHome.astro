@@ -43,6 +43,7 @@ const legislation = {
   legislationIdentifier: act.act_no_hi,
   legislationDate: act.enacted,
   legislationJurisdiction: 'IN',
+  description: act.about_hi,
   inLanguage: 'hi',
   url: url(overviewPath(actId)),
 };
@@ -57,17 +58,18 @@ const breadcrumbs = {
 
 <Shell
   title={`${act.name_hi} — हिंदी में सभी धाराएं | ${SITE_NAME}`}
-  description={`${lede} ${total} धाराएं${partCount(act) ? `, ${partCount(act)} भाग` : ''}${unitCount(act) ? `, ${unitCount(act)} ${unitOf(actId)}` : ''}।`}
+  description={`${act.about_hi} ${lede} ${total} धाराएं${partCount(act) ? `, ${partCount(act)} भाग` : ''}${unitCount(act) ? `, ${unitCount(act)} ${unitOf(actId)}` : ''}।`}
   canonical={overviewPath(actId)}
   jsonLd={[legislation, breadcrumbs]}
   act={actId}
 >
-  <ChapterNav slot="left" act={actId} />
+  <ChapterNav slot="act-nav" act={actId} />
 
   <div class="home">
     <header class="hero">
       <p class="eyebrow">हिंदी में, धारा-दर-धारा</p>
       <ActSwitcher current={actId} variant="hero" />
+      <p class="act-about">{act.about_hi}</p>
       <p class="lede">{lede}</p>
       <div class="hero-actions">
         {

@@ -1,7 +1,8 @@
 ---
 // Compliance's ControlNav (CCAF's index rail): one group per chapter, and in the CPC one per Order of
-// its First Schedule and one per Appendix. Only the current group's entries are rendered into the
-// page; the others load from /data/<act>.json when opened or searched.
+// its First Schedule and one per Appendix, in the dropdown of the bar at the top of the Act's pages
+// (ActBar.astro; the left rail lists every Act since 2026-12-12). Only the current group's entries are
+// rendered into the page; the others load from /data/<act>.json when opened or searched.
 import {
   actOf,
   annexPath,
@@ -29,6 +30,7 @@ import {
   type ActId,
 } from '../lib/data';
 import { href } from '../lib/url';
+import ActBar from './ActBar.astro';
 
 interface Props {
   act: ActId;
@@ -53,15 +55,11 @@ const act = actOf(actId);
 const openAppendix = currentAppendix ?? act.forms.find((form) => form.number === currentForm)?.appendix;
 const schedule = act.schedule;
 const total = listedCount(act);
+const head = `${total} धाराएं · ${unitCount(act)} ${unitOf(actId)}${act.orders.length > 0 ? ` · ${act.orders.length} आदेश` : ''}${act.appendices.length > 0 ? ` · ${act.appendices.length} परिशिष्ट` : ''}`;
+const label = act.orders.length > 0 ? 'धाराएं, आदेश और परिशिष्ट' : `${unitOf(actId)} और धाराएं`;
 ---
 
-<label class="rail-search">
-  <span class="visually-hidden">धारा खोजें</span>
-  <input type="search" data-nav-filter placeholder={filterPlaceholder(act)} autocomplete="off" />
-</label>
-<div class="rail-head" data-nav-root data-act={actId} data-base={href('')} data-src={href(`/data/${actId}.json`)}>
-  <span>{total} धाराएं · {unitCount(act)} {unitOf(actId)}{act.orders.length > 0 && ` · ${act.orders.length} आदेश`}{act.appendices.length > 0 && ` · ${act.appendices.length} परिशिष्ट`}</span>
-</div>
+<ActBar act={actId} placeholder={filterPlaceholder(act)} label={label} head={head}>
 {
   act.chapters.map((chapter) => {
     const open = chapter.number === currentChapter || (!currentChapter && !currentOrder && act.chapters.length === 1);
@@ -236,7 +234,4 @@ const total = listedCount(act);
   )
 }
 <p class="nav-empty" data-nav-no-results hidden>कोई धारा नहीं मिली।</p>
-
-<script>
-  import '../scripts/nav.ts';
-</script>
+</ActBar>

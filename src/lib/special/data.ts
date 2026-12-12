@@ -26,6 +26,8 @@ export interface ActInfo {
   enacted: string;
   /** Groups the switcher and the home page: "परिवहन". */
   category_hi: string;
+  /** What it covers, in one or two plain sentences: under its title, in search results, in tooltips. */
+  about_hi: string;
   /** What the edition does and doesn't include, shown with its text. */
   edition_hi?: string;
   /** What its sections are grouped in, where not chapters ("अध्याय"). */

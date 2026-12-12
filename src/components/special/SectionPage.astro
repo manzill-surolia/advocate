@@ -46,7 +46,7 @@ const firstLine = plain.length > 150 ? `${plain.slice(0, 150)}…` : plain;
   jsonLd={[breadcrumbs, legislation]}
   act={act.id}
 >
-  <ChapterNav slot="left" act={act.id} currentChapter={chapter.number} currentSection={section.number} />
+  <ChapterNav slot="act-nav" act={act.id} currentChapter={chapter.number} currentSection={section.number} />
 
   <article class="doc">
     <p class="eyebrow">

@@ -1,17 +1,17 @@
-// The home page's filter: the topbar box (and its copy in the drawer on phones) hides the Acts whose
-// names don't match, in the left rail and in the page's cards, and any group left empty.
+// The left rail's filter (ActsNav.astro): hides the Acts whose names don't match, in the rail and, on
+// /acts/, in the page's cards, and any group left empty.
 import { revealNav } from './drawer.ts';
 
 const filters = [...document.querySelectorAll<HTMLInputElement>('[data-catalog-filter]')];
-const items = [...document.querySelectorAll<HTMLElement>('[data-find]')];
+const items = [...document.querySelectorAll<HTMLElement>('[data-catalog-find]')];
 const groups = [...document.querySelectorAll<HTMLElement>('[data-catalog-group]')];
 const empty = document.querySelector<HTMLElement>('[data-catalog-empty]');
 
 function apply(query: string) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  for (const item of items) item.hidden = !words.every((w) => item.dataset.find!.includes(w));
+  for (const item of items) item.hidden = !words.every((w) => `${item.dataset.catalogFind} ${item.textContent}`.toLowerCase().includes(w));
   for (const group of groups) {
-    group.hidden = group.querySelector('[data-find]:not([hidden])') === null;
+    group.hidden = group.querySelector('[data-catalog-find]:not([hidden])') === null;
     if (group instanceof HTMLDetailsElement && words.length) group.open = true;
   }
   if (empty) empty.hidden = !words.length || items.some((item) => !item.hidden);
@@ -29,7 +29,7 @@ for (const filter of filters) {
       apply('');
       filter.blur();
     } else if (e.key === 'Enter') {
-      document.querySelector<HTMLAnchorElement>('#railLeft [data-find]:not([hidden]) a.nav-link')?.click();
+      document.querySelector<HTMLAnchorElement>('#railLeft [data-catalog-find]:not([hidden]) a.nav-link')?.click();
     }
   });
 }
