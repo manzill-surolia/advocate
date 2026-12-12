@@ -71,6 +71,9 @@ test('references', () => {
   for (const act of ['/bns/', '/bsa/', '/iea/']) assert.ok(paths('भारतीय', 'ipc').includes(act), act);
   assert.equal(paths('dahej', 'dpa').filter((p) => p.startsWith('/dpa/2/')).length, 1);
   assert.equal(paths('charge', 'bnss')[0], '/bnss/2/#clause-f');
+  // An Act or a reference asked for keeps its place: "ipc 420" on the BNS's pages is IPC 420 first.
+  assert.equal(paths('ipc 420', 'bns')[0], '/ipc/420/');
+  assert.equal(paths('ipc 302 murder', 'bns')[0], '/ipc/302/');
   assert.equal(paths('dahej')[0] !== '/bsa/118/', true);
 });
 

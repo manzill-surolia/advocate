@@ -562,12 +562,15 @@ export class Suggester {
    * sections (Orders, rules, forms; a new section shown with this Act's old one: "बीएनएस धारा 101
    * (आईपीसी 300)" on the IPC's pages) come before other Acts', three at most, in the slots sections
    * already hold: a definition's, a phrase's or an Act's row keeps its place, and nothing else joins
-   * the list (the Act bar's own box went in PR R: "dahej" on a BSA page → BSA 118 high). */
+   * the list (the Act bar's own box went in PR R: "dahej" on a BSA page → BSA 118 high). Not when an
+   * Act or a reference is asked for. */
   query(text: string, pageAct?: string, limit = 8): Result {
     const page = pageAct ? this.data.acts.findIndex((act) => act.id === pageAct) : -1;
     if (page < 0) return this.collect(text, pageAct, limit);
     const result = this.collect(text, pageAct, limit * 2);
     const list = result.suggestions;
+    // "ipc 420" on the BNS's pages is IPC 420 first; a number is the page's Act's first already.
+    if (this.asked) return { ...result, suggestions: list.slice(0, limit) };
     const movable = (s: Suggestion) => s.kind >= KIND.section && s.kind <= KIND.form;
     const own = (s: Suggestion) => {
       const [, a, , , x] = this.data.e[s.entry]!;
@@ -765,8 +768,11 @@ export class Suggester {
         take(e);
       }
     }
+    this.asked = actFilter.size > 0 || refs.length > 0;
     return { suggestions, reading: roman && readings.length ? readings.join(' ') : undefined };
   }
+  /** The last query named an Act or a reference ("ipc 420", "302"): its list is kept as it is. */
+  private asked = false;
 
   /** A word of an English sentence the site knows in English: the glossary's (with the phrases' words),
    * an Act's name, a reference word ("section", "order"), a number; the last, still being typed, may
