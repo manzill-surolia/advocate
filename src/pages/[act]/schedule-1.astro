@@ -45,7 +45,7 @@ const title = `${schedule.title_hi} — ${schedule.subtitle_hi}`;
   description={`${act.name_hi} की ${schedule.title_hi}: हर अपराध संज्ञेय है या असंज्ञेय, जमानतीय है या अजमानतीय, और किस न्यायालय द्वारा विचारणीय है।`}
   act={act.id}
 >
-  <ChapterNav slot="left" act={act.id} currentSchedule />
+  <ChapterNav slot="act-nav" act={act.id} currentSchedule />
 
   <article class="doc schedule">
     <p class="eyebrow">

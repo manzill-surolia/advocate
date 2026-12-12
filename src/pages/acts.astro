@@ -3,7 +3,6 @@
 // advocate's three columns: the categories and their Acts in the left rail, the Acts as cards by
 // category in the middle, the counts and the assistant in the right rail. An Act in acts/ whose text
 // isn't on the site yet is shown greyed, as "जल्द". advocate1.manzill.com/ redirects here.
-import CatalogNav from '../components/special/CatalogNav.astro';
 import SiteStats from '../components/special/SiteStats.astro';
 import Shell from '../layouts/Shell.astro';
 import { findText } from '../lib/special/catalog';
@@ -31,9 +30,8 @@ const first = catalog.find((info) => acts[info.id]);
   description={`${SPECIAL_LEDE} ${live.map((act) => act.name_hi).join(', ')}: ${sections} धाराएं।`}
   jsonLd={[page]}
   special
+  rails
 >
-  <CatalogNav slot="left" />
-
   <div class="home site-home">
     <header class="hero">
       <p class="eyebrow">हिंदी में, धारा-दर-धारा</p>
@@ -60,13 +58,14 @@ const first = catalog.find((info) => acts[info.id]);
             {group.items.map((info) => {
               const act = acts[info.id];
               return act ? (
-                <a class="card" href={href(overviewPath(info.id))} data-find={findText(info)}>
+                <a class="card" href={href(overviewPath(info.id))} data-catalog-find={findText(info)}>
                   <span class="card-serial">{info.act_no_hi}</span>{' '}
                   <span class="card-title">{info.name_hi}</span>{' '}
+                  <span class="card-about">{info.about_hi}</span>{' '}
                   <span class="card-meta">{sizeLine(info.id, act)}</span>
                 </a>
               ) : (
-                <span class="card is-missing" data-find={findText(info)}>
+                <span class="card is-missing" data-catalog-find={findText(info)}>
                   <span class="card-serial">{info.act_no_hi}</span>{' '}
                   <span class="card-title">{info.name_hi}</span>{' '}
                   <span class="card-meta">जल्द</span>

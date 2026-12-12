@@ -1,7 +1,8 @@
-// Compliance's index rail filter (apps/web/src/scripts/nav.ts) without the assessment statuses.
-// Only the current chapter's sections are rendered into the page; the others load from
-// /data/<act>.json when opened or searched.
-import { revealNav } from './drawer.ts';
+// Compliance's index rail filter (apps/web/src/scripts/nav.ts) without the assessment statuses, now
+// in the bar at the top of an Act's pages (ActBar.astro): the search box filters the Act's chapters
+// and sections in the dropdown under it, which opens as the reader types or from its button, and
+// closes on Esc or a click outside. Only the current chapter's sections are rendered into the page;
+// the others load from /data/<act>.json when opened or searched.
 
 interface NavSection {
   n: string;
@@ -22,14 +23,15 @@ interface NavChapter {
 }
 
 const head = document.querySelector<HTMLElement>('[data-nav-root]');
-const rail = document.getElementById('railLeft');
-if (head && rail) setup(head, rail);
+const rail = document.getElementById('actPanel');
+const bar = rail?.closest<HTMLElement>('.act-bar');
+const toggle = document.getElementById('actToggle');
+if (head && rail && bar && toggle) setup(head, rail, bar, toggle);
 
-function setup(head: HTMLElement, rail: HTMLElement) {
+function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: HTMLElement) {
   const act = head.dataset.act!;
   const base = head.dataset.base!;
-  // The topbar filter, and its copy in the drawer on phones; typing in either updates both.
-  const filters = [...document.querySelectorAll<HTMLInputElement>('[data-nav-filter]')];
+  const filters = [...bar.querySelectorAll<HTMLInputElement>('[data-nav-filter]')];
   let query = '';
   const noResults = rail.querySelector<HTMLElement>('[data-nav-no-results]')!;
   const chapters = [...rail.querySelectorAll<HTMLDetailsElement>('details.nav-group')];
@@ -103,32 +105,58 @@ function setup(head: HTMLElement, rail: HTMLElement) {
     }
   }
 
+  // The dropdown: shut when the page loads; on opening, the current section in view inside it,
+  // without scrolling the page.
+  function setOpen(open: boolean) {
+    if (rail.hidden === !open) return;
+    rail.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    bar.classList.toggle('is-open', open);
+    const current = open && !query.trim() ? rail.querySelector<HTMLElement>('.nav-link.is-current') : null;
+    if (current) {
+      const offset = current.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+      rail.scrollTop += offset - rail.clientHeight / 2 + current.offsetHeight / 2;
+    }
+  }
+  toggle.addEventListener('click', () => setOpen(rail.hidden));
+  // A click outside the bar, or on one of its links, closes it.
+  document.addEventListener('click', (e) => {
+    if (!rail.hidden && !bar.contains(e.target as Node)) setOpen(false);
+  });
+  rail.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a.nav-link')) setOpen(false);
+  });
+  bar.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !rail.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
   let timer: ReturnType<typeof setTimeout> | undefined;
   for (const filter of filters) {
     filter.addEventListener('input', () => {
       query = filter.value;
       for (const other of filters) if (other !== filter) other.value = query;
-      revealNav();
+      if (query.trim()) setOpen(true);
       clearTimeout(timer);
       timer = setTimeout(() => void applyFilters(), 120);
     });
-    filter.addEventListener('focus', revealNav);
     filter.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        e.stopPropagation();
         query = '';
         for (const f of filters) f.value = '';
         void applyFilters();
+        setOpen(false);
         filter.blur();
       } else if (e.key === 'Enter') {
         rail.querySelector<HTMLAnchorElement>('li[data-section]:not([hidden]) a.nav-link')?.click();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setOpen(true);
+        rail.querySelector<HTMLAnchorElement>('li[data-section]:not([hidden]) a.nav-link')?.focus();
       }
     });
-  }
-
-  // Keep the current section in view inside the rail without scrolling the page.
-  const current = rail.querySelector<HTMLElement>('.nav-link.is-current');
-  if (current) {
-    const offset = current.getBoundingClientRect().top - rail.getBoundingClientRect().top;
-    rail.scrollTop += offset - rail.clientHeight / 2 + current.offsetHeight / 2;
   }
 }

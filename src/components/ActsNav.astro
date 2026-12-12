@@ -1,0 +1,61 @@
+---
+// The left rail on every page (the user's ask, 2026-12-12: "all acts in left navigation … so users
+// know how rich the site is"): every Act on the site, by group, each with its size, the page's own Act
+// marked. (No description tooltip: on every one of 6,000 pages it would add 20 KB; the description is
+// on the Act's home page and /acts/.) The filter (scripts/catalog.ts) finds an Act by
+// any of its names; on /acts/ it filters the page's cards too. An Act's own chapters and sections are
+// in the bar at the top of its pages (ActBar.astro). In the ☰ drawer on phones.
+import { actGroups, totalsLine, totals } from '../lib/all-acts';
+import { href } from '../lib/url';
+
+interface Props {
+  /** The page's Act, if it has one. */
+  current?: string;
+}
+const { current } = Astro.props;
+---
+
+<label class="rail-search">
+  <span class="visually-hidden">कानून खोजें</span>
+  <input type="search" data-catalog-filter placeholder={`${totals.laws} कानूनों में खोजें…`} autocomplete="off" />
+</label>
+<div class="rail-head">
+  <span>{totalsLine}</span>
+</div>
+{
+  actGroups.map((group) => (
+    <details class="nav-group acts-group" open data-catalog-group>
+      <summary class="nav-group-title">
+        <span>{group.label}</span>{' '}
+        <span class="nav-group-count">{group.items.length}</span>
+      </summary>
+      <ul class="nav-list">
+        {group.items.map((item) => (
+          <li data-catalog-find={item.find}>
+            <a
+              class:list={['nav-link', 'acts-link', item.id === current && 'is-current']}
+              href={href(item.path)}
+              aria-current={item.id === current ? 'page' : undefined}
+            >
+              <span class="nav-title">{item.name}</span>{' '}
+              <span class="nav-serial">{item.size}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))
+}
+<p class="nav-empty" data-catalog-empty hidden>कोई कानून नहीं मिला।</p>
+
+<script>
+  import '../scripts/catalog.ts';
+
+  // The page's own Act in view inside the rail, without scrolling the page.
+  const rail = document.getElementById('railLeft');
+  const here = rail?.querySelector<HTMLElement>('.acts-link.is-current');
+  if (rail && here) {
+    const offset = here.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+    rail.scrollTop += offset - rail.clientHeight / 3;
+  }
+</script>

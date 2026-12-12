@@ -6,6 +6,7 @@ import '../styles/ccaf.css';
 import '../styles/advocate.css';
 import '../styles/site.css';
 import ActStrip from '../components/ActStrip.astro';
+import ActsNav from '../components/ActsNav.astro';
 import ActSwitcher from '../components/ActSwitcher.astro';
 import AssistantPanel from '../components/AssistantPanel.astro';
 import SiteSearch from '../components/SiteSearch.astro';
@@ -28,6 +29,8 @@ interface Props {
   act?: ActId | string;
   /** A page of the special Acts with no Act of its own (their catalogue, /acts/): advocate1's styles. */
   special?: boolean;
+  /** The rails (every Act in the left one, the AI सहायक in the right) on a page with no Act of its own. */
+  rails?: boolean;
 }
 
 const { title, description, jsonLd = [], act } = Astro.props;
@@ -35,9 +38,11 @@ const { title, description, jsonLd = [], act } = Astro.props;
 const isSpecialPage = Boolean((act && special.isSpecial(act)) || Astro.props.special);
 // Placeholder text stays out of search engines until the real text replaces it.
 const noindex = Astro.props.noindex || hasSample;
-const hasLeft = Astro.slots.has('left');
-// Pages with rails (every page but /about/ and 404) have the assistant in the right one.
-const rails = hasLeft;
+// An Act's pages pass its chapters and sections (ChapterNav) for the bar at the top of the middle pane.
+const hasActNav = Astro.slots.has('act-nav');
+// Pages with rails (an Act's pages and /acts/; not /about/ or 404): every Act in the left rail
+// (ActsNav), the assistant in the right one.
+const rails = hasActNav || Boolean(Astro.props.rails);
 const canonical = new URL(Astro.props.canonical ? href(Astro.props.canonical) : Astro.url.pathname, Astro.site);
 // "<" is escaped so the data can never close the script element.
 const ld = (data: Record<string, unknown>) =>
@@ -76,8 +81,8 @@ const ld = (data: Record<string, unknown>) =>
       {/* Two sides of equal width on wide screens, so the box between them sits at the page's centre (advocate.css). */}
       <div class="topbar-side">
         {
-          hasLeft && (
-            <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="अध्याय और धाराएं दिखाएं" aria-controls="railLeft" aria-expanded="false">
+          rails && (
+            <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="सभी कानून दिखाएं" aria-controls="railLeft" aria-expanded="false">
               <span class="bars" />
             </button>
           )
@@ -107,14 +112,13 @@ const ld = (data: Record<string, unknown>) =>
     {
       rails ? (
         <div class="layout">
-          {hasLeft && (
-            <nav class="rail rail-left" id="railLeft" aria-label="अध्याय और धाराएं">
-              <div class="rail-inner">
-                <slot name="left" />
-              </div>
-            </nav>
-          )}
+          <nav class="rail rail-left" id="railLeft" aria-label="सभी कानून">
+            <div class="rail-inner">
+              <ActsNav current={act} />
+            </div>
+          </nav>
           <main class="content" id="content">
+            {hasActNav && <slot name="act-nav" />}
             <slot />
           </main>
           <aside class="rail rail-right" id="railRight" aria-label="सहायक">
