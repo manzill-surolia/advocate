@@ -24,9 +24,12 @@ The first 1,271 rows are the earlier list, in its order; the directories' rows f
 - One row per person or firm: listings that share a mobile number are merged, and the other names are in Notes ("Also listed as"). A row from the three directories joins another only by mobile number, never by name: thousands of members share a name.
 - The Bar Association's members are High Court advocates enrolled at Jaipur; 5,549 of them give an address outside Jaipur or none, and their Notes say so.
 
+## jaipur-advocates-more.csv
+
+The second push (2026-12-13): merajaipur.com/lawyers pages 57–80 (`raw/more/mj-*.txt`), read after the main list went for checking. 562 listings on those pages once the pages' own repeats are set aside; most were already in the main list, mostly through the Bar Association's directory. The file holds the 157 that match no row of it by mobile or by name and pin code: 120 with a mobile, 37 with a landline only. Same columns and rules. With it, every page of that directory is read.
+
 ### Gaps
 
-- MeraJaipur pages 57–80 are not read yet (many of the later pages repeat earlier listings).
 - jaipur.idbf.in is not collected: it turns automated visitors away, and that check was not worked around.
 - LawRato, RestTheCase, AdvocateKhoj, Vidhikarya, IndiaMART, Lawzana, Sulekha and Justdial hide numbers behind a contact button, and Google Maps' terms forbid bulk collection (its Places API with the owner's key is the allowed route).
 - The High Court Legal Services Committee's pro bono panel (about 147 Jaipur advocates, with mobiles) is left out: those numbers were published for people seeking free legal aid.

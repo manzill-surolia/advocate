@@ -27,7 +27,8 @@ NOT_LAW = re.compile(
     r"enterprises|technical gyan|foundation|relief society|inspector|helpclient|advisory|"
     r"consultant|proloans|recall solution|aapkasalahkar|vakilkro|business|srd and|"
     r"& co\b|& company|and company|^self$|lowear|verxux|e mitra|revenue decision|"
-    r"^rajasthan high court$|^adv\. jaipur$|syncron|^code juris$", re.I)
+    r"^rajasthan high court$|^adv\. jaipur$|syncron|^code juris$|"
+    r"questech|enix |^sai kripa$|^a k group$|website developer|^lawyer$", re.I)
 LAW = re.compile(r"advocate|\badv\b|law|legal|attorney|solicitor|notery|notary", re.I)
 
 
@@ -137,38 +138,59 @@ for fname in ("freelaw-jaipur.csv", "jaipuradvocates.csv", "rhcba-members.csv"):
             if note and note not in row["notes"]:
                 row["notes"].append(note)
 
-out = []
-for row in rows:
-    if not row["phones"]:
-        continue
-    mobiles = [p for p in row["phones"] if len(p) == 10]
-    notes = [row["extra"].get("note", "")] + row["notes"]
-    if re.search(r"30\d{4}", row["place"]):  # another source gives a Jaipur address
-        notes = [n.replace("; address on source is not Jaipur or not given", "") for n in notes]
-    if row["also"]:
-        notes.append("Also listed as: " + ", ".join(row["also"]))
-    if any(m.startswith("9152") for m in mobiles):
-        notes.append("9152… is a directory's call-forwarding number, not the advocate's own: "
-                     "calls only, no SMS or WhatsApp")
-    links = [row["extra"].get("links", "")] + [s for s in row["sources"] if s != "own"]
-    out.append([
-        row["name"],
-        "; ".join(m for m in mobiles if not m.startswith("9152")),
-        "; ".join(m for m in mobiles if m.startswith("9152")),
-        "; ".join(p for p in row["phones"] if len(p) != 10),
-        "; ".join(p for p, s in row["phones"].items() if len(s) > 1),
-        row["place"], row["extra"].get("practice", ""), row["extra"].get("web", ""),
-        " | ".join(x for x in links if x), "; ".join(n for n in notes if n)])
+def table(part):
+    out = []
+    for row in part:
+        if not row["phones"]:
+            continue
+        mobiles = [p for p in row["phones"] if len(p) == 10]
+        notes = [row["extra"].get("note", "")] + row["notes"]
+        if re.search(r"30\d{4}", row["place"]):  # another source gives a Jaipur address
+            notes = [n.replace("; address on source is not Jaipur or not given", "") for n in notes]
+        if row["also"]:
+            notes.append("Also listed as: " + ", ".join(row["also"]))
+        if any(m.startswith("9152") for m in mobiles):
+            notes.append("9152… is a directory's call-forwarding number, not the advocate's own: "
+                         "calls only, no SMS or WhatsApp")
+        links = [row["extra"].get("links", "")] + [s for s in row["sources"] if s != "own"]
+        out.append([
+            row["name"],
+            "; ".join(m for m in mobiles if not m.startswith("9152")),
+            "; ".join(m for m in mobiles if m.startswith("9152")),
+            "; ".join(p for p in row["phones"] if len(p) != 10),
+            "; ".join(p for p, s in row["phones"].items() if len(s) > 1),
+            row["place"], row["extra"].get("practice", ""), row["extra"].get("web", ""),
+            " | ".join(x for x in links if x), "; ".join(n for n in notes if n)])
+    return out
 
-with open(os.path.join(HERE, "jaipur-advocates.csv"), "w", newline="", encoding="utf-8-sig") as f:
-    w = csv.writer(f)
-    w.writerow(["#", "Advocate / firm", "Mobile", "Forwarding number", "Landline",
-                "Numbers seen on 2+ sources", "Address / locality", "Practice areas",
-                "Website", "Sources", "Notes"])
-    for i, r in enumerate(out, 1):
-        w.writerow([i] + r)
 
-print("rows", len(out), "| own mobile", sum(1 for r in out if r[1]),
-      "| forwarding only", sum(1 for r in out if r[2] and not r[1]),
-      "| landline only", sum(1 for r in out if not r[1] and not r[2]),
-      "| a number on 2+ sources", sum(1 for r in out if r[4]))
+HEAD = ["#", "Advocate / firm", "Mobile", "Forwarding number", "Landline",
+        "Numbers seen on 2+ sources", "Address / locality", "Practice areas",
+        "Website", "Sources", "Notes"]
+
+
+def write(fname, out):
+    with open(os.path.join(HERE, fname), "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(HEAD)
+        for i, r in enumerate(out, 1):
+            w.writerow([i] + r)
+    print(fname, "| rows", len(out), "| own mobile", sum(1 for r in out if r[1]),
+          "| forwarding only", sum(1 for r in out if r[2] and not r[1]),
+          "| landline only", sum(1 for r in out if not r[1] and not r[2]),
+          "| a number on 2+ sources", sum(1 for r in out if r[4]))
+
+
+write("jaipur-advocates.csv", table(rows))
+
+# The second file: MeraJaipur's pages 57-80, read after the list above went for checking.
+# Only the listings that match no row of it, by mobile or by name and pin code.
+first = len(rows)
+for path in sorted(glob.glob(os.path.join(RAW, "more", "mj-*.txt"))):
+    for line in open(path, encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            name, phones, place = line.rstrip("\n").split("|")
+            if NOT_LAW.search(name) and not LAW.search(name):
+                continue
+            add(name.strip(), phones.split(","), place.strip(), MJ)
+write("jaipur-advocates-more.csv", table(rows[first:]))
