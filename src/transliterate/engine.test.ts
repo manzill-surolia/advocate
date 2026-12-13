@@ -280,6 +280,10 @@ test('English: a word of the list is never converted; a sentence is English by i
     // The review of a272c79: "to" after legal, mandatory; "or" (और); after a greeting.
     'is baar FIR mandatory to hai?', 'is tarah recording legal to hai?', 'is shaadi legal or valid hai',
     'Sir, is baar bail possible?', 'bhai, is baar bail possible?',
+    // The review of cb8e504: a Hindi noun before the verdict word; "and", "for", "but" after it; अरे है, हद है.
+    'is baar bail possible?', 'are sir bail possible?', 'is shaadi valid?', 'is jagah parking allowed?',
+    'is shaadi legal and valid hai?', 'is jagah safe for bachche hai kya',
+    'are he bhagwan ye kya ho gaya', 'are he ram ab kya karu', 'mujhe mara are he bhagwan', 'had he yaar police ki',
   ];
   const english = [
     'He will kill me', 'We will file a case', 'my husband will divorce me', 'he will beat me again',
