@@ -129,9 +129,11 @@ diya": निकल → निकाल). A word the site's lists wrote is never
         decides nothing, and the verdict word is written in Hindi; "is shaadi valid?" (a Hindi noun
         before it) stays Hinglish; a sentence that opens on a section number ("498A can be quashed?")
         is read by its other words, as before;
-      - checked against a blind set of 80 sentences written without the code (40 English questions, 40
-        Hinglish ones opening on "is" or "are"): 75 right, against 56 before, none worse; and four
-        review rounds, each of the last fix commit;
+      - not after a Hindi word second (`HINDI_AFTER_OPEN`: "is baar FIR possible?", "are bhai 498A
+        bailable?"); a list leaves gaps, and such a sentence stays in Roman letters, not garbled;
+      - checked against two blind sets of 80 sentences written without the code (40 English questions,
+        40 Hinglish ones opening on "is" or "are"): 75 and 74 right, against 56 and 53 before, none
+        worse; and five review rounds, each of the last fix commit;
   - a sentence that started English and then gets a Hindi word ("my husband ne mujhe ghar se nikal
     diya") is Hinglish from that word on; the words before it stay as typed ("my husband ने मुझे …"):
     an English word garbled is worse than a Hindi word left in Roman, which the AI सहायक reads as well
