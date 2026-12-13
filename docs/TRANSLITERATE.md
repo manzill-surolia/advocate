@@ -18,7 +18,7 @@ and the AI सहायक then found no section for the garbled words (PR I).
 | `src/transliterate/chips.ts` | "did you mean": a row of the word's other forms under the box. |
 | `src/transliterate/english.ts` | English left as typed (PR J): a hand-written list of about 180 common English words that are never Hinglish (`ENGLISH`), `isEnglishWord`, `isEnglishSentence`. |
 | `src/transliterate/sentences.tsv` | The yardstick: 62 everyday sentences in Roman, each with the Hindi it should become, written by hand. |
-| `src/transliterate/english.tsv` | 28 English sentences that must come out exactly as typed (PR J, PR K). |
+| `src/transliterate/english.tsv` | 56 English sentences that must come out exactly as typed (PR J, PR K, PR S). |
 | `src/transliterate/google-fixture.json` | Google's saved answers for every request the yardstick makes, so the checks run offline. |
 | `src/transliterate/yardstick.ts`, `engine.test.ts` | The scoring and the tests (in the checks' Suggestions step). |
 | `src/transliterate/refresh.mjs` | Refreshes the fixture from the live endpoint. |
@@ -112,6 +112,28 @@ diya": निकल → निकाल). A word the site's lists wrote is never
       karegi kya" are Hinglish, "will" there the document;
     - or two of its words are on the list, one of them strong ("But my husband hit me", "Today police
       arrested my son"; not two connectors, "but already …");
+    - or it is a question opening on "is", "are", "am", "has" or "had" (PR S, 2026-12-13; इस, अरे, आम,
+      हँस, हद in Hinglish, so each needs more):
+      - with a word English puts next (`AFTER_OPEN`): "Is it legal to record a call", "Is there any
+        law …", "Are you a lawyer", "Am I allowed …", "Has anyone filed …"; not "are he", "had he"
+        (अरे है, हद है: "are he bhagwan …", "had he yaar");
+      - or, opening on "is" or "are", with a word saying what is allowed, true or an offence (`VERDICT`:
+        legal, valid, mandatory, possible, crime, offence, replaced …) after an English signal (an
+        acronym, a section number, "a", "the", a word of the list) and with no "me", "par", "ko" …
+        before it, and with "in", "under", "against" … after it, "or not", "to" after allowed or
+        required, an English word, or a "?" on it: "Is section 498A still valid under BNS?", "Is live in
+        relationship legal in India", "Is FIR mandatory?", "Is dowry a crime in India?"; while "is case
+        me kya hoga", "is marriage legal hai kya", "is baar bail possible?", "is shaadi legal and valid
+        hai?", "is baar FIR mandatory to hai?" stay Hinglish at every word;
+      - known gaps: a "?" typed after a space ("Is FIR mandatory ?") or a question sent without one
+        decides nothing, and the verdict word is written in Hindi; "is shaadi valid?" (a Hindi noun
+        before it) stays Hinglish; a sentence that opens on a section number ("498A can be quashed?")
+        is read by its other words, as before;
+      - not after a Hindi word second (`HINDI_AFTER_OPEN`: "is baar FIR possible?", "are bhai 498A
+        bailable?"); a list leaves gaps, and such a sentence stays in Roman letters, not garbled;
+      - checked against two blind sets of 80 sentences written without the code (40 English questions,
+        40 Hinglish ones opening on "is" or "are"): 75 and 74 right, against 56 and 53 before, none
+        worse; and five review rounds, each of the last fix commit;
   - a sentence that started English and then gets a Hindi word ("my husband ne mujhe ghar se nikal
     diya") is Hinglish from that word on; the words before it stay as typed ("my husband ने मुझे …"):
     an English word garbled is worse than a Hindi word left in Roman, which the AI सहायक reads as well

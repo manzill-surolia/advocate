@@ -267,6 +267,26 @@ test('English: a word of the list is never converted; a sentence is English by i
     'maine complaint di he is baare me batao',
     'pati roz marpeet karta he is baare me batao',
     'pati he is liye pareshan',
+    // English questions opening with "Is" (2026-12-13): "is" before a noun is still इस.
+    'is case me kya hoga', 'is baat ka kya matlab hai', 'is mamle me kya karu', 'is case me bail possible hai',
+    'is section me kya likha hai', 'are bhai meri madad karo', 'kya ye legal hai', 'is ladke ne mujhe mara',
+    // Its review: a verdict word before "hai" decides nothing; nor after a Hindi clause.
+    'is marriage legal hai kya', 'is agreement valid hai ya nahi', 'is jagah safe hai kya', 'is jagah safe to hai',
+    'is tarah divorce possible hai kya', 'are sir bail possible hai kya', 'maine shaadi ki hai, is shaadi legal hai',
+    // The review of 480aa71: a section number is not "a"; other spellings of me/par; "to" (तो) after
+    // possible, valid.
+    'is 498A case me kya hoga', 'are 498A me bail milegi kya', 'is case mei bail possible?', 'is FIR pr action possible?',
+    'is baar bail possible to hai?', 'is challan valid to nahi hai?',
+    // The review of a272c79: "to" after legal, mandatory; "or" (और); after a greeting.
+    'is baar FIR mandatory to hai?', 'is tarah recording legal to hai?', 'is shaadi legal or valid hai',
+    'Sir, is baar bail possible?', 'bhai, is baar bail possible?',
+    // The review of cb8e504: a Hindi noun before the verdict word; "and", "for", "but" after it; अरे है, हद है.
+    'is baar bail possible?', 'are sir bail possible?', 'is shaadi valid?', 'is jagah parking allowed?',
+    'is shaadi legal and valid hai?', 'is jagah safe for bachche hai kya',
+    // The fourth review: an acronym or a section number after a Hindi word; "and".
+    'is baar FIR possible?', 'are bhai FIR mandatory?', 'are sir FIR possible?', 'is saal 498A bailable?', 'is shaadi legal and valid?',
+    'is dafa FIR possible?', 'is maamle FIR possible?', 'are dost FIR mandatory?', 'are ji FIR mandatory?',
+    'are he bhagwan ye kya ho gaya', 'are he ram ab kya karu', 'mujhe mara are he bhagwan', 'had he yaar police ki',
   ];
   const english = [
     'He will kill me', 'We will file a case', 'my husband will divorce me', 'he will beat me again',
@@ -280,8 +300,25 @@ test('English: a word of the list is never converted; a sentence is English by i
     // The review of PR K's final commit: "mere" the English word, names in lower case or first.
     'What is the punishment for mere possession of ganja', 'can i file a case for a mere slap',
     'Abhi was arrested yesterday', 'my daughter diya was harassed at school', 'i live in gaya and my husband beats me',
+    // English questions opening with "Is", "Are", "Am" (2026-12-13).
+    'Is section 498A still valid under BNS?', 'Is it legal to record a call', 'Is live in relationship legal in India',
+    'is there any law against dowry', 'Are you a lawyer', 'Is FIR mandatory?', 'Am I allowed to record a call',
+    'Is dowry a crime in India?', 'Has anyone filed a case against me?', 'Are police allowed to arrest a woman at night?',
+    // The review of 480aa71: a greeting clause first; a later verdict word; "or not".
+    'Is cheque bounce a criminal offence?', 'Is case law valid in India?', 'Is case diary admissible in court?',
+    // A section number first ("498A" is no article): the English after it as before.
+    '376D can be compounded?', '498A how can I get bail', 'Is second marriage legal or not?', 'Is FIR mandatory or optional?',
   ];
+  // While typing: not English before the deciding word ("is section 498A still" may still be Hinglish).
+  for (const q of ['is', 'is case', 'is section 498A still', 'are bhai', 'is case me bail', 'is marriage legal', 'are sir bail possible', 'Is FIR mandatory']) assert.ok(!isEnglishSentence(q.split(' ')), q);
+  // After Hindi words, "is it …" starts the English.
+  assert.equal(englishFrom('mujhe nahi pata is it legal'.split(' ')), 3);
   for (const q of hinglish) assert.ok(!isEnglishSentence(q.split(' ')), q);
+  // The "is …", "are …" ones at every prefix too, as the box decides word by word.
+  for (const q of hinglish.filter((h) => /^(is|are) /i.test(h))) {
+    const w = q.split(' ');
+    for (let i = 1; i <= w.length; i++) assert.ok(!isEnglishSentence(w.slice(0, i)), w.slice(0, i).join(' '));
+  }
   // "will" second, before the Hindi word comes: not English yet ("Papa will …").
   for (const q of ['Papa will', 'Papa will likh', 'police will case darj', 'Dadaji will bana']) assert.ok(!isEnglishSentence(q.split(' ')), q);
   for (const q of english) assert.ok(isEnglishSentence(q.split(' ')), q);

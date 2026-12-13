@@ -116,6 +116,89 @@ const MERE_AFTER = new Set('upon under as like over against than about into beyo
 const PARTICLES = new Set(
   'ka ki ke ko se mera meri mere tera teri tere uska uski uske unka unki unke apna apni apne hamara hamari hamare humara humari'.split(' '),
 );
+/** A question opening on "is", "are", "am", "has", "had" (इस, अरे, आम, हँस, हद in Hinglish) is English when
+ * a determiner or a pronoun comes next: "Is it legal to record a call", "Is there any law …", "Are you a
+ * lawyer", "Am I allowed …", "Has anyone filed …". Hinglish puts a noun there ("is case me", "is baat
+ * ka", "are bhai"). */
+const OPEN_Q = new Set('is are am has had'.split(' '));
+/** The words that make each opening word English, by what English puts after it: not "are he", "are
+ * it" (अरे है: "are he bhagwan …"), nor "had he" (हद है: "had he yaar"). */
+const DET = 'the a an my your his her our their any anyone anybody someone somebody';
+const AFTER_OPEN = new Map<string, Set<string>>([
+  ['is', new Set(`${DET} it this that there he she`.split(' '))],
+  ['are', new Set('the my your our their any these those there you we they'.split(' '))],
+  ['am', new Set(['i'])],
+  ['has', new Set(`${DET} it this that`.split(' '))],
+  ['had', new Set(`${DET} it this that`.split(' '))],
+]);
+const opensWith = (first: string, second: string) => AFTER_OPEN.get(key(first))?.has(key(second)) ?? false;
+/** Or a word saying what is allowed, true or an offence comes later ("Is section 498A still valid under
+ * BNS?", "Is live in relationship legal in India", "Is dowry a crime in India?"), with no Hindi word and
+ * no "me", "par" … before it, and an English word after it or a "?" on it. Hinglish puts the word before
+ * "hai" ("is marriage legal hai kya", "is jagah safe hai", "are sir bail possible hai kya"), so the word
+ * alone decides nothing. These words are still written in Hindi in a Hinglish sentence ("kya ye legal
+ * hai" → "क्या ये लीगल है"): they decide only a sentence that opens on "is" or "are". */
+const VERDICT = new Set(
+  ('valid invalid legal illegal lawful unlawful allowed permitted permissible possible necessary required ' +
+    'mandatory compulsory bailable cognizable cognisable compoundable applicable punishable enforceable ' +
+    'admissible true false correct liable eligible entitled available enough safe crime criminal offence ' +
+    'offense replaced removed changed covered repealed abolished optional').split(' '),
+);
+/** Words Hinglish puts after "is" (इस) and "are" (अरे): with one second, a verdict word decides nothing
+ * ("is baar FIR possible?", "are bhai FIR mandatory?", "is saal 498A bailable?"). Not "case", "time":
+ * "Is case law valid in India?", "Is time limit applicable?" are English. A list leaves gaps; such a
+ * sentence then stays in Roman letters, not garbled. */
+const HINDI_AFTER_OPEN = new Set(
+  ('baar bar dafa daffa saal sal samay waqt vakt raat din mahine mahina hafte tarah jagah halat haalat mamle maamle ' +
+    'mamla maamla baat bat ladke ladki aadmi admi aurat shaadi shadi ghar gaon thane thana bhai bhaiya bhaisahab ' +
+    'yaar yar dost sir madam mam ji didi behen bahen beta papa mummy baba ram bhagwan wah haan').split(' '),
+);
+const NOT_BEFORE_VERDICT = new Set('me mei mein mai main m pe pai par pr per ko ka ki ke se'.split(' '));
+/** English words that can follow a verdict word and are not Hindi in Roman ("legal in India", "valid
+ * under BNS"). */
+const AFTER_VERDICT = new Set('in under against since during between among'.split(' '));
+/** Verdict words English follows with "to" ("Are police allowed to …"); not "possible", "legal",
+ * "mandatory" …, which Hinglish follows with तो ("is baar FIR mandatory to hai?"). "Is it legal to …"
+ * is English by its "it". */
+const VERDICT_TO = new Set('allowed permitted required liable eligible entitled'.split(' '));
+/** A question opening on "is" or "are" by its next word or a verdict word (`OPEN_Q`, `VERDICT`). Any of
+ * its verdict words decides, with an English word after it, "or not" ("legal or not"), or nothing after
+ * it and a "?" on it (`asked`); a verdict word after it leaves it to that one ("a criminal offence?").
+ * `verdict`: whether a verdict word may decide (not after another clause: "Sir, is baar bail
+ * possible?" is Hinglish). */
+function openQuestion(letters: string[], verdict: boolean, asked: boolean): boolean {
+  const [first, second] = letters;
+  if (!first || !second || !OPEN_Q.has(key(first))) return false;
+  if (opensWith(first, second)) return true;
+  if (!verdict || !/^(is|are)$/.test(key(first)) || HINDI_AFTER_OPEN.has(key(second))) return false;
+  // A word before the verdict word only English writes: an acronym ("FIR", "IPC"), a section number,
+  // an article, a word of the list ("still"). "is baar bail possible?", "is shaadi valid?" have none.
+  let signal = false;
+  for (let v = 1; v < letters.length; v++) {
+    const w = key(letters[v]!);
+    if (NOT_BEFORE_VERDICT.has(w)) return false;
+    if (!VERDICT.has(w)) {
+      if (/^[A-Z]{2,}$/.test(letters[v]!) || w === 'num' || /^(a|an|the)$/.test(w) || (isEnglishWord(w) && !/^(and|or)$/.test(w))) signal = true;
+      continue;
+    }
+    const next = letters[v + 1] === undefined ? undefined : key(letters[v + 1]!);
+    if (next === undefined) return asked && signal;
+    if (VERDICT.has(next)) continue;
+    // "or not" decides; "or" (also और) and another verdict word leave it to that word ("mandatory or
+    // optional?"; "legal or valid hai" stays Hinglish).
+    if (next === 'or') {
+      if (letters[v + 2] !== undefined && key(letters[v + 2]!) === 'not') return true;
+      continue;
+    }
+    if (next === 'to') {
+      if (VERDICT_TO.has(w)) return true;
+      continue;
+    }
+    if (AFTER_VERDICT.has(next) || (signal && isEnglishWord(next))) return true;
+    if (/^[A-Z]{2,}$/.test(letters[v]!) || isEnglishWord(w)) signal = true;
+  }
+  return false;
+}
 /** Where a clause ends: what comes after starts another (", ; :"). */
 const CLAUSE_END = /[,;:]$/;
 
@@ -127,11 +210,12 @@ const roman = (w: string) => /^[A-Za-z'’]+$/.test(w);
  * of them strong ("but my husband …", "today … my son"; not "but already"). Not if it starts in
  * Devanagari. After Hindi words (`afterHindi`), it takes two strong words or a subject and an
  * auxiliary: "pati ne mara, my saas bhi …" and "kya koi solution hai for this" are Hinglish. */
-function englishForm(letters: string[], afterHindi = false): boolean {
+function englishForm(letters: string[], afterHindi = false, asked = false, verdict = !afterHindi): boolean {
   const [first, second] = letters;
   if (!first || !roman(first)) return false;
   if (strong(first) && !afterHindi) return true;
   if (second && AUX.has(key(second))) return true;
+  if (openQuestion(letters, verdict, asked)) return true;
   // After Hindi words, "he is" opening the words is Hinglish (है इस: "complaint di he is baare me"),
   // unless an English word comes first ("diye but he is not returning").
   const opens = (i: number) =>
@@ -181,9 +265,11 @@ export function englishFrom(words: string[]): number | null {
   words.forEach((w, i) => {
     const c = clauses.at(-1)!;
     const word = w.replace(/^[^\p{L}]+|[^\p{L}'’]+$/gu, '');
+    // A word with a digit ("498A", "376ab") is a word of no list: "498A" is not the article "a".
+    const letters = /\d/.test(w) && /\p{L}/u.test(word) ? 'num' : word;
     if (/\p{L}/u.test(word)) {
-      if (hindiWord(word, c.letters.at(-1), c.letters.at(-2))) c.hindi = c.letters.length;
-      c.letters.push(word);
+      if (hindiWord(letters, c.letters.at(-1), c.letters.at(-2))) c.hindi = c.letters.length;
+      c.letters.push(letters);
       c.at.push(i);
     }
     const number = /\d$/.test(words[i - 1] ?? '') && /^\d/.test(words[i + 1] ?? '') && /^[,]$/.test(w);
@@ -211,13 +297,15 @@ export function englishFrom(words: string[]): number | null {
   if (last.hindi >= 0) {
     // The words after the last Hindi word, from the first that is English or a subject.
     let j = last.hindi + 1;
-    while (j < last.letters.length && !isEnglishWord(last.letters[j]!) && !SUBJECT.has(key(last.letters[j]!)) && !BEFORE_SUBJECT.has(key(last.letters[j]!))) j++;
+    const opensAt = (k: number) => opensWith(last.letters[k]!, last.letters[k + 1] ?? '');
+    while (j < last.letters.length && !isEnglishWord(last.letters[j]!) && !SUBJECT.has(key(last.letters[j]!)) && !BEFORE_SUBJECT.has(key(last.letters[j]!)) && !opensAt(j)) j++;
     return j < last.letters.length && englishForm(last.letters.slice(j), true) ? last.at[j]! : null;
   }
   let s = clauses.length - 1;
   while (s > 0 && clauses[s - 1]!.hindi < 0) s--;
   const after = s > 0;
-  if (englishForm(clauses.slice(s).flatMap((c) => c.letters), after)) return clauses[s]!.start;
+  const asked = /\?\s*$/.test(words.at(-1) ?? '');
+  if (englishForm(clauses.slice(s).flatMap((c) => c.letters), after, asked)) return clauses[s]!.start;
   // The last clause alone, after one that isn't English ("Sir, my husband roz …"), by the stricter form.
   if (s < clauses.length - 1 && englishForm(last.letters, true)) return last.start;
   return null;
