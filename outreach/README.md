@@ -4,24 +4,30 @@ Contact lists for telling advocates about the site. Not part of the site's build
 
 ## jaipur-advocates.csv
 
-Built by `python3 outreach/build.py` from the listings saved in `raw/` (second version, 2026-12-13).
+Built by `python3 outreach/build.py` from the listings saved in `raw/` and `sources/` (third version, 2026-12-13): 21,702 rows, 21,512 with a mobile of their own, 1,071 with a number seen on two or more sources.
 
 | Source | What it gave |
 |---|---|
 | Advocates' and firms' own websites, threebestrated.in, legalserviceindia.com (`raw/own-sites.csv`) | 28 rows with address, practice areas and website |
 | The Rajasthan High Court Bar Association's list of designated senior advocates (`raw/rhcba-senior.txt`) | 33 senior advocates |
-| merajaipur.com/lawyers, pages 1–56 and 81 of 81 (`raw/mj-*.txt`) | the rest: name, phones, locality and pin code |
+| merajaipur.com/lawyers, pages 1–56 and 81 of 81 (`raw/mj-*.txt`) | 1,221 rows: name, phones, locality and pin code |
+| freelaw.in's Jaipur pages (`sources/freelaw-jaipur.csv`) | 167 listings the advocates opted into, with their courts |
+| jaipuradvocates.com (`sources/jaipuradvocates.csv`) | 524 entries of an old directory: numbers may be out of date |
+| The Bar Association's Members Directory (`sources/rhcba-members.csv`) | 20,940 members with a valid mobile, of 23,004; name (surname first) and enrolment number; postal addresses not copied |
+
+The first 1,271 rows are the earlier list, in its order; the directories' rows follow (FreeLaw, jaipuradvocates.com, then the Bar Association's members). How each directory was read: [sources/README.md](sources/README.md).
 
 - Only numbers printed openly for people looking for a lawyer. Nothing behind a login or a "show number" button, no personal or leaked data.
 - **Mobile** is the advocate's own number. **Forwarding number** (9152…) is a call-forwarding line a directory puts in front of the advocate: it takes calls only, never SMS or WhatsApp.
 - **Numbers seen on 2+ sources** lists the numbers found on two independent sources. Every other number was seen once and is unchecked: MeraJaipur is a directory, and some of its entries are years old.
 - Accountants, registration agents and shops that the directory files under "lawyers" are left out by name (`NOT_LAW` in `build.py`); a few may remain, and nobody on the list is checked against the Bar Council's roll.
-- One row per person or firm: listings that share a mobile number are merged, and the other names are in Notes ("Also listed as").
+- One row per person or firm: listings that share a mobile number are merged, and the other names are in Notes ("Also listed as"). A row from the three directories joins another only by mobile number, never by name: thousands of members share a name.
+- The Bar Association's members are High Court advocates enrolled at Jaipur; 5,549 of them give an address outside Jaipur or none, and their Notes say so.
 
 ### Gaps
 
 - MeraJaipur pages 57–80 are not read yet (many of the later pages repeat earlier listings).
-- The Bar Association's own Members Directory (rhcbajaipur.com) loads by script, and jaipur.idbf.in, freelaw.in and jaipuradvocates.com are blocked by this environment's network policy: they need the hosts allowed (Project settings → Cloud environment).
+- jaipur.idbf.in is not collected: it turns automated visitors away, and that check was not worked around.
 - LawRato, RestTheCase, AdvocateKhoj, Vidhikarya, IndiaMART, Lawzana, Sulekha and Justdial hide numbers behind a contact button, and Google Maps' terms forbid bulk collection (its Places API with the owner's key is the allowed route).
 - The High Court Legal Services Committee's pro bono panel (about 147 Jaipur advocates, with mobiles) is left out: those numbers were published for people seeking free legal aid.
 

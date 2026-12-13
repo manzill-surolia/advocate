@@ -3,6 +3,8 @@
 raw/own-sites.csv     the first 28 rows, from advocates' own sites and listings
 raw/rhcba-senior.txt  the High Court Bar Association's designated senior advocates
 raw/mj-*.txt          merajaipur.com/lawyers, one listing a line: name|phones|locality, pin
+sources/*.csv         one list per directory (FreeLaw, jaipuradvocates.com, the Bar
+                      Association's members): matched to the rows above by mobile only
 
 Run: python3 outreach/build.py
 """
@@ -51,27 +53,35 @@ def name_key(name):
     return re.sub(r"[^a-z]", "", name)
 
 
+def words(name):
+    """The name's words in any order: the members' directory prints the surname first."""
+    name = re.sub(r"\b(sr|adv|advocate|ad|dr|mr|mrs|miss|smt|kum|lawyer)\b\.?", "", name.lower())
+    return sorted(re.findall(r"[a-z]+", name))
+
+
 rows, by_mobile, by_name, no_pin = [], {}, {}, {}
 
 
-def add(name, phones, place, source, extra=None):
+def add(name, phones, place, source, extra=None, by_name_too=True):
     phones = [p for p in (phone(x) for x in phones) if p]
     mobiles = [p for p in phones if len(p) == 10]
     pin = (re.findall(r"30\d{4}", place) or [""])[-1]
     k = next((by_mobile[m] for m in mobiles if m in by_mobile), None)
-    if k is None:
+    if k is None and by_name_too:
         k = by_name.get((name_key(name), pin))
-    if k is None:
-        k = no_pin.get(name_key(name))  # the Bar Association's list gives no pin code
+    if k is None and by_name_too:
+        k = no_pin.get(name_key(name))  # the senior advocates' list gives no pin code
     if k is None:
         k = len(rows)
         rows.append({"name": name, "also": [], "phones": {}, "place": place,
-                     "sources": [], "extra": extra or {}})
+                     "sources": [], "extra": extra or {}, "notes": []})
     row = rows[k]
-    by_name.setdefault((name_key(name), pin), k)
-    if not pin:
-        no_pin.setdefault(name_key(name), k)
-    if name_key(name) != name_key(row["name"]) and name not in row["also"]:
+    if by_name_too:
+        by_name.setdefault((name_key(name), pin), k)
+        if not pin:
+            no_pin.setdefault(name_key(name), k)
+    if words(name) != words(row["name"]) and name not in row["also"] and \
+            all(words(name) != words(x) for x in row["also"]):
         row["also"].append(name)
     for p in phones:
         row["phones"].setdefault(p, set()).add(source)
@@ -110,12 +120,31 @@ for path in sorted(glob.glob(os.path.join(RAW, "mj-*.txt"))):
                 continue
             add(name.strip(), phones.split(","), place.strip(), MJ)
 
+# The big directories have thousands of people who share a name, so a row of theirs
+# joins an earlier row only when a mobile number matches.
+for fname in ("freelaw-jaipur.csv", "jaipuradvocates.csv", "rhcba-members.csv"):
+    with open(os.path.join(HERE, "sources", fname), encoding="utf-8-sig") as f:
+        for o in csv.DictReader(f):
+            source = re.sub(r"^https?://(www\.)?", "", o["Sources"])
+            row = add(o["Advocate / firm"].strip(), o["Phones"].split(";"), o["Address"],
+                      source, by_name_too=False)
+            note = re.sub(r"Mobile and office columns only; residence numbers left out; ",
+                          "", o["Notes"])
+            if "RHCBA" not in o["Courts"] and o["Courts"]:
+                note = "; ".join(x for x in (note, "Courts: " + o["Courts"].replace(";", ",")) if x)
+            if "old directory" in o["Phone check"]:
+                note = "; ".join(x for x in (note, "old directory, number may be out of date") if x)
+            if note and note not in row["notes"]:
+                row["notes"].append(note)
+
 out = []
 for row in rows:
     if not row["phones"]:
         continue
     mobiles = [p for p in row["phones"] if len(p) == 10]
-    notes = [row["extra"].get("note", "")]
+    notes = [row["extra"].get("note", "")] + row["notes"]
+    if re.search(r"30\d{4}", row["place"]):  # another source gives a Jaipur address
+        notes = [n.replace("; address on source is not Jaipur or not given", "") for n in notes]
     if row["also"]:
         notes.append("Also listed as: " + ", ".join(row["also"]))
     if any(m.startswith("9152") for m in mobiles):
