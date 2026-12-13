@@ -24,7 +24,13 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## In progress
 
-- Nothing. The next session takes the first item of **Next**.
+- **PR S, English questions opening with "Is", "Are", "Am", "Has", "Had" stay as typed** (branch `claude/quirky-archimedes-2lvvve`, session_01GDnwPz4fwiHRdEGkLifKd8; HANDOVER's first backlog item, the user's ask of 2026-12-12; "You can go on", 2026-12-13):
+  - `src/transliterate/english.ts`: `openQuestion` in `englishForm`: an opening "is", "are", "am", "has", "had" with a word English puts next (`AFTER_OPEN`, per opening word: no "are he", "had he"), or, for "is"/"are", a verdict word (`VERDICT`) after an English signal (an acronym, a section number, an article, a word of the list), with no "me", "mei", "par", "ko" … before it (`NOT_BEFORE_VERDICT`), and "in", "under", "against" … (`AFTER_VERDICT`), "or not", "to" after allowed/required … (`VERDICT_TO`), an English word, or a "?" on it after it; a word with a digit is the token `num` (no list's word: "498A" is no article); the after-Hindi search starts at an opening "is it" …; the box passes a "?" ending a word (`hinglish.ts`); `ask-suggest.ts` keeps "498A" one token;
+  - tests: 17 more `english.tsv` rows (56), the labelled sets in `engine.test.ts` (Hinglish ones at every prefix), 9 UAT typing cases; `google-fixture.json` refreshed;
+  - a blind set of 80 sentences written without the code (40 English questions, 40 Hinglish ones opening on "is"/"are"): 75 right, 56 before, none worse (`scratchpad/is/`, gone with this container);
+  - review rounds, each of the last fix commit (a reviewer, then a verifier or the next reviewer): `wf_014aadec-10f` (7 findings, 5 confirmed: a verdict word before "hai"; after a Hindi clause; "Is X a crime"), then three more rounds (section numbers read as "a"; me/par spellings; "to" after possible; a greeting first; "or"; the question sent as asked, reverted; "is baar bail possible?"; "are he", "had he"), all fixed;
+  - checked: the tests (39), the local UAT (151 of 151 on the second commit);
+
 
 ## Done lately
 
@@ -166,11 +172,7 @@ Every open item in one place, in the order to take them; each is a PR of its own
 
 ### For a session (ready to start)
 
-1. **Typing: English questions opening with "Is"** (the user's ask, 2026-12-12). "Is section 498A still valid under BNS?", "Is it legal to record a call", "Is live in relationship legal in India" are still partly written in Devanagari (live before PR K too; 10 of the 11 misses in the blind typing set are of this kind).
-   - Where: `src/transliterate/english.ts` (`englishFrom`, `englishForm`, the `ENGLISH` list, `HINGLISH`); "is" stays Hinglish alone (इस: "is case me kya hoga").
-   - Likely fix: "Is" opening a sentence followed by an English subject or determiner (it, this, that, there, the, a, an, my, your, his, her, section, an Act's name or an acronym) makes the sentence a question in English; and more everyday English words on `ENGLISH` (valid, legal, illegal, consent, evidence, admissible, criminal, offence, relationship, still, under, now, recording …), each checked against the Hinglish they could be (no word that is also a Hindi word in Roman).
-   - Tests: rows in `src/transliterate/english.tsv` (kept exactly as typed) and the labelled set in `engine.test.ts`; "is case me kya hoga", "is baat ka kya", "is mamle me" must stay Hindi.
-   - Checks: the yardstick (`refresh.mjs`) still 99.6% on the Hinglish set; rescore the blind sets (`scratchpad/k/eval/`, gone with this container: write new ones blind, 80 English and Hinglish sentences labelled by agents that do not see the code, and score live against the change); a review of every fix commit; the UAT locally and live.
+1. **Typing: English questions opening with "Is"**: PR S (branch `claude/quirky-archimedes-2lvvve`), in progress: see "In progress". What it leaves: a "?" typed after a space ("Is FIR mandatory ?") and a question sent with no "?" decide nothing (the box would have to look back at a word it wrote); "is shaadi valid?"-style Hinglish and "Is cheating a crime" without "?" can't be told apart by the words alone.
 2. **Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.** The Schedule pages list offences by section number; each row could link to the section (`src/lib/cites.ts` already links "धारा N" with an Act named).
 3. **Show the "भाग" (Part) headings and the chapter sub-headings.** They are in `chapters.json` (BNS and IPC sub-headings, the BSA's and IEA's Parts, the CPC's 30 sub-headings) but no page shows them: a layout change in the rail and the Act's home page; `check:html` and `dist_diff.py` against the base.
 4. **Tables on the site.** The Limitation Act's, NDPS's and PMLA's Schedules are left to the PDF, and the Electricity Act's धारा 152 is shown as lines: a table reader (ruling lines, as the CPC's Appendices) and a renderer would bring all four onto the site.
