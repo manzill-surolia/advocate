@@ -140,13 +140,15 @@ const NOT_BEFORE_VERDICT = new Set('me mei mein mai main m pe pai par pr per ko 
 /** English words that can follow a verdict word and are not Hindi in Roman ("legal in India", "valid
  * under BNS"). */
 const AFTER_VERDICT = new Set('in under as since during against till upto over between among anymore'.split(' '));
-/** Verdict words English follows with "to" ("Are police allowed to …", "Is it legal to …"); not
- * "possible", "valid", "safe" …, which Hinglish follows with तो ("is baar bail possible to hai?"). */
-const VERDICT_TO = new Set('allowed permitted permissible required necessary mandatory compulsory legal illegal lawful unlawful liable eligible entitled'.split(' '));
+/** Verdict words English follows with "to" ("Are police allowed to …"); not "possible", "legal",
+ * "mandatory" …, which Hinglish follows with तो ("is baar FIR mandatory to hai?"). "Is it legal to …"
+ * is English by its "it". */
+const VERDICT_TO = new Set('allowed permitted required liable eligible entitled'.split(' '));
 /** A question opening on "is" or "are" by its next word or a verdict word (`OPEN_Q`, `VERDICT`). Any of
- * its verdict words decides, with an English word after it, another verdict word ("a criminal offence?"),
- * "or not" / "or" and a verdict word ("legal or not"), or nothing after it and `asked`: a "?" on it, or
- * the question sent. `verdict`: whether a verdict word may decide (not after a Hindi clause). */
+ * its verdict words decides, with an English word after it, "or not" ("legal or not"), or nothing after
+ * it and a "?" on it (`asked`); a verdict word after it leaves it to that one ("a criminal offence?").
+ * `verdict`: whether a verdict word may decide (not after another clause: "Sir, is baar bail
+ * possible?" is Hinglish). */
 function openQuestion(letters: string[], verdict: boolean, asked: boolean): boolean {
   const [first, second] = letters;
   if (!first || !second || !OPEN_Q.has(key(first))) return false;
@@ -159,10 +161,10 @@ function openQuestion(letters: string[], verdict: boolean, asked: boolean): bool
     const next = letters[v + 1] === undefined ? undefined : key(letters[v + 1]!);
     if (next === undefined) return asked;
     if (VERDICT.has(next)) continue;
+    // "or not" decides; "or" (also और) and another verdict word leave it to that word ("mandatory or
+    // optional?"; "legal or valid hai" stays Hinglish).
     if (next === 'or') {
-      const after = letters[v + 2] === undefined ? undefined : key(letters[v + 2]!);
-      if (after === 'not' || (after !== undefined && VERDICT.has(after))) return true;
-      if (after === undefined && asked) return false;
+      if (letters[v + 2] !== undefined && key(letters[v + 2]!) === 'not') return true;
       continue;
     }
     if (next === 'to') {
@@ -239,8 +241,8 @@ export function englishFrom(words: string[]): number | null {
   words.forEach((w, i) => {
     const c = clauses.at(-1)!;
     const word = w.replace(/^[^\p{L}]+|[^\p{L}'’]+$/gu, '');
-    // A word with a digit ("498A", "376ab") keeps its place but matches no list: "498A" is not "a".
-    const letters = /\d/.test(w) && /\p{L}/u.test(word) ? `#${word}` : word;
+    // A word with a digit ("498A", "376ab") is a word of no list: "498A" is not the article "a".
+    const letters = /\d/.test(w) && /\p{L}/u.test(word) ? 'num' : word;
     if (/\p{L}/u.test(word)) {
       if (hindiWord(letters, c.letters.at(-1), c.letters.at(-2))) c.hindi = c.letters.length;
       c.letters.push(letters);
@@ -281,8 +283,7 @@ export function englishFrom(words: string[]): number | null {
   const asked = /\?\s*$/.test(words.at(-1) ?? '');
   if (englishForm(clauses.slice(s).flatMap((c) => c.letters), after, asked)) return clauses[s]!.start;
   // The last clause alone, after one that isn't English ("Sir, my husband roz …"), by the stricter form.
-  // A verdict word may decide it if no clause before has a Hindi word ("Sir, is FIR mandatory?").
-  if (s < clauses.length - 1 && englishForm(last.letters, true, asked, s === 0)) return last.start;
+  if (s < clauses.length - 1 && englishForm(last.letters, true)) return last.start;
   return null;
 }
 

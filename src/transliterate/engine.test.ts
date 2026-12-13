@@ -277,6 +277,9 @@ test('English: a word of the list is never converted; a sentence is English by i
     // possible, valid.
     'is 498A case me kya hoga', 'are 498A me bail milegi kya', 'is case mei bail possible?', 'is FIR pr action possible?',
     'is baar bail possible to hai?', 'is challan valid to nahi hai?',
+    // The review of a272c79: "to" after legal, mandatory; "or" (और); after a greeting.
+    'is baar FIR mandatory to hai?', 'is tarah recording legal to hai?', 'is shaadi legal or valid hai',
+    'Sir, is baar bail possible?', 'bhai, is baar bail possible?',
   ];
   const english = [
     'He will kill me', 'We will file a case', 'my husband will divorce me', 'he will beat me again',
@@ -295,7 +298,9 @@ test('English: a word of the list is never converted; a sentence is English by i
     'is there any law against dowry', 'Are you a lawyer', 'Is FIR mandatory?', 'Am I allowed to record a call',
     'Is dowry a crime in India?', 'Has anyone filed a case against me?', 'Are police allowed to arrest a woman at night?',
     // The review of 480aa71: a greeting clause first; a later verdict word; "or not".
-    'Sir, is FIR mandatory?', 'Is cheque bounce a criminal offence?', 'Is second marriage legal or not?', 'Is FIR mandatory or optional?',
+    'Is cheque bounce a criminal offence?',
+    // A section number first ("498A" is no article): the English after it as before.
+    '376D can be compounded?', '498A how can I get bail', 'Is second marriage legal or not?', 'Is FIR mandatory or optional?',
   ];
   // While typing: not English before the deciding word ("is section 498A still" may still be Hinglish).
   for (const q of ['is', 'is case', 'is section 498A still', 'are bhai', 'is case me bail', 'is marriage legal', 'are sir bail possible', 'Is FIR mandatory']) assert.ok(!isEnglishSentence(q.split(' ')), q);
