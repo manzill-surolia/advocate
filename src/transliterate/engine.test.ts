@@ -283,6 +283,8 @@ test('English: a word of the list is never converted; a sentence is English by i
     // The review of cb8e504: a Hindi noun before the verdict word; "and", "for", "but" after it; अरे है, हद है.
     'is baar bail possible?', 'are sir bail possible?', 'is shaadi valid?', 'is jagah parking allowed?',
     'is shaadi legal and valid hai?', 'is jagah safe for bachche hai kya',
+    // The fourth review: an acronym or a section number after a Hindi word; "and".
+    'is baar FIR possible?', 'are bhai FIR mandatory?', 'are sir FIR possible?', 'is saal 498A bailable?', 'is shaadi legal and valid?',
     'are he bhagwan ye kya ho gaya', 'are he ram ab kya karu', 'mujhe mara are he bhagwan', 'had he yaar police ki',
   ];
   const english = [

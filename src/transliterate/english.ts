@@ -144,6 +144,12 @@ const VERDICT = new Set(
     'admissible true false correct liable eligible entitled available enough safe crime criminal offence ' +
     'offense replaced removed changed covered repealed abolished optional').split(' '),
 );
+/** Words Hinglish puts after "is" (इस) and "are" (अरे): with one second, a verdict word decides nothing
+ * ("is baar FIR possible?", "are bhai FIR mandatory?", "is saal 498A bailable?"). */
+const HINDI_AFTER_OPEN = new Set(
+  ('baar bar saal sal samay waqt vakt tarah jagah din mahine mahina hafte case mamle mamla baat bat ladke ladki ' +
+    'aadmi admi aurat shaadi shadi ghar gaon bhai bhaiya yaar yar sir madam mam didi baba ram bhagwan wah haan').split(' '),
+);
 const NOT_BEFORE_VERDICT = new Set('me mei mein mai main m pe pai par pr per ko ka ki ke se'.split(' '));
 /** English words that can follow a verdict word and are not Hindi in Roman ("legal in India", "valid
  * under BNS"). */
@@ -161,7 +167,7 @@ function openQuestion(letters: string[], verdict: boolean, asked: boolean): bool
   const [first, second] = letters;
   if (!first || !second || !OPEN_Q.has(key(first))) return false;
   if (opensWith(first, second)) return true;
-  if (!verdict || !/^(is|are)$/.test(key(first))) return false;
+  if (!verdict || !/^(is|are)$/.test(key(first)) || HINDI_AFTER_OPEN.has(key(second))) return false;
   // A word before the verdict word only English writes: an acronym ("FIR", "IPC"), a section number,
   // an article, a word of the list ("still"). "is baar bail possible?", "is shaadi valid?" have none.
   let signal = false;
@@ -169,7 +175,7 @@ function openQuestion(letters: string[], verdict: boolean, asked: boolean): bool
     const w = key(letters[v]!);
     if (NOT_BEFORE_VERDICT.has(w)) return false;
     if (!VERDICT.has(w)) {
-      if (/^[A-Z]{2,}$/.test(letters[v]!) || w === 'num' || /^(a|an|the)$/.test(w) || isEnglishWord(w)) signal = true;
+      if (/^[A-Z]{2,}$/.test(letters[v]!) || w === 'num' || /^(a|an|the)$/.test(w) || (isEnglishWord(w) && !/^(and|or)$/.test(w))) signal = true;
       continue;
     }
     const next = letters[v + 1] === undefined ? undefined : key(letters[v + 1]!);
