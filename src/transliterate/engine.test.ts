@@ -285,6 +285,7 @@ test('English: a word of the list is never converted; a sentence is English by i
     'is shaadi legal and valid hai?', 'is jagah safe for bachche hai kya',
     // The fourth review: an acronym or a section number after a Hindi word; "and".
     'is baar FIR possible?', 'are bhai FIR mandatory?', 'are sir FIR possible?', 'is saal 498A bailable?', 'is shaadi legal and valid?',
+    'is dafa FIR possible?', 'is maamle FIR possible?', 'are dost FIR mandatory?', 'are ji FIR mandatory?',
     'are he bhagwan ye kya ho gaya', 'are he ram ab kya karu', 'mujhe mara are he bhagwan', 'had he yaar police ki',
   ];
   const english = [
@@ -304,7 +305,7 @@ test('English: a word of the list is never converted; a sentence is English by i
     'is there any law against dowry', 'Are you a lawyer', 'Is FIR mandatory?', 'Am I allowed to record a call',
     'Is dowry a crime in India?', 'Has anyone filed a case against me?', 'Are police allowed to arrest a woman at night?',
     // The review of 480aa71: a greeting clause first; a later verdict word; "or not".
-    'Is cheque bounce a criminal offence?',
+    'Is cheque bounce a criminal offence?', 'Is case law valid in India?', 'Is case diary admissible in court?',
     // A section number first ("498A" is no article): the English after it as before.
     '376D can be compounded?', '498A how can I get bail', 'Is second marriage legal or not?', 'Is FIR mandatory or optional?',
   ];

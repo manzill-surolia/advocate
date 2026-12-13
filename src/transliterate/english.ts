@@ -145,10 +145,13 @@ const VERDICT = new Set(
     'offense replaced removed changed covered repealed abolished optional').split(' '),
 );
 /** Words Hinglish puts after "is" (इस) and "are" (अरे): with one second, a verdict word decides nothing
- * ("is baar FIR possible?", "are bhai FIR mandatory?", "is saal 498A bailable?"). */
+ * ("is baar FIR possible?", "are bhai FIR mandatory?", "is saal 498A bailable?"). Not "case", "time":
+ * "Is case law valid in India?", "Is time limit applicable?" are English. A list leaves gaps; such a
+ * sentence then stays in Roman letters, not garbled. */
 const HINDI_AFTER_OPEN = new Set(
-  ('baar bar saal sal samay waqt vakt tarah jagah din mahine mahina hafte case mamle mamla baat bat ladke ladki ' +
-    'aadmi admi aurat shaadi shadi ghar gaon bhai bhaiya yaar yar sir madam mam didi baba ram bhagwan wah haan').split(' '),
+  ('baar bar dafa daffa saal sal samay waqt vakt raat din mahine mahina hafte tarah jagah halat haalat mamle maamle ' +
+    'mamla maamla baat bat ladke ladki aadmi admi aurat shaadi shadi ghar gaon thane thana bhai bhaiya bhaisahab ' +
+    'yaar yar dost sir madam mam ji didi behen bahen beta papa mummy baba ram bhagwan wah haan').split(' '),
 );
 const NOT_BEFORE_VERDICT = new Set('me mei mein mai main m pe pai par pr per ko ka ki ke se'.split(' '));
 /** English words that can follow a verdict word and are not Hindi in Roman ("legal in India", "valid
