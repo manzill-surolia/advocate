@@ -199,8 +199,9 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     const apostrophe = APOSTROPHE.test(field.value.slice(0, start));
     if (apostrophe && words.length) words[words.length - 1]!.text += typed;
     else words.push({ text: typed, start });
-    // A "?" ending the word: a question ("Is FIR mandatory?", english.ts).
-    if (end === '?') words[words.length - 1]!.text += '?';
+    // A "?" ending the word, or the last word of a question being sent (no end): a question ("Is FIR
+    // mandatory?", english.ts).
+    if (end === '?' || end === '') words[words.length - 1]!.text += '?';
     const from = englishFrom(words.map((w) => w.text));
     const english = from !== null;
     if (apostrophe || english) {
