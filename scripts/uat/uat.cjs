@@ -338,6 +338,15 @@ const groups = {
       ['after Hindi words, "my" alone is no English: Hinglish', 'pati ne mara, my saas bhi maarti hai ', /^[^A-Za-z]+, my [^A-Za-z]+$/],
       ['"mere" the English word', 'What is the punishment for mere possession of ganja ', 'What is the punishment for mere possession of ganja '],
       ['"will" (वसीयत) after a name', 'Papa will likh kar gaye the ', /^पापा will लिख/],
+      // English questions opening with "Is", "Are", "Am" (2026-12-13), and Hinglish "is …" (इस), "are …" (अरे).
+      ['"Is section 498A still valid under BNS?" as typed', 'Is section 498A still valid under BNS?', 'Is section 498A still valid under BNS?'],
+      ['"Is it legal to record a call" as typed', 'Is it legal to record a call ', 'Is it legal to record a call '],
+      ['"Is FIR mandatory?" as typed', 'Is FIR mandatory?', 'Is FIR mandatory?'],
+      ['"Are police allowed to …" as typed', 'Are police allowed to arrest a woman at night ', 'Are police allowed to arrest a woman at night '],
+      // "is" and "legal" stay as typed here as on the live site before (no list writes them); the rest is Hindi.
+      ['"is case me …" Hinglish', 'is case me kya hoga ', /केस में क्या होगा $/],
+      ['"is marriage legal hai kya" Hinglish', 'is marriage legal hai kya ', /शादी .*है क्या $/],
+      ['"are bhai …" Hinglish', 'are bhai meri madad karo ', /^[^A-Za-z]+$/],
     ];
     for (const [name, typed, want] of cases) {
       await clearBox(page, '#aiInput');
