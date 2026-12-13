@@ -267,6 +267,9 @@ test('English: a word of the list is never converted; a sentence is English by i
     'maine complaint di he is baare me batao',
     'pati roz marpeet karta he is baare me batao',
     'pati he is liye pareshan',
+    // English questions opening with "Is" (2026-12-13): "is" before a noun is still इस.
+    'is case me kya hoga', 'is baat ka kya matlab hai', 'is mamle me kya karu', 'is case me bail possible hai',
+    'is section me kya likha hai', 'are bhai meri madad karo', 'kya ye legal hai', 'is ladke ne mujhe mara',
   ];
   const english = [
     'He will kill me', 'We will file a case', 'my husband will divorce me', 'he will beat me again',
@@ -280,7 +283,14 @@ test('English: a word of the list is never converted; a sentence is English by i
     // The review of PR K's final commit: "mere" the English word, names in lower case or first.
     'What is the punishment for mere possession of ganja', 'can i file a case for a mere slap',
     'Abhi was arrested yesterday', 'my daughter diya was harassed at school', 'i live in gaya and my husband beats me',
+    // English questions opening with "Is", "Are", "Am" (2026-12-13).
+    'Is section 498A still valid under BNS?', 'Is it legal to record a call', 'Is live in relationship legal in India',
+    'is there any law against dowry', 'Are you a lawyer', 'Is FIR mandatory', 'Am I allowed to record a call',
   ];
+  // While typing: not English before the deciding word ("is section 498A still" may still be Hinglish).
+  for (const q of ['is', 'is case', 'is section 498A still', 'are bhai', 'is case me bail']) assert.ok(!isEnglishSentence(q.split(' ')), q);
+  // After Hindi words, "is it …" starts the English.
+  assert.equal(englishFrom('mujhe nahi pata is it legal'.split(' ')), 3);
   for (const q of hinglish) assert.ok(!isEnglishSentence(q.split(' ')), q);
   // "will" second, before the Hindi word comes: not English yet ("Papa will …").
   for (const q of ['Papa will', 'Papa will likh', 'police will case darj', 'Dadaji will bana']) assert.ok(!isEnglishSentence(q.split(' ')), q);
