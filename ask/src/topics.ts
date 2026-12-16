@@ -47,6 +47,8 @@ export interface Topic {
   /** Sections the top-up search leaves out: a special case the question didn't name ("मेरा मोबाइल चोरी
    * हो गया": not BNS 305, theft in a house or vehicle, which the answer then led with). */
   skip?: string[];
+  /** A question this topic never reads, whatever matched ("बालक की जमानत": a child who is the victim). */
+  unless?: RegExp;
   search: string;
   question: string;
 }
@@ -57,8 +59,27 @@ const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|re
 /** The Roman forms of मार that mean hitting, each a whole word ("$"): as prefixes or one letter away
  * they found "marital", "marijuana", "married" and "months", and as whole words alone they missed
  * "maar diya", "maarta hai". Not "mar" (मर गया, died), "marne" or "maarne" ("maarne ki dhamki"). */
-/** A boy or a child as the one accused (not a girl: "12 साल की बच्ची से छेड़छाड़ के आरोपी" is an adult's case). */
-const CHILD = '(?:बेटे|बेटा|लड़के|लड़का|बच्चे|बच्चा|son|boy|child|kid|beta|bete|ladka|ladke|bachcha|bachche|bacche|bachha|bachhe)';
+// A child's bail (the topic "बालक की जमानत"): its words, read in lower case.
+const BAIL = 'जमानत|ज़मानत|jamanat|zamanat|zamaanat|bail';
+/** The JJ Act's own words for a child accused. */
+const JJ_WORDS =
+  'किशोर न्याय|बाल न्यायालय|विधि का उल्लंघन|विधि से संघर्षरत|juvenile|jj board|j\\.j\\. board|conflict with (?:the )?law|minor\\s+(?:accused|son|boy|brother|nephew|child)|(?:for|of)\\s+(?:a\\s+)?minor(?!\\s+offen)(?![\\p{L}\\p{M}])';
+/** A boy of the family, or the Act's बालक; "बच्चे" and "child" only after "my" ("मेरे 16 साल के बच्चे"). */
+const BOY =
+  '(?:बेटे|बेटा|बालक|लड़के|लड़का|भाई|भतीजे|भतीजा|भांजे|भांजा|पोते|पोता|son|boy|brother|nephew|grandson|beta|bete|bhai|bhatija|bhatije|bhanja|bhanje|ladka|ladke|ladaka|balak)(?![\\p{L}\\p{M}])';
+const MY_CHILD = '(?:मेरे|मेरा|हमारे|हमारा|mere|mera|hamare|hamara|my|our)\\s+';
+/** An age under 18 and its unit ("16 साल", "17-year"), not followed by a sentence, a case's age or a duration. */
+const AGE =
+  '(?<!\\d)(?:1[0-7]|[7-9])[\\s-]*(?:साल|वर्ष|saal|sal|years?|yrs?)(?![\\p{L}\\p{M}])(?![\\s-]*(?:की|का|के|ki|ka|ke|of)?\\s*(?:सजा|सज़ा|saza|saja|sazaa|कैद|qaid|kaid|jail|जेल|prison|imprisonment|sentence|पुराना|पुराने|purana|purane|पहले|pehle|ago|बाद|baad|से|se|तक|tak|for)(?![\\p{L}\\p{M}]))';
+/** "मेरे 16 साल के बेटे", "16 saal ke bhai", "my 17-year-old son", "16 साल के मेरे बेटे", "my 16 year old child". */
+const AGE_BOY = `(?:${AGE}(?:[\\s-]*(?:का|के|की|ka|ke|ki|old))?(?:\\s+\\S+){0,2}?\\s+${BOY}|${MY_CHILD}${AGE}(?:[\\s-]*(?:का|के|की|ka|ke|ki|old))?\\s+(?:बच्चे|बच्चा|child|kid|bachcha|bachche|bacche|bachha|bachhe)(?![\\p{L}\\p{M}]))`;
+/** "मेरा बेटा 16 साल का है", "my son is 16", "nabalig hai beta" is `when`'s. */
+const BOY_AGE = `${BOY}(?:\\s+\\S+){0,4}?\\s+(?<!\\d)(?:1[0-7]|[7-9])(?!\\d)(?![\\s-]*(?:साल|वर्ष|saal|sal|years?|yrs?)[\\s-]*(?:की|का|के|ki|ka|ke|of)?\\s*(?:सजा|सज़ा|saza|saja|कैद|jail|जेल|prison|sentence|पुराना|पुराने|purana|purane|पहले|pehle|ago|बाद|baad|से|se|तक|tak|for)(?![\\p{L}\\p{M}]))`;
+/** "mere bete ki umar 16 saal", "उम्र 16 वर्ष", "aged 15". */
+const AGE_WORD = '(?:उम्र|उमर|आयु|umar|umr|umra|age|aged)\\s+(?:\\S+\\s+){0,2}?(?<!\\d)(?:1[0-7]|[7-9])(?!\\d)';
+/** The child the victim or a witness, the accused an adult; or a girl, read as a victim's case. */
+const CHILD_VICTIM =
+  /अपहरण|kidnap|अगवा|कुकर्म|kukarm|बलात्कार|बलात्संग|रेप|rape|abuse|छेड़|छेड़|chhed|यौन|sexual|pocso|पॉक्सो|पोक्सो|गवाह|witness|gawah|बच्ची|लड़की|लड़की|ladki|bachchi|bacchi|girl|daughter|बेटी|beti|minor\s+offen|(?:मारने|पीटने|maarne|peetne|marne)\s+(?:का|ka)\s+(?:आरोप|aarop|arop)|(?:के\s+साथ|ke\s+saath|ke\s+sath)\s+(?:\S+\s+){0,3}?(?:आरोप|aarop|arop)/u;
 const MAAR = 'maar$|maara$|maari$|maare$|maarta$|maarti$|maarte$|maarkar$|maaro$|mara$|mari$|mare$|marta$|marti$|marte$|markar$';
 /** An attack, in the reader's words ("हमला किया", "सिर फोड़ दिया", "चाकू मार दिया"): with a weapon or
  * जानलेवा only, so "mar" (died, or "goli mar di") is safe here. */
@@ -128,18 +149,19 @@ export const TOPICS: Topic[] = [
     question: 'अग्रिम जमानत कैसे मिलती है?',
   },
   {
-    // A child's bail is the JJ Act's (धारा 12), not the BNSS's: only where the accused is the child
-    // ("मेरे 16 साल के बेटे को जमानत", "nabalig bete ki bail", "juvenile bail"). Not a child merely named
-    // ("दो बच्चे हैं, जमानत"), a minor offence, a sentence ("7 साल की सजा"), the name Kishor, nor an adult
-    // accused of a crime against a girl ("नाबालिग लड़की से … आरोपी को जमानत").
+    // A child's bail is the JJ Act's (धारा 12), not the BNSS's: where the accused is the child. Read from
+    // the JJ Act's own words ("juvenile", "नाबालिग", "किशोर न्याय बोर्ड", "विधि का उल्लंघन करने वाला बालक"), or
+    // an age under 18 beside a boy of the family ("मेरे 16 साल के बेटे", "my son is 16", "mere bete ki umar
+    // 16 saal", "15 saal ke bhai"); not a sentence's length ("7 साल की सजा"), a case's age ("10 saal purana"),
+    // a child merely named ("दो बच्चे हैं"), a minor offence, the name Kishor. `unless`: a child who is the
+    // victim or a witness, the accused an adult ("नाबालिग लड़की से रेप के आरोपी को जमानत", "12 साल के बच्चे
+    // को मारने का आरोप", "kidnapping", "my son is witness").
     name: 'बालक की जमानत',
-    when: [['juvenile|juveniles$', 'जमानत|ज़मानत|jamanat|zamanat|bail']],
+    when: [['juvenile|juveniles$|नाबालिग|nabalig|naabalig|nabaalig', BAIL]],
     near: [
-      new RegExp(
-        `^(?=[^]*(?:जमानत|ज़मानत|jamanat|zamanat|bail))[^]*(?:(?:नाबालिग|nabalig|naabalig|minor)\\s+${CHILD}|(?<!\\d)(?:1[0-7]|[7-9])[\\s-]*(?:साल|वर्ष|saal|sal|years?|yrs?)[\\s-]*(?:का|के|की|ka|ke|ki|old)\\s+${CHILD})(?![\\p{L}\\p{M}])`,
-        'u',
-      ),
+      new RegExp(`^(?=[^]*(?:${BAIL}))[^]*(?:${JJ_WORDS}|${AGE_BOY}|${BOY_AGE}|${AGE_WORD})`, 'u'),
     ],
+    unless: CHILD_VICTIM,
     ids: ['jj/12', 'jj/10'],
     act: 'jj',
     search: 'विधि का उल्लंघन करने वाले बालक की जमानत',
@@ -253,9 +275,15 @@ export const TOPICS: Topic[] = [
   },
   {
     // Theft by a servant or clerk (BNS 306); before the place topic, which ties with it ("घर के नौकर ने
-    // चोरी की" is 306, not 305). Not "सेवक" (लोक सेवक).
+    // चोरी की" is 306, not 305). Servants by whole word (not नौकरी, a job; not लोक सेवक); an employee only
+    // as the one who stole ("an employee stole from my shop", "दुकान के कर्मचारी ने पैसे चुरा लिए"), not one
+    // who was robbed ("I am a bank employee, my car was stolen") nor a public one.
     name: 'नौकर द्वारा चोरी',
-    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'नौकर|नौकरानी|कर्मचारी|naukar|naukrani|servant|maid$|maids$|clerk|employee']],
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'नौकर$|नौकरों$|नौकरानी$|नौकरानियों$|naukar$|naukaron$|naukrani$|servant$|servants$|maid$|maids$']],
+    near: [
+      /(?:घरेलू|gharelu|domestic)\s+(?:सेवक|sevak|help|helper|worker)(?![\p{L}\p{M}])[^]*?(?:चोरी|चुरा|chori|chura|theft|stole|steal)/u,
+      /(?<!(?:government|govt|sarkari|सरकारी|public|लोक|police|पुलिस|bank|बैंक)\s+)(?:employee|employees|staff|worker|कर्मचारी|karmchari|karmachari|मुनीम|munim|clerk)(?![\p{L}\p{M}])(?:\s+\S+){0,4}?\s+(?:ने\s+(?:\S+\s+){0,3}?)?(?:चुरा|चोरी|chura|chori|stole|steal|stealing|took)/u,
+    ],
     ids: ['bns/306', 'bns/303', 'bnss/173'],
     act: 'bns',
     cap: 1,
@@ -473,15 +501,22 @@ export const TOPICS: Topic[] = [
     question: 'झूठी FIR रद्द कैसे होती है?',
   },
   {
-    // How long police custody or remand lasts, not a child's custody ("पुलिस कस्टडी कितने दिन की होती है");
-    // a beating or a death in custody is read with the arrest and hurt topics.
+    // How long police or judicial custody, or a remand, lasts; not a child's custody ("पति ने बच्चे की
+    // कस्टडी ले ली, पुलिस कितने दिन में …"), nor custody without a length ("police took my son into custody,
+    // how to get bail": bail and arrest). Capped at a two-word trigger's score, so a beating or a death in
+    // custody keeps its own topics first.
     name: 'पुलिस हिरासत',
-    when: [['रिमांड|remand']],
-    near: [
-      /(?:पुलिस|पोलिस|न्यायिक|police|pulis|judicial|nyayik)\s*(?:कस्टडी|हिरासत|अभिरक्षा|custody|hirasat|remand)[^]*?(?:कितने|कितनी|अधिकतम|kitne|kitni|how\s+many|how\s+long|maximum|max)\s*(?:दिन|din|days?|samay|समय|time|period)/u,
-      /(?:कितने|कितनी|kitne|kitni|how\s+many|how\s+long|maximum)\s*(?:दिन|din|days?|time)[^]*?(?:पुलिस|न्यायिक|police|judicial)\s*(?:कस्टडी|हिरासत|custody|hirasat|remand)/u,
-      /(?:थाने|हवालात|लॉकअप|thane|thana|hawalat|lock-?up)[^]*?(?:कितने|कितनी|kitne|kitni|how\s+many|how\s+long)\s*(?:दिन|घंटे|din|ghante|days?|hours?)/u,
+    when: [
+      ['रिमांड|remand'],
+      [
+        'पुलिस|पोलिस|न्यायिक|police|pulis|polis|judicial|nyayik',
+        'कस्टडी|हिरासत|अभिरक्षा|custody|hirasat|hiraasat',
+        'दिन$|दिनों$|अवधि|अधिकतम|घंटे$|din$|dino$|dinon$|days$|day$|period$|maximum$|max$|long$|ghante$|hours$|avadhi',
+      ],
     ],
+    near: [/(?:थाने|थाना|हवालात|लॉकअप|thane|thana|hawalat|lock-?up)[^]*?(?:कितने|कितनी|kitne|kitni|how\s+many|how\s+long)\s*(?:दिन|घंटे|din|ghante|days?|hours?)/u],
+    unless: /(?:बच्चे|बच्चों|बच्चा|बेटे|बेटी|बेटा|bachche|bachcha|bacche|bete|beti|beta|child|children|son|daughter|kid|kids)\s*(?:की|का|के|ki|ka|ke|'s)?\s*(?:कस्टडी|custody)/u,
+    cap: 2,
     ids: ['bnss/187', 'bnss/58'],
     act: 'bnss',
     search: 'चौबीस घंटे के भीतर अन्वेषण अभिरक्षा',
@@ -664,6 +699,7 @@ function scoreText(nfc: string): { topic: Topic; score: number }[] {
   const lower = nfc.toLowerCase();
   const scored: { topic: Topic; score: number; order: number }[] = [];
   prepared.forEach(({ topic, when }, order) => {
+    if (topic.unless?.test(lower)) return;
     let score = 0;
     for (const trigger of when) {
       if (trigger.every((alternatives) => words.some((token) => wordMatches(alternatives, token)))) score = Math.max(score, trigger.length);
