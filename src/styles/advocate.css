@@ -795,4 +795,4 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   transform: translateX(-50%); font-family: var(--hindi); font-size: 14.5px; line-height: 1.5; text-align: center;
   color: #fff; background: #1f2328; border: 1px solid #b71c1c; border-radius: 12px; box-shadow: var(--shadow-lg);
 }
-.mic-note[hidden] { display: none; }
+.mic-note:not(.is-shown) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

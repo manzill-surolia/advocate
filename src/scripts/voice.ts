@@ -47,22 +47,32 @@ const ERRORS: Record<string, string> = {
   network: 'आवाज़ पहचानने की सेवा से जुड़ नहीं सके। फिर कोशिश करें।',
   'no-speech': 'कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलें।',
 };
+// The note is put in the page once, empty, when a mic is set up, and stays in the accessibility tree
+// (only visually hidden while empty), so a screen reader announces each message set in it.
 let note: HTMLElement | undefined;
 let noteTimer = 0;
+function makeNote() {
+  if (note) return;
+  note = document.createElement('p');
+  note.className = 'mic-note';
+  note.setAttribute('role', 'status');
+  document.body.append(note);
+}
 function tell(message: string) {
-  if (!note) {
-    note = document.createElement('p');
-    note.className = 'mic-note';
-    note.setAttribute('role', 'status');
-    note.hidden = true;
-    document.body.append(note);
-  }
-  note.textContent = message;
-  note.hidden = false;
+  makeNote();
+  const n = note!;
   window.clearTimeout(noteTimer);
-  noteTimer = window.setTimeout(() => {
-    note!.hidden = true;
-  }, 7000);
+  // Emptied first, then filled in the next frame: the same message twice is announced twice.
+  n.textContent = '';
+  n.classList.remove('is-shown');
+  window.requestAnimationFrame(() => {
+    n.textContent = message;
+    n.classList.add('is-shown');
+    noteTimer = window.setTimeout(() => {
+      n.classList.remove('is-shown');
+      n.textContent = '';
+    }, 7000);
+  });
 }
 
 /** Shows the mic button (where the browser can listen) and makes a tap start or stop listening. */
@@ -92,6 +102,7 @@ export function attachVoice(button: HTMLButtonElement, options: VoiceOptions): V
   if (!canListen) return voice;
   button.hidden = false;
   show(false);
+  makeNote();
 
   options.field?.addEventListener('input', (event) => {
     if (stopping && event.isTrusted) cancel();
@@ -131,11 +142,13 @@ export function attachVoice(button: HTMLButtonElement, options: VoiceOptions): V
     };
     r.onerror = (event) => {
       if (recognition !== r) return;
+      // After a tap to stop, an error (no-speech …) is the reader's own stop: nothing to say.
+      const quiet = stopping;
       recognition = undefined;
       stopping = false;
       show(false);
       const message = ERRORS[event.error ?? ''];
-      if (message) tell(message);
+      if (message && !quiet) tell(message);
     };
     options.start?.();
     show(true);

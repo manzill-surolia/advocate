@@ -381,6 +381,8 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   }
 
   const pick = (c: Completion) => {
+    // A picked suggestion is the reader's own edit: a late spoken result mustn't overwrite it.
+    voice?.cancel();
     const text = c.kind === 'phrase' ? `${c.text} ` : c.text;
     input.setRangeText(text, c.from, c.to, 'end');
     hinglish.reset();
