@@ -51,6 +51,7 @@ const ERRORS: Record<string, string> = {
 // (only visually hidden while empty), so a screen reader announces each message set in it.
 let note: HTMLElement | undefined;
 let noteTimer = 0;
+let noteFrame = 0;
 function makeNote() {
   if (note) return;
   note = document.createElement('p');
@@ -62,10 +63,12 @@ function tell(message: string) {
   makeNote();
   const n = note!;
   window.clearTimeout(noteTimer);
+  window.cancelAnimationFrame(noteFrame);
   // Emptied first, then filled in the next frame: the same message twice is announced twice.
   n.textContent = '';
   n.classList.remove('is-shown');
-  window.requestAnimationFrame(() => {
+  noteFrame = window.requestAnimationFrame(() => {
+    window.clearTimeout(noteTimer);
     n.textContent = message;
     n.classList.add('is-shown');
     noteTimer = window.setTimeout(() => {
