@@ -395,7 +395,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .landing-acts .landing-acts-all a { align-content: center; justify-items: center; background: var(--bg-sunken); }
   /* `/` on phones is the landing alone: the BNSS home that follows it on desktop is hidden here (its
      chapters are still in the ☰ drawer, and the page is whole for search engines). */
-  .home--front > :not(.landing, .disclaimer) { display: none; }
+  .home--front > :not(.landing, .highlights, .disclaimer) { display: none; }
   /* The panel is in the page: no drawer to open. */
   body.landing-ai .ai-toggle { display: none; }
 }
@@ -674,3 +674,116 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .schedule-table .page-mark td::before, .schedule-table .group-row th::before { content: none; }
   .schedule-table .group-row th { border-radius: 8px; }
 }
+
+/* ---------------------------------------------------------------- the red topbar (PR T) */
+
+/* news.manzill.com's header (the user's ask, 2026-12-16): a red bar with a gold line under it, the same
+   in both themes; the page under it keeps its theme. White on #b71c1c is 6.6:1. */
+.topbar {
+  --bar: #b71c1c;
+  --bar-line: #f5b800;
+  --on-bar: #ffffff;
+  color: var(--on-bar);
+  background: var(--bar);
+  backdrop-filter: none;
+  border-bottom: 4px solid var(--bar-line);
+}
+.topbar :focus-visible { outline-color: var(--bar-line); }
+.topbar .brand-mark { background: none; color: var(--on-bar); -webkit-text-fill-color: currentColor; font-size: 19px; }
+.topbar .brand-sub { color: rgb(255 255 255 / .8); }
+.topbar .brand-sub:hover { color: var(--on-bar); }
+.topbar .icon-btn, .topbar .search-script {
+  color: var(--on-bar);
+  background: rgb(255 255 255 / .12);
+  border-color: rgb(255 255 255 / .38);
+  border-radius: 999px;
+}
+.topbar .icon-btn:hover, .topbar .search-script:hover { color: var(--on-bar); background: rgb(255 255 255 / .22); }
+.topbar .icon-btn[aria-expanded="true"], .topbar .search-script[aria-pressed="true"] { color: var(--bar); background: #fff; border-color: #fff; }
+/* The box on the bar: white, as a search engine's. */
+.topbar #siteSearch { color: #16191d; background: #fff; border-color: transparent; border-radius: 999px; padding-right: 42px; }
+.topbar #siteSearch::placeholder { color: #5b6470; }
+.topbar #siteSearch:focus { border-color: var(--bar-line); box-shadow: 0 0 0 3px rgb(245 184 0 / .45); }
+.topbar .search-icon, .topbar .site-search:focus-within .search-icon { color: #5b6470; }
+@media (min-width: 1281px) {
+  .topbar .act-strip-list a { color: var(--on-bar); background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .35); }
+  .topbar .act-strip-list a:hover { color: var(--on-bar); background: rgb(255 255 255 / .24); border-color: #fff; }
+  .topbar .act-strip-list a[aria-current="page"] { color: var(--bar); background: #fff; border-color: #fff; }
+  .topbar .act-strip-list a:focus-visible { outline-color: var(--bar-line); }
+  .topbar .act-strip-btn { color: var(--on-bar); }
+  .topbar .act-strip-btn:hover:not(:disabled) { color: var(--on-bar); background: rgb(255 255 255 / .2); }
+}
+/* The progress bar sits under the gold line. */
+.progress { top: var(--topbar-h); }
+@media (max-width: 600px) {
+  /* Opened under the bar on phones, the box is on the page's own surface. */
+  .topbar .site-search.is-open { color: var(--text); }
+  .topbar .site-search.is-open #siteSearch { color: var(--text); background: var(--bg-sunken); border-color: var(--border); }
+  .topbar .site-search.is-open #siteSearch::placeholder { color: var(--text-faint); }
+  .topbar .site-search.is-open .search-script { color: var(--text-faint); background: var(--surface); border-color: var(--border); }
+  .topbar .site-search.is-open .search-script[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-soft); }
+  .topbar .site-search.is-open .search-icon { color: var(--text-faint); }
+}
+
+/* ---------------------------------------------------------------- the mic (scripts/voice.ts) */
+
+.mic-btn {
+  display: grid; place-items: center; flex: none; padding: 0;
+  color: var(--text-soft); background: transparent; border: 0; border-radius: 999px; cursor: pointer;
+}
+.mic-btn[hidden] { display: none; }
+.mic-btn:hover { color: var(--accent-text); background: var(--accent-soft); }
+.mic-btn.is-listening { color: #fff; background: #dc2626; animation: mic-pulse 1.2s ease-out infinite; }
+@keyframes mic-pulse { 0% { box-shadow: 0 0 0 0 rgb(220 38 38 / .55); } 100% { box-shadow: 0 0 0 12px rgb(220 38 38 / 0); } }
+@media (prefers-reduced-motion: reduce) { .mic-btn.is-listening { animation: none; } }
+/* In the topbar's box: inside the field, at its right end. */
+/* A flex item after the field, pulled back over the field's right end (a button can't be inside its label). */
+.search-mic { position: relative; z-index: 1; width: 30px; height: 30px; margin-left: -40px; }
+.topbar .search-mic { color: #5b6470; }
+.topbar .search-mic:hover { color: var(--bar); background: #fde8e8; }
+.topbar .search-mic.is-listening { color: #fff; background: #dc2626; }
+/* In the AI सहायक's box: its top right corner. */
+.assistant .ai-field textarea { padding-right: 52px; }
+.ai-mic { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; background: var(--bg-sunken); }
+/* The phone landing's big box. */
+.landing-search-row { position: relative; }
+.landing-mic { position: absolute; right: 7px; top: 50%; width: 42px; height: 42px; transform: translateY(-50%); background: var(--accent-soft); color: var(--accent-text); }
+.landing-search-row .landing-search { padding-right: 58px; }
+@media (pointer: coarse) {
+  .search-mic { width: 36px; height: 36px; margin-left: -44px; }
+  .ai-mic { width: 44px; height: 44px; }
+  .assistant .ai-field textarea { padding-right: 56px; }
+}
+
+/* ---------------------------------------------------------------- बड़े बदलाव (Highlights.astro) */
+
+.highlights { margin: 6px 0 34px; }
+.highlights-title { margin: 0 0 12px; font-family: var(--hindi); font-size: 20px; font-weight: 700; line-height: 1.35; }
+.highlights-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 12px; background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 999px; }
+.highlights-tabs[hidden] { display: none; }
+.highlights-tab {
+  min-height: 40px; padding: 0 10px; font: inherit; font-family: var(--hindi); font-size: 15px; font-weight: 650;
+  color: var(--text-soft); background: transparent; border: 0; border-radius: 999px; cursor: pointer;
+}
+.highlights-tab:hover { color: var(--text); }
+.highlights-tab[aria-selected="true"] { color: #fff; background: #b71c1c; }
+.highlights-panel[hidden] { display: none; }
+.highlights-panel + .highlights-panel { margin-top: 22px; }
+.highlights-act { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 8px; font-family: var(--hindi); }
+.highlights-act strong { font-size: 16px; }
+.highlights-act span { font-size: 13px; color: var(--text-faint); }
+.highlights-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: hl; }
+.highlights-list a {
+  display: grid; gap: 4px; padding: 10px 14px; text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid #b71c1c; border-radius: 10px;
+}
+.highlights-list a:hover, .highlights-list a:focus-visible { border-color: var(--accent); border-left-color: #b71c1c; }
+.highlights-ref { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-family: var(--hindi); }
+.highlights-new { font-size: 14px; font-weight: 700; color: var(--accent-text); }
+.highlights-old { font-size: 12.5px; color: var(--text-faint); }
+.highlights-text { font-family: var(--hindi); font-size: 15.5px; line-height: 1.55; color: var(--text); }
+@media (pointer: coarse) {
+  .highlights-tab { min-height: 44px; }
+}
+/* The theme button's sign, large enough to read on the bar. */
+.topbar #themeToggle { font-size: 18px; }

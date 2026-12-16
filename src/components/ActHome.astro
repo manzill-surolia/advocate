@@ -33,6 +33,7 @@ import { HOME_TITLE, LANDING_ACT, OFFICIAL_SOURCES, SITE_ALT_NAMES, SITE_NAME } 
 import { href } from '../lib/url';
 import ActStats from './ActStats.astro';
 import Landing from './Landing.astro';
+import Highlights from './Highlights.astro';
 import ActSwitcher from './ActSwitcher.astro';
 import ChapterNav from './ChapterNav.astro';
 
@@ -104,6 +105,7 @@ const website = {
         }
       </div>
     </header>
+    {front && <Highlights />}
     <ActStats act={actId} scheduleRows={scheduleRows} inline />
 
     {

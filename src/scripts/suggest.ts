@@ -5,6 +5,7 @@
 import type { Suggester, Suggestion } from '../lib/suggest-query';
 import { attachHinglish, attachSwitch } from './hinglish';
 import { loadSuggester } from './suggest-data';
+import { attachVoice } from './voice';
 
 const wrap = document.getElementById('siteSearchWrap');
 if (wrap) init(wrap);
@@ -154,6 +155,23 @@ function init(wrap: HTMLElement) {
   });
   document.addEventListener('pointerdown', (event) => {
     if (!wrap.contains(event.target as Node) && event.target !== opener) open(false);
+  });
+
+  // ---------------------------------------------------------------------------------------------
+  // The mic (scripts/voice.ts): the words heard fill the box, in Hindi already, and the list opens.
+
+  attachVoice(document.getElementById('searchMic') as HTMLButtonElement, {
+    label: 'बोलकर खोजें',
+    start() {
+      void load();
+      input.focus();
+    },
+    heard(text, final) {
+      input.value = text;
+      hinglish.reset();
+      if (final) update();
+      else schedule();
+    },
   });
 
   // ---------------------------------------------------------------------------------------------

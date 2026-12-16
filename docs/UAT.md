@@ -47,7 +47,7 @@ fail until then.
    keeping "will"; "etc...", chained ellipses).
 3. **The conversation** (the Worker faked with an answer of about 220 words), at 1440 px (the right
    pane), 1100 px (the drawer), and a Galaxy S8 on `/` and in the drawer: no introduction or privacy
-   line; the consent notice once; the whole answer, no scrollbar of its own; the question at the top
+   line; no notice before the first question (since PR T) and the mics shown; the whole answer, no scrollbar of its own; the question at the top
    of the pane; the box going on with the conversation (placeholder, 3 lines, follow-up suggestions);
    the box and पूछें reachable after a long answer; a follow-up sent with the history; a new topic;
    "बातचीत मिटाएं"; a reload restoring the chat; links; the suggestions never over the box or पूछें;

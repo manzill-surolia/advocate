@@ -1,0 +1,91 @@
+---
+// "बड़े बदलाव" on `/` (the user's ask, 2026-12-16): ten major changes of each of the three new codes
+// (BNSS, BNS, BSA), in three tabs, from content/mapping/highlights.csv (lib/data.ts highlights()). Each
+// row names the new section and the old one it replaced, with a short headline, and opens the new
+// section, whose page carries the whole change line. A list, not a table, so it never overflows a phone.
+// On desktop it is in the middle pane under the title; on phones under the landing's Acts (advocate.css,
+// .home--front). Without the script every panel shows, one after another.
+import { highlights, labelOf, listedCount, pairOf, sectionPath } from '../lib/data';
+import { href } from '../lib/url';
+
+const groups = highlights();
+const number = (n: number) => n.toLocaleString('en-IN');
+---
+
+<section class="highlights" aria-labelledby="highlightsTitle">
+  <h2 class="highlights-title" id="highlightsTitle">नए आपराधिक कानूनों के बड़े बदलाव</h2>
+  <div class="highlights-tabs" role="tablist" aria-label="नया कानून चुनें" hidden>
+    {
+      groups.map((group, i) => (
+        <button
+          class="highlights-tab"
+          type="button"
+          role="tab"
+          id={`hlTab-${group.act.id}`}
+          aria-controls={`hlPanel-${group.act.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? '0' : '-1'}
+        >
+          {group.act.short_hi}
+        </button>
+      ))
+    }
+  </div>
+  {
+    groups.map((group) => (
+      <div class="highlights-panel" id={`hlPanel-${group.act.id}`} role="tabpanel" aria-labelledby={`hlTab-${group.act.id}`}>
+        <p class="highlights-act">
+          <strong>{group.act.name_hi}</strong>
+          <span>{number(listedCount(group.act))} धाराएं · शीर्ष 10 बदलाव</span>
+        </p>
+        <ol class="highlights-list">
+          {group.rows.map((row) => (
+            <li>
+              <a href={href(sectionPath(row.act, row.section.number))}>
+                <span class="highlights-ref">
+                  <span class="highlights-new">धारा {labelOf(row.act, row.section.number)}</span>
+                  <span class="highlights-old">
+                    {row.old.length ? `पहले ${pairOf(group.act.id)!.short_hi} ${row.old.map((o) => labelOf(o.act, o.section.number)).join(', ')}` : 'नई धारा'}
+                  </span>
+                </span>
+                <span class="highlights-text">{row.headline}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  // Tabs (WAI-ARIA): a click or the arrow keys choose one; the others' panels are hidden.
+  for (const box of document.querySelectorAll<HTMLElement>('.highlights')) {
+    const list = box.querySelector<HTMLElement>('[role="tablist"]');
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    if (!list || !tabs.length) continue;
+    const choose = (tab: HTMLButtonElement, focus = false) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+    list.hidden = false;
+    choose(tabs[0]!);
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => choose(tab));
+      tab.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (event.key === 'Home') choose(tabs[0]!, true);
+        else if (event.key === 'End') choose(tabs[tabs.length - 1]!, true);
+        else if (step) choose(tabs[(i + step + tabs.length) % tabs.length]!, true);
+        else return;
+        event.preventDefault();
+      });
+    });
+  }
+</script>
