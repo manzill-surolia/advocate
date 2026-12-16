@@ -15,6 +15,7 @@ import type { Suggester } from '../lib/suggest-query';
 import { href } from '../lib/url';
 import { attachHinglish, attachSwitch } from './hinglish';
 import { loadSuggester } from './suggest-data';
+import { attachVoice, type Voice } from './voice';
 
 export interface AssistantLink {
   /** The connector's id: "bns/80". */
@@ -46,7 +47,6 @@ interface AskResponse {
 }
 
 const KEY = 'advocate-assistant';
-const CONSENT = 'ask-consent';
 const MARKER = /\[\[([^\]]+)\]\]/g;
 const NEXT_PLACEHOLDER = 'आगे पूछें… जैसे: इसमें सज़ा कितनी है?';
 const panel = document.getElementById('assistant');
@@ -276,8 +276,8 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   const status = document.getElementById('aiStatus')!;
   const send = document.getElementById('aiSend') as HTMLButtonElement;
   const mic = document.getElementById('aiMic') as HTMLButtonElement;
+  let voice: Voice | undefined;
   const dot = document.getElementById('aiDot');
-  const consent = document.getElementById('aiConsent')!;
   const base = panel.dataset.base ?? '';
   const pagePath = location.pathname.startsWith(base) ? location.pathname.slice(base.length) || '/' : location.pathname;
 
@@ -381,6 +381,8 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   }
 
   const pick = (c: Completion) => {
+    // A picked suggestion is the reader's own edit: a late spoken result mustn't overwrite it.
+    voice?.cancel();
     const text = c.kind === 'phrase' ? `${c.text} ` : c.text;
     input.setRangeText(text, c.from, c.to, 'end');
     hinglish.reset();
@@ -430,14 +432,6 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   /** The question's last words are being written in Hindi before it is sent. */
   let settling = false;
 
-  const agreed = () => {
-    try {
-      return localStorage.getItem(CONSENT) === '1';
-    } catch {
-      return false;
-    }
-  };
-
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (busy || settling || !input.value.trim()) return;
@@ -446,24 +440,10 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     settling = true;
     await hinglish.settle();
     settling = false;
-    if (agreed()) void ask();
-    else {
-      consent.hidden = false;
-      document.getElementById('aiConsentYes')!.focus();
-    }
-  });
-  document.getElementById('aiConsentYes')!.addEventListener('click', () => {
-    try {
-      localStorage.setItem(CONSENT, '1');
-    } catch {
-      /* private mode: asked again next time */
-    }
-    consent.hidden = true;
+    // No notice first (the user's word, 2026-12-16): what is sent, and to whom, is on /privacy/.
+    // A mic still listening stops, so a late result can't put the question back in the box.
+    voice?.cancel();
     void ask();
-  });
-  document.getElementById('aiConsentNo')!.addEventListener('click', () => {
-    consent.hidden = true;
-    input.focus();
   });
 
   async function ask() {
@@ -528,53 +508,20 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   }
 
   // ---------------------------------------------------------------------------------------------
-  // The mic: the browser's own speech recognition, in Hindi (Chrome sends the voice to Google).
+  // The mic (scripts/voice.ts): what is heard goes after what the box already holds.
 
-  type Recognition = {
-    lang: string;
-    interimResults: boolean;
-    continuous: boolean;
-    start(): void;
-    stop(): void;
-    onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
-    onend: (() => void) | null;
-    onerror: (() => void) | null;
-  };
-  const Speech = ((window as unknown as Record<string, unknown>).SpeechRecognition ?? (window as unknown as Record<string, unknown>).webkitSpeechRecognition) as
-    | (new () => Recognition)
-    | undefined;
-  if (Speech) {
-    mic.hidden = false;
-    let recognition: Recognition | undefined;
-    let before = '';
-    const stop = () => {
-      recognition?.stop();
-      recognition = undefined;
-      mic.setAttribute('aria-pressed', 'false');
-      mic.textContent = 'बोलें';
-    };
-    mic.addEventListener('click', () => {
-      if (recognition) return stop();
-      recognition = new Speech();
-      recognition.lang = 'hi-IN';
-      recognition.interimResults = true;
-      recognition.continuous = false;
+  let before = '';
+  voice = attachVoice(mic, {
+    field: input,
+    start() {
       before = input.value && !/\s$/.test(input.value) ? `${input.value} ` : input.value;
-      recognition.onresult = (event) => {
-        let heard = '';
-        for (let i = 0; i < event.results.length; i++) heard += event.results[i]![0]!.transcript;
-        input.value = before + heard;
-        grow();
-        schedule();
-      };
-      recognition.onend = stop;
-      recognition.onerror = stop;
-      mic.setAttribute('aria-pressed', 'true');
-      mic.textContent = 'रोकें';
-      input.focus();
-      recognition.start();
-    });
-  }
+    },
+    heard(text) {
+      input.value = before + text;
+      grow();
+      schedule();
+    },
+  });
 }
 
 // -------------------------------------------------------------------------------------------------

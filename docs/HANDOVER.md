@@ -2,7 +2,7 @@
 
 The live state of the work, so the next session can pick it up. Rewrite **Now**, **In progress** and **Next** at every handover, and add a line to the session log. The rules are in [CLAUDE.md](../CLAUDE.md); the project checklist is [STATUS.md](STATUS.md).
 
-## Now (2026-12-13)
+## Now (2026-12-16)
 
 - **Live:** 40 Acts at advocate.manzill.com.
   - The seven codes: BNSS ↔ CrPC, BNS ↔ IPC, BSA ↔ IEA, each pair with change lines; the CPC with its Orders, rules, Appendices and उपाबंध.
@@ -19,12 +19,25 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 - **All Acts in the left rail, the Act's bar, the moving strip, the descriptions (PR O, 2026-12-12):** every page's left rail lists all 40 Acts (`ActsNav.astro`); an Act's chapters and sections are a dropdown under its search box at the top of the middle pane (`ActBar.astro`, the `act-nav` slot); the header strip moves by itself; each Act has a two-line description (`about_hi`).
 - **The Act switcher in the middle pane, Roman letters in the two filter boxes, dark by default (PR Q, #72, 2026-12-12):** the switcher is a line above the Act's bar (`ActSwitcher variant="bar"`; the h1's ▾ on an Act's home page); the left rail's and the Act bar's boxes read Hinglish and English (`src/scripts/filter-hinglish.ts`, `Suggester.readings`); dark by default. Checked live: the switcher in the middle pane and none in the topbar, dark on a first visit, all the review cases (screenshots sent).
 - **The middle pane's search box removed, one description on an Act's home page (PR R, #74, 2026-12-12):** the Act's bar is the "अध्याय और धाराएं ▾" dropdown alone; the topbar's box is the one search, the page's Act's sections first (`query(…, ownFirst)`); an Act's home page shows `about_hi` alone under its title. Checked live.
+- **PR T (2026-12-16), the phone and the home page:** the red header (news.manzill.com's), a mic in both boxes, "बड़े बदलाव" (ten changes each of BNSS, BNS, BSA) on `/`, the Gemini notice gone. See **In progress**.
 - **Full rigour, never cut for credits (the user's word, 2026-12-13):** keep every review round (a reviewer and a refuting verifier) and check both on a local build and live; when credits run low, stop and wait for them to refill rather than skip either.
 - **The user merges through this session:** they asked (2026-12-09) that each PR be pushed, checked and merged by the session once its checks are green, batches included.
 
 ## In progress
 
-- Nothing. The next session takes the first item of **Next**.
+- **PR T, the phone and the home page** (branch `claude/eloquent-noether-luydgh`, session_01GDnwQ29gcaeQ1eoFN5ZFJN; the user's asks of 2026-12-16: "correctly design mobile version", a voice icon in both searches, a table of the major changes of the three new codes under the Acts and in the desktop middle pane, news.manzill.com's red header, "Google privacy pops up still on mobile, we can remove that"; decided by AskUserQuestion: the red bar with the body dark, the notice removed entirely, top 10 each in three tabs, only BNSS/BNS/BSA, the phone's "मुख्य कानून" kept; the engagement ideas skipped for now):
+  - the red bar: the end of `src/styles/advocate.css` ("the red topbar"); `--bar`, `--bar-line`, `--on-bar` on `.topbar`; on phones the opened box keeps the page's colours;
+  - the mic: `src/scripts/voice.ts` (`attachVoice`, `canListen`), in `suggest.ts` (`#searchMic`: the heard words replace the box, the list opens), `assistant.ts` (`#aiMic`: added after what the box holds), `Landing.astro` (`#landingMic`: opens the topbar box, clicks `#searchMic`);
+  - "बड़े बदलाव": `content/mapping/highlights.csv` (act, section, headline; our own words from `changes.csv`), `highlights()` in `src/lib/data.ts` (a row not on the site, unpaired or without a change line fails the build; the old sections come from the pair CSVs), `src/components/Highlights.astro` (WAI-ARIA tabs; without JS all three panels show), placed in `ActHome.astro`'s front page after the hero;
+  - the notice: `#aiConsent` and `ask-consent` gone; `/privacy/` (Hindi and English), `docs/ASSISTANT.md`, the UAT (`send()`, a check of no notice and of the mics);
+  - checked: build, `check:html`, the suggestion tests (13), both gates, the MCP tests (11) and bundle; `dist_diff.py` with the topbar, the panel's form and asset links masked: only `/` and `/privacy/` differ; Playwright on a Galaxy S8 and at 1440/1100 px, dark and light (no overflow, the mics fill the boxes with a faked recognizer: "आईपीसी 302" → IPC 302, BNS 103); the local UAT 154 of 154 (groups 1–3, 5–7) and group 4's 22 live answers with its usual "no first step" wording misses (3);
+  - the review round (a reviewer; every headline against its change line and text): all findings fixed (STATUS, PR T), each mic fix tested with a controllable fake recognizer (a late result after पूछें, Escape, a tap-stop's final words, a refused mic, the landing mic's state, the tabs' gap); the UAT again 154 of 154;
+  - a second review round (of `05517b8`): the refused-mic message as a note at the screen's foot, per-error words, a second tap while stopping restarts, typing after a stop wins over a late result, the AI box's busy guard gone, the landing mic's focus on `#searchMic`; all tested (`fix.cjs` 11 of 11), `check:html` and the suggest tests green;
+  - a third review round (of `256cfcc`): `pick()` cancels the mic, the note made empty at setup and visually hidden (a live region in the tree), no note on an error after a tap to stop; `fix.cjs` 14 of 14; the News repo's Actions are blocked by the same limit (it used about 1,300 minutes in December);
+  - a fourth review round (of `fdeb695`): one finding, two notes in one frame left an older 7 s timer alive; `tell()` now cancels the pending frame and clears the timer inside it;
+  - 2026-12-16: the user made this repo (and News) public; the outreach list moved to the private `manzill-surolia/Whatsapp` repo (`c8d65e0`) and was deleted here; the user chose to scrub it from the history: after PR #81's merge, `git filter-repo --path outreach --invert-paths` on every branch and a force-push, then GitHub Support to purge PRs #79 and #80's refs and cached views;
+  - PR [#81](https://github.com/manzill-surolia/advocate/pull/81): its checks did not run: GitHub didn't start the jobs ("recent account payments have failed or your spending limit needs to be increased"); the same stops the Pages deploy. Waiting on the user's Actions billing (the account's 3,000 included minutes used up and its Actions budget $0; this repo used about 1,340 billed minutes in December: Checks' `site` job 551, `text` 193, `text-special` 188, the Pages build and deploy 404); a later PR could cut the checks' minutes (cancel a superseded run, skip the base build for a docs-only change); then re-run the checks, merge, the live checks (Pages deploy, the UAT live, screenshots);
+  - BNS 106(2) not in force (STATUS, ⚠️): for the legal team; `changes.csv` left as the team checked it.
 
 ## Done lately
 
@@ -175,7 +188,7 @@ Every open item in one place, in the order to take them; each is a PR of its own
 
 ### For a session (ready to start)
 
-0. **Outreach list:** `outreach/jaipur-advocates.csv` has 21,702 rows (`python3 outreach/build.py`, from `outreach/raw/` and `outreach/sources/`). `outreach/jaipur-advocates-more.csv` has 157 more from merajaipur.com/lawyers pages 57–80 (kept apart while the user checks the main list; fold it in by moving `outreach/raw/more/*.txt` into `outreach/raw/` if they ask). Nothing left to read; jaipur.idbf.in turns scripts away and is not collected (`outreach/README.md`).
+0. **Outreach list** (moved 2026-12-16 to the private `manzill-surolia/Whatsapp` repo, when this repo went public; the paths below are there): `outreach/jaipur-advocates.csv` has 21,702 rows (`python3 outreach/build.py`, from `outreach/raw/` and `outreach/sources/`). `outreach/jaipur-advocates-more.csv` has 157 more from merajaipur.com/lawyers pages 57–80 (kept apart while the user checks the main list; fold it in by moving `outreach/raw/more/*.txt` into `outreach/raw/` if they ask). Nothing left to read; jaipur.idbf.in turns scripts away and is not collected (`outreach/README.md`).
 1. **Typing, what PR S (#77) leaves:** a "?" typed after a space ("Is FIR mandatory ?") and a question sent with no "?" decide nothing (the box would have to look back at a word it wrote); "is shaadi valid?"-style Hinglish and "Is cheating a crime" without "?" can't be told apart by the words alone.
 2. **Link the BNSS/CrPC First Schedule's offence rows to their BNS/IPC sections.** The Schedule pages list offences by section number; each row could link to the section (`src/lib/cites.ts` already links "धारा N" with an Act named).
 3. **Show the "भाग" (Part) headings and the chapter sub-headings.** They are in `chapters.json` (BNS and IPC sub-headings, the BSA's and IEA's Parts, the CPC's 30 sub-headings) but no page shows them: a layout change in the rail and the Act's home page; `check:html` and `dist_diff.py` against the base.
@@ -189,6 +202,7 @@ Every open item in one place, in the order to take them; each is a PR of its own
 6. **Suggestions** ([SUGGEST.md](SUGGEST.md)): English section titles from the official English texts ("Attempt to murder"), once the 40 Acts' English PDFs are uploaded; a search results page, if the user asks.
 7. **The MCP connector, if wanted:** the citations each item makes (NDPS 36A → CrPC 439) in `fetch`'s answer; the deploy token's expiry date noted here; ChatGPT's app directory and the official MCP Registry (`server.json`); `mcp.manzill.com` if the directory's review asks for a matching domain.
 8. **Word and phrase links:** new phrases follow [TERMS.md](TERMS.md), "Changing it".
+8a. **For the WhatsApp rollout to advocates (the user to pick, offered 2026-12-16):** an old→new section finder at the top of the phone home ("IPC 302" or "498A" → BNS 103 / 85 with the change line); "WhatsApp पर भेजें" on every section page; a bottom bar on phones (होम · खोजें · सहायक · सभी कानून); install as an app (a web app manifest and icons); `?utm_source=whatsapp` on the message's link.
 
 ### Waiting on a PDF or a decision from the user
 
@@ -203,9 +217,13 @@ Every open item in one place, in the order to take them; each is a PR of its own
 14. **Archive advocate1:** Go to github.com/manzill-surolia/advocate1, then Settings → General → Danger Zone → Archive this repository. The redirects stay served; the DNS record can go once traffic stops.
 15. **The pamphlets:** a proof from the print shop of `print/out/*.pdf` (3 mm bleed, the red in CMYK).
 
+15a0. **Search Console, the phones:** Go to Search Console → advocate.manzill.com → Performance → Search results → the "Devices" tab (and "Pages" with the Mobile filter), then send the phone share and the top phone pages: the next phone changes go where readers land. A session has no Search Console login.
+
 15a. **Google and the new name:** Go to Search Console → URL inspection → enter `https://advocate.manzill.com/` → Request indexing; then Sitemaps → resubmit `sitemap.xml`. After a few days, search `site:advocate.manzill.com` and "advocate manzill" in Google. A session has no Search Console login.
 
 ### For the legal team
+
+15a1. The 30 headlines of "बड़े बदलाव" (`content/mapping/highlights.csv`), against the change lines they come from.
 
 15b. The 40 Acts' descriptions (`about_hi`: `src/lib/data.ts`, `acts/<id>.json`).
 16. The AI सहायक's topics table (`ask/src/topics.ts`), its rules (advice on the reader's side, `ask/src/prompt.ts`) and a sample of its answers (the UAT's `answers.md`).
@@ -399,3 +417,4 @@ Every open item in one place, in the order to take them; each is a PR of its own
 | 2026-12-10 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | PR #33 merged and checked live; PR B: citations in every Act's text (4,730 links: own sections, other laws by name, "उक्त संहिता", Act names), the special Acts' rail on the same reader; CrPC's "376ड" read as 376ङ | #34 |
 | 2026-12-09 | https://claude.ai/code/session_01GDnwQ13W1rTCqnDrog3jyk | Word and phrase links planned (the user's BNSS 113 example; three PRs); PR A: defined terms linked to their definitions in every Act (985 definitions, 9,434 links), fallbacks and skip list, clause anchors, hover, report and link check in the checks | #33 |
 | 2026-12-13 | https://claude.ai/code/session_01GDnwQ2vGW5TxgiWMkVCKQx | Jaipur advocates' published phone numbers gathered from firm sites and public listings: `outreach/jaipur-advocates.csv` (first 28 rows, then 1,271 from MeraJaipur's directory and the High Court Bar Association's senior advocates list; then one list of 21,702 with FreeLaw, jaipuradvocates.com and the Bar Association's Members Directory, gathered by another thread (its PR #80 closed into this one); not on the site) | #79 |
+| 2026-12-16 | https://claude.ai/code/session_01GDnwQ29gcaeQ1eoFN5ZFJN | PR T planned (AskUserQuestion: red bar, body dark; notice removed; top 10 of BNSS/BNS/BSA in tabs; grid kept) and built: the red header, a mic in both boxes and the phone home's box, "बड़े बदलाव" on `/`, the Gemini notice gone; checks and the local UAT green | T |

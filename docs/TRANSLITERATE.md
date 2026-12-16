@@ -58,7 +58,7 @@ diya": निकल → निकाल). A word the site's lists wrote is never
   - anything at all with the अ/A switch off.
 - Answers are cached for the page's life. After a failure or a timeout, Google is put aside for 30
   seconds, and the converter writes the words meanwhile.
-- `/privacy/#typing`, `/about/` and the assistant's one-time notice say so.
+- `/privacy/#typing` and `/about/` say so (the assistant's one-time notice said so too, until PR T removed it).
 
 ## The box
 

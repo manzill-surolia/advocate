@@ -9,8 +9,8 @@ import Shell from '../layouts/Shell.astro';
 import { ASK_URL, MCP_URL, SITE_NAME, SUPPORT_EMAIL } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
-const UPDATED_HI = '11 दिसंबर 2026';
-const UPDATED_EN = '11 December 2026';
+const UPDATED_HI = '16 दिसंबर 2026';
+const UPDATED_EN = '16 December 2026';
 const GOOGLE_PRIVACY = 'https://policies.google.com/privacy';
 const GEMINI_TERMS = 'https://ai.google.dev/gemini-api/terms';
 const GITHUB_PRIVACY = 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
@@ -30,7 +30,8 @@ const askHost = new URL(ASK_URL).host;
       यह नीति {SITE_NAME} (advocate.manzill.com), उसके AI सहायक ({askHost}) और MCP कनेक्टर ({host}) पर लागू होती है।
       संक्षेप में: हम कोई खाता नहीं बनाते, कुकी, एनालिटिक्स या विज्ञापन नहीं लगाते, और आपकी बातचीत या प्रश्न नहीं सहेजते।
       पर AI सहायक में पूछा गया प्रश्न उत्तर बनाने के लिए Google Gemini को भेजा जाता है (<a href="#assistant">नीचे देखें</a>), और
-      रोमन अक्षरों में लिखे शब्द हिंदी में बदलने के लिए Google की लिप्यंतरण सेवा को (<a href="#typing">नीचे देखें</a>)।
+      रोमन अक्षरों में लिखे शब्द हिंदी में बदलने के लिए Google की लिप्यंतरण सेवा को (<a href="#typing">नीचे देखें</a>)। माइक से
+      बोलें, तो आपकी आवाज़ आपके ब्राउज़र की आवाज़-पहचान सेवा (जैसे Google) को जाती है।
     </p>
 
     <h2 class="doc-h" id="site">वेबसाइट</h2>
@@ -38,7 +39,7 @@ const askHost = new URL(ASK_URL).host;
       <ul>
         <li>कोई खाता या लॉग-इन नहीं; कोई कुकी नहीं; कोई एनालिटिक्स, विज्ञापन या ट्रैकिंग स्क्रिप्ट नहीं।</li>
         <li>
-          आपका चुना थीम (हल्का या गहरा), "अ/A" बटन की पसंद और AI सहायक की सूचना पर आपकी "ठीक है" आपके ब्राउज़र के
+          आपका चुना थीम (हल्का या गहरा) और "अ/A" बटन की पसंद आपके ब्राउज़र के
           localStorage में रहते हैं, और "सहायक" पैनल की बातचीत उसी टैब के sessionStorage में। ये आपके उपकरण पर ही रहते हैं;
           हम तक नहीं पहुंचते।
         </li>
@@ -77,7 +78,7 @@ const askHost = new URL(ASK_URL).host;
         <li>
           <strong>Google की मुफ़्त सेवा की शर्तों के अनुसार</strong> Google इन प्रश्नों और उत्तरों को अपनी सेवाएं सुधारने में
           इस्तेमाल कर सकता है, और उसके समीक्षक इन्हें पढ़ सकते हैं (<a href={GEMINI_TERMS} target="_blank" rel="noopener noreferrer">Gemini API की शर्तें</a>)।
-          इसलिए इसमें अपना या किसी और का नाम, फ़ोन, पता, आधार या खाता नंबर न लिखें। पहली बार पूछने पर यही सूचना दिखती है।
+          इसलिए इसमें अपना या किसी और का नाम, फ़ोन, पता, आधार या खाता नंबर न लिखें।
         </li>
         <li>
           हम प्रश्न या उत्तर सहेजते नहीं। सर्वर के Cloudflare लॉग में केवल समय, पता, परिणाम और हेडर (जिनमें IP पता होता है)
@@ -85,7 +86,7 @@ const askHost = new URL(ASK_URL).host;
           एक IP पते से आए प्रश्न प्रति मिनट गिने जाते हैं।
         </li>
         <li>
-          "बोलें" बटन आपके ब्राउज़र की अपनी आवाज़-पहचान सेवा इस्तेमाल करता है: Chrome जैसे ब्राउज़र आवाज़ को लिखने के लिए
+          खोज और AI सहायक के डिब्बों का माइक बटन आपके ब्राउज़र की अपनी आवाज़-पहचान सेवा इस्तेमाल करता है; माइक की अनुमति ब्राउज़र खुद पूछता है: Chrome जैसे ब्राउज़र आवाज़ को लिखने के लिए
           अपने सर्वर (जैसे Google) को भेजते हैं, उनकी नीति के अनुसार। "सुनें" आपके उपकरण की अपनी आवाज़ में पढ़ता है; कुछ बाहर
           नहीं जाता।
         </li>
@@ -138,12 +139,13 @@ const askHost = new URL(ASK_URL).host;
         This policy covers {SITE_NAME} (advocate.manzill.com), its AI assistant ({askHost}) and its MCP connector ({host}).
         In short: no accounts, no cookies, no analytics or ads, and no conversations or questions are stored; but a question
         asked of the AI assistant is sent to Google Gemini to write the answer, and Roman words typed in the boxes go to
-        Google's transliteration service to be written in Hindi.
+        Google's transliteration service to be written in Hindi. Speaking into a mic sends your voice to your browser's
+        speech recognition service (such as Google).
       </p>
       <ul>
         <li>
-          <strong>Website:</strong> no sign-in, cookies, analytics, ads or tracking scripts. Your theme choice, the "अ/A"
-          setting and your OK to the assistant's notice are kept in your browser's localStorage, and the assistant panel's chat
+          <strong>Website:</strong> no sign-in, cookies, analytics, ads or tracking scripts. Your theme choice and the "अ/A"
+          setting are kept in your browser's localStorage, and the assistant panel's chat
           in that tab's sessionStorage; none of them leaves your device. The
           site is hosted on GitHub Pages, which may log request details such as IP addresses for security and operations
           (<a href={GITHUB_PRIVACY} target="_blank" rel="noopener noreferrer">GitHub's privacy statement</a>). The pages' fonts
@@ -169,10 +171,10 @@ const askHost = new URL(ASK_URL).host;
           not sent to Google. <strong>Under the unpaid tier's terms, Google may use these questions and answers to improve its
           products, and human reviewers may read them</strong>
           (<a href={GEMINI_TERMS} target="_blank" rel="noopener noreferrer">Gemini API terms</a>), so do not write names,
-          phone numbers, addresses, Aadhaar or account numbers; the panel says so before the first question. We store no
+          phone numbers, addresses, Aadhaar or account numbers. We store no
           questions or answers: the Worker's Cloudflare logs keep request details (time, URL, status and headers, including
           the IP address) for up to 3 days and a short note of how the answer was made, never the question's or answer's
-          text. The mic uses your browser's speech recognition, which in browsers such as Chrome sends the voice to its
+          text. The mic in the search box and in the assistant's box uses your browser's speech recognition (the browser asks for the microphone itself), which in browsers such as Chrome sends the voice to its
           provider (such as Google); "सुनें" reads aloud on your device. Questions from the EEA, the UK and Switzerland are
           not sent to Gemini; the matching sections are shown instead. Answers are advice based on the law, not a court's decision, and AI can be wrong.
         </li>

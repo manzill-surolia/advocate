@@ -37,14 +37,19 @@ const major = MAJOR_ACTS.map((id) => {
 
 <section class="landing" aria-labelledby="landingTitle">
   <p class="landing-title" id="landingTitle">हर कानून, हिंदी में</p>
-  <p class="landing-lede">धारा, अधिनियम या अपनी समस्या लिखें: हिंदी, रोमन या अंग्रेज़ी में।</p>
-  <button class="landing-search" id="landingSearch" type="button" aria-controls="siteSearch">
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
-      <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-    </svg>
-    <span>धारा, अधिनियम या शब्द खोजें…</span>
-  </button>
+  <p class="landing-lede">धारा, अधिनियम या अपनी समस्या लिखें या बोलें: हिंदी, रोमन या अंग्रेज़ी में।</p>
+  <div class="landing-search-row">
+    <button class="landing-search" id="landingSearch" type="button" aria-controls="siteSearch">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span>धारा, अधिनियम या शब्द खोजें…</span>
+    </button>
+    <button class="mic-btn landing-mic" id="landingMic" type="button" aria-label="बोलकर खोजें" aria-pressed="false" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+    </button>
+  </div>
   <div class="landing-assistant" id="landingAssistant"></div>
   <p class="landing-acts-title" id="landingActs">मुख्य कानून</p>
   <ul class="landing-acts" aria-labelledby="landingActs">
@@ -72,6 +77,7 @@ const major = MAJOR_ACTS.map((id) => {
 </section>
 
 <script>
+  import { canListen } from '../scripts/voice';
   // The AI सहायक's panel into the page on phones, back into its pane on wider screens; the big box opens
   // the topbar's.
   const phone = matchMedia('(max-width: 980px)');
@@ -87,9 +93,27 @@ const major = MAJOR_ACTS.map((id) => {
   place();
   phone.addEventListener('change', place);
 
-  document.getElementById('landingSearch')?.addEventListener('click', () => {
+  // `focus`: the box's own mic for the mic (not the box, so a phone's keyboard doesn't cover the page
+  // while the reader speaks; the focus stays on a control for a keyboard or screen reader).
+  const openBox = (focus: 'box' | 'mic' = 'box') => {
     const toggle = document.getElementById('searchToggle');
     if (toggle && getComputedStyle(toggle).display !== 'none' && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
-    document.getElementById('siteSearch')?.focus();
-  });
+    document.getElementById(focus === 'mic' ? 'searchMic' : 'siteSearch')?.focus();
+  };
+  document.getElementById('landingSearch')?.addEventListener('click', () => openBox());
+  // The big box's mic: the topbar box opens and its own mic listens (scripts/voice.ts, suggest.ts).
+  const landingMic = document.getElementById('landingMic');
+  const searchMic = document.getElementById('searchMic');
+  if (landingMic && searchMic && canListen) {
+    landingMic.hidden = false;
+    landingMic.addEventListener('click', () => {
+      if (searchMic.getAttribute('aria-pressed') !== 'true') openBox('mic');
+      searchMic.click();
+    });
+    // The big box's mic shows what the topbar's does.
+    new MutationObserver(() => {
+      landingMic.setAttribute('aria-pressed', searchMic.getAttribute('aria-pressed') ?? 'false');
+      landingMic.classList.toggle('is-listening', searchMic.classList.contains('is-listening'));
+    }).observe(searchMic, { attributes: true, attributeFilter: ['aria-pressed', 'class'] });
+  }
 </script>
