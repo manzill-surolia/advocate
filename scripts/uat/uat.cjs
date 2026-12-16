@@ -76,7 +76,6 @@ async function open(browser, url, { device, viewport = { width: 1440, height: 90
   await context.addInitScript(
     ({ consent, dark, setTheme }) => {
       try {
-        if (consent && !sessionStorage.getItem('uat-init')) localStorage.setItem('ask-consent', '1');
         // Each run says its theme: dark is the default since PR Q, so the light runs must ask for it.
         if (setTheme && !localStorage.getItem('advocate-theme')) localStorage.setItem('advocate-theme', dark ? 'dark' : 'light');
         sessionStorage.setItem('uat-init', '1');
@@ -166,14 +165,13 @@ async function clearBox(page, selector) {
 
 const answers = (page) => page.$$eval('#aiLog .ai-msg.bot:not(.pending)', (els) => els.length);
 
-/** Sends what is in the box; the consent notice, if shown, is accepted; waits for the answer. */
+/** Sends what is in the box and waits for the answer; `consent` says whether a notice showed (none since PR T). */
 async function send(page, { timeout = 90_000 } = {}) {
   const before = await answers(page);
   // Esc closes an open list; with none, it would close the drawer (as it should).
   if (await page.isVisible('#aiSuggest')) await page.keyboard.press('Escape');
   await page.click('#aiSend');
-  const consent = await page.waitForSelector('#aiConsent:not([hidden])', { timeout: 2500 }).catch(() => null);
-  if (consent) await page.click('#aiConsentYes');
+  const consent = await page.$('#aiConsent:not([hidden])');
   await page.waitForFunction((n) => document.querySelectorAll('#aiLog .ai-msg.bot:not(.pending)').length > n, before, { timeout });
   await page.waitForTimeout(300);
   return { consent: !!consent };
@@ -482,7 +480,8 @@ const groups = {
       })();
       await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
       const first = await send(page);
-      check(`${label}: the consent notice the first time`, first.consent);
+      check(`${label}: no notice before the first question, it goes at once (PR T)`, !first.consent);
+      check(`${label}: the mic in the AI box and the topbar box, where the browser can listen`, await page.evaluate(() => !('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) || (!document.getElementById('aiMic').hidden && !document.getElementById('searchMic').hidden)));
       const a = await layout(page);
       check(`${label}: the whole answer, no scrollbar of its own`, a.logOverflow === 'visible' && !a.logScrolls, JSON.stringify(a));
       check(`${label}: the question at the top of the pane (or just under the panel's title)`, atTop(a), JSON.stringify(a));
@@ -508,7 +507,7 @@ const groups = {
       check(`${label}: the follow-up's question at the top of the pane`, atTop(f), JSON.stringify(f));
       await snap(page, `${label}-follow-up-answer`);
       const body = log.ask.at(-1);
-      check(`${label}: a follow-up is sent with the conversation, no consent again`, !followUp.consent && body.q === FOLLOW_UPS[0] && body.history?.length === 2 && body.history[0].role === 'user' && body.history[1].role === 'bot', JSON.stringify({ q: body.q, history: body.history?.map((t) => t.role) }));
+      check(`${label}: a follow-up is sent with the conversation, no notice`, !followUp.consent && body.q === FOLLOW_UPS[0] && body.history?.length === 2 && body.history[0].role === 'user' && body.history[1].role === 'bot', JSON.stringify({ q: body.q, history: body.history?.map((t) => t.role) }));
       if (label === '1440') {
         await page.fill('#aiInput', 'दहेज मांग रहे हैं');
         await send(page);

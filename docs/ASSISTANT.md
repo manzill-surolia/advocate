@@ -116,8 +116,8 @@ The panel sends the last 4 turns with every question, and Gemini always read the
 - **What is sent:** the question with its numbers masked (`ask/src/mask.ts`, the same file the Worker uses), the page's path, up to 3 hints (the paths of the question's best matches in `/suggest.json`, so an English question reaches the statute's Hindi; none from a Hindi word of three letters or fewer, whose prefix finds too much: "मुज" found मुजरा) and the last 4 turns.
 - **Answers:** `[[id]]` markers become links in the text, built with the DOM; the cited sections are listed under it. `sections` mode shows its one-line reason. The green dot means an AI answer came back.
 - **"सुनें":** the device's own Hindi voice (`speechSynthesis`), shown only where one exists; nothing leaves the device.
-- **"बोलें":** the browser's speech recognition in Hindi (`webkitSpeechRecognition`), shown only where there is one; Chrome sends the voice to Google, as the button's tooltip and `/privacy/#assistant` say.
-- **The notice:** the first question in a browser shows what is sent to Google and asks for an OK, kept in `localStorage` (`ask-consent`): the notice and consent the DPDP Act asks for. `/privacy/#assistant` and `/about/#assistant` say the same.
+- **The mic:** an icon at the box's top right (`src/scripts/voice.ts`, shared with the topbar's box since PR T): the browser's speech recognition in Hindi (`SpeechRecognition`/`webkitSpeechRecognition`), shown only where there is one; Chrome sends the voice to Google, as `/privacy/#assistant` says. The browser asks for the microphone itself, once, on the first tap.
+- **No notice before the first question** (the user's word, 2026-12-16, PR T; until then a one-time notice asked for an OK, `ask-consent`): a question goes at once. What is sent to Google, and not to write names, phone or Aadhaar numbers, is on `/privacy/#assistant` and `/about/#assistant`.
 - **The address:** `ASK_URL` in `src/lib/site.mjs`; a build can point elsewhere with `PUBLIC_ASK_URL` (with `http://localhost:4321` in the Worker's `ALLOWED_ORIGINS`, as `.dev.vars` sets).
 
 ## The parts

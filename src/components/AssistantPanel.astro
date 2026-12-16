@@ -51,6 +51,9 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
         autocapitalize="off"
         spellcheck="false"
         enterkeyhint="send"></textarea>
+      <button class="mic-btn ai-mic" id="aiMic" type="button" aria-pressed="false" aria-label="बोलकर पूछें" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </button>
       <div class="xl-chips" id="aiChips" role="group" hidden></div>
     </div>
     <p class="visually-hidden" id="aiKeys">सुझाव ऊपर-नीचे तीर से चुनें, Enter से भरें; बिना सुझाव चुने Enter से प्रश्न भेजें, Shift+Enter से नई पंक्ति।</p>
@@ -59,22 +62,12 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
       <button class="search-script" id="aiScript" type="button" aria-pressed="true" title="रोमन में लिखे शब्द हिंदी में बदलें (dahej → दहेज)">
         <span class="visually-hidden">रोमन में लिखे शब्द हिंदी में बदलें</span><span aria-hidden="true">अ/A</span>
       </button>
-      <button class="ai-btn ai-mic" id="aiMic" type="button" aria-pressed="false" hidden title="बोलकर पूछें: आपकी आवाज़ ब्राउज़र की सेवा (जैसे Google) लिखती है">बोलें</button>
       <button type="submit" class="ai-btn primary" id="aiSend">पूछें</button>
     </div>
     <div class="ai-suggest" id="aiSuggest" hidden>
       <ul class="suggest-list" id="aiSuggestList" role="listbox" aria-label="सुझाव"></ul>
     </div>
   </form>
-  <div class="ai-consent" id="aiConsent" hidden>
-    <p>
-      आपका प्रश्न Google Gemini की मुफ़्त सेवा को भेजा जाएगा, जिसे Google अपनी सेवाएं सुधारने में इस्तेमाल कर सकता है। इसमें अपना या किसी और का नाम, फ़ोन, पता, आधार या खाता नंबर न लिखें। रोमन में लिखे शब्द हिंदी में बदलने के लिए Google की लिप्यंतरण सेवा को जाते हैं ("अ/A" से बंद करें)। <a href={href('/privacy/#assistant')}>पूरी जानकारी</a>
-    </p>
-    <div class="ai-row">
-      <button type="button" class="ai-btn primary" id="aiConsentYes">ठीक है, भेजें</button>
-      <button type="button" class="ai-btn" id="aiConsentNo">रहने दें</button>
-    </div>
-  </div>
   <p class="visually-hidden" id="aiStatus" role="status" aria-live="polite"></p>
   <div class="assistant-foot">
     <p class="hint">

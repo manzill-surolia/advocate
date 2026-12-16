@@ -1,5 +1,6 @@
 import changesCsv from '../../content/mapping/changes.csv?raw';
 import formsCsv from '../../content/mapping/forms.csv?raw';
+import highlightsCsv from '../../content/mapping/highlights.csv?raw';
 import { LANDING_ACT } from './site.mjs';
 
 /**
@@ -401,6 +402,41 @@ const changes = new Map(
  * counterpart has no line of its own: use the counterpart's.
  */
 export const changeOf = (id: ActId, number: string): string | undefined => changes.get(`${id}/${number}`) || undefined;
+
+/** One of the major changes shown on `/` ("बड़े बदलाव", components/Highlights.astro). */
+export interface Highlight {
+  act: ActId;
+  section: Section;
+  /** The old Act's sections it replaced; none for a new section. */
+  old: { act: ActId; section: Section }[];
+  headline: string;
+}
+
+/**
+ * content/mapping/highlights.csv: ten major changes of each new code (BNSS, BNS, BSA; the user's ask,
+ * 2026-12-16), a short headline each, our own words drawn from that section's line in changes.csv. A row
+ * whose section, old counterpart or change line isn't on the site fails the build.
+ */
+export function highlights(): { act: Act; rows: Highlight[] }[] {
+  const rows = csvRows(highlightsCsv).slice(1);
+  const order: ActId[] = [];
+  const byAct = new Map<ActId, Highlight[]>();
+  for (const [id = '', number = '', headline = ''] of rows) {
+    const act = acts[id as ActId];
+    const section = act?.sections.get(number);
+    const pair = act && pairOf(act.id);
+    if (!act || !section || !pair || !headline || !changeOf(act.id, number))
+      throw new Error(`highlights.csv: ${id} ${number} is not a paired section with a change line`);
+    const old = counterparts(act.id, number).map((n) => {
+      const s = acts[pair.id]?.sections.get(n);
+      if (!s) throw new Error(`highlights.csv: ${id} ${number}'s pair ${pair.id} ${n} is not on the site`);
+      return { act: pair.id, section: s };
+    });
+    if (!byAct.has(act.id)) (order.push(act.id), byAct.set(act.id, []));
+    byAct.get(act.id)!.push({ act: act.id, section, old, headline });
+  }
+  return order.map((id) => ({ act: actOf(id), rows: byAct.get(id)! }));
+}
 
 /** The forms made under a section ("(धारा 63 देखिए)"). */
 export function formsCiting(id: ActId, section: string): Form[] {
