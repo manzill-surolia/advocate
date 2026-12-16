@@ -408,7 +408,8 @@ test('a follow-up reads the conversation: the last answer\'s sections, then the 
   const divorce = [{ role: 'user' as const, text: 'तलाक कैसे लें?' }, { role: 'bot' as const, text: '[[hma/13]]' }];
   const bike = ids(await fetched('my neighbour stole my bike, how do I report him?', divorce));
   assert.ok(!bike.includes('hma/13'), bike.join(' '));
-  assert.equal(bike[0], TOPICS.find((t) => t.name === 'चोरी')!.ids[0]);
+  // A bike stolen is theft of a vehicle: BNS 305 first.
+  assert.equal(bike[0], TOPICS.find((t) => t.name === 'घर या वाहन से चोरी')!.ids[0]);
   // The matter named outright, after the subject as Hindi puts it, in up to 14 words.
   assert.ok(ids(await fetched('क्या मेरे भाई को इस मामले में जमानत मिल सकती है?', [hit, answer])).includes('bns/115'));
   assert.ok(ids(await fetched('Can my brother get bail in this case if he surrenders tomorrow?', [hit, answer])).includes('bns/115'));
@@ -732,3 +733,39 @@ test('the tenth review: a beating "ko … mara gaya" beside another topic is rea
   for (const q of ['my father was hit by a gaadi', 'my son was hit by two bikes', 'I got hit by vehicles on highway']) assert.equal(ids(q)[0], 'mva/166', q);
 });
 
+test('a topic keeps its top-up search to its Act and leaves out the special cases it names (the live UAT of PR T)', async () => {
+  const run = async (q: string, results: string[]) => {
+    const calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = [];
+    const mcp = fakeMcp(calls);
+    const search = mcp.fetch.bind(mcp);
+    // The search answers with the given ids.
+    mcp.fetch = async (input: Request | string, init?: RequestInit) => {
+      const message = JSON.parse(String(init!.body));
+      if (message.params.name !== 'search') return search(input, init);
+      calls.push({ name: 'search', args: message.params.arguments, ip: null });
+      const hits = results.map((id) => ({ id, title: id, url: `${SITE}/${id}/`, snippet: '' }));
+      const body = { jsonrpc: '2.0', id: message.id, result: { content: [], structuredContent: { results: hits } } };
+      return new Response(`event: message\ndata: ${JSON.stringify(body)}\n\n`, { headers: { 'Content-Type': 'text/event-stream' } });
+    };
+    await retrieve(mcp, { q, page: '/', hints: [] }, 'ip');
+    return {
+      search: calls.find((c) => c.name === 'search')!.args,
+      ids: calls.filter((c) => c.name === 'fetch').map((c) => String(c.args.id)),
+    };
+  };
+  // A stolen phone: plain theft first, the FIR's section next; BNS 305 (a house or a vehicle) not added.
+  const phone = await run('मेरा मोबाइल चोरी हो गया', ['bns/303', 'bns/305', 'bns/306', 'bns/309']);
+  assert.deepEqual(phone.ids.slice(0, 2), ['bns/303', 'bnss/173']);
+  assert.ok(!phone.ids.includes('bns/305') && !phone.ids.includes('bns/306'), phone.ids.join(' '));
+  assert.equal(phone.search.act, 'bns');
+  // Theft from a house names BNS 305 first.
+  assert.equal((await run('मेरे घर में चोरी हो गई', ['bns/303'])).ids[0], 'bns/305');
+  assert.equal((await run('someone stole my car', ['bns/303'])).ids[0], 'bns/305');
+  // Bail: the search kept to the BNSS (not JJ 12, a child's bail); custody to the GWA, with HMA 26.
+  assert.equal((await run('जमानत कैसे मिलेगी?', ['bnss/479'])).search.act, 'bnss');
+  const custody = await run('बच्चे की कस्टडी कैसे मिलेगी?', ['gwa/8']);
+  assert.equal(custody.search.act, 'gwa');
+  assert.ok(custody.ids.includes('hma/26'), custody.ids.join(' '));
+  // No topic: the search as before, without an Act.
+  assert.equal((await run('संविदा क्या है', ['ica/2'])).search.act, undefined);
+});

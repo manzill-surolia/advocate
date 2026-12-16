@@ -1,13 +1,13 @@
 ---
-// The site's front door on phones (`/` only, up to 980 px; the user's ask, 2026-12-11): what the site
-// holds, a big search box, the AI सहायक open in the page and links to the main Acts. Readers on cheap
-// phones never scroll to the end of a long page, so on phones `/` is this alone: the BNSS home page that
-// follows it on desktop is hidden there (advocate.css, .home--front; the user's ask, 2026-12-12).
+// The site's front door (`/` only; the user's asks, 2026-12-11 and 2026-12-16): what the site holds, a
+// big search box, the AI सहायक open in the page and links to the main Acts. `/` is this and the "बड़े
+// बदलाव" alone, at every width: the BNSS home page the route renders after it is hidden (advocate.css,
+// .home--front), and is whole at `/bnss/`.
 // - The search box is a button that opens the topbar's own box (src/components/SiteSearch.astro): one
 //   box, one set of ids.
 // - The AI सहायक is the right rail's own panel, moved here by the script below on phones and back on
 //   wider screens: one panel. Without the script it stays in its drawer ("सहायक" in the topbar).
-// Hidden from 981 px, where the topbar's box and the right pane are on screen.
+// From 981 px the big box and the AI slot are hidden: the topbar's box and the right pane are on screen.
 import * as codes from '../lib/data';
 import * as special from '../lib/special/data';
 import { MAJOR_ACTS } from '../lib/site.mjs';

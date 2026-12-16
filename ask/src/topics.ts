@@ -38,6 +38,12 @@ export interface Topic {
    * bounce is the NI Act's, for an FIR none): it is listed after every other topic that matched. */
   generic?: boolean;
   ids: string[];
+  /** The Act the search that tops up the topic's sections keeps to ("जमानत": the BNSS, not JJ 12's bail
+   * of a child), when the best topic has one. */
+  act?: string;
+  /** Sections the top-up search leaves out: a special case the question didn't name ("मेरा मोबाइल चोरी
+   * हो गया": not BNS 305, theft in a house or vehicle, which the answer then led with). */
+  skip?: string[];
   search: string;
   question: string;
 }
@@ -112,6 +118,7 @@ export const TOPICS: Topic[] = [
     name: 'अग्रिम जमानत',
     when: [['अग्रिम|agrim|anticipatory|advance', 'जमानत|ज़मानत|jamanat|zamanat|bail'], ['गिरफ्तारी|giraftari|arrest', 'आशंका|डर|dar|fear']],
     ids: ['bnss/482', 'bnss/478', 'bnss/480'],
+    act: 'bnss',
     search: 'गिरफ्तारी की आशंका करने वाले व्यक्ति की जमानत',
     question: 'अग्रिम जमानत कैसे मिलती है?',
   },
@@ -119,6 +126,7 @@ export const TOPICS: Topic[] = [
     name: 'जमानत',
     when: [['जमानत|ज़मानत|jamanat|zamanat|bail']],
     ids: ['bnss/478', 'bnss/480', 'bnss/483'],
+    act: 'bnss',
     search: 'जमानत जमानतीय अजमानतीय अपराध',
     question: 'जमानत कब और कैसे मिलती है?',
   },
@@ -221,9 +229,20 @@ export const TOPICS: Topic[] = [
     question: 'मोबाइल या चेन छीनने पर कौन-सी धारा लगती है?',
   },
   {
+    // Theft in a house, a shop or a vehicle (BNS 305), when the question says so; before plain theft.
+    name: 'घर या वाहन से चोरी',
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'घर|मकान|दुकान|गाड़ी|गाडी|वाहन|कार|ghar|makan|makaan|dukan|dukaan|gadi|gaadi|gaddi|vahan|house|home|shop|car$|cars$|vehicle|bike$']],
+    ids: ['bns/305', 'bns/303', 'bnss/173'],
+    act: 'bns',
+    search: 'चोरी',
+    question: 'घर या दुकान में चोरी हो जाए तो क्या करें?',
+  },
+  {
     name: 'चोरी',
     when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal']],
-    ids: ['bns/303', 'bns/305', 'bns/306'],
+    ids: ['bns/303', 'bnss/173', 'bns/304'],
+    act: 'bns',
+    skip: ['bns/305', 'bns/306', 'bns/307'],
     search: 'चोरी',
     question: 'चोरी होने पर क्या करें और सज़ा क्या है?',
   },
@@ -419,7 +438,8 @@ export const TOPICS: Topic[] = [
   {
     name: 'बच्चे की कस्टडी',
     when: [['कस्टडी|संरक्षक|custody|guardian|guardianship']],
-    ids: ['gwa/7', 'gwa/17'],
+    ids: ['gwa/7', 'gwa/17', 'hma/26'],
+    act: 'gwa',
     search: 'संरक्षकता के बारे में न्यायालय की आदेश करने की शक्ति',
     question: 'बच्चे की कस्टडी किसे मिलती है?',
   },
