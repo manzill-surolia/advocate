@@ -789,3 +789,10 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 /* The theme button's sign, large enough to read on the bar. */
 .topbar #themeToggle { font-size: 18px; }
+/* The mic's note when it can't listen (voice.ts): at the foot of the screen, over everything. */
+.mic-note {
+  position: fixed; left: 50%; bottom: 18px; z-index: 90; width: max-content; max-width: min(92vw, 460px); margin: 0; padding: 10px 16px;
+  transform: translateX(-50%); font-family: var(--hindi); font-size: 14.5px; line-height: 1.5; text-align: center;
+  color: #fff; background: #1f2328; border: 1px solid #b71c1c; border-radius: 12px; box-shadow: var(--shadow-lg);
+}
+.mic-note[hidden] { display: none; }
