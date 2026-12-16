@@ -4,7 +4,7 @@ How the site is served, how search engines find it, and which crawlers may read 
 
 ## Hosting
 
-- **The repo is private, on GitHub Pro.** GitHub Pages serves a private repo only on a paid plan, and the owner has GitHub Pro. Never suggest making the repo public or moving the hosting for that reason.
+- **The repo is public since 2026-12-16** (the owner's decision, when the account's 3,000 Actions minutes a month ran out: a public repo's minutes are free). Until then it was private on GitHub Pro. Nothing private is committed here: the outreach list moved to the private `manzill-surolia/Whatsapp` repo and was scrubbed from this repo's history.
 - **Deploy:** a merge into `claude/upbeat-tesla-rm4vy8` runs `.github/workflows/deploy.yml`. It copies the six official PDFs into `public/pdf/`, builds with the site address GitHub Pages gives (https://advocate.manzill.com), and deploys.
 - **Custom domain:** `advocate.manzill.com`, set in the repo's Settings → Pages, with "Enforce HTTPS".
 
