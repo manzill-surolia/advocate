@@ -161,10 +161,9 @@ function init(wrap: HTMLElement) {
   // The mic (scripts/voice.ts): the words heard fill the box, in Hindi already, and the list opens.
 
   attachVoice(document.getElementById('searchMic') as HTMLButtonElement, {
-    label: 'बोलकर खोजें',
+    field: input,
     start() {
       void load();
-      input.focus();
     },
     heard(text, final) {
       input.value = text;

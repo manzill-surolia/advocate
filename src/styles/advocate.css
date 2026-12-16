@@ -713,8 +713,6 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .topbar .act-strip-btn { color: var(--on-bar); }
   .topbar .act-strip-btn:hover:not(:disabled) { color: var(--on-bar); background: rgb(255 255 255 / .2); }
 }
-/* The progress bar sits under the gold line. */
-.progress { top: var(--topbar-h); }
 @media (max-width: 600px) {
   /* Opened under the bar on phones, the box is on the page's own surface. */
   .topbar .site-search.is-open { color: var(--text); }
@@ -722,7 +720,10 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .topbar .site-search.is-open #siteSearch::placeholder { color: var(--text-faint); }
   .topbar .site-search.is-open .search-script { color: var(--text-faint); background: var(--surface); border-color: var(--border); }
   .topbar .site-search.is-open .search-script[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-soft); }
-  .topbar .site-search.is-open .search-icon { color: var(--text-faint); }
+  .topbar .site-search.is-open .search-icon, .topbar .site-search.is-open .search-mic { color: var(--text-soft); }
+  .topbar .site-search.is-open .search-mic.is-listening { color: #fff; }
+  .topbar .site-search.is-open :focus-visible { outline-color: var(--accent); }
+  .topbar .site-search.is-open #siteSearch:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 }
 
 /* ---------------------------------------------------------------- the mic (scripts/voice.ts) */
@@ -768,11 +769,12 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .highlights-tab:hover { color: var(--text); }
 .highlights-tab[aria-selected="true"] { color: #fff; background: #b71c1c; }
 .highlights-panel[hidden] { display: none; }
-.highlights-panel + .highlights-panel { margin-top: 22px; }
+/* Without the script, the three panels one after another. */
+.highlights-tabs[hidden] ~ .highlights-panel + .highlights-panel { margin-top: 22px; }
 .highlights-act { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 8px; font-family: var(--hindi); }
 .highlights-act strong { font-size: 16px; }
 .highlights-act span { font-size: 13px; color: var(--text-faint); }
-.highlights-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: hl; }
+.highlights-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .highlights-list a {
   display: grid; gap: 4px; padding: 10px 14px; text-decoration: none;
   background: var(--surface); border: 1px solid var(--border); border-left: 3px solid #b71c1c; border-radius: 10px;

@@ -31,7 +31,9 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
   - "बड़े बदलाव": `content/mapping/highlights.csv` (act, section, headline; our own words from `changes.csv`), `highlights()` in `src/lib/data.ts` (a row not on the site, unpaired or without a change line fails the build; the old sections come from the pair CSVs), `src/components/Highlights.astro` (WAI-ARIA tabs; without JS all three panels show), placed in `ActHome.astro`'s front page after the hero;
   - the notice: `#aiConsent` and `ask-consent` gone; `/privacy/` (Hindi and English), `docs/ASSISTANT.md`, the UAT (`send()`, a check of no notice and of the mics);
   - checked: build, `check:html`, the suggestion tests (13), both gates, the MCP tests (11) and bundle; `dist_diff.py` with the topbar, the panel's form and asset links masked: only `/` and `/privacy/` differ; Playwright on a Galaxy S8 and at 1440/1100 px, dark and light (no overflow, the mics fill the boxes with a faked recognizer: "आईपीसी 302" → IPC 302, BNS 103); the local UAT 154 of 154 (groups 1–3, 5–7) and group 4's 22 live answers with its usual "no first step" wording misses (3);
-  - next: the review round's findings, then push, the PR, merge when green, the live checks (Pages deploy, the UAT live, screenshots).
+  - the review round (a reviewer; every headline against its change line and text): all findings fixed (STATUS, PR T), each mic fix tested with a controllable fake recognizer (a late result after पूछें, Escape, a tap-stop's final words, a refused mic, the landing mic's state, the tabs' gap); the UAT again 154 of 154;
+  - PR [#81](https://github.com/manzill-surolia/advocate/pull/81): its checks did not run: GitHub didn't start the jobs ("recent account payments have failed or your spending limit needs to be increased"); the same stops the Pages deploy. Waiting on the user's Actions billing; then re-run the checks, merge, the live checks (Pages deploy, the UAT live, screenshots);
+  - BNS 106(2) not in force (STATUS, ⚠️): for the legal team; `changes.csv` left as the team checked it.
 
 ## Done lately
 

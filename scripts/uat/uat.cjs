@@ -171,7 +171,8 @@ async function send(page, { timeout = 90_000 } = {}) {
   // Esc closes an open list; with none, it would close the drawer (as it should).
   if (await page.isVisible('#aiSuggest')) await page.keyboard.press('Escape');
   await page.click('#aiSend');
-  const consent = await page.$('#aiConsent:not([hidden])');
+  // Any notice or dialog in the panel that would hold the question (none since PR T).
+  const consent = await page.$('#assistant [role="dialog"], #assistant .ai-consent, #aiConsent');
   await page.waitForFunction((n) => document.querySelectorAll('#aiLog .ai-msg.bot:not(.pending)').length > n, before, { timeout });
   await page.waitForTimeout(300);
   return { consent: !!consent };
