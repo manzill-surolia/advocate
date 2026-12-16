@@ -515,7 +515,6 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
       before = input.value && !/\s$/.test(input.value) ? `${input.value} ` : input.value;
     },
     heard(text) {
-      if (busy) return;
       input.value = before + text;
       grow();
       schedule();

@@ -93,14 +93,12 @@ const major = MAJOR_ACTS.map((id) => {
   place();
   phone.addEventListener('change', place);
 
-  // `focus`: false for the mic, so a phone's keyboard doesn't cover the page while the reader speaks.
-  const openBox = (focus = true) => {
+  // `focus`: the box's own mic for the mic (not the box, so a phone's keyboard doesn't cover the page
+  // while the reader speaks; the focus stays on a control for a keyboard or screen reader).
+  const openBox = (focus: 'box' | 'mic' = 'box') => {
     const toggle = document.getElementById('searchToggle');
-    if (toggle && getComputedStyle(toggle).display !== 'none' && toggle.getAttribute('aria-expanded') !== 'true') {
-      toggle.click();
-      if (!focus) (document.activeElement as HTMLElement | null)?.blur();
-    }
-    if (focus) document.getElementById('siteSearch')?.focus();
+    if (toggle && getComputedStyle(toggle).display !== 'none' && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+    document.getElementById(focus === 'mic' ? 'searchMic' : 'siteSearch')?.focus();
   };
   document.getElementById('landingSearch')?.addEventListener('click', () => openBox());
   // The big box's mic: the topbar box opens and its own mic listens (scripts/voice.ts, suggest.ts).
@@ -109,7 +107,7 @@ const major = MAJOR_ACTS.map((id) => {
   if (landingMic && searchMic && canListen) {
     landingMic.hidden = false;
     landingMic.addEventListener('click', () => {
-      if (searchMic.getAttribute('aria-pressed') !== 'true') openBox(false);
+      if (searchMic.getAttribute('aria-pressed') !== 'true') openBox('mic');
       searchMic.click();
     });
     // The big box's mic shows what the topbar's does.

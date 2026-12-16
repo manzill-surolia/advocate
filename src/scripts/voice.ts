@@ -28,7 +28,7 @@ export interface VoiceOptions {
   heard(text: string, final: boolean): void;
   /** Called when listening starts (to note what the box held before). */
   start?(): void;
-  /** The box the words go to: a refusal of the microphone is said in its placeholder for a while. */
+  /** The box the words go to: once the reader types in it after a tap to stop, a late result is dropped. */
   field?: HTMLInputElement | HTMLTextAreaElement;
 }
 
@@ -38,13 +38,40 @@ export interface Voice {
   readonly listening: boolean;
 }
 
-const DENIED = 'माइक की अनुमति नहीं मिली: ब्राउज़र की सेटिंग में इस साइट के लिए माइक चालू करें';
+// What went wrong, said in a note at the foot of the screen (a live region) for a few seconds: the
+// box's own text and placeholder are left alone. "aborted" (our own cancel) says nothing.
+const ERRORS: Record<string, string> = {
+  'not-allowed': 'माइक की अनुमति नहीं मिली। ब्राउज़र की सेटिंग में इस साइट के लिए माइक चालू करें।',
+  'service-not-allowed': 'इस ब्राउज़र में बोलकर लिखना अभी उपलब्ध नहीं है।',
+  'audio-capture': 'माइक नहीं मिला। माइक जोड़कर फिर कोशिश करें।',
+  network: 'आवाज़ पहचानने की सेवा से जुड़ नहीं सके। फिर कोशिश करें।',
+  'no-speech': 'कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलें।',
+};
+let note: HTMLElement | undefined;
+let noteTimer = 0;
+function tell(message: string) {
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'mic-note';
+    note.setAttribute('role', 'status');
+    note.hidden = true;
+    document.body.append(note);
+  }
+  note.textContent = message;
+  note.hidden = false;
+  window.clearTimeout(noteTimer);
+  noteTimer = window.setTimeout(() => {
+    note!.hidden = true;
+  }, 7000);
+}
 
 /** Shows the mic button (where the browser can listen) and makes a tap start or stop listening. */
 export function attachVoice(button: HTMLButtonElement, options: VoiceOptions): Voice {
   // The recognition whose results are taken; after a tap to stop, until it ends (its final result
   // comes after stop()).
   let recognition: Recognition | undefined;
+  // After a tap to stop, until onend: the final result is still taken, unless the reader types.
+  let stopping = false;
   const show = (on: boolean) => {
     button.classList.toggle('is-listening', on);
     button.setAttribute('aria-pressed', String(on));
@@ -52,6 +79,7 @@ export function attachVoice(button: HTMLButtonElement, options: VoiceOptions): V
   const cancel = () => {
     const r = recognition;
     recognition = undefined;
+    stopping = false;
     r?.abort();
     show(false);
   };
@@ -65,27 +93,20 @@ export function attachVoice(button: HTMLButtonElement, options: VoiceOptions): V
   button.hidden = false;
   show(false);
 
-  let placeholder: string | undefined;
-  let restore = 0;
-  const say = (message: string) => {
-    const field = options.field;
-    if (!field) return;
-    placeholder ??= field.placeholder;
-    field.value = '';
-    field.placeholder = message;
-    window.clearTimeout(restore);
-    restore = window.setTimeout(() => {
-      field.placeholder = placeholder!;
-    }, 8000);
-  };
+  options.field?.addEventListener('input', (event) => {
+    if (stopping && event.isTrusted) cancel();
+  });
 
   button.addEventListener('click', () => {
-    if (recognition) {
+    if (recognition && !stopping) {
       // A tap to stop: the final result still comes, then onend.
+      stopping = true;
       show(false);
       recognition.stop();
       return;
     }
+    // A tap while the last one is still stopping starts afresh.
+    if (recognition) cancel();
     const r = new (Speech as new () => Recognition)();
     recognition = r;
     r.lang = 'hi-IN';
@@ -103,13 +124,18 @@ export function attachVoice(button: HTMLButtonElement, options: VoiceOptions): V
       options.heard(text.trim(), final);
     };
     r.onend = () => {
-      if (recognition === r) (recognition = undefined), show(false);
+      if (recognition !== r) return;
+      recognition = undefined;
+      stopping = false;
+      show(false);
     };
     r.onerror = (event) => {
       if (recognition !== r) return;
       recognition = undefined;
+      stopping = false;
       show(false);
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') say(DENIED);
+      const message = ERRORS[event.error ?? ''];
+      if (message) tell(message);
     };
     options.start?.();
     show(true);
