@@ -1,5 +1,33 @@
 ---
-import ActHome from '../components/ActHome.astro';
+// The site's front page: the landing (src/components/Landing.astro) with the new criminal laws' major
+// changes, under the left rail's Acts and beside the AI सहायक. Until PR U this was the BNSS's home page
+// with the landing above it; the user asked (2026-12-16) for no BNSS title, counts or chapters here, and
+// the BNSS's home is now /bnss/.
+import Shell from '../layouts/Shell.astro';
+import Landing from '../components/Landing.astro';
+import * as codes from '../lib/data';
+import * as special from '../lib/special/data';
+import { HOME_TITLE, SITE_ALT_NAMES, SITE_NAME } from '../lib/site.mjs';
+
+const lawCount = codes.actList.length + special.actList.length;
+const description = `${lawCount} कानूनों की हर धारा का आधिकारिक हिंदी पाठ: भारतीय नागरिक सुरक्षा संहिता, भारतीय न्याय संहिता और भारतीय साक्ष्य अधिनियम, पुराने कानूनों की समकक्ष धारा और बदलाव के सार के साथ; सिविल प्रक्रिया संहिता और ${special.actList.length} विशेष अधिनियम।`;
+// The front page names the site in search results.
+const website = {
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  alternateName: SITE_ALT_NAMES,
+  description,
+  url: Astro.site!.href,
+  inLanguage: 'hi',
+  publisher: { '@type': 'Organization', name: 'Manzill', url: 'https://manzill.com/' },
+};
 ---
 
-<ActHome act="bnss" front />
+<Shell title={HOME_TITLE} description={description} canonical="/" jsonLd={[website]} rails>
+  <div class="home home--front">
+    <Landing />
+    <p class="hint disclaimer">
+      यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
+    </p>
+  </div>
+</Shell>

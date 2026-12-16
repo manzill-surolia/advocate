@@ -152,7 +152,8 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
     if (item && items.length < MAX_SOURCES && !items.some((i) => i.id === item.id)) items.push(item);
   };
   fetched.forEach(add);
-  const skip = new Set(topics.flatMap((t) => t.skip ?? []));
+  // The search is the first topic's (its words and Act), so only its `skip` applies to what it finds.
+  const skip = new Set(topics[0]?.skip ?? []);
   const more = (found?.results ?? []).filter((hit) => !skip.has(hit.id) && !items.some((i) => i.id === hit.id)).slice(0, MAX_SOURCES - items.length);
   (await Promise.all(more.map((hit) => read(hit.id)))).forEach(add);
   const long = new Set([...fromTopics, ...earlier]);

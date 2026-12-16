@@ -211,8 +211,6 @@ li[hidden], details.nav-group[hidden] { display: none; }
   .act-bar-row { flex-wrap: wrap; }
   .act-toggle { flex: 1 1 100%; justify-content: center; }
 }
-/* The front page `/` is the landing alone, at every width (.home--front, below). */
-.content:has(.home--front) > .act-bar { display: none; }
 
 /* ---------------------------------------------------------------- the law text */
 
@@ -359,9 +357,6 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* ---------------------------------------------------------------- the landing (`/`) */
 
 /* src/components/Landing.astro: a big search box, the AI सहायक in the page, the site's counts. */
-/* `/` is the landing and the "बड़े बदलाव" alone, at every width (the user's ask, 2026-12-16: the BNSS's
-   title, counts and chapter cards don't belong on the site's front page). The BNSS home is at `/bnss/`. */
-.home--front > :not(.landing, .highlights, .disclaimer) { display: none; }
 .landing { display: grid; gap: 14px; margin: 0 0 34px; }
 .landing-title { margin: 6px 0 0; font-family: var(--hindi); font-size: 26px; font-weight: 700; line-height: 1.3; text-align: center; }
 .landing-lede { margin: -8px 0 0; font-family: var(--hindi); font-size: 14.5px; line-height: 1.6; color: var(--text-soft); text-align: center; }
@@ -392,17 +387,11 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .landing-acts strong { font-size: 15.5px; font-weight: 700; color: var(--accent-text); }
 .landing-acts span { font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
 .landing-acts .landing-acts-all a { align-content: center; justify-items: center; background: var(--bg-sunken); }
-/* Desktop: the topbar's box and the right pane's AI सहायक are on screen, so the landing keeps only its
-   title, the main Acts and the counts. */
+.landing .highlights { margin: 10px 0 6px; }
+/* Desktop: the topbar's box is on screen, and the AI सहायक is in the right pane (its drawer up to 1280
+   px), so the landing keeps its title, the "बड़े बदलाव", the main Acts and the counts. */
 @media (min-width: 981px) {
   .landing-search-row, .landing-assistant { display: none; }
-  /* The "बड़े बदलाव" right under the title, the main Acts after them (on phones they follow the main
-     Acts, as the user chose in PR T): the landing's children join the page's column to be ordered. */
-  .home--front { display: flex; flex-direction: column; gap: 14px; }
-  .home--front .landing { display: contents; }
-  .home--front .highlights { order: 1; margin: 14px 0 20px; }
-  .landing-acts-title, .landing-acts, .landing-counts { order: 2; }
-  .home--front .disclaimer { order: 3; }
   .landing-title, .landing-lede { text-align: left; }
   .landing-acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -722,6 +711,8 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .topbar .act-strip-list a:hover { color: var(--on-bar); background: rgb(0 0 0 / .08); border-color: #111; }
   .topbar .act-strip-list a[aria-current="page"] { color: #fff; background: #111; border-color: #111; }
   .topbar .act-strip-list a:focus-visible { outline-color: #111; }
+  /* The current chip is black: its ring white inside it. */
+  .topbar .act-strip-list a[aria-current="page"]:focus-visible { outline-color: #fff; }
   .topbar .act-strip-btn { color: var(--on-bar); }
   .topbar .act-strip-btn:hover:not(:disabled) { color: var(--on-bar); background: rgb(0 0 0 / .08); }
 }

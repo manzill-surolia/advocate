@@ -1,7 +1,6 @@
 import changesCsv from '../../content/mapping/changes.csv?raw';
 import formsCsv from '../../content/mapping/forms.csv?raw';
 import highlightsCsv from '../../content/mapping/highlights.csv?raw';
-import { LANDING_ACT } from './site.mjs';
 
 /**
  * Every Act the site covers or will cover, in the order the Act switcher lists them: the new laws,
@@ -471,7 +470,8 @@ export const formPath = (act: ActId, number: string) => `/${act}/forms/${number}
 export const schedulePath = (act: ActId) => `/${act}/schedule-1/`;
 
 /** An act's overview: "/" for the landing act (BNSS), whose own page duplicates the landing page. */
-export const overviewPath = (act: ActId) => (act === LANDING_ACT ? '/' : `/${act}/`);
+// Every Act's home page is /<id>/; `/` is the site's own front page (src/pages/index.astro), since PR U.
+export const overviewPath = (act: ActId) => `/${act}/`;
 
 /** What an Act's sections are grouped in: "अध्याय", or the CPC's "भाग". */
 export const unitOf = (id: ActId) => infoOf(id).unit_hi ?? 'अध्याय';

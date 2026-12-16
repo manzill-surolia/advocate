@@ -41,6 +41,9 @@ export interface Topic {
   /** The Act the search that tops up the topic's sections keeps to ("जमानत": the BNSS, not JJ 12's bail
    * of a child), when the best topic has one. */
   act?: string;
+  /** The most this topic scores, for a topic that only narrows another (theft in a house → BNS 305): so
+   * it never pushes a third topic's sections out ("गाड़ी चोरी का केस, जमानत" keeps the bail sections). */
+  cap?: number;
   /** Sections the top-up search leaves out: a special case the question didn't name ("मेरा मोबाइल चोरी
    * हो गया": not BNS 305, theft in a house or vehicle, which the answer then led with). */
   skip?: string[];
@@ -121,6 +124,17 @@ export const TOPICS: Topic[] = [
     act: 'bnss',
     search: 'गिरफ्तारी की आशंका करने वाले व्यक्ति की जमानत',
     question: 'अग्रिम जमानत कैसे मिलती है?',
+  },
+  {
+    // A child's bail is the JJ Act's (धारा 12), not the BNSS's.
+    name: 'बालक की जमानत',
+    when: [['जमानत|ज़मानत|jamanat|zamanat|bail', 'नाबालिग|किशोर|बालक|बच्चे|बच्चा|बच्ची|nabalig|naabalig|kishor|bachcha|bachche|bacche|bachchi|juvenile|minor$|minors$|child$|children$']],
+    // An age under 18 beside the bail ("मेरे 16 साल के बेटे को जमानत", "my 17 year old son"; not "10 saal purana case").
+    near: [/(?:जमानत|ज़मानत|jamanat|zamanat|bail)[^]*(?<!\d)(?:1[0-7]|[7-9])[\s-]*(?:साल|वर्ष|saal|sal|years?|yrs?)[\s-]*(?:का|के|की|ka|ke|ki|old)(?![\p{L}\p{M}])|(?<!\d)(?:1[0-7]|[7-9])[\s-]*(?:साल|वर्ष|saal|sal|years?|yrs?)[\s-]*(?:का|के|की|ka|ke|ki|old)(?![\p{L}\p{M}])[^]*(?:जमानत|ज़मानत|jamanat|zamanat|bail)/u],
+    ids: ['jj/12', 'jj/10'],
+    act: 'jj',
+    search: 'विधि का उल्लंघन करने वाले बालक की जमानत',
+    question: 'नाबालिग बच्चे को जमानत कैसे मिलती है?',
   },
   {
     name: 'जमानत',
@@ -231,11 +245,24 @@ export const TOPICS: Topic[] = [
   {
     // Theft in a house, a shop or a vehicle (BNS 305), when the question says so; before plain theft.
     name: 'घर या वाहन से चोरी',
-    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'घर|मकान|दुकान|गाड़ी|गाडी|वाहन|कार|ghar|makan|makaan|dukan|dukaan|gadi|gaadi|gaddi|vahan|house|home|shop|car$|cars$|vehicle|bike$']],
+    // The places whole words: "कार" is not कार्रवाई or कारण, "ghar" not gharelu, "shop" not shopping,
+    // "दुकान" not दुकानदार (a shopkeeper's accusation is not a theft from a shop).
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'घर$|घरों$|मकान$|मकानों$|दुकान$|दुकानों$|गाड़ी$|गाडी$|गाड़ियां$|गाड़ियों$|वाहन$|वाहनों$|कार$|कारें$|कारों$|बाइक$|स्कूटी$|ghar$|gharon$|makan$|makaan$|dukan$|dukaan$|gadi$|gaadi$|gaddi$|vahan$|house$|houses$|home$|shop$|shops$|car$|cars$|vehicle$|vehicles$|bike$|bikes$|scooty$|scooter$']],
     ids: ['bns/305', 'bns/303', 'bnss/173'],
     act: 'bns',
+    cap: 1,
     search: 'चोरी',
     question: 'घर या दुकान में चोरी हो जाए तो क्या करें?',
+  },
+  {
+    // Theft by a servant or clerk (BNS 306).
+    name: 'नौकर द्वारा चोरी',
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'नौकर|नौकरानी|सेवक|कर्मचारी|naukar|naukrani|servant|maid$|maids$|clerk|employee']],
+    ids: ['bns/306', 'bns/303', 'bnss/173'],
+    act: 'bns',
+    cap: 1,
+    search: 'लिपिक या सेवक द्वारा चोरी',
+    question: 'नौकर या कर्मचारी चोरी करे तो कौन-सी धारा लगती है?',
   },
   {
     name: 'चोरी',
@@ -436,6 +463,16 @@ export const TOPICS: Topic[] = [
     question: 'झूठी FIR रद्द कैसे होती है?',
   },
   {
+    // How long police custody or remand lasts, not a child's custody ("पुलिस कस्टडी कितने दिन की होती है");
+    // a beating or a death in custody is read with the arrest and hurt topics.
+    name: 'पुलिस हिरासत',
+    when: [['रिमांड|remand$'], ['पुलिस|पोलिस|police|pulis|polis', 'कस्टडी|हिरासत|custody|hirasat', 'दिन$|दिनों$|कितने|कितनी|कितना|अवधि|din$|dino$|days$|day$|kitne|kitni|kitna|how$|long$|period$']],
+    ids: ['bnss/187', 'bnss/58'],
+    act: 'bnss',
+    search: 'चौबीस घंटे के भीतर अन्वेषण अभिरक्षा',
+    question: 'पुलिस हिरासत (रिमांड) कितने दिन की हो सकती है?',
+  },
+  {
     name: 'बच्चे की कस्टडी',
     when: [['कस्टडी|संरक्षक|custody|guardian|guardianship']],
     ids: ['gwa/7', 'gwa/17', 'hma/26'],
@@ -618,6 +655,7 @@ function scoreText(nfc: string): { topic: Topic; score: number }[] {
     }
     if (topic.phrases?.some((re) => re.test(lower))) score = Math.max(score, PHRASE);
     if (topic.near?.some((re) => re.test(lower))) score = Math.max(score, NEAR);
+    if (topic.cap) score = Math.min(score, topic.cap);
     if (score) scored.push({ topic, score, order });
   });
   // Only for a killing ("maar diya", "मार डाला", "mara gaya"): "my husband beat me, I want dahej back"

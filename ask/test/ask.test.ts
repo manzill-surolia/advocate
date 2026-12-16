@@ -769,3 +769,30 @@ test('a topic keeps its top-up search to its Act and leaves out the special case
   // No topic: the search as before, without an Act.
   assert.equal((await run('संविदा क्या है', ['ica/2'])).search.act, undefined);
 });
+
+test('the theft, bail and custody topics after PR U\'s review: whole place words, a capped score, the first topic\'s skip', async () => {
+  const top = (q: string) => {
+    const s = scoredTopics(q);
+    return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score));
+  };
+  // "कार" is not कार्रवाई or कारण, "ghar" not gharelu, "shop" not shopping, "दुकान" not दुकानदार.
+  for (const q of ['मेरा फोन चोरी हो गया, पुलिस कार्रवाई नहीं कर रही', 'चोरी के कारण क्या सजा होगी', 'my phone was stolen while shopping', 'दुकानदार ने मुझ पर चोरी का आरोप लगाया']) {
+    assert.equal(top(q)[0], 'bns/303', q);
+  }
+  // A theft in a house or a vehicle doesn't push the bail sections out.
+  for (const q of ['गाड़ी चोरी का केस, जमानत', 'ghar me chori ke case me bail kaise milegi']) {
+    const ids = top(q);
+    assert.ok(ids.includes('bnss/478') && ids.includes('bns/305'), `${q}: ${ids.join(' ')}`);
+  }
+  // A servant's theft: BNS 306 first, and the plain theft topic's skip doesn't drop it.
+  assert.equal(top('मेरे नौकर ने पैसे चुरा लिए')[0], 'bns/306');
+  assert.equal(top('gharelu naukar ne chori ki')[0], 'bns/306');
+  // A child's bail is the JJ Act's; an adult son's, or an old case's, the BNSS's.
+  for (const q of ['नाबालिग बच्चे की जमानत', 'juvenile bail', 'मेरे 16 साल के बेटे को जमानत कैसे मिलेगी', 'my 17-year-old son needs bail']) {
+    assert.equal(top(q)[0], 'jj/12', q);
+  }
+  for (const q of ['मेरे बेटे को जमानत कैसे मिलेगी', 'case 10 saal purana hai bail']) assert.equal(top(q)[0], 'bnss/478', q);
+  // Police custody is not a child's.
+  assert.equal(top('पुलिस कस्टडी कितने दिन की होती है')[0], 'bnss/187');
+  assert.equal(top('बच्चे की कस्टडी किसे मिलेगी')[0], 'gwa/7');
+});
