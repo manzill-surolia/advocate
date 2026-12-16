@@ -1,8 +1,10 @@
 ---
 // The site's front door (`/` only; the user's asks, 2026-12-11 and 2026-12-16): what the site holds, a
-// big search box, the AI सहायक open in the page, the new criminal laws' "बड़े बदलाव" and links to the main
-// Acts, in that order at every width (one order, so the keyboard's follows the screen's). `/` is this alone
-// (src/pages/index.astro); the BNSS's home is `/bnss/`.
+// big search box, the AI सहायक open in the page, links to the main Acts and the new criminal laws' "बड़े
+// बदलाव". `/` is this alone (src/pages/index.astro); the BNSS's home is `/bnss/`. On desktop the "बड़े बदलाव"
+// come right under the title (the user's ask, 2026-12-16: the delta the focus); on phones under the main
+// Acts and the counts (the user's ask in PR T: "below all acts"). The script below moves the block, so the
+// keyboard's order is the screen's at both widths.
 // - The search box is a button that opens the topbar's own box (src/components/SiteSearch.astro): one
 //   box, one set of ids.
 // - The AI सहायक is the right rail's own panel, moved here by the script below on phones and back on
@@ -95,6 +97,16 @@ const major = MAJOR_ACTS.map((id) => {
   };
   place();
   phone.addEventListener('change', place);
+  // "बड़े बदलाव": after the counts on phones, after the AI slot (right under the title) on wider screens.
+  const highlights = document.querySelector<HTMLElement>('.landing .highlights');
+  const counts = document.querySelector('.landing-counts');
+  const placeHighlights = () => {
+    if (!highlights || !counts || !slot) return;
+    const after = phone.matches ? counts : slot;
+    if (after.nextElementSibling !== highlights) after.after(highlights);
+  };
+  placeHighlights();
+  phone.addEventListener('change', placeHighlights);
 
   // `focus`: the box's own mic for the mic (not the box, so a phone's keyboard doesn't cover the page
   // while the reader speaks; the focus stays on a control for a keyboard or screen reader).

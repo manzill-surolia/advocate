@@ -792,7 +792,20 @@ test('the theft, bail and custody topics after PR U\'s review: whole place words
     assert.equal(top(q)[0], 'jj/12', q);
   }
   for (const q of ['मेरे बेटे को जमानत कैसे मिलेगी', 'case 10 saal purana hai bail']) assert.equal(top(q)[0], 'bnss/478', q);
-  // Police custody is not a child's.
+  // Not a child's bail: a sentence's length, a child merely named, a minor offence, the name Kishor, an
+  // adult accused of a crime against a girl (the second review of PR U).
+  for (const q of ['7 साल की सजा वाले केस में जमानत कैसे मिलेगी', '10 saal ki saja wale case me bail kaise milegi', '7 years old case bail', 'मेरे पति जेल में हैं, दो बच्चे हैं, जमानत कैसे मिलेगी', 'Is bail available for a minor offence?', 'किशोर को जमानत मिलेगी क्या', 'नाबालिग लड़की से रेप के आरोपी को जमानत']) {
+    assert.notEqual(top(q)[0], 'jj/12', q);
+  }
+  assert.equal(top('nabalig bete ki bail kaise hogi')[0], 'jj/12');
+  // Police custody is not a child's; how long it lasts, not any custody question with "how".
   assert.equal(top('पुलिस कस्टडी कितने दिन की होती है')[0], 'bnss/187');
+  for (const q of ['judicial custody kitne din', 'थाने में कितने दिन रख सकते हैं', 'how many days police custody']) assert.equal(top(q)[0], 'bnss/187', q);
+  for (const q of ['police took my son into custody, how to get bail?', 'my brother was beaten in police custody, how do I file complaint', 'पुलिस हिरासत में मेरे भाई की मौत हो गई, कितना मुआवजा मिलेगा']) {
+    assert.notEqual(top(q)[0], 'bnss/187', q);
+  }
+  // A servant's theft in a house or a shop is 306 first, not 305; a public servant's is not 306.
+  for (const q of ['घर के नौकर ने चोरी की', 'my maid stole money from my house', 'an employee stole from my shop']) assert.equal(top(q)[0], 'bns/306', q);
+  assert.equal(top('लोक सेवक ने चोरी की')[0], 'bns/303');
   assert.equal(top('बच्चे की कस्टडी किसे मिलेगी')[0], 'gwa/7');
 });

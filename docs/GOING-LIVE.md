@@ -12,7 +12,7 @@ How the site is served, how search engines find it, and which crawlers may read 
 
 - **Sitemap:** https://advocate.manzill.com/sitemap.xml, made by `src/pages/sitemap.xml.ts` on every build:
   - every Act's overview, sections, First Schedule and forms, and `/about/`;
-  - `/bnss/` is left out, because it duplicates `/`, its canonical URL.
+  - `/` is the site's front page and `/bnss/` the BNSS's home, each its own canonical URL (since PR U; until then `/` was the BNSS's home and `/bnss/` was left out).
   
   New Acts and pages appear in it by themselves.
 - **Google Search Console:** verified by the user, who submitted the sitemap; nothing to keep in the code.

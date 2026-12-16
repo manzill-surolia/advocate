@@ -57,6 +57,8 @@ const NOT_TAKEN = 'लिख|दर्ज|ले|सुन|likh|darj|register|re
 /** The Roman forms of मार that mean hitting, each a whole word ("$"): as prefixes or one letter away
  * they found "marital", "marijuana", "married" and "months", and as whole words alone they missed
  * "maar diya", "maarta hai". Not "mar" (मर गया, died), "marne" or "maarne" ("maarne ki dhamki"). */
+/** A boy or a child as the one accused (not a girl: "12 साल की बच्ची से छेड़छाड़ के आरोपी" is an adult's case). */
+const CHILD = '(?:बेटे|बेटा|लड़के|लड़का|बच्चे|बच्चा|son|boy|child|kid|beta|bete|ladka|ladke|bachcha|bachche|bacche|bachha|bachhe)';
 const MAAR = 'maar$|maara$|maari$|maare$|maarta$|maarti$|maarte$|maarkar$|maaro$|mara$|mari$|mare$|marta$|marti$|marte$|markar$';
 /** An attack, in the reader's words ("हमला किया", "सिर फोड़ दिया", "चाकू मार दिया"): with a weapon or
  * जानलेवा only, so "mar" (died, or "goli mar di") is safe here. */
@@ -126,11 +128,18 @@ export const TOPICS: Topic[] = [
     question: 'अग्रिम जमानत कैसे मिलती है?',
   },
   {
-    // A child's bail is the JJ Act's (धारा 12), not the BNSS's.
+    // A child's bail is the JJ Act's (धारा 12), not the BNSS's: only where the accused is the child
+    // ("मेरे 16 साल के बेटे को जमानत", "nabalig bete ki bail", "juvenile bail"). Not a child merely named
+    // ("दो बच्चे हैं, जमानत"), a minor offence, a sentence ("7 साल की सजा"), the name Kishor, nor an adult
+    // accused of a crime against a girl ("नाबालिग लड़की से … आरोपी को जमानत").
     name: 'बालक की जमानत',
-    when: [['जमानत|ज़मानत|jamanat|zamanat|bail', 'नाबालिग|किशोर|बालक|बच्चे|बच्चा|बच्ची|nabalig|naabalig|kishor|bachcha|bachche|bacche|bachchi|juvenile|minor$|minors$|child$|children$']],
-    // An age under 18 beside the bail ("मेरे 16 साल के बेटे को जमानत", "my 17 year old son"; not "10 saal purana case").
-    near: [/(?:जमानत|ज़मानत|jamanat|zamanat|bail)[^]*(?<!\d)(?:1[0-7]|[7-9])[\s-]*(?:साल|वर्ष|saal|sal|years?|yrs?)[\s-]*(?:का|के|की|ka|ke|ki|old)(?![\p{L}\p{M}])|(?<!\d)(?:1[0-7]|[7-9])[\s-]*(?:साल|वर्ष|saal|sal|years?|yrs?)[\s-]*(?:का|के|की|ka|ke|ki|old)(?![\p{L}\p{M}])[^]*(?:जमानत|ज़मानत|jamanat|zamanat|bail)/u],
+    when: [['juvenile|juveniles$', 'जमानत|ज़मानत|jamanat|zamanat|bail']],
+    near: [
+      new RegExp(
+        `^(?=[^]*(?:जमानत|ज़मानत|jamanat|zamanat|bail))[^]*(?:(?:नाबालिग|nabalig|naabalig|minor)\\s+${CHILD}|(?<!\\d)(?:1[0-7]|[7-9])[\\s-]*(?:साल|वर्ष|saal|sal|years?|yrs?)[\\s-]*(?:का|के|की|ka|ke|ki|old)\\s+${CHILD})(?![\\p{L}\\p{M}])`,
+        'u',
+      ),
+    ],
     ids: ['jj/12', 'jj/10'],
     act: 'jj',
     search: 'विधि का उल्लंघन करने वाले बालक की जमानत',
@@ -243,6 +252,17 @@ export const TOPICS: Topic[] = [
     question: 'मोबाइल या चेन छीनने पर कौन-सी धारा लगती है?',
   },
   {
+    // Theft by a servant or clerk (BNS 306); before the place topic, which ties with it ("घर के नौकर ने
+    // चोरी की" is 306, not 305). Not "सेवक" (लोक सेवक).
+    name: 'नौकर द्वारा चोरी',
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'नौकर|नौकरानी|कर्मचारी|naukar|naukrani|servant|maid$|maids$|clerk|employee']],
+    ids: ['bns/306', 'bns/303', 'bnss/173'],
+    act: 'bns',
+    cap: 1,
+    search: 'लिपिक या सेवक द्वारा चोरी',
+    question: 'नौकर या कर्मचारी चोरी करे तो कौन-सी धारा लगती है?',
+  },
+  {
     // Theft in a house, a shop or a vehicle (BNS 305), when the question says so; before plain theft.
     name: 'घर या वाहन से चोरी',
     // The places whole words: "कार" is not कार्रवाई or कारण, "ghar" not gharelu, "shop" not shopping,
@@ -253,16 +273,6 @@ export const TOPICS: Topic[] = [
     cap: 1,
     search: 'चोरी',
     question: 'घर या दुकान में चोरी हो जाए तो क्या करें?',
-  },
-  {
-    // Theft by a servant or clerk (BNS 306).
-    name: 'नौकर द्वारा चोरी',
-    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'नौकर|नौकरानी|सेवक|कर्मचारी|naukar|naukrani|servant|maid$|maids$|clerk|employee']],
-    ids: ['bns/306', 'bns/303', 'bnss/173'],
-    act: 'bns',
-    cap: 1,
-    search: 'लिपिक या सेवक द्वारा चोरी',
-    question: 'नौकर या कर्मचारी चोरी करे तो कौन-सी धारा लगती है?',
   },
   {
     name: 'चोरी',
@@ -466,7 +476,12 @@ export const TOPICS: Topic[] = [
     // How long police custody or remand lasts, not a child's custody ("पुलिस कस्टडी कितने दिन की होती है");
     // a beating or a death in custody is read with the arrest and hurt topics.
     name: 'पुलिस हिरासत',
-    when: [['रिमांड|remand$'], ['पुलिस|पोलिस|police|pulis|polis', 'कस्टडी|हिरासत|custody|hirasat', 'दिन$|दिनों$|कितने|कितनी|कितना|अवधि|din$|dino$|days$|day$|kitne|kitni|kitna|how$|long$|period$']],
+    when: [['रिमांड|remand']],
+    near: [
+      /(?:पुलिस|पोलिस|न्यायिक|police|pulis|judicial|nyayik)\s*(?:कस्टडी|हिरासत|अभिरक्षा|custody|hirasat|remand)[^]*?(?:कितने|कितनी|अधिकतम|kitne|kitni|how\s+many|how\s+long|maximum|max)\s*(?:दिन|din|days?|samay|समय|time|period)/u,
+      /(?:कितने|कितनी|kitne|kitni|how\s+many|how\s+long|maximum)\s*(?:दिन|din|days?|time)[^]*?(?:पुलिस|न्यायिक|police|judicial)\s*(?:कस्टडी|हिरासत|custody|hirasat|remand)/u,
+      /(?:थाने|हवालात|लॉकअप|thane|thana|hawalat|lock-?up)[^]*?(?:कितने|कितनी|kitne|kitni|how\s+many|how\s+long)\s*(?:दिन|घंटे|din|ghante|days?|hours?)/u,
+    ],
     ids: ['bnss/187', 'bnss/58'],
     act: 'bnss',
     search: 'चौबीस घंटे के भीतर अन्वेषण अभिरक्षा',

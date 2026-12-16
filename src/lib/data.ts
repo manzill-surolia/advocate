@@ -469,8 +469,8 @@ export const sectionPath = (act: ActId, number: string) => `/${act}/${number}/`;
 export const formPath = (act: ActId, number: string) => `/${act}/forms/${number}/`;
 export const schedulePath = (act: ActId) => `/${act}/schedule-1/`;
 
-/** An act's overview: "/" for the landing act (BNSS), whose own page duplicates the landing page. */
-// Every Act's home page is /<id>/; `/` is the site's own front page (src/pages/index.astro), since PR U.
+/** An act's overview (its home page), /<id>/ for every Act. */
+// `/` is the site's own front page (src/pages/index.astro), since PR U; until then it was the BNSS's.
 export const overviewPath = (act: ActId) => `/${act}/`;
 
 /** What an Act's sections are grouped in: "अध्याय", or the CPC's "भाग". */

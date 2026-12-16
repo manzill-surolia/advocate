@@ -3,8 +3,8 @@
 // (BNSS, BNS, BSA), in three tabs, from content/mapping/highlights.csv (lib/data.ts highlights()). Each
 // row names the new section and the old one it replaced, with a short headline, and opens the new
 // section, whose page carries the whole change line. A list, not a table, so it never overflows a phone.
-// Inside the landing (Landing.astro), after its search box and AI सहायक, before the main Acts. Without the
-// script every panel shows, one after another.
+// Inside the landing (Landing.astro): under its title on desktop, under the main Acts on phones (moved by
+// Landing's script). Without the script every panel shows, one after another.
 import { highlights, labelOf, listedCount, pairOf, sectionPath } from '../lib/data';
 import { href } from '../lib/url';
 

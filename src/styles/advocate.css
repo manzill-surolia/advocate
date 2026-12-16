@@ -712,7 +712,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .topbar .act-strip-list a[aria-current="page"] { color: #fff; background: #111; border-color: #111; }
   .topbar .act-strip-list a:focus-visible { outline-color: #111; }
   /* The current chip is black: its ring white inside it. */
-  .topbar .act-strip-list a[aria-current="page"]:focus-visible { outline-color: #fff; }
+  .topbar .act-strip-list a[aria-current="page"]:focus-visible { outline-color: #fff; outline-offset: -4px; }
   .topbar .act-strip-btn { color: var(--on-bar); }
   .topbar .act-strip-btn:hover:not(:disabled) { color: var(--on-bar); background: rgb(0 0 0 / .08); }
 }
