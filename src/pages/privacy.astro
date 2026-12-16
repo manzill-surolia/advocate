@@ -9,8 +9,8 @@ import Shell from '../layouts/Shell.astro';
 import { ASK_URL, MCP_URL, SITE_NAME, SUPPORT_EMAIL } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
-const UPDATED_HI = '11 दिसंबर 2026';
-const UPDATED_EN = '11 December 2026';
+const UPDATED_HI = '16 दिसंबर 2026';
+const UPDATED_EN = '16 December 2026';
 const GOOGLE_PRIVACY = 'https://policies.google.com/privacy';
 const GEMINI_TERMS = 'https://ai.google.dev/gemini-api/terms';
 const GITHUB_PRIVACY = 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
@@ -30,7 +30,8 @@ const askHost = new URL(ASK_URL).host;
       यह नीति {SITE_NAME} (advocate.manzill.com), उसके AI सहायक ({askHost}) और MCP कनेक्टर ({host}) पर लागू होती है।
       संक्षेप में: हम कोई खाता नहीं बनाते, कुकी, एनालिटिक्स या विज्ञापन नहीं लगाते, और आपकी बातचीत या प्रश्न नहीं सहेजते।
       पर AI सहायक में पूछा गया प्रश्न उत्तर बनाने के लिए Google Gemini को भेजा जाता है (<a href="#assistant">नीचे देखें</a>), और
-      रोमन अक्षरों में लिखे शब्द हिंदी में बदलने के लिए Google की लिप्यंतरण सेवा को (<a href="#typing">नीचे देखें</a>)।
+      रोमन अक्षरों में लिखे शब्द हिंदी में बदलने के लिए Google की लिप्यंतरण सेवा को (<a href="#typing">नीचे देखें</a>)। माइक से
+      बोलें, तो आपकी आवाज़ आपके ब्राउज़र की आवाज़-पहचान सेवा (जैसे Google) को जाती है।
     </p>
 
     <h2 class="doc-h" id="site">वेबसाइट</h2>
@@ -138,7 +139,8 @@ const askHost = new URL(ASK_URL).host;
         This policy covers {SITE_NAME} (advocate.manzill.com), its AI assistant ({askHost}) and its MCP connector ({host}).
         In short: no accounts, no cookies, no analytics or ads, and no conversations or questions are stored; but a question
         asked of the AI assistant is sent to Google Gemini to write the answer, and Roman words typed in the boxes go to
-        Google's transliteration service to be written in Hindi.
+        Google's transliteration service to be written in Hindi. Speaking into a mic sends your voice to your browser's
+        speech recognition service (such as Google).
       </p>
       <ul>
         <li>

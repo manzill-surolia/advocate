@@ -46,7 +46,7 @@ const major = MAJOR_ACTS.map((id) => {
       </svg>
       <span>धारा, अधिनियम या शब्द खोजें…</span>
     </button>
-    <button class="mic-btn landing-mic" id="landingMic" type="button" aria-label="बोलकर खोजें" hidden>
+    <button class="mic-btn landing-mic" id="landingMic" type="button" aria-label="बोलकर खोजें" aria-pressed="false" hidden>
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
     </button>
   </div>
@@ -93,20 +93,29 @@ const major = MAJOR_ACTS.map((id) => {
   place();
   phone.addEventListener('change', place);
 
-  const openBox = () => {
+  // `focus`: false for the mic, so a phone's keyboard doesn't cover the page while the reader speaks.
+  const openBox = (focus = true) => {
     const toggle = document.getElementById('searchToggle');
-    if (toggle && getComputedStyle(toggle).display !== 'none' && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
-    document.getElementById('siteSearch')?.focus();
+    if (toggle && getComputedStyle(toggle).display !== 'none' && toggle.getAttribute('aria-expanded') !== 'true') {
+      toggle.click();
+      if (!focus) (document.activeElement as HTMLElement | null)?.blur();
+    }
+    if (focus) document.getElementById('siteSearch')?.focus();
   };
-  document.getElementById('landingSearch')?.addEventListener('click', openBox);
+  document.getElementById('landingSearch')?.addEventListener('click', () => openBox());
   // The big box's mic: the topbar box opens and its own mic listens (scripts/voice.ts, suggest.ts).
   const landingMic = document.getElementById('landingMic');
   const searchMic = document.getElementById('searchMic');
   if (landingMic && searchMic && canListen) {
     landingMic.hidden = false;
     landingMic.addEventListener('click', () => {
-      openBox();
+      if (searchMic.getAttribute('aria-pressed') !== 'true') openBox(false);
       searchMic.click();
     });
+    // The big box's mic shows what the topbar's does.
+    new MutationObserver(() => {
+      landingMic.setAttribute('aria-pressed', searchMic.getAttribute('aria-pressed') ?? 'false');
+      landingMic.classList.toggle('is-listening', searchMic.classList.contains('is-listening'));
+    }).observe(searchMic, { attributes: true, attributeFilter: ['aria-pressed', 'class'] });
   }
 </script>

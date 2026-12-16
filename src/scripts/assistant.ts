@@ -15,7 +15,7 @@ import type { Suggester } from '../lib/suggest-query';
 import { href } from '../lib/url';
 import { attachHinglish, attachSwitch } from './hinglish';
 import { loadSuggester } from './suggest-data';
-import { attachVoice } from './voice';
+import { attachVoice, type Voice } from './voice';
 
 export interface AssistantLink {
   /** The connector's id: "bns/80". */
@@ -276,6 +276,7 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   const status = document.getElementById('aiStatus')!;
   const send = document.getElementById('aiSend') as HTMLButtonElement;
   const mic = document.getElementById('aiMic') as HTMLButtonElement;
+  let voice: Voice | undefined;
   const dot = document.getElementById('aiDot');
   const base = panel.dataset.base ?? '';
   const pagePath = location.pathname.startsWith(base) ? location.pathname.slice(base.length) || '/' : location.pathname;
@@ -438,6 +439,8 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     await hinglish.settle();
     settling = false;
     // No notice first (the user's word, 2026-12-16): what is sent, and to whom, is on /privacy/.
+    // A mic still listening stops, so a late result can't put the question back in the box.
+    voice?.cancel();
     void ask();
   });
 
@@ -506,13 +509,13 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   // The mic (scripts/voice.ts): what is heard goes after what the box already holds.
 
   let before = '';
-  attachVoice(mic, {
-    label: 'बोलकर पूछें',
+  voice = attachVoice(mic, {
+    field: input,
     start() {
       before = input.value && !/\s$/.test(input.value) ? `${input.value} ` : input.value;
-      input.focus();
     },
     heard(text) {
+      if (busy) return;
       input.value = before + text;
       grow();
       schedule();
