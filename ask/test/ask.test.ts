@@ -408,7 +408,8 @@ test('a follow-up reads the conversation: the last answer\'s sections, then the 
   const divorce = [{ role: 'user' as const, text: 'तलाक कैसे लें?' }, { role: 'bot' as const, text: '[[hma/13]]' }];
   const bike = ids(await fetched('my neighbour stole my bike, how do I report him?', divorce));
   assert.ok(!bike.includes('hma/13'), bike.join(' '));
-  assert.equal(bike[0], TOPICS.find((t) => t.name === 'चोरी')!.ids[0]);
+  // A bike stolen is theft of a vehicle: BNS 305 first.
+  assert.equal(bike[0], TOPICS.find((t) => t.name === 'घर या वाहन से चोरी')!.ids[0]);
   // The matter named outright, after the subject as Hindi puts it, in up to 14 words.
   assert.ok(ids(await fetched('क्या मेरे भाई को इस मामले में जमानत मिल सकती है?', [hit, answer])).includes('bns/115'));
   assert.ok(ids(await fetched('Can my brother get bail in this case if he surrenders tomorrow?', [hit, answer])).includes('bns/115'));
@@ -732,3 +733,105 @@ test('the tenth review: a beating "ko … mara gaya" beside another topic is rea
   for (const q of ['my father was hit by a gaadi', 'my son was hit by two bikes', 'I got hit by vehicles on highway']) assert.equal(ids(q)[0], 'mva/166', q);
 });
 
+test('a topic keeps its top-up search to its Act and leaves out the special cases it names (the live UAT of PR T)', async () => {
+  const run = async (q: string, results: string[]) => {
+    const calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = [];
+    const mcp = fakeMcp(calls);
+    const search = mcp.fetch.bind(mcp);
+    // The search answers with the given ids.
+    mcp.fetch = async (input: Request | string, init?: RequestInit) => {
+      const message = JSON.parse(String(init!.body));
+      if (message.params.name !== 'search') return search(input, init);
+      calls.push({ name: 'search', args: message.params.arguments, ip: null });
+      const hits = results.map((id) => ({ id, title: id, url: `${SITE}/${id}/`, snippet: '' }));
+      const body = { jsonrpc: '2.0', id: message.id, result: { content: [], structuredContent: { results: hits } } };
+      return new Response(`event: message\ndata: ${JSON.stringify(body)}\n\n`, { headers: { 'Content-Type': 'text/event-stream' } });
+    };
+    await retrieve(mcp, { q, page: '/', hints: [] }, 'ip');
+    return {
+      search: calls.find((c) => c.name === 'search')!.args,
+      ids: calls.filter((c) => c.name === 'fetch').map((c) => String(c.args.id)),
+    };
+  };
+  // A stolen phone: plain theft first, the FIR's section next; BNS 305 (a house or a vehicle) not added.
+  const phone = await run('मेरा मोबाइल चोरी हो गया', ['bns/303', 'bns/305', 'bns/306', 'bns/309']);
+  assert.deepEqual(phone.ids.slice(0, 2), ['bns/303', 'bnss/173']);
+  assert.ok(!phone.ids.includes('bns/305') && !phone.ids.includes('bns/306'), phone.ids.join(' '));
+  assert.equal(phone.search.act, 'bns');
+  // Theft from a house names BNS 305 first.
+  assert.equal((await run('मेरे घर में चोरी हो गई', ['bns/303'])).ids[0], 'bns/305');
+  assert.equal((await run('someone stole my car', ['bns/303'])).ids[0], 'bns/305');
+  // Bail: the search kept to the BNSS (not JJ 12, a child's bail); custody to the GWA, with HMA 26.
+  assert.equal((await run('जमानत कैसे मिलेगी?', ['bnss/479'])).search.act, 'bnss');
+  const custody = await run('बच्चे की कस्टडी कैसे मिलेगी?', ['gwa/8']);
+  assert.equal(custody.search.act, 'gwa');
+  assert.ok(custody.ids.includes('hma/26'), custody.ids.join(' '));
+  // No topic: the search as before, without an Act.
+  assert.equal((await run('संविदा क्या है', ['ica/2'])).search.act, undefined);
+});
+
+test('the theft, bail and custody topics after PR U\'s review: whole place words, a capped score, the first topic\'s skip', async () => {
+  const top = (q: string) => {
+    const s = scoredTopics(q);
+    return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score));
+  };
+  // "कार" is not कार्रवाई or कारण, "ghar" not gharelu, "shop" not shopping, "दुकान" not दुकानदार.
+  for (const q of ['मेरा फोन चोरी हो गया, पुलिस कार्रवाई नहीं कर रही', 'चोरी के कारण क्या सजा होगी', 'my phone was stolen while shopping', 'दुकानदार ने मुझ पर चोरी का आरोप लगाया']) {
+    assert.equal(top(q)[0], 'bns/303', q);
+  }
+  // A theft in a house or a vehicle doesn't push the bail sections out.
+  for (const q of ['गाड़ी चोरी का केस, जमानत', 'ghar me chori ke case me bail kaise milegi']) {
+    const ids = top(q);
+    assert.ok(ids.includes('bnss/478') && ids.includes('bns/305'), `${q}: ${ids.join(' ')}`);
+  }
+  // A servant's theft: BNS 306 first, and the plain theft topic's skip doesn't drop it.
+  assert.equal(top('मेरे नौकर ने पैसे चुरा लिए')[0], 'bns/306');
+  assert.equal(top('gharelu naukar ne chori ki')[0], 'bns/306');
+  // A child's bail is the JJ Act's by its own words (ages are left to the search: the next test); an
+  // adult son's, or an old case's, the BNSS's.
+  assert.equal(top('juvenile bail')[0], 'jj/12');
+  for (const q of ['मेरे बेटे को जमानत कैसे मिलेगी', 'case 10 saal purana hai bail']) assert.equal(top(q)[0], 'bnss/478', q);
+  // Not a child's bail: a sentence's length, a child merely named, a minor offence, the name Kishor, an
+  // adult accused of a crime against a girl (the second review of PR U).
+  for (const q of ['7 साल की सजा वाले केस में जमानत कैसे मिलेगी', '10 saal ki saja wale case me bail kaise milegi', '7 years old case bail', 'मेरे पति जेल में हैं, दो बच्चे हैं, जमानत कैसे मिलेगी', 'Is bail available for a minor offence?', 'किशोर को जमानत मिलेगी क्या', 'नाबालिग लड़की से रेप के आरोपी को जमानत']) {
+    assert.notEqual(top(q)[0], 'jj/12', q);
+  }
+  assert.equal(top('nabalig bete ki bail kaise hogi')[0], 'jj/12');
+  // Police custody is not a child's (a remand is BNSS 187; how long custody lasts is left to the search).
+  assert.notEqual(top('पुलिस कस्टडी कितने दिन की होती है')[0], 'gwa/7');
+  for (const q of ['police took my son into custody, how to get bail?', 'my brother was beaten in police custody, how do I file complaint', 'पुलिस हिरासत में मेरे भाई की मौत हो गई, कितना मुआवजा मिलेगा']) {
+    assert.notEqual(top(q)[0], 'bnss/187', q);
+  }
+  // A servant's theft in a house or a shop is 306 first, not 305; a public servant's is not 306.
+  for (const q of ['घर के नौकर ने चोरी की', 'my maid stole money from my house']) assert.equal(top(q)[0], 'bns/306', q);
+  assert.equal(top('लोक सेवक ने चोरी की')[0], 'bns/303');
+  assert.equal(top('बच्चे की कस्टडी किसे मिलेगी')[0], 'gwa/7');
+});
+
+test('PR U\'s four review rounds: the child-bail, remand and servant topics only where the words can mean nothing else', () => {
+  const first = (q: string) => {
+    const s = scoredTopics(q);
+    return topicIds(s.map((x) => x.topic), 3, s.map((x) => x.score))[0];
+  };
+  const cases: [string, string | undefined][] = [
+    // A child's bail by the JJ Act's words, whatever the offence.
+    ['juvenile bail', 'jj/12'], ['how to get bail for a juvenile accused of rape', 'jj/12'], ['juvenile accused in pocso case bail', 'jj/12'],
+    ['किशोर न्याय बोर्ड में जमानत, बलात्कार का केस', 'jj/12'], ['nabalig bete ki bail kaise hogi', 'jj/12'], ['minor son bail', 'jj/12'],
+    ['child in conflict with law bail', 'jj/12'], ['किशोर न्याय बोर्ड से जमानत कैसे मिलेगी', 'jj/12'],
+    // Not a child's bail: a sentence, a duration, a date, a minor offence, a child victim, the name Kishor (ages are left to the search).
+    ['7 साल की सजा वाले केस में जमानत कैसे मिलेगी', 'bnss/478'], ['मेरा बेटा 15 दिन से जेल में है, जमानत कैसे मिलेगी', 'bnss/478'],
+    ['my husband is in prison for 10 days, how to get bail', 'bnss/478'], ['bete ko 10 baje police le gayi bail', 'bnss/478'],
+    ['मेरे पति को उम्र कैद हुई, 14 साल से जेल में हैं, जमानत', 'bnss/478'], ['bail for minor theft', 'bnss/478'], ['bail for a minor fight', 'bnss/478'],
+    ['नाबालिग लड़की से रेप के आरोपी को जमानत', 'bnss/478'], ['किशोर को जमानत मिलेगी क्या', 'bnss/478'], ['मेरे 16 साल के बेटे को जमानत कैसे मिलेगी', 'bnss/478'],
+    // A remand; police custody never read as a child's; a beating or a death in custody keeps its topics.
+    ['रिमांड पर लिया', 'bnss/187'], ['पुलिस कस्टडी कितने दिन की होती है', undefined], ['पुलिस की कस्टडी कितने दिन की होती है', undefined],
+    ['बच्चे की कस्टडी किसे मिलेगी', 'gwa/7'], ['पति ने बच्चे की कस्टडी ले ली, पुलिस कितने दिन में कार्रवाई करेगी', 'gwa/7'],
+    ['मेरी पत्नी बच्चे को ले गई, कस्टडी के लिए पुलिस कितने दिन में मदद करेगी', 'gwa/7'], ['मेरा भाई 5 दिन से पुलिस हिरासत में है, जमानत कैसे मिलेगी', 'bnss/478'],
+    ['my brother died in police custody after 3 days', 'bnss/35'], ['पुलिस हिरासत में मेरे भाई को मारा गया', 'bnss/35'],
+    // A household servant's theft is 306; a job, a public servant, staff or a worker are not.
+    ['घर के नौकर ने चोरी की', 'bns/306'], ['मेरी कामवाली बाई ने चोरी की', 'bns/306'], ['my housemaid stole jewellery', 'bns/306'],
+    ['मैं नौकरी पर गया था, पीछे से घर में चोरी हो गई', 'bns/305'], ['लोक सेवक ने चोरी की', 'bns/303'], ['hotel staff stole my luggage', 'bns/303'],
+    ['the worker came to repair and stole my phone', 'bns/303'],
+  ];
+  for (const [q, want] of cases) assert.equal(first(q), want, q);
+});

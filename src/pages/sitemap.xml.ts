@@ -15,12 +15,13 @@ import {
 import * as special from '../lib/special/data';
 import { href } from '../lib/url';
 
-// One sitemap with every public page: each act's overview ("/" for BNSS) followed by its sections,
+// One sitemap with every public page: the front page (/), then each act's overview followed by its sections,
 // its First Schedule and its forms (for the Acts that have them), the CPC's Orders and rules, its
 // Appendices and the उपाबंध; then the special Acts' catalogue (/acts/), overviews and sections; then /about/, /connector/ (the MCP connector) and /privacy/.
-// /bnss/ is left out because it duplicates "/", its canonical URL. robots.txt points here.
+// robots.txt points here. (Until PR U the BNSS's overview was "/" and /bnss/ was left out.)
 export const GET: APIRoute = ({ site }) => {
   const paths = [
+    '/',
     ...actList.flatMap((act) => [
       overviewPath(act.id),
       ...readingOrder(act.id).map((n) => sectionPath(act.id, n)),

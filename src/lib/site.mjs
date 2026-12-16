@@ -8,11 +8,8 @@ export const HOME_TITLE = 'Advocate Manzill | हिंदी में सभ�
  * Hindi working title, नई–पुरानी धारा, stays here so it still finds the site. */
 export const SITE_ALT_NAMES = ['advocate.manzill.com', 'Advocate Manzill', 'नई–पुरानी धारा'];
 
-/** The phone front page's "मुख्य कानून" (src/components/Landing.astro): the Acts readers ask about most. */
+/** The front page's "मुख्य कानून" (src/components/Landing.astro): the Acts readers ask about most. */
 export const MAJOR_ACTS = ['bns', 'bnss', 'bsa', 'ipc', 'crpc', 'iea', 'cpc', 'ndps', 'pocso', 'pwdva', 'dpa', 'mva', 'nia', 'scst', 'hma'];
-
-/** The act the landing page shows, and the first one in every list. Its overview's canonical URL is "/". */
-export const LANDING_ACT = 'bnss';
 
 /** Where each act's official Hindi text was downloaded from (see source/README.md). */
 export const OFFICIAL_SOURCES = {

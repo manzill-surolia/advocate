@@ -1,17 +1,22 @@
 ---
-// The site's front door on phones (`/` only, up to 980 px; the user's ask, 2026-12-11): what the site
-// holds, a big search box, the AI सहायक open in the page and links to the main Acts. Readers on cheap
-// phones never scroll to the end of a long page, so on phones `/` is this alone: the BNSS home page that
-// follows it on desktop is hidden there (advocate.css, .home--front; the user's ask, 2026-12-12).
+// The site's front door (`/` only; the user's asks, 2026-12-11 and 2026-12-16): what the site holds, a
+// big search box, the AI सहायक open in the page, links to the main Acts and the new criminal laws' "बड़े
+// बदलाव". `/` is this alone (src/pages/index.astro); the BNSS's home is `/bnss/`. On desktop the "बड़े बदलाव"
+// come right under the title (the user's ask, 2026-12-16: the delta the focus); on phones under the main
+// Acts and the counts (the user's ask in PR T: "below all acts"). The HTML has the phone order, so a slow
+// phone never sees the block jump; the script below moves it up on wider screens, so the keyboard's order
+// is the screen's at both widths.
 // - The search box is a button that opens the topbar's own box (src/components/SiteSearch.astro): one
 //   box, one set of ids.
 // - The AI सहायक is the right rail's own panel, moved here by the script below on phones and back on
 //   wider screens: one panel. Without the script it stays in its drawer ("सहायक" in the topbar).
-// Hidden from 981 px, where the topbar's box and the right pane are on screen.
+// From 981 px the big box and the AI slot are hidden: the topbar's box is on screen, and the AI सहायक is in
+// the right pane (from 1281 px) or its drawer ("सहायक" in the topbar).
 import * as codes from '../lib/data';
 import * as special from '../lib/special/data';
 import { MAJOR_ACTS } from '../lib/site.mjs';
 import { href } from '../lib/url';
+import Highlights from './Highlights.astro';
 
 const sections =
   codes.actList.reduce((n, act) => n + codes.listedCount(act), 0) + special.actList.reduce((n, act) => n + special.listedCount(act), 0);
@@ -36,7 +41,7 @@ const major = MAJOR_ACTS.map((id) => {
 ---
 
 <section class="landing" aria-labelledby="landingTitle">
-  <p class="landing-title" id="landingTitle">हर कानून, हिंदी में</p>
+  <h1 class="landing-title" id="landingTitle">हर कानून, हिंदी में</h1>
   <p class="landing-lede">धारा, अधिनियम या अपनी समस्या लिखें या बोलें: हिंदी, रोमन या अंग्रेज़ी में।</p>
   <div class="landing-search-row">
     <button class="landing-search" id="landingSearch" type="button" aria-controls="siteSearch">
@@ -51,7 +56,7 @@ const major = MAJOR_ACTS.map((id) => {
     </button>
   </div>
   <div class="landing-assistant" id="landingAssistant"></div>
-  <p class="landing-acts-title" id="landingActs">मुख्य कानून</p>
+  <h2 class="landing-acts-title" id="landingActs">मुख्य कानून</h2>
   <ul class="landing-acts" aria-labelledby="landingActs">
     {
       major.map((act) => (
@@ -74,6 +79,7 @@ const major = MAJOR_ACTS.map((id) => {
     <span><strong>{number(forms)}</strong> प्ररूप</span>
     <span class="landing-all">सभी कानून देखें <span aria-hidden="true">→</span></span>
   </a>
+  <Highlights />
 </section>
 
 <script>
@@ -92,6 +98,20 @@ const major = MAJOR_ACTS.map((id) => {
   };
   place();
   phone.addEventListener('change', place);
+  // "बड़े बदलाव": after the counts on phones (the HTML's order), after the AI slot (right under the title)
+  // on wider screens. A focused tab keeps the focus across the move.
+  const highlights = document.querySelector<HTMLElement>('.landing .highlights');
+  const counts = document.querySelector('.landing-counts');
+  const placeHighlights = () => {
+    if (!highlights || !counts || !slot) return;
+    const after = phone.matches ? counts : slot;
+    if (after.nextElementSibling === highlights) return;
+    const focused = highlights.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+    after.after(highlights);
+    focused?.focus();
+  };
+  placeHighlights();
+  phone.addEventListener('change', placeHighlights);
 
   // `focus`: the box's own mic for the mic (not the box, so a phone's keyboard doesn't cover the page
   // while the reader speaks; the focus stays on a control for a keyboard or screen reader).

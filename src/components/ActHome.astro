@@ -1,6 +1,6 @@
 ---
 // Compliance's RegulationHome (CCAF's home layout) for one act: hero with the act dropdown, then each
-// chapter as a group of section cards. Used by the landing page (BNSS) and /<act>/.
+// chapter as a group of section cards, at /<act>/. (Until PR U it was also `/`, as the BNSS's.)
 import Shell from '../layouts/Shell.astro';
 import {
   actOf,
@@ -29,27 +29,22 @@ import {
   unitOf,
   type ActId,
 } from '../lib/data';
-import { HOME_TITLE, LANDING_ACT, OFFICIAL_SOURCES, SITE_ALT_NAMES, SITE_NAME } from '../lib/site.mjs';
+import { OFFICIAL_SOURCES, SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
 import ActStats from './ActStats.astro';
-import Landing from './Landing.astro';
-import Highlights from './Highlights.astro';
 import ActSwitcher from './ActSwitcher.astro';
 import ChapterNav from './ChapterNav.astro';
 
 interface Props {
   act: ActId;
-  /** The site's front page (`/`): on phones it opens on a search box, the AI सहायक and the counts. */
-  front?: boolean;
 }
 
-const { act: actId, front } = Astro.props;
+const { act: actId } = Astro.props;
 const act = actOf(actId);
 const other = pairOf(actId);
 const paired = isPaired(actId);
 const first = readingOrder(actId)[0];
 const total = listedCount(act);
-const landing = actId === LANDING_ACT;
 // The official text's link; none yet for an Act whose source the user hasn't sent (the IEA): no button then.
 const official = (OFFICIAL_SOURCES as Partial<Record<ActId, string>>)[actId];
 // The First Schedule's entries in each part (a one-cell row is a chapter heading, not an entry).
@@ -58,38 +53,23 @@ const partRows = (schedule?.parts ?? []).map((part) =>
   schedule!.pages.flatMap((page) => page.tables).filter((t) => t.caption === part).reduce((n, t) => n + t.rows.filter((r) => r.length > 1).length, 0),
 );
 const scheduleRows = partRows.reduce((a, b) => a + b, 0);
-const siteLede = 'भारतीय नागरिक सुरक्षा संहिता, 2023 की हर धारा का आधिकारिक हिंदी पाठ, दंड प्रक्रिया संहिता, 1973 की समकक्ष धारा के लिंक और बदलाव के सार के साथ।';
-const lede = landing
-  ? siteLede
-  : !other
-    ? `${act.name_hi} की हर धारा${act.orders.length ? (act.appendices.length ? ', पहली अनुसूची के हर नियम और उसके परिशिष्टों के हर प्ररूप' : ' और पहली अनुसूची के हर नियम') : ''} का आधिकारिक हिंदी पाठ। यह कानून बदला नहीं है।`
-    : paired
+const lede = !other
+  ? `${act.name_hi} की हर धारा${act.orders.length ? (act.appendices.length ? ', पहली अनुसूची के हर नियम और उसके परिशिष्टों के हर प्ररूप' : ' और पहली अनुसूची के हर नियम') : ''} का आधिकारिक हिंदी पाठ। यह कानून बदला नहीं है।`
+  : paired
     ? `${act.name_hi} की हर धारा का हिंदी पाठ, ${other.name_hi} की समकक्ष धारा के साथ।`
     : `${act.name_hi} की हर धारा का आधिकारिक हिंदी पाठ। ${other.name_hi} से इसकी धाराओं का मिलान जल्द।`;
-// The landing page names the site in search results.
-const website = {
-  '@type': 'WebSite',
-  name: SITE_NAME,
-  alternateName: SITE_ALT_NAMES,
-  description: siteLede,
-  url: Astro.site!.href,
-  inLanguage: 'hi',
-  publisher: { '@type': 'Organization', name: 'Manzill', url: 'https://manzill.com/' },
-};
 ---
 
 <Shell
-  title={front ? HOME_TITLE : `${act.name_hi} — हिंदी में सभी धाराएं | ${SITE_NAME}`}
-  description={`${landing ? '' : `${act.about_hi} `}${lede} ${total} धाराएं, ${unitCount(act)} ${unitOf(actId)}${act.orders.length ? `; ${act.orders.length} आदेश, ${act.rules.size} नियम` : ''}${act.appendices.length ? `; ${act.appendices.length} परिशिष्ट, ${act.forms.filter((form) => form.label).length} प्ररूप` : ''}।`}
+  title={`${act.name_hi} — हिंदी में सभी धाराएं | ${SITE_NAME}`}
+  description={`${act.about_hi} ${lede} ${total} धाराएं, ${unitCount(act)} ${unitOf(actId)}${act.orders.length ? `; ${act.orders.length} आदेश, ${act.rules.size} नियम` : ''}${act.appendices.length ? `; ${act.appendices.length} परिशिष्ट, ${act.forms.filter((form) => form.label).length} प्ररूप` : ''}।`}
   canonical={overviewPath(actId)}
-  jsonLd={landing ? [website] : []}
   act={actId}
   hero
 >
   <ChapterNav slot="act-nav" act={actId} />
 
-  <div class={front ? 'home home--front' : 'home'}>
-    {front && <Landing />}
+  <div class="home">
     <header class="hero">
       <p class="eyebrow">हिंदी में, धारा-दर-धारा</p>
       <ActSwitcher current={actId} variant="hero" />
@@ -105,7 +85,6 @@ const website = {
         }
       </div>
     </header>
-    {front && <Highlights />}
     <ActStats act={actId} scheduleRows={scheduleRows} inline />
 
     {

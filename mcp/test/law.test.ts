@@ -161,7 +161,6 @@ test('no answer is too long', () => {
 test('every page is on the site', { skip: !process.env.SITE_DIST && 'SITE_DIST not set' }, () => {
   const sitemap = readFileSync(`${process.env.SITE_DIST}/sitemap.xml`, 'utf8');
   const pages = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname));
-  pages.add('/bnss/'); // left out of the sitemap: it duplicates "/", its canonical URL
   // A special Act's Schedule is on its home page, at its anchor (/uapa/#schedule-1).
   const missing = law.items.filter((item) => !pages.has(item.url.replace(/#.*$/, ''))).map((i) => i.id);
   assert.deepEqual(missing.slice(0, 10), []);

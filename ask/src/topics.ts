@@ -38,6 +38,17 @@ export interface Topic {
    * bounce is the NI Act's, for an FIR none): it is listed after every other topic that matched. */
   generic?: boolean;
   ids: string[];
+  /** The Act the search that tops up the topic's sections keeps to ("जमानत": the BNSS, not JJ 12's bail
+   * of a child), when the best topic has one. */
+  act?: string;
+  /** The most this topic scores, for a topic that only narrows another (theft in a house → BNS 305): so
+   * it never pushes a third topic's sections out ("गाड़ी चोरी का केस, जमानत" keeps the bail sections). */
+  cap?: number;
+  /** Sections the top-up search leaves out: a special case the question didn't name ("मेरा मोबाइल चोरी
+   * हो गया": not BNS 305, theft in a house or vehicle, which the answer then led with). */
+  skip?: string[];
+  /** A question this topic never reads, whatever matched ("बालक की जमानत": a child who is the victim). */
+  unless?: RegExp;
   search: string;
   question: string;
 }
@@ -112,13 +123,30 @@ export const TOPICS: Topic[] = [
     name: 'अग्रिम जमानत',
     when: [['अग्रिम|agrim|anticipatory|advance', 'जमानत|ज़मानत|jamanat|zamanat|bail'], ['गिरफ्तारी|giraftari|arrest', 'आशंका|डर|dar|fear']],
     ids: ['bnss/482', 'bnss/478', 'bnss/480'],
+    act: 'bnss',
     search: 'गिरफ्तारी की आशंका करने वाले व्यक्ति की जमानत',
     question: 'अग्रिम जमानत कैसे मिलती है?',
+  },
+  {
+    // A child's bail is the JJ Act's (धारा 12), not the BNSS's: only where the words can mean nothing else
+    // ("juvenile", "किशोर न्याय बोर्ड", "नाबालिग बेटे", "minor son"). Ages ("16 साल के बेटे") and bare child
+    // words are left to the search: the four review rounds of PR U found every rule for them reading a
+    // sentence, a date, a child victim or a child merely named as the accused (HANDOVER, the backlog).
+    name: 'बालक की जमानत',
+    when: [['juvenile|juveniles$', 'जमानत|ज़मानत|jamanat|zamanat|bail']],
+    near: [
+      /^(?=[^]*(?:जमानत|ज़मानत|jamanat|zamanat|bail))[^]*(?:किशोर न्याय|बाल न्यायालय|jj board|conflict with (?:the )?law|(?:नाबालिग|nabalig|naabalig)\s+(?:बेटे|बेटा|bete|beta)|minor\s+(?:son|accused))(?![\p{L}\p{M}])/u,
+    ],
+    ids: ['jj/12', 'jj/10'],
+    act: 'jj',
+    search: 'विधि का उल्लंघन करने वाले बालक की जमानत',
+    question: 'नाबालिग बच्चे को जमानत कैसे मिलती है?',
   },
   {
     name: 'जमानत',
     when: [['जमानत|ज़मानत|jamanat|zamanat|bail']],
     ids: ['bnss/478', 'bnss/480', 'bnss/483'],
+    act: 'bnss',
     search: 'जमानत जमानतीय अजमानतीय अपराध',
     question: 'जमानत कब और कैसे मिलती है?',
   },
@@ -221,9 +249,35 @@ export const TOPICS: Topic[] = [
     question: 'मोबाइल या चेन छीनने पर कौन-सी धारा लगती है?',
   },
   {
+    // Theft by a household servant (BNS 306); before the place topic, which ties with it ("घर के नौकर ने
+    // चोरी की" is 306, not 305). Whole words only (not नौकरी, a job; not लोक सेवक); an employee, staff or
+    // worker is left to the search (the review rounds of PR U: "hotel staff stole my luggage" is no 306).
+    name: 'नौकर द्वारा चोरी',
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'नौकर$|नौकरों$|नौकरानी$|नौकरानियों$|कामवाली$|naukar$|naukaron$|naukrani$|kaamwali$|kamwali$|servant$|servants$|maid$|maids$|housemaid$|housemaids$']],
+    ids: ['bns/306', 'bns/303', 'bnss/173'],
+    act: 'bns',
+    cap: 1,
+    search: 'लिपिक या सेवक द्वारा चोरी',
+    question: 'नौकर या कर्मचारी चोरी करे तो कौन-सी धारा लगती है?',
+  },
+  {
+    // Theft in a house, a shop or a vehicle (BNS 305), when the question says so; before plain theft.
+    name: 'घर या वाहन से चोरी',
+    // The places whole words: "कार" is not कार्रवाई or कारण, "ghar" not gharelu, "shop" not shopping,
+    // "दुकान" not दुकानदार (a shopkeeper's accusation is not a theft from a shop).
+    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'घर$|घरों$|मकान$|मकानों$|दुकान$|दुकानों$|गाड़ी$|गाडी$|गाड़ियां$|गाड़ियों$|वाहन$|वाहनों$|कार$|कारें$|कारों$|बाइक$|स्कूटी$|ghar$|gharon$|makan$|makaan$|dukan$|dukaan$|gadi$|gaadi$|gaddi$|vahan$|house$|houses$|home$|shop$|shops$|car$|cars$|vehicle$|vehicles$|bike$|bikes$|scooty$|scooter$']],
+    ids: ['bns/305', 'bns/303', 'bnss/173'],
+    act: 'bns',
+    cap: 1,
+    search: 'चोरी',
+    question: 'घर या दुकान में चोरी हो जाए तो क्या करें?',
+  },
+  {
     name: 'चोरी',
     when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal']],
-    ids: ['bns/303', 'bns/305', 'bns/306'],
+    ids: ['bns/303', 'bnss/173', 'bns/304'],
+    act: 'bns',
+    skip: ['bns/305', 'bns/306', 'bns/307'],
     search: 'चोरी',
     question: 'चोरी होने पर क्या करें और सज़ा क्या है?',
   },
@@ -417,9 +471,23 @@ export const TOPICS: Topic[] = [
     question: 'झूठी FIR रद्द कैसे होती है?',
   },
   {
+    // A remand (BNSS 187: custody beyond 24 hours). How long police custody lasts in other words is left to
+    // the search and the arrest topic (the review rounds of PR U: every rule for it caught a beating, a
+    // death, bail or a child's custody; HANDOVER, the backlog).
+    name: 'पुलिस हिरासत',
+    when: [['रिमांड|remand']],
+    ids: ['bnss/187', 'bnss/58'],
+    act: 'bnss',
+    search: 'चौबीस घंटे के भीतर अन्वेषण अभिरक्षा',
+    question: 'पुलिस हिरासत (रिमांड) कितने दिन की हो सकती है?',
+  },
+  {
     name: 'बच्चे की कस्टडी',
     when: [['कस्टडी|संरक्षक|custody|guardian|guardianship']],
-    ids: ['gwa/7', 'gwa/17'],
+    // Police or judicial custody is not a child's ("पुलिस कस्टडी कितने दिन की होती है").
+    unless: /(?:पुलिस|पोलिस|न्यायिक|police|pulis|judicial)\s+(?:की\s+|ki\s+)?(?:कस्टडी|custody|हिरासत|hirasat)/u,
+    ids: ['gwa/7', 'gwa/17', 'hma/26'],
+    act: 'gwa',
     search: 'संरक्षकता के बारे में न्यायालय की आदेश करने की शक्ति',
     question: 'बच्चे की कस्टडी किसे मिलती है?',
   },
@@ -592,12 +660,14 @@ function scoreText(nfc: string): { topic: Topic; score: number }[] {
   const lower = nfc.toLowerCase();
   const scored: { topic: Topic; score: number; order: number }[] = [];
   prepared.forEach(({ topic, when }, order) => {
+    if (topic.unless?.test(lower)) return;
     let score = 0;
     for (const trigger of when) {
       if (trigger.every((alternatives) => words.some((token) => wordMatches(alternatives, token)))) score = Math.max(score, trigger.length);
     }
     if (topic.phrases?.some((re) => re.test(lower))) score = Math.max(score, PHRASE);
     if (topic.near?.some((re) => re.test(lower))) score = Math.max(score, NEAR);
+    if (topic.cap) score = Math.min(score, topic.cap);
     if (score) scored.push({ topic, score, order });
   });
   // Only for a killing ("maar diya", "मार डाला", "mara gaya"): "my husband beat me, I want dahej back"

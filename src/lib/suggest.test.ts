@@ -240,7 +240,6 @@ test('nothing for nothing', () => {
 test('every suggestion opens a page of the site, at a clause that exists', () => {
   const sitemap = readFileSync(`${dist}/sitemap.xml`, 'utf8');
   const pages = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname));
-  pages.add('/bnss/'); // left out of the sitemap: it duplicates "/", its canonical URL
   const html = new Map<string, string>();
   const missing: string[] = [];
   for (let e = 0; e < data.e.length; e++) {
