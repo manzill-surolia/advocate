@@ -181,8 +181,8 @@ function answerText(message: AssistantMessage): (string | Node)[] {
 const SPEAKER = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>';
 const STOP = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"></rect></svg>';
 function listenLabel(button: HTMLElement, speaking: boolean) {
+  // The words change with the state, so no aria-pressed as well (a toggle's name stays the same).
   button.innerHTML = `${speaking ? STOP : SPEAKER}<span>${speaking ? 'रोकें' : 'सुनें'}</span>`;
-  button.setAttribute('aria-pressed', String(speaking));
 }
 
 /** What "सुनें" reads: the answer with each marker read as its section. */

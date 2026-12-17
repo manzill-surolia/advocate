@@ -713,7 +713,9 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   .topbar .act-strip-list a { color: var(--on-bar); background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .22); }
   .topbar .act-strip-list a:hover { color: var(--on-bar); background: rgb(255 255 255 / .12); border-color: var(--copper); }
   .topbar .act-strip-list a[aria-current="page"] { color: var(--copper); background: var(--warm-dark); border-color: var(--copper); }
-  .topbar .act-strip-list a:focus-visible { outline-color: var(--copper); outline-offset: 2px; }
+  /* Inside the chip: the list is a scroll container, which would clip a ring drawn outside it. */
+  .topbar .act-strip-list a:focus-visible { outline-color: var(--copper); outline-offset: -2px; }
+  .topbar .act-strip-list a[aria-current="page"]:focus-visible { outline-color: var(--on-bar); outline-offset: -4px; }
   .topbar .act-strip-btn { color: var(--on-bar); }
   .topbar .act-strip-btn:hover:not(:disabled) { color: var(--on-bar); background: rgb(255 255 255 / .12); }
 }
@@ -773,6 +775,14 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .ai-listen[hidden] { display: none; }
 .ai-listen:hover { color: #f3c7ad; border-color: #f3c7ad; }
 .ai-listen:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+/* On the light page a copper ring is too faint (1.8:1): the site's own focus colour there. */
+[data-theme="light"] .assistant .ai-mic:focus-visible, [data-theme="light"] .ai-listen:focus-visible { outline-color: var(--accent); }
+/* Listening on a narrow phone: "रोकें" alone, so the row never gets wider than its card. */
+.assistant .ai-mic .ai-mic-short { display: none; }
+@media (max-width: 420px) {
+  .assistant .ai-mic[aria-pressed="true"] .ai-mic-on { display: none; }
+  .assistant .ai-mic[aria-pressed="true"] .ai-mic-short { display: inline; }
+}
 /* The phone landing: the topbar's own box, moved into the page by Landing.astro's script, large, its list
    under it (not under the header), and no button for it in the topbar. */
 .landing-search-row { position: relative; }

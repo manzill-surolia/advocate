@@ -80,17 +80,39 @@ if (bar) {
     ),
     { passive: true },
   );
-  // The rails, where they are sticky panes beside the page (not the phone's drawers, which keep the bar:
-  // a drawer open is a reason to keep it).
+  // The rails (the list of Acts, the AI सहायक's pane) by the reader's own wheel, not by their scroll
+  // position: a rail's position also moves when the bar's hiding makes it taller (the browser pulls it
+  // back) and when the AI सहायक brings an answer into view, and neither is the reader scrolling (the
+  // review of PR W: the bar flickered on the Acts whose entry sits at the list's end). On a phone the rails
+  // are drawers, which keep the bar anyway.
+  let wheelDown = 0;
+  let wheelUp = 0;
+  const onRailWheel = (event: WheelEvent) => {
+    const rail = event.currentTarget as HTMLElement;
+    // Nothing to scroll that way: the page will scroll, and its own tracker reads that.
+    if (event.deltaY > 0 ? rail.scrollTop + rail.clientHeight >= rail.scrollHeight - 1 : rail.scrollTop <= 0) return;
+    if (event.deltaY > 0) {
+      wheelDown += event.deltaY;
+      wheelUp = 0;
+    } else {
+      wheelUp -= event.deltaY;
+      wheelDown = 0;
+    }
+    if (keep()) return set(false);
+    if (wheelDown > 12) {
+      // At the page's top the bar is in the page's flow: hiding it there would leave its band empty, so the
+      // page moves up by the bar's height with it, as when the page itself is scrolled.
+      const h = bar.offsetHeight;
+      // (One pixel past it: the page's own tracker shows the bar within the bar's height of the top.)
+      if (scrollY <= h) {
+        if (document.documentElement.scrollHeight - innerHeight <= h) return;
+        window.scrollTo({ top: h + 1, behavior: 'instant' });
+      }
+      set(true);
+    } else if (wheelUp > 24) set(false);
+  };
   for (const rail of document.querySelectorAll<HTMLElement>('.rail')) {
-    rail.addEventListener(
-      'scroll',
-      track(
-        () => rail.scrollTop,
-        () => false,
-      ),
-      { passive: true },
-    );
+    rail.addEventListener('wheel', onRailWheel, { passive: true });
   }
   // A keyboard reader tabbing into it, a drawer or the search opening: the bar comes back at once.
   bar.addEventListener('focusin', () => {

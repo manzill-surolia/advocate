@@ -832,6 +832,26 @@ const groups = {
       await page.waitForTimeout(600);
       const keys = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden') }));
       check(`${label}: after a click on a header button, scrolling by keys still moves it away`, keys.y > 100 && keys.hidden, JSON.stringify(keys));
+      // The review of PR W: on an Act whose entry sits at the list's end (the list scrolled to its end on
+      // load), the page's scroll hides the header and it stays hidden (no flicker from the list's clamp).
+      await page.goto(`${BASE}/gca/3/`, { waitUntil: 'load' });
+      await page.waitForTimeout(800);
+      await page.mouse.move(800, 500);
+      for (let i = 0; i < 5; i++) {
+        await page.mouse.wheel(0, 200);
+        await page.waitForTimeout(150);
+      }
+      await page.waitForTimeout(900);
+      const gca = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden') }));
+      check(`${label}: /gca/3/ (its entry at the list's end): the header stays away while the page scrolls`, gca.y > 300 && gca.hidden, JSON.stringify(gca));
+      // At the page's top, scrolling the left list moves the page up with the header: no empty band.
+      await page.goto(`${BASE}/mva/12/`, { waitUntil: 'load' });
+      await page.waitForTimeout(600);
+      await page.mouse.move(150, 600);
+      for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 100);
+      await page.waitForTimeout(700);
+      const band = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden'), railTop: Math.round(document.querySelector('.rail-left').getBoundingClientRect().top), contentTop: Math.round(document.querySelector('.content').getBoundingClientRect().top) }));
+      check(`${label}: the list scrolled at the page's top leaves no empty band`, band.hidden && band.railTop <= 3 && band.contentTop <= 3, JSON.stringify(band));
       check(`${label}: no errors`, log.errors.length === 0, log.errors.join(' | '));
       await context.close();
     }
@@ -900,6 +920,12 @@ const groups = {
       await page.tap('#searchMic');
       const landingRed = await page.evaluate(() => getComputedStyle(document.getElementById('searchMic')).backgroundColor);
       check('phone /: the landing mic is red while it listens', landingRed === 'rgb(220, 38, 38)', landingRed);
+      // The AI mic listening on a 360 px phone: the row stays inside its card (review of PR W).
+      await page.evaluate(() => document.getElementById('aiMic').scrollIntoView());
+      await page.tap('#aiMic');
+      await page.waitForTimeout(300);
+      const wide = await page.evaluate(() => ({ page: document.documentElement.scrollWidth - innerWidth, row: (() => { const r = document.querySelector('.ai-controls'); return r.scrollWidth - r.clientWidth; })(), text: document.getElementById('aiMic').innerText.trim() }));
+      check('phone: the AI mic listening fits the row', wide.page <= 0 && wide.row <= 1, JSON.stringify(wide));
       await context.close();
     }
     {
@@ -929,6 +955,8 @@ const groups = {
         ['चेक बाउंस 138', null],
         ['धारा 498 ए', null],
         ['पति', null],
+        ['आईईए 32', '/iea/32/'],
+        ['article 21', null],
       ]) {
         await page.goto(`${BASE}/bns/1/`, { waitUntil: 'load' });
         await page.click('#searchMic');
@@ -944,6 +972,20 @@ const groups = {
       await page.keyboard.press('Shift');
       await page.waitForTimeout(1200);
       const stopped = await page.evaluate(() => ({ path: location.pathname, status: document.getElementById('suggestStatus').textContent, active: document.getElementById('siteSearch').getAttribute('aria-activedescendant') }));
+      // On a page of no Act, a bare "धारा 302" is BNS 302 or BNSS 302: it only opens the list.
+      await page.goto(`${BASE}/`, { waitUntil: 'load' });
+      await page.click('#searchMic');
+      await page.evaluate(() => window.__emit('धारा 302', true));
+      await page.waitForTimeout(2500);
+      check('spoken "धारा 302" on / stays (no Act to read it in)', new URL(page.url()).pathname === '/', new URL(page.url()).pathname);
+      await page.goto(`${BASE}/bns/1/`, { waitUntil: 'load' });
+      await page.click('#searchMic');
+      await page.evaluate(() => window.__emit('दहेज मृत्यु', true));
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Shift');
+      await page.waitForTimeout(1200);
+      const stopped2 = await page.evaluate(() => ({ path: location.pathname }));
+      check('a key in the moment stops it (again, after the bare-धारा check)', stopped2.path === '/bns/1/', JSON.stringify(stopped2));
       check('a key in the moment stops it, and the status no longer says it is opening', stopped.path === '/bns/1/' && !/खुल रहा/.test(stopped.status) && !stopped.active, JSON.stringify(stopped));
       // The header stays while its mic listens (review of PR V).
       await page.evaluate(() => window.__end());
