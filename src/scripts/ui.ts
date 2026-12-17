@@ -3,6 +3,26 @@ import './drawer.ts';
 
 const root = document.documentElement;
 
+// The header scrolls away with the page (advocate.css, "a plain header"). What opens under it on a phone
+// (the drawers, the open search box) starts at its bottom edge on screen: --head-bottom, the bar's
+// height at the page's top, 0 once it has gone.
+const head = document.querySelector<HTMLElement>('.topbar');
+if (head) {
+  let queued = false;
+  const place = () => {
+    queued = false;
+    root.style.setProperty('--head-bottom', `${Math.max(0, Math.round(head.getBoundingClientRect().bottom))}px`);
+  };
+  const later = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(place);
+  };
+  addEventListener('scroll', later, { passive: true });
+  addEventListener('resize', later);
+  place();
+}
+
 document.getElementById('themeToggle')?.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
   root.dataset.theme = next;

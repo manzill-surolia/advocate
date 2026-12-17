@@ -765,8 +765,8 @@ const groups = {
     check('Tab moves on from the box to its buttons', next === 'aiScript' || next === 'aiMic' || next === 'aiSend', next);
     await context.close();
   },
-  // 8. PR V (the user's asks, 2026-12-17): the black and copper header with its logo, the header moving
-  // away on a scroll down and back on a scroll up, the phone front page's search typed in place, its order,
+  // 8. PR V (the user's asks, 2026-12-17): the black and copper header with its logo, the plain header
+  // (PR Y: it scrolls away with the page), the phone front page's search typed in place, its order,
   // spoken search opening the top row, the AI सहायक asking on a pause, the copper lines between the panes.
   async 8(browser) {
     group = '8 header, scroll, phone search, voice';
@@ -791,49 +791,32 @@ const groups = {
         logo: Boolean(document.querySelector('.brand-mark svg.brand-logo')),
         line: getComputedStyle(document.querySelector('.rail-left')).borderRightColor,
       }));
-      check(`${label}: a warm black header, the name and logo in the logo's copper (PR W)`, look.bar === 'rgb(11, 7, 5)' && look.brand === 'rgb(232, 172, 140)' && look.logo, JSON.stringify(look));
-      check(`${label}: a copper line between the panes`, /232|0\.9|217, 184, 163/.test(look.line), look.line);
+      check(`${label}: a warm black header, the name and logo in the logo's copper (PR W)`, look.bar === 'rgb(11, 7, 5)' && look.brand === 'rgb(205, 138, 94)' && look.logo, JSON.stringify(look));
+      check(`${label}: a copper line between the panes`, /205|0\.8|201, 154, 122/.test(look.line), look.line);
       // No copper fills (PR W): the selected tab and the pressed अ/A are warm black with a copper ring.
       const fills = await page.evaluate(() => [
         getComputedStyle(document.querySelector('.highlights-tab[aria-selected="true"]')).backgroundColor,
         getComputedStyle(document.querySelector('.topbar .search-script[aria-pressed="true"]') ?? document.body).backgroundColor,
       ]);
-      check(`${label}: no copper fills (the selected tab, the pressed अ/A)`, fills.every((c) => !c.startsWith('rgb(232, 172, 140') && !c.startsWith('rgb(224, 160, 124')), fills.join(' · '));
+      check(`${label}: no copper fills (the selected tab, the pressed अ/A)`, fills.every((c) => !c.startsWith('rgb(205, 138, 94') && !c.startsWith('rgb(232, 172, 140') && !c.startsWith('rgb(224, 160, 124')), fills.join(' · '));
       const order = await page.evaluate(() => [...document.querySelector('.landing').children].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.className.split(' ')[0]));
       check(`${label}: / title, then बड़े बदलाव, then मुख्य कानून`, order.indexOf('highlights') > 0 && order.indexOf('highlights') < order.indexOf('landing-acts-title'), order.join(' > '));
       await snap(page, `${label}-home`);
+      // A plain header (PR Y, as on manzill.com): it scrolls away with the page and stays away; the rails
+      // stick at the screen's top.
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      const head = await page.evaluate(() => getComputedStyle(document.querySelector('.topbar')).position);
+      check(`${label}: the header is a plain one (not sticky)`, head !== 'sticky' && head !== 'fixed', head);
       await page.mouse.move(800, 500);
       await page.mouse.wheel(0, 500);
       await page.waitForTimeout(600);
-      const away = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden'), bottom: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom) }));
-      check(`${label}: the page scrolls and the header moves away`, away.y > 100 && away.hidden && away.bottom <= 0, JSON.stringify(away));
+      const away = await page.evaluate(() => ({ y: scrollY, bottom: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), rail: Math.round(document.querySelector('.rail-left').getBoundingClientRect().top) }));
+      check(`${label}: the page scrolls, the header goes with it, the list sticks at the top`, away.y > 100 && away.bottom <= 0 && Math.abs(away.rail) <= 2, JSON.stringify(away));
       await page.mouse.wheel(0, -60);
       await page.waitForTimeout(600);
-      const back = await page.evaluate(() => ({ hidden: document.body.classList.contains('bar-hidden'), top: Math.round(document.querySelector('.topbar').getBoundingClientRect().top) }));
-      check(`${label}: a scroll up brings it back`, !back.hidden && back.top === 0, JSON.stringify(back));
-      // The left list scrolls on its own: it moves the header too (PR W, "in left scroll, header sticks").
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(400);
-      await page.mouse.move(150, 600);
-      await page.mouse.wheel(0, 400);
-      await page.waitForTimeout(600);
-      const rail = await page.evaluate(() => ({ rail: document.querySelector('.rail-left').scrollTop, hidden: document.body.classList.contains('bar-hidden') }));
-      check(`${label}: scrolling the left list moves the header away`, rail.rail > 100 && rail.hidden, JSON.stringify(rail));
-      await page.mouse.wheel(0, -80);
-      await page.waitForTimeout(600);
-      check(`${label}: scrolling the list back brings it`, await page.evaluate(() => !document.body.classList.contains('bar-hidden')));
-      // A header button clicked, then the page scrolled by keys: the header still moves away (review of PR V).
-      await page.click('#themeToggle');
-      await page.click('#themeToggle');
-      await page.mouse.move(800, 500);
-      for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
-      await page.keyboard.press('PageDown');
-      await page.waitForTimeout(600);
-      const keys = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden') }));
-      check(`${label}: after a click on a header button, scrolling by keys still moves it away`, keys.y > 100 && keys.hidden, JSON.stringify(keys));
-      // The review of PR W: on an Act whose entry sits at the list's end (the list scrolled to its end on
-      // load), the page's scroll hides the header and it stays hidden (no flicker from the list's clamp).
+      const still = await page.evaluate(() => Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom));
+      check(`${label}: a small scroll up does not bring the header back`, still <= 0, still);
+      // On an Act whose entry sits at the list's end, nothing flickers: the header just scrolls.
       await page.goto(`${BASE}/gca/3/`, { waitUntil: 'load' });
       await page.waitForTimeout(800);
       await page.mouse.move(800, 500);
@@ -841,17 +824,9 @@ const groups = {
         await page.mouse.wheel(0, 200);
         await page.waitForTimeout(150);
       }
-      await page.waitForTimeout(900);
-      const gca = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden') }));
-      check(`${label}: /gca/3/ (its entry at the list's end): the header stays away while the page scrolls`, gca.y > 300 && gca.hidden, JSON.stringify(gca));
-      // At the page's top, scrolling the left list moves the page up with the header: no empty band.
-      await page.goto(`${BASE}/mva/12/`, { waitUntil: 'load' });
-      await page.waitForTimeout(600);
-      await page.mouse.move(150, 600);
-      for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 100);
       await page.waitForTimeout(700);
-      const band = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden'), railTop: Math.round(document.querySelector('.rail-left').getBoundingClientRect().top), contentTop: Math.round(document.querySelector('.content').getBoundingClientRect().top) }));
-      check(`${label}: the list scrolled at the page's top leaves no empty band`, band.hidden && band.railTop <= 3 && band.contentTop <= 3, JSON.stringify(band));
+      const gca = await page.evaluate(() => ({ y: scrollY, bottom: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom) }));
+      check(`${label}: /gca/3/ scrolls with the header gone`, gca.y > 300 && gca.bottom <= 0, JSON.stringify(gca));
       check(`${label}: no errors`, log.errors.length === 0, log.errors.join(' | '));
       await context.close();
     }
@@ -899,10 +874,18 @@ const groups = {
         await page.waitForTimeout(700);
       };
       await swipe(30);
-      const down = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden') }));
-      check('phone: a swipe scrolls the page and the header moves away', down.y > 100 && down.hidden, JSON.stringify(down));
+      const down = await page.evaluate(() => ({ y: scrollY, bottom: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom) }));
+      check('phone: a swipe scrolls the page and the header with it', down.y > 100 && down.bottom <= 0, JSON.stringify(down));
       await swipe(-6);
-      check('phone: a swipe back brings it', await page.evaluate(() => !document.body.classList.contains('bar-hidden')));
+      check('phone: a small swipe back does not bring it', await page.evaluate(() => document.querySelector('.topbar').getBoundingClientRect().bottom <= 0));
+      // The ☰ drawer, opened at the page's top, starts under the header.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(300);
+      await page.tap('#navToggle');
+      await page.waitForTimeout(400);
+      const drawer = await page.evaluate(() => ({ top: Math.round(document.getElementById('railLeft').getBoundingClientRect().top), head: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom) }));
+      check('phone: the ☰ drawer starts under the header', Math.abs(drawer.top - drawer.head) <= 3, JSON.stringify(drawer));
+      await page.tap('#navToggle');
       check('phone: no errors', log.errors.length === 0, log.errors.join(' | '));
       // The AI सहायक's mic, its core (PR W): a labelled button in the row, large on a phone.
       await page.goto(`${BASE}/`, { waitUntil: 'load' });
@@ -987,15 +970,7 @@ const groups = {
       const stopped2 = await page.evaluate(() => ({ path: location.pathname }));
       check('a key in the moment stops it (again, after the bare-धारा check)', stopped2.path === '/bns/1/', JSON.stringify(stopped2));
       check('a key in the moment stops it, and the status no longer says it is opening', stopped.path === '/bns/1/' && !/खुल रहा/.test(stopped.status) && !stopped.active, JSON.stringify(stopped));
-      // The header stays while its mic listens (review of PR V).
-      await page.evaluate(() => window.__end());
-      await page.click('#searchMic');
-      await page.mouse.move(800, 500);
-      await page.mouse.wheel(0, 600);
-      await page.waitForTimeout(600);
-      check('the header stays while its mic is listening', await page.evaluate(() => !document.body.classList.contains('bar-hidden')));
-      await page.keyboard.press('Escape');
-      await page.evaluate(() => window.scrollTo(0, 0));
+
       await page.evaluate(() => window.__end());
       await page.click('#searchMic');
       const red = await page.evaluate(() => getComputedStyle(document.getElementById('searchMic')).backgroundColor);
@@ -1025,6 +1000,37 @@ const groups = {
       check('AI सहायक: "पूछें" sends it and the line goes', log.ask.length === sentBefore + 1 && (await page.evaluate(() => document.getElementById('aiPause').hidden)));
       check('AI सहायक: the focus stays in the panel, not the page', await page.evaluate(() => document.activeElement !== document.body));
       check('no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    {
+      // "क्या आप यह पूछना चाहते थे?" (PR Y): under an answer that cites nothing, the page's questions and
+      // more; a tap asks it; an answer with sections shows none.
+      const { context, page, log } = await open(browser, '/bns/24/', { ask: 'fake' });
+      let noLinks = true;
+      await page.route(ASK_URL, async (route) => {
+        const request = route.request();
+        if (request.method() !== 'POST') return route.continue();
+        const body = JSON.parse(request.postData() ?? '{}');
+        log.ask.push(body);
+        const answer = noLinks
+          ? { answer: 'यहां दी गई धाराओं में आपके प्रश्न से मिलती-जुलती कोई जानकारी नहीं मिली।', links: [], mode: 'ai' }
+          : fakeAnswer(body);
+        return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(answer) });
+      });
+      await page.fill('#aiInput', 'देश में जहां कोई दिशा गयाकर प्यार');
+      await page.click('#aiSend');
+      await page.waitForSelector('.ai-meant:not([hidden])', { timeout: 15000 }).catch(() => {});
+      const meant = await page.$$eval('.ai-meant:not([hidden]) .ai-meant-q', (bs) => bs.map((b) => b.textContent.trim()));
+      check('did you mean: shown under an answer that cites nothing, with the page\'s question', meant.includes('बीएनएस धारा 24 आसान भाषा में समझाएं।') && meant.length >= 3, meant.join(' | '));
+      await snap(page, 'did-you-mean', { clip: await (await page.$('#assistant')).boundingBox() });
+      noLinks = false;
+      const before = log.ask.length;
+      await page.click('.ai-meant-q');
+      await page.waitForTimeout(1500);
+      check('did you mean: a tap asks it', log.ask.length === before + 1 && log.ask.at(-1).q === meant[0], JSON.stringify(log.ask.at(-1)?.q));
+      const after = await page.$$eval('.ai-msg.bot', (ms) => ms.at(-1).querySelector('.ai-meant:not([hidden])') === null);
+      check('did you mean: none under an answer that cites sections', after);
+      check('did you mean: no errors', log.errors.length === 0, log.errors.join(' | '));
       await context.close();
     }
     {
