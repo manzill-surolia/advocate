@@ -927,3 +927,29 @@ html { scroll-padding-top: 16px; }
 @media (pointer: coarse) {
   .ai-meant-q { min-height: 44px; }
 }
+
+/* ---------------------------------------------------------------- phones: the theme's own greys */
+
+/* On a phone the accent's borders and fills stood out as odd colours (the user's ask, 2026-12-17: "remove
+   blue corners in voice, and elsewhere down such as around bnss … merge with theme"): the AI सहायक's
+   buttons, the mic, अ/A, the badge, the बड़े बदलाव tabs and rows take the theme's greys, dark or light. Desktop keeps the
+   accent (the user: "desktop, no further work"); focus rings keep it everywhere, for the keyboard. */
+@media (max-width: 980px) {
+  .ai-dot:not(.live) { background: var(--text-faint); box-shadow: none; }
+  .ai-btn:hover { border-color: var(--text-faint); }
+  .ai-btn.primary { color: var(--text); background: var(--border-strong); border-color: var(--border-strong); }
+  .assistant .ai-mic, .ai-listen, .ai-meant-q {
+    color: var(--text); background: var(--bg-sunken); border: 1px solid var(--border-strong);
+  }
+  .assistant .ai-mic:hover, .ai-listen:hover, .ai-meant-q:hover { color: var(--text); background: var(--surface); border-color: var(--text-faint); }
+  .assistant .ai-mic[aria-pressed="true"], .assistant .ai-mic.is-listening:hover { color: #fff; background: #dc2626; border-color: #dc2626; }
+  .landing .search-mic { color: var(--text-soft); background: var(--bg-sunken); }
+  .landing .search-mic.is-listening { color: #fff; background: #dc2626; }
+  .highlights-tab[aria-selected="true"] { color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .highlights-list a { border-left: 1px solid var(--border); }
+  .highlights-list a:hover { border-color: var(--border-strong); }
+  .search-script[aria-pressed="true"], .topbar .site-search.is-open .search-script[aria-pressed="true"] {
+    color: var(--text); background: var(--bg-sunken); border-color: var(--border-strong);
+  }
+  .ai-head .chip { color: var(--text-soft); background: var(--bg-sunken); }
+}

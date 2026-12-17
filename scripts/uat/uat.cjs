@@ -792,6 +792,8 @@ const groups = {
         line: getComputedStyle(document.querySelector('.rail-left')).borderRightColor,
       }));
       check(`${label}: a warm black header, the name and logo in the logo's copper (PR W)`, look.bar === 'rgb(11, 7, 5)' && look.brand === 'rgb(205, 138, 94)' && look.logo, JSON.stringify(look));
+      const deskMic = await page.evaluate(() => getComputedStyle(document.getElementById('aiMic')).borderTopColor);
+      check(`${label}: the desktop keeps the accent on the AI mic`, /129, 140, 248|79, 70, 229/.test(deskMic), deskMic);
       check(`${label}: a copper line between the panes`, /205|0\.8|201, 154, 122/.test(look.line), look.line);
       // No copper fills (PR W): the selected tab and the pressed अ/A are warm black with a copper ring.
       const fills = await page.evaluate(() => [
@@ -897,6 +899,18 @@ const groups = {
       });
       check('phone: the AI mic is a labelled button in the row, at least 48 px tall', !mic.shown || (mic.inRow && mic.h >= 48 && /बोलें/.test(mic.text)), JSON.stringify(mic));
       await snap(page, 'phone-ai-mic', { clip: await (await page.$('#assistant')).boundingBox() });
+      // On a phone the accent's borders and fills give way to the theme's greys (the user's ask, 2026-12-17:
+      // "blue corners are standing out like odd colors … merge with theme"); the desktop keeps them.
+      const accents = ['129, 140, 248', '79, 70, 229', '238, 240, 254', '30, 33, 48', '165, 180, 252', '67, 56, 202'];
+      const blues = await page.evaluate(() => {
+        const g = (s, k) => { const e = document.querySelector(s); return e && !e.hidden ? getComputedStyle(e)[k] : ''; };
+        return {
+          mic: g('#aiMic', 'borderTopColor'), micText: g('#aiMic', 'color'), send: g('#aiSend', 'backgroundColor'),
+          script: g('#aiScript', 'backgroundColor'), tab: g('.highlights-tab[aria-selected="true"]', 'boxShadow'),
+          row: g('.highlights-list a', 'borderLeftColor'), dot: g('#aiDot', 'backgroundColor'),
+        };
+      });
+      check('phone: no accent borders or fills (the AI buttons, अ/A, the tabs, the rows)', Object.values(blues).every((c) => !accents.some((a) => c.includes(a))), JSON.stringify(blues));
       // The landing box's mic turns red while it listens (review of PR V: it had stayed copper/indigo).
       await context.addInitScript(fake);
       await page.goto(`${BASE}/`, { waitUntil: 'load' });
