@@ -526,6 +526,21 @@ CPC_ORDER_RULE_NOTES = {
 NOTE_41D = ("इस धारा के अंत में छपी उपधारा (2) वास्तव में धारा 41 की पुरानी उपधारा (2) है, जिसे दंड प्रक्रिया "
             "संहिता (संशोधन) अधिनियम, 2008 (2009 का 5) ने बदल दिया था; नई उपधारा (2) धारा 41 में है। स्रोत PDF "
             "में यह यहीं छपी है, इसलिए यहां वैसे ही दिखाई गई है।")
+# BNS §106(2) (hit and run) was left out of the notification that brought the BNS into force on
+# 1 July 2024 (S.O. 850(E), 23 February 2024); no notification has brought it in since.
+NOTE_BNS_106 = ("उपधारा (2) अभी लागू नहीं है: 1 जुलाई 2024 से भारतीय न्याय संहिता लागू करने वाली अधिसूचना "
+                "(का.आ. 850(अ), 23 फरवरी 2024) में इसे छोड़ दिया गया था, और इसे लागू करने की कोई अधिसूचना "
+                "दिसंबर 2026 तक नहीं आई है। पाठ राजपत्र में जैसा छपा है वैसा ही दिखाया गया है।")
+# The IPC copy prints §376(2)'s omitted clause the wrong way round: a row of asterisks for (क)(i),
+# which is in force, while (झ), which Act 22 of 2018 omitted (the English text's clause (i)), is
+# still printed. The text stays as printed, with this caution (docs/TEXT-PIPELINE.md).
+NOTE_IPC_376 = ("इस प्रति में उपधारा (2) के खंड (क) का उपखंड (i) तारांकन (* * *) से हटा हुआ दिखाया गया है और "
+                "खंड (झ) (सोलह वर्ष से कम आयु की स्त्री से बलात्संग) छपा है; वास्तव में बात उलटी है। दंड विधि (संशोधन) "
+                "अधिनियम, 2018 (2018 का 22) की धारा 4 ने खंड (झ) का लोप किया था (अंग्रेजी पाठ में यही “खंड (i)” है, "
+                "जिसका उल्लेख फुटनोट में है) और यह मामला नई उपधारा (3) में रखा, जो इस धारा के अंत में “जो कोई, सोलह "
+                "वर्ष से कम आयु की…” वाले पैरा के रूप में बिना संख्या के छपी है। खंड (क) का उपखंड (i) (जिस पुलिस थाने "
+                "में पुलिस अधिकारी नियुक्त है, उसकी सीमाओं के भीतर बलात्संग) लागू रहा; भारतीय न्याय संहिता की धारा "
+                "64(2)(क)(i) में भी यही है। पाठ स्रोत PDF में जैसा छपा है वैसा ही दिखाया गया है।")
 
 
 def clean(text: str) -> str:
@@ -1676,6 +1691,10 @@ def main() -> None:
                 note = NOTE_41D
             elif s["number"] in AMENDED_2018 or any(re.search(r"\b376", t) for t in text_hi):
                 note = NOTE_2018
+        elif act == "bns":
+            note = NOTE_BNS_106 if s["number"] == "106" else None
+        elif act == "ipc":
+            note = NOTE_IPC_376 if s["number"] == "376" else None
         elif act == "iea":
             note = NOTE_IEA_2019 if s["number"] == "1" else NOTE_IEA_2018 if s["number"] in IEA_AMENDED_2018 else None
         elif act == "cpc":
