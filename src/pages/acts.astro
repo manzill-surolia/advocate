@@ -73,10 +73,10 @@ const special = catalog.filter((info) => acts[info.id]).length;
     {
       groups.map((group) => (
         <section class="group" data-catalog-group>
-          <h2 class="group-title">
+          <h3 class="group-title">
             {group.label}{' '}
             <span class="group-count">{group.items.length}</span>
-          </h2>
+          </h3>
           <div class="card-grid">
             {group.items.map((info) => {
               const act = acts[info.id];
