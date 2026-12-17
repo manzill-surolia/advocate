@@ -513,8 +513,10 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   // (the user's ask, 2026-12-17); nothing is sent by itself. Typing, a tap elsewhere or sending hides it.
 
   const pause = document.getElementById('aiPause');
+  const PAUSE_SAID = 'और कुछ जोड़ना है? आगे बोलें या पूछें।';
   const hidePause = () => {
     if (pause && !pause.hidden) pause.hidden = true;
+    if (status.textContent === PAUSE_SAID) status.textContent = '';
   };
   let before = '';
   voice = attachVoice(mic, {
@@ -529,19 +531,23 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
       schedule();
     },
     ended(byReader) {
-      if (byReader || !pause || !input.value.trim()) return;
+      // Not while an answer is coming: "पूछें" can't send then, and the status says the answer is coming.
+      if (byReader || busy || !pause || !input.value.trim()) return;
       pause.hidden = false;
       // After the suggestions' own update (scheduled by the last words), which empties the status.
       window.setTimeout(() => {
-        if (!pause.hidden) status.textContent = 'और कुछ जोड़ना है? आगे बोलें या पूछें।';
+        if (!pause.hidden && !busy) status.textContent = PAUSE_SAID;
       }, 250);
     },
   });
+  // The focus moves on before the line hides, so a keyboard reader is never left on the page itself.
   document.getElementById('aiMore')?.addEventListener('click', () => {
+    mic.focus();
     hidePause();
     mic.click();
   });
   document.getElementById('aiGo')?.addEventListener('click', () => {
+    input.focus();
     hidePause();
     form.requestSubmit();
   });

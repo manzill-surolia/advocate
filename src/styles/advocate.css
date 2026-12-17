@@ -352,7 +352,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* Once there is a conversation, the box under the last answer is a smaller one, to go on with it. */
 .assistant.chatting .ai-ask textarea { min-height: 0; }
 /* In the right pane, alone there: the card fills the pane's height. */
-.rail-right .assistant { min-height: calc(100dvh - var(--topbar-h) - 74px); }
+.rail-right .assistant { min-height: calc(100dvh - var(--bar-top, var(--topbar-h)) - 74px); }
 
 /* ---------------------------------------------------------------- the landing (`/`) */
 
@@ -746,9 +746,9 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* In the topbar's box: inside the field, at its right end. */
 /* A flex item after the field, pulled back over the field's right end (a button can't be inside its label). */
 .search-mic { position: relative; z-index: 1; width: 30px; height: 30px; margin-left: -40px; }
-.topbar .search-mic { color: #5b6470; }
+.topbar .search-mic { color: #9aa0a8; }
 .topbar .search-mic:hover { color: var(--copper); background: rgb(255 255 255 / .1); }
-.topbar .search-mic.is-listening { color: #fff; background: #dc2626; }
+.topbar .search-mic.is-listening, .topbar .search-mic.is-listening:hover { color: #fff; background: #dc2626; }
 /* In the AI सहायक's box: its top right corner. */
 .assistant .ai-field textarea { padding-right: 52px; }
 .ai-mic { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; background: var(--bg-sunken); }
@@ -763,11 +763,14 @@ body.landing-box .search-toggle { display: none; }
   color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; box-shadow: var(--shadow);
 }
 .landing .search-icon { left: 18px; }
+.landing #siteSearch:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .landing .search-mic { width: 42px; height: 42px; margin-left: -50px; color: var(--accent-text); background: var(--accent-soft); }
+.landing .search-mic.is-listening { color: #fff; background: #dc2626; }
 .landing .search-script { height: 54px; padding: 0 12px; border-radius: 999px; }
 .landing .suggest-panel {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; width: auto; max-width: none; margin: 0;
   max-height: 60vh; border-width: 1px; border-radius: var(--radius);
+  z-index: 40; /* under the topbar (50), which comes back over it on a scroll up */
 }
 @media (pointer: coarse) {
   .search-mic { width: 36px; height: 36px; margin-left: -44px; }

@@ -12,9 +12,16 @@ if (bar) {
   let up = 0;
   let queued = false;
 
+  // Focus keeps it only where the reader is working in it: the search box, or a control reached by
+  // keyboard. A button left focused by a tap or a click (the theme, ☰ after closing) doesn't pin it.
+  const focusKeeps = () => {
+    const active = document.activeElement;
+    if (!active || !bar.contains(active)) return false;
+    return Boolean(active.closest('#siteSearchWrap')) || active.matches(':focus-visible');
+  };
   const keep = () =>
     body.classList.contains('drawer-open') ||
-    bar.contains(document.activeElement) ||
+    focusKeeps() ||
     Boolean(bar.querySelector('.site-search.is-open')) ||
     Boolean(bar.querySelector('.suggest-panel:not([hidden])'));
 

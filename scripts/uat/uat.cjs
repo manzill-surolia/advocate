@@ -830,6 +830,10 @@ const groups = {
         return { open: !panel.hidden, under: panel.getBoundingClientRect().top >= box.bottom - 1, second: Boolean(document.querySelector('.topbar #siteSearch')), width: innerWidth };
       });
       check('phone /: typing in place, the list under the box, no second box', typed.open && typed.under && !typed.second && typed.width === 360, JSON.stringify(typed));
+      const ring = await page.evaluate(() => getComputedStyle(document.getElementById('siteSearch')).boxShadow);
+      check('phone /: the box shows its focus', ring !== 'none', ring);
+      const layer = await page.evaluate(() => Number(getComputedStyle(document.getElementById('suggestPanel')).zIndex) < Number(getComputedStyle(document.querySelector('.topbar')).zIndex));
+      check('phone /: the list stays under the header', layer);
       await snap(page, 'phone-typing');
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
       const cdp = await context.newCDPSession(page);
@@ -863,6 +867,17 @@ const groups = {
       await page.evaluate(() => window.__emit('ज़ज़ज़क्ष्त्र', true));
       await page.waitForTimeout(2000);
       check('spoken search with no row stays on the page', page.url().endsWith('/bns/1/'), new URL(page.url()).pathname);
+      await page.goto(`${BASE}/bns/1/`, { waitUntil: 'load' });
+      await page.click('#searchMic');
+      await page.evaluate(() => window.__emit('मेरे पति मुझे मारते हैं', true));
+      await page.waitForTimeout(2500);
+      const sentence = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('suggestPanel').hidden }));
+      check('a spoken sentence only opens the list, no page', sentence.path === '/bns/1/' && sentence.open, JSON.stringify(sentence));
+      await page.evaluate(() => window.__end());
+      await page.click('#searchMic');
+      const red = await page.evaluate(() => getComputedStyle(document.getElementById('searchMic')).backgroundColor);
+      check('the mic turns red while listening', red === 'rgb(220, 38, 38)', red);
+      await page.keyboard.press('Escape');
       await page.goto(`${BASE}/bns/80/`, { waitUntil: 'load' });
       await page.click('#aiMic');
       await page.evaluate(() => {
@@ -885,7 +900,25 @@ const groups = {
       await page.click('#aiGo');
       await page.waitForTimeout(800);
       check('AI सहायक: "पूछें" sends it and the line goes', log.ask.length === sentBefore + 1 && (await page.evaluate(() => document.getElementById('aiPause').hidden)));
+      check('AI सहायक: the focus stays in the panel, not the page', await page.evaluate(() => document.activeElement !== document.body));
       check('no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    {
+      // While an answer is coming, a pause in speech asks nothing ("पूछें" couldn't send then).
+      const { context, page } = await open(browser, '/bns/80/', { ask: 'slow' });
+      await context.addInitScript(fake);
+      await page.goto(`${BASE}/bns/80/`, { waitUntil: 'load' });
+      await page.fill('#aiInput', 'दहेज मांग रहे हैं');
+      await page.click('#aiSend');
+      await page.waitForTimeout(300);
+      await page.click('#aiMic');
+      await page.evaluate(() => {
+        window.__emit('और मारते भी हैं', true);
+        window.__end();
+      });
+      await page.waitForTimeout(500);
+      check('AI सहायक: no pause line while an answer is coming', await page.evaluate(() => document.getElementById('aiPause').hidden));
       await context.close();
     }
   },
