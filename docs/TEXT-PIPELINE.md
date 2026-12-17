@@ -405,6 +405,24 @@ The certificate under §63(4)(ग) (PDF pp. 60–61) is one form, `/bsa/forms/1/
   - the six words the two readings differ on, confirmed.
 - **On the site:** `src/lib/data.ts` names an Act's forms through `formsSchedule`, `formsHeading` and `formSerial`, from the catalogue's `forms_hi`. The BSA reads "अनुसूची — प्रमाणपत्र"; the BNSS and CrPC keep "द्वितीय अनुसूची — प्ररूप", and their pages are byte-identical.
 
+## Fixes from the live audit, and a scan for one-off words (December 2026)
+
+An audit of the live site (2026-12-17) reported OCR slips on pages already marked "सत्यापित". Each was checked against a crop of its PDF page and fixed through `decisions.csv` (steps 3–5 rerun):
+- **BNSS** (Gazette pages): §35(1)(ख) "जा युका है" → जा चुका है (p. 171); §479's Explanation "शोगी गई" → भोगी गई and (2) "बहू मामले" → बहु मामले (p. 358); §51's ‘परीक्षा’ in the Gazette's single curly quotes, read as straight ones.
+- **CrPC:** §125(1) and §347: footnote marker ¹ before "***" read as "'" (pp. 37, 103); §120: the title's dash read "-'", leaving "'ऐसे" (p. 34); §125(3)'s Explanation "न्यायसंगत ं आधार" (p. 38); §167(1) "दूढ़" → दृढ़ (p. 51).
+
+Then a **scan for one-off words**: in the six codes, every word found at most twice on the whole site (all 40 Acts) that is one letter (an insertion, deletion, swap or change of one letter or sign) away from a word of the same Act used 8 times or more, and, more loosely, 3 times or more. About 250 hits; each plausible one cropped from its PDF page (the doubtful ones at 600–800 dpi). The PDF showed these to be OCR slips, fixed through `decisions.csv`:
+- **BNSS:** §11 and §51 "अहता" → अर्हता; §65 "भैजे" and §379 "भैज" → भेजे, भेज; §136 "परंत—" → परंतु—; §151 and §506 "सदभावपूर्वक" → सद्भावपूर्वक (printed with its halant); §166 "भेंग" and §244 "न्यास-भेंग" → भंग; §176 "जिसि" → जिसे; §290 "होगे" → होने; §428 "नदे" → न दे.
+- **CrPC:** §60 "छूड़ा" → छुड़ा; §174 "[जिब—" → [जब— (the marker ¹ read as ि); §220 and §223 "पृथक्ू" → पृथक्; §283's last line, read twice ("ऐसे नियम लिखा नियम के अनुसार लखा जाएगा") → ऐसे नियम के अनुसार लिखा जाएगा; §432 "नहो" → न हो.
+- **BNS:** §77 "ठका" → ढका; §112 "कार्गों" → कार्गो; §116 "हास" → ह्रास; §182 "सद्श" → सदृश (as §§2 and 205 were).
+- **IPC:** §372 "सद्ृश" (a halant before ृ) → सदृश.
+
+A scan for impossible sign sequences (a halant before a vowel sign, two vowel signs) found only CrPC §§220, 223 and IPC §372, above. Every other hit is printed so (listed under "Choices about the printed text"), or is a real word (करतब, बलि, उबल, साख, खरे …). The BSA and IEA hits were all printed so.
+
+Two **caution notes** (`note_hi`, set in `scripts/split_sections.py` as `NOTE_41D` is), the text kept as printed:
+- **BNS §106** (`NOTE_BNS_106`): sub-section (2), hit and run, is not in force: the notification that brought the BNS into force on 1 July 2024 (S.O. 850(E), 23 February 2024) left it out, and none has brought it in since. Its line in `changes.csv` says so too. The BNSS First Schedule's row for 106(2) was also left out of the BNSS's commencement; the Schedule page has no place for a note yet.
+- **IPC §376** (`NOTE_IPC_376`): the copy marks (2)(क)(i) as omitted and still prints (झ); the note says which is which, and that the unnumbered paragraph "[जो कोई, सोलह वर्ष से कम आयु…" at the end is the new sub-section (3).
+
 ## Not done yet
 
 - **Proofreading by a person.** Every page shows "अभी सत्यापित नहीं" until someone has read it against the PDF. For a section, list it in `extracted/<act>/verified.csv` then (see README, "Marking sections as proofread"). OCR misreadings that both models made the same way, in words that are not rare, can still be there.
@@ -420,7 +438,7 @@ The certificate under §63(4)(ग) (PDF pp. 60–61) is one form, `/bsa/forms/1/
 - Slips of meaning in the printed Hindi, kept as printed and named in the change lines:
   - BNS §48's main sentence is printed like §47's (abetting *in* India an act *outside* India), while its title and illustration describe the reverse;
   - BNS §105's second part reads "इस आशय के साथ" where the IPC has "इस ज्ञान के साथ", and the same sentence goes on "किसी आशय के बिना";
-  - the IPC PDF marks §376(2)'s omitted clause with asterisks under (क)(i) but still prints (झ), the clause the 2018 Act omitted;
+  - the IPC PDF marks §376(2)'s omitted clause with asterisks under (क)(i) but still prints (झ), the clause the 2018 Act omitted (its footnote's "खंड (i)" is the English text's clause (i), Hindi (झ)); (क)(i) is in force (BNS §64(2)(क)(i)), and the new sub-section (3) is printed at the end without its number. The page carries a caution note (`NOTE_IPC_376`);
   - BSA §118 says cruelty "मृत्यु के तुरन्त पहले", where the IEA (§113ख) and BNS §80, the definition it cites, say "मृत्यु के कुछ पूर्व";
   - BSA §131 frees a Magistrate or police officer from saying "कब" (when) he got information about an offence, where the IEA (§125) says "कहां से" (from where);
   - the IEA PDF prints §53क's list as "376, 376ग, 376ख, 376ग": the first 376ग is 376क (its text layer has the same).
@@ -441,6 +459,12 @@ The certificate under §63(4)(ग) (PDF pp. 60–61) is one form, `/bsa/forms/1/
   - in footnotes: Order 20 r.5क's footnote 3 repeats r.1's ("नियम 1 को उपनियम 1 के रूप में पुनःसंख्यांकित … प्रतिस्थापित"), and the footnote on Order 41 r.15's row of asterisks says "नियम 13 का लोप", as both copies print them.
 - The CPC's forms keep theirs as printed (2019 copy), each cropped: घ 3 "आदेशिका 34" for आदेश; ङ 17's title "ओदश"; ङ 16क "मै"; ख 11 "निवित्त", "निविदत्त"; घ 7क "मूलदन", "युक्तयुक्त", "डिक्री दि जाती"; ङ 27 "नीलम"; ङ 28 "निर्णीताऋणी"; घ 10 "न्यानिर्णीत", "बारें"; घ 7ख and 7ग "मद्दे"; घ 7ख "ऐस"; क वादपत्र 34–36 "अभिकारिता"; घ 9 "निमय", "दसूरे"; घ 5क "प्रकिया"; घ 7 "अक्षेपों"; ख 13 "अपको"; ङ 10 "आपकों"; घ 17 "आपनी", "जांए", "वसीयदारों"; घ 12 "आश्य"; ङ 29 "उकत", "बेंची"; ङ 14 "कारवासित"; ज 1 "जेसी"; ङ 41 "न्यायसंगम"; ङ 12 "न्यायाल"; क वादपत्र 22 "पहुचाने"; ङ 30 "प्रतिया"; ज 9 "प्रयोजनो"; घ 15 "शाश्वत्काल"; ज 8 "चिन्हित"; च 8 "चिन्हों", "अधिकर्ताओं", "कूटरकरण", "सादृष्टया", "फादल", "आदेशक"; ङ 6 "एतदद्वारा", "स्थावार"; घ 2 "यहा", "न्यायायलय"; छ 3 "मेंवादी"; ङ 35 "लिखि"; घ 19 "ववादी"; क लिखित कथन 15 "विल्ज"; च 1 "समाधनप्रद"; ख 2 "उतर"; घ 3 "मोक"; क वादपत्र 18 "शास्तिक"; ज 6 "परीक्ष ता०"; घ 7च "बन्धकर्ता"; ख 4क's party letters "भ म य". Brackets: क (2)'s "(व्यक्ति," and the "[" of घ 3 (forms 3–11, substituted in 1929) and of ज 11 (substituted in 1976) are never closed, in the text layer either.
 - Found by the sanity check, printed so and kept: CrPC §293 "उप-(निदेशक", the CrPC First Schedule's "सेशन न्यायालय । ।" (pp. 160–161), BNS §335's clause "(अ)", BNS §§304 and 308's straight quotes ("झपटमारी", "उद्दापन"), IPC §40's "223,," and §403's "स्पष्टीकरण 2—-", IEA §114's "दृष्टांत (ज)" twice (the second is (झ)).
+- Found by the scan for one-off words (December 2026), each cropped, printed so and kept:
+  - BNSS: "रुप" (§378), "जाएगीं" (§358), "तुंरत" (§104 and five forms), "श्रृव्य" (§154), "विशेषक" (§3), "इंकारी" (§478);
+  - CrPC: "तुंरत" (§101), "एसे" (§130), "आधीन" (§8), "अभियुक्ति" (§126), "पंरतु" (§195), "तालशी" (§93), "प्रक्रियां" (§318's title), "नामित्त" (§270), "इनकारी" (§436), "घाराओं" (§40), "मानिसक" (§164), "अजामनतीय" (§437), "न्यायभंग" (§222's illustration), "समाधाप्रद" (§335), "बैठके" (§14), "आस्थित" (§475), "उग्रहण" (§§423, 450);
+  - BNS: "गये" (§178), "अपराधिक" (§112), "युक्तियुक्ति" (§41), "सम्मेलित" (§189), "फैंक" (§324), "आंशका" (§38), "आंतकवादी" (§113), "व्यनित" (§181), "निरूद्ध" (§113), "घोतक" (§2), "असतित्व" (§351), "संप्रभूता" (§113), "भयोपरत्" (§330), "कब्जें" (§342's title), "यहाँ" (§§3, 46);
+  - IPC: "मृत्य," (§37), "धरे" (§205), "रुपर" (§342), "सभ्भाव्य" (§§415, 436), "कपनी" (§11), "युक्तियुक्ति" (§103), "पंरतु" (§376घक), "आंशका" (§100), "सैना" (§376), "असतित्व" (§506), "वापल" (§171क);
+  - BSA "इलैक्ट्रानिकी" (§63); IEA "प्रतिरीक्षा" (§165), "बेरिस्टर" (§23), "आशियत" (§§96, 152).
 - The IPC's preamble isn't on the site, so its footnote (page 1's footnote 2, on "[भारत]") is left out too.
 - Typesetting artifacts are corrected:
   - The CrPC PDF doubles the व of "वक्ता" ("अधिववक्ता", in its text layer too).

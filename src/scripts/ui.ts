@@ -23,15 +23,18 @@ if (head) {
   place();
 }
 
-document.getElementById('themeToggle')?.addEventListener('click', () => {
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try {
-    localStorage.setItem('advocate-theme', next);
-  } catch {
-    /* private mode */
-  }
-});
+// The header's switch, and on phones (no header, PR AA) the one at the foot of the page (PageFoot.astro).
+for (const toggle of document.querySelectorAll('#themeToggle, [data-theme-toggle]')) {
+  toggle.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('advocate-theme', next);
+    } catch {
+      /* private mode */
+    }
+  });
+}
 
 // <details data-dismissible> menus close on outside click and Escape.
 const openMenus = () => document.querySelectorAll<HTMLDetailsElement>('details[data-dismissible][open]');
@@ -58,7 +61,10 @@ document.addEventListener('keydown', (e) => {
     const box = document.getElementById('siteSearch') as HTMLInputElement | null;
     if (box) {
       e.preventDefault();
-      const opener = document.getElementById('searchToggle');
+      // The header's 🔍, or on phones (no header) the one by the page's title.
+      const opener = [document.getElementById('searchToggle'), document.getElementById('pageSearch')].find(
+        (b) => b && getComputedStyle(b).display !== 'none',
+      );
       if (!box.offsetParent && opener?.getAttribute('aria-expanded') === 'false') opener.click();
       box.focus();
       box.select();

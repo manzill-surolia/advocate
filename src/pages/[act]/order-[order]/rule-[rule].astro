@@ -1,4 +1,5 @@
 ---
+import { snippet } from '../../../lib/snippet';
 import ChapterNav from '../../../components/ChapterNav.astro';
 import Counterpart from '../../../components/Counterpart.astro';
 import LawText from '../../../components/LawText.astro';
@@ -29,12 +30,12 @@ const breadcrumbs = {
     { name: `${name} — ${rule.title_hi}`, item: url(href(rulePath(act.id, order.number, rule.rule))) },
   ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 };
-const firstLine = rule.text_hi.join(' ').slice(0, 150);
+const firstLine = snippet(rule.text_hi.join(' '));
 ---
 
 <Shell
   title={`${name} ${act.short_hi} — ${rule.title_hi} | ${SITE_NAME}`}
-  description={`${act.name_hi}, पहली अनुसूची, ${name}: ${firstLine}…`}
+  description={`${act.name_hi}, पहली अनुसूची, ${name}: ${firstLine}`}
   jsonLd={[breadcrumbs]}
   act={act.id}
 >
@@ -48,7 +49,7 @@ const firstLine = rule.text_hi.join(' ').slice(0, 150);
       <span class="sep">/</span>
       <a href={href(orderPath(act.id, order.number))}>{orderName(order)}</a>
       <span class="sep">/</span>
-      {index} / {order.rules.length}
+      क्रम {index} / {order.rules.length}
     </p>
     <h1 class="doc-title"><span class="serial-chip">नियम {ruleLabel(rule)}</span>{rule.title_hi}</h1>
     <SectionMeta act={act.id} section={rule} rule={rule.number} />

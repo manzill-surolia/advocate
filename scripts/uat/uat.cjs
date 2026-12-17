@@ -146,6 +146,10 @@ async function showPanel(page) {
   if (await page.isVisible('#aiToggle')) {
     if ((await page.getAttribute('#aiToggle', 'aria-expanded')) !== 'true') await page.click('#aiToggle');
     await page.waitForTimeout(400);
+  } else if (!(await page.isVisible('#aiInput')) && (await page.isVisible('#pageAi'))) {
+    // Phones have no header (PR AA): the AI button by the page's title.
+    await page.click('#pageAi');
+    await page.waitForTimeout(400);
   }
   await page.waitForSelector('#aiInput', { state: 'visible', timeout: 10_000 });
 }
@@ -519,7 +523,8 @@ const groups = {
         const r = await layout(page);
         check('a reload keeps the chat', r.messages === 6 && r.chatting && r.placeholder === NEXT_PLACEHOLDER, JSON.stringify(r));
         // Links open the right pages.
-        const hrefs = await page.$$eval('#aiLog .ai-msg.bot a', (as) => [...new Set(as.map((a) => a.getAttribute('href')))]);
+        // (A helpline is a tel: link since the gap hunt, 2026-12-17: only the site's pages are fetched.)
+        const hrefs = await page.$$eval('#aiLog .ai-msg.bot a', (as) => [...new Set(as.map((a) => a.getAttribute('href')))].filter((h) => !/^tel:/.test(h)));
         const statuses = [];
         for (const href of hrefs) statuses.push(`${href} ${(await page.request.get(new URL(href, BASE).href)).status()}`);
         check('every link in the answers opens its page', hrefs.length > 0 && statuses.every((s) => s.endsWith(' 200')), statuses.join(', '));
@@ -875,19 +880,43 @@ const groups = {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         await page.waitForTimeout(700);
       };
+      // No header on phones (PR AA, the user's ask, 2026-12-17): the page starts with its own first line,
+      // the 🔍 and AI buttons at its right.
+      const top = await page.evaluate(() => ({
+        head: Math.round(document.querySelector('.topbar').getBoundingClientRect().height),
+        brand: Boolean(document.querySelector('.topbar .brand')?.offsetParent),
+        tools: [...document.querySelectorAll('.page-tool')].filter((b) => b.offsetParent).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)]; }),
+      }));
+      check('phone: no header; the 🔍 and AI buttons at the top, 44 px', top.head === 0 && !top.brand && top.tools.length === 2 && top.tools.every(([w, h, t]) => w >= 44 && h >= 44 && t < 40), JSON.stringify(top));
       await swipe(30);
-      const down = await page.evaluate(() => ({ y: scrollY, bottom: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom) }));
-      check('phone: a swipe scrolls the page and the header with it', down.y > 100 && down.bottom <= 0, JSON.stringify(down));
-      await swipe(-6);
-      check('phone: a small swipe back does not bring it', await page.evaluate(() => document.querySelector('.topbar').getBoundingClientRect().bottom <= 0));
-      // The ☰ drawer, opened at the page's top, starts under the header.
+      const down = await page.evaluate(() => ({ y: scrollY }));
+      check('phone: a swipe scrolls the page', down.y > 100, JSON.stringify(down));
+      // The AI सहायक's drawer: from the AI button, closed by its ×, by Back, a strip of the page beside it.
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(300);
-      await page.tap('#navToggle');
+      await page.tap('#pageAi');
       await page.waitForTimeout(400);
-      const drawer = await page.evaluate(() => ({ top: Math.round(document.getElementById('railLeft').getBoundingClientRect().top), head: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom) }));
-      check('phone: the ☰ drawer starts under the header', Math.abs(drawer.top - drawer.head) <= 3, JSON.stringify(drawer));
-      await page.tap('#navToggle');
+      const drawer = await page.evaluate(() => ({ open: document.getElementById('railRight').classList.contains('is-open'), top: Math.round(document.getElementById('railRight').getBoundingClientRect().top), left: Math.round(document.getElementById('railRight').getBoundingClientRect().left), close: Boolean(document.getElementById('aiClose')?.offsetParent) }));
+      check('phone: the AI drawer opens from the top, a strip of the page beside it, with its ×', drawer.open && drawer.top <= 2 && drawer.left >= 40 && drawer.close, JSON.stringify(drawer));
+      await page.tap('#aiClose');
+      await page.waitForTimeout(400);
+      check('phone: its × closes it, on the same page', !(await page.evaluate(() => document.getElementById('railRight').classList.contains('is-open'))) && page.url().endsWith('/bns/103/'));
+      await page.tap('#pageAi');
+      await page.waitForTimeout(300);
+      await page.goBack();
+      await page.waitForTimeout(500);
+      check('phone: Back closes the drawer first, on the same page', !(await page.evaluate(() => document.getElementById('railRight').classList.contains('is-open'))) && page.url().endsWith('/bns/103/'), page.url());
+      // The 🔍: the box at the screen's top, typed in, closed by Back.
+      await page.tap('#pageSearch');
+      await page.waitForTimeout(300);
+      const sbox = await page.evaluate(() => ({ top: Math.round(document.getElementById('siteSearch').getBoundingClientRect().top), focus: document.activeElement?.id }));
+      check('phone: the 🔍 opens the box at the top, ready to type', sbox.top >= 0 && sbox.top < 40 && sbox.focus === 'siteSearch', JSON.stringify(sbox));
+      await page.goBack();
+      await page.waitForTimeout(500);
+      check('phone: Back closes the box, on the same page', !(await page.isVisible('#siteSearch')) && page.url().endsWith('/bns/103/'), page.url());
+      // The foot: the way home, every Act, the theme.
+      const foot = await page.evaluate(() => [...document.querySelectorAll('.page-foot a, .page-foot button')].filter((e) => e.offsetParent).map((e) => e.textContent.trim().replace(/\s+/g, ' ')));
+      check('phone: the page foot has होम, सभी 40 कानून, परिचय, गोपनीयता, संपर्क and the theme', ['होम', 'सभी 40 कानून', 'परिचय', 'गोपनीयता', 'संपर्क', 'थीम'].every((w) => foot.some((f) => f.includes(w))), foot.join(' · '));
       check('phone: no errors', log.errors.length === 0, log.errors.join(' | '));
       // The AI सहायक's mic, its core (PR W): a labelled button in the row, large on a phone.
       await page.goto(`${BASE}/`, { waitUntil: 'load' });
@@ -1085,9 +1114,7 @@ const groups = {
       await page.waitForTimeout(600);
       all.push(...await page.evaluate(read, [['#actToggle', box], ['#actPanel a.nav-link.is-current', box]]));
       await page.tap('#actToggle');
-      await page.tap('#navToggle');
-      await page.waitForTimeout(400);
-      all.push(...await page.evaluate(read, [['a.nav-link.acts-link.is-current', box]]));
+      // (The ☰ drawer's current Act is no longer read: phones have no ☰ since PR AA.)
       // The switcher's current Act, opened, and a selected suggestion: each ringed in grey (review of PR Z).
       const ring = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).boxShadow : 'MISSING'; };
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
@@ -1098,7 +1125,7 @@ const groups = {
       const menuRing = await page.evaluate(ring, current);
       await page.keyboard.press('Escape');
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
-      await page.locator('#searchToggle:visible, #siteSearch:visible').first().tap();
+      await page.locator('#pageSearch:visible, #searchToggle:visible, #siteSearch:visible').first().tap();
       await page.locator('#siteSearch').pressSequentially('दहेज', { delay: 60 });
       await page.waitForSelector('#suggestList [role="option"]', { timeout: 15000 }).catch(() => {});
       await page.keyboard.press('ArrowDown');
@@ -1134,6 +1161,63 @@ const groups = {
       check(`phone ${label}: पूछें is the theme's text colour, the selected tab ringed`, look.send === look.text && /1\.5px inset/.test(look.tab), JSON.stringify(look));
       await context.close();
     }
+  },
+
+  // 9. The phone sweep (the gap hunt before the WhatsApp launch, 2026-12-17; the user: "basic functions,
+  // mic, search, list pages" are what advocates will find first): four devices, the page types, both
+  // themes, then what advocates type into the box and where Enter takes them. Run on every PR that
+  // touches a page.
+  async 9(browser) {
+    group = '9 phone sweep';
+    const pages = ['/', '/bnss/', '/bns/103/', '/ipc/302/', '/cpc/order-39/rule-1/', '/cpc/forms/A3-12/', '/cpc/appendix-A/', '/bsa/forms/1/', '/mva/', '/mva/10/', '/ndps/37/', '/acts/', '/about/', '/privacy/', '/connector/', '/nope/'];
+    for (const [device, dark] of [['Galaxy S8', true], ['iPhone 13', false], ['Pixel 7', true], ['iPad Mini', false]]) {
+      const { context, page, log } = await open(browser, '/', { device, dark });
+      const bad = [];
+      for (const url of pages) {
+        await page.goto(`${BASE}${url}`, { waitUntil: 'load' });
+        await page.waitForTimeout(300);
+        const m = await page.evaluate(() => {
+          const tools = [...document.querySelectorAll('.page-tool')].filter((b) => b.offsetParent);
+          const small = tools.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length;
+          return {
+            overflow: document.scrollingElement.scrollWidth > innerWidth + 1,
+            header: Boolean(document.querySelector('.topbar .brand')?.offsetParent),
+            tools: tools.length,
+            small,
+            foot: Boolean(document.querySelector('.page-foot')?.offsetParent),
+            h1: Boolean(document.querySelector('h1')),
+          };
+        });
+        const problems = [m.overflow && 'wider than the screen', m.header && 'a header', m.tools !== 2 && `${m.tools} title buttons`, m.small && 'a title button under 44 px', !m.foot && 'no page foot', !m.h1 && 'no h1'].filter(Boolean);
+        if (problems.length) bad.push(`${url}: ${problems.join(', ')}`);
+      }
+      check(`${device}${dark ? ' dark' : ' light'}: ${pages.length} pages, no overflow, no header, the 🔍 and AI buttons, the foot`, bad.length === 0, bad.join(' | '));
+      await page.goto(`${BASE}/acts/`, { waitUntil: 'load' });
+      const acts = await page.evaluate(() => ({ cards: document.querySelectorAll('a.card').length, special: Boolean(document.getElementById('special')) }));
+      check(`${device}: /acts/ lists all 40 Acts, the special ones at #special`, acts.cards === 40 && acts.special, JSON.stringify(acts));
+      check(`${device}: no errors`, log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    // What advocates type, on a phone's front page: where Enter goes.
+    const queries = [
+      ['ipc 302', '/ipc/302/'], ['302', '/ipc/302/'], ['धारा 420', '/ipc/420/'], ['498a', '/ipc/498A/'], ['bns 103', '/bns/103/'],
+      ['crpc 438', '/crpc/438/'], ['pocso 4', '/pocso/4/'], ['ni act 138', '/nia/138/'], ['138', '/nia/138/'], ['o 7 r 11', '/cpc/order-7/rule-11/'],
+      ['order 39 rule 1', '/cpc/order-39/rule-1/'], ['anticipatory bail', '/bnss/482/'], ['cheque bounce', '/nia/138/'], ['FIR', '/bnss/173/'],
+      ['mob lynching', '/bns/103/'], ['hit and run', '/bns/106/'], ['remand', '/bnss/187/'], ['dahej', '/dpa/2/'], ['murder', '/bns/101/'], ['chori', '/bns/303/'],
+    ];
+    const { context, page } = await open(browser, '/', { device: 'Galaxy S8', dark: true });
+    const wrong = [];
+    for (const [q, want] of queries) {
+      await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+      await page.tap('#siteSearch');
+      await page.keyboard.type(q, { delay: 60 });
+      await page.waitForTimeout(1200);
+      await Promise.all([page.waitForNavigation({ timeout: 8000 }).catch(() => {}), page.keyboard.press('Enter')]);
+      const at = new URL(page.url()).pathname;
+      if (at !== want) wrong.push(`${q} → ${at} (want ${want})`);
+    }
+    check(`phone /: ${queries.length} advocates' queries, Enter opens the right page`, wrong.length === 0, wrong.join(' | '));
+    await context.close();
   },
 };
 

@@ -37,6 +37,9 @@ const markerId = (n: number) => {
   marked.add(n);
   return `fnref-${n}`;
 };
+// The space the PDF prints before "।" is kept, but not as a place to break the line: a "।" alone at a
+// line's start (the gap hunt, 2026-12-17).
+const nbspDanda = (text: string) => text.replace(/ (?=[।॥])/g, '\u00a0');
 ---
 
 <div class="law">
@@ -44,7 +47,7 @@ const markerId = (n: number) => {
     section.text_hi.map((text, i) => (
       <p class={paragraphClass(text)} id={anchors.get(i)}>{link(text).map((part) =>
           part.kind === 'text' || part.kind === 'name' ? (
-            part.text
+            nbspDanda(part.text)
           ) : part.kind === 'term' ? (
             <a class="term-ref" href={href(part.path)} title={part.hint}>{part.text}</a>
           ) : part.kind === 'cite' || part.kind === 'act' ? (

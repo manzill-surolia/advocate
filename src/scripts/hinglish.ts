@@ -74,6 +74,10 @@ interface Word {
   picked?: boolean;
 }
 
+/** Everyday words the site's lists don't hold but a reader means as often as the word the box wrote, so
+ * they stay as choices beside it: "sir" is सिर or सर, "par" पर or पैर. The lists aren't widened instead:
+ * a word there also changes how Roman words are written. */
+const CHIP_WORDS = new Set(['सर', 'पैर', 'बाल', 'हाथ', 'आंख', 'नाक', 'कान', 'पेट', 'गला', 'गर्दन', 'पीठ', 'कमर', 'छाती', 'मुंह', 'दांत', 'पेड़', 'बार', 'दिल', 'सिर']);
 const LETTERS = /[A-Za-z]/;
 /** Abbreviations a "." follows: they stay as typed ("Rs. 5000", "Mr. Sharma"). */
 const ABBREVIATION = /^(mr|mrs|ms|dr|rs|smt|shri|sh|vs|etc|ltd|pvt|govt|no|sec|art)$/i;
@@ -94,6 +98,10 @@ export interface Hinglish {
   /** Before the text is used (the AI सहायक's question is sent): the last word too, and every word
    * still waiting for Google; never more than about two seconds. */
   settle(): Promise<void>;
+  /** The field's text with each word the box wrote put back as it was typed ("पोक्सो 4" → "pocso 4"):
+   * what the search reads, as the suggestions understand Roman words themselves and Act names, the CPC's
+   * "o 7 r 11" and English phrases are lost once written in Hindi (the gap hunt, 2026-12-17). */
+  typedText(): string;
 }
 
 /** `changed` runs after every edit the reader makes, after a word is written, and after a word is put
@@ -219,6 +227,26 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
       return start + typed.length;
     }
 
+    // "act" after an Act's short name ("ni act", "arms act", "dv act"): the name goes back as typed, and
+    // "act" stays (the gap hunt, 2026-12-17: "ni act" had read "नई act", "new act").
+    if (/^acts?$/i.test(typed)) {
+      if (before && before.text !== before.typed && LETTERS.test(before.typed) && !before.typed.includes(' ') && present(before) && s.isActWord(before.typed)) {
+        start += replace(before, before.typed);
+        before.source = undefined;
+      }
+      remember({ start, text: typed, typed });
+      row?.hide();
+      changed();
+      return start + typed.length;
+    }
+    // One letter stays as typed: "o 7 r 11" is the CPC's Order and rule, not "ो 7 र 11".
+    if (typed.length === 1) {
+      remember({ start, text: typed, typed });
+      row?.hide();
+      changed();
+      return start + typed.length;
+    }
+
     // Two Roman words that are one Hindi phrase ("gujara bhatta" → "गुजारा भत्ता").
     if (before && end !== '\n' && LETTERS.test(before.typed) && !before.typed.includes(' ') && field.value[start - 1] === ' ') {
       const phrase = s.convertPhrase([before.typed, typed]);
@@ -260,10 +288,18 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     }
 
     const word: Word = { start, text: typed, typed, source: written.source };
-    if (written.hindi && written.hindi !== typed) {
+    // Never a "word" that begins with a vowel sign or another mark ("ांतिकिपटोरी" for "anticipatory"):
+    // such a reading is no word at all, and the Roman word stays.
+    if (written.hindi && written.hindi !== typed && !/^[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963]/.test(written.hindi)) {
       edit(start, start + typed.length, written.hindi);
       word.text = written.hindi;
-      row?.show(word.text, written.choices, typed);
+      // Only real words as the other choices (and the word as typed, always): a known word with no known
+      // alternative gets no row (Backspace still brings the Roman word back).
+      const real = written.choices.filter((c) => c !== word.text && (s.knowsWord(c) || CHIP_WORDS.has(c)));
+      if (s.knowsWord(word.text) || CHIP_WORDS.has(word.text)) {
+        if (real.length) row?.show(word.text, [word.text, ...real], typed);
+        else row?.hide();
+      } else row?.show(word.text, real.length ? [word.text, ...real] : written.choices, typed);
     } else row?.hide();
     remember(word);
     changed();
@@ -417,6 +453,21 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
 
   return {
     convertTyped,
+    typedText: () => {
+      let text = field.value;
+      const done = new Set<number>();
+      // The newest record of each place, from the end of the text back, so earlier places don't move.
+      const s = suggester();
+      const words = [...all].reverse().filter((w) => {
+        if (done.has(w.start)) return false;
+        done.add(w.start);
+        // Not a word the reader picked from the chips, and only the words the search reads better as
+        // typed (an Act's name, a letter, an English phrase's word); the rest as the box wrote them.
+        return w.text !== w.typed && !w.picked && LETTERS.test(w.typed) && !w.typed.includes(' ') && present(w) && Boolean(s?.readsRomanBetter(w.typed));
+      });
+      for (const w of words.sort((a, b) => b.start - a.start)) text = text.slice(0, w.start) + w.typed + text.slice(w.start + w.text.length);
+      return text;
+    },
     reset: () => {
       run = [];
       all = [];

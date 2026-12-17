@@ -63,7 +63,29 @@ const items: Item[] = !other
 // A new section's line covers all its old counterparts; a dropped old section's line says why.
 const ownChange = unchanged || isForm || (!isNew && items.length) ? undefined : changeOf(act, number);
 const anyChange = Boolean(ownChange) || items.some((item) => item.change);
-const eyebrow = unchanged ? 'यह कानून बदला नहीं है' : isNew ? (isForm ? 'पुराना प्ररूप' : 'पुराना कानून') : isForm ? 'यह प्ररूप बदल दिया गया है' : 'यह धारा बदल दी गई है';
+// An old section the new law didn't keep isn't "replaced" (the gap hunt, 2026-12-17: the card had said
+// both): its eyebrow names the new law, and its line says why.
+const dropped = !isNew && paired && items.length === 0;
+const eyebrow = unchanged
+  ? 'यह कानून बदला नहीं है'
+  : isNew
+  ? isForm
+    ? 'पुराना प्ररूप'
+    : 'पुराना कानून'
+  : dropped
+  ? 'नया कानून'
+  : isForm
+  ? 'यह प्ररूप बदल दिया गया है'
+  : 'यह धारा बदल दी गई है';
+// A section repealed long before the new law (IPC 58 in 1955, IEA 2 in 1938): the savings line, on
+// offences before 1 July 2024, would be about a section that wasn't law then.
+const longRepealed = dropped && /पहले ही निरसित|असंवैधानिक/.test(ownChange ?? '');
+// Change lines corrected after the legal team's review (2026-12-07), not yet seen by it (the gap hunt,
+// 2026-12-17; docs/GAPS.md): their chip says so, not "जांचा गया".
+const UNREVIEWED = new Set(['bns/106', 'bnss/187']);
+const unreviewed =
+  (Boolean(ownChange) && UNREVIEWED.has(`${act}/${number}`)) ||
+  (!isNew && !isForm && other !== undefined && counterparts(act, number).some((m) => UNREVIEWED.has(`${other.id}/${m}`) && Boolean(changeOf(other.id, m))));
 const none = !other
   ? ''
   : !paired
@@ -106,7 +128,16 @@ const none = !other
   {ownChange && <p class="counterpart-change">{ownChange}</p>}
   {unchanged && <p class="counterpart-change">{info.unchanged_hi}</p>}
   {
-    anyChange && (
+    anyChange && unreviewed && (
+      <p class="counterpart-foot">
+        <a class="chip chip--warn" href={href('/about/#changes')} title="यह सार 17 दिसंबर 2026 को सुधारा गया; विधि-विशेषज्ञों की टीम की जांच अभी बाकी है">
+          बदलाव का सार: टीम की जांच बाकी
+        </a>
+      </p>
+    )
+  }
+  {
+    anyChange && !unreviewed && (
       <p class="counterpart-foot">
         <a class="chip chip--ok" href={href('/about/#changes')} title="दोनों संहिताओं के पाठ की तुलना से लिखा गया सार, जिसे विधि-विशेषज्ञों की टीम ने दोनों पाठों से मिलाकर जांचा है">
           बदलाव का सार जांचा गया
@@ -115,7 +146,7 @@ const none = !other
     )
   }
   {
-    other && savings && savings_hi && !isForm && acts[other.id] && (
+    other && savings && savings_hi && !isForm && !longRepealed && acts[other.id] && (
       <p class="hint">
         {savings_hi} (<a href={href(sectionPath(other.id, savings))}>{other.short_hi} धारा {savings}</a>)।
       </p>

@@ -5,6 +5,7 @@
 import type { Suggester, Suggestion } from '../lib/suggest-query';
 import { attachHinglish, attachSwitch } from './hinglish';
 import { loadSuggester } from './suggest-data';
+import { closed as backClosed, opened as backOpened } from './back';
 import { attachVoice } from './voice';
 
 const wrap = document.getElementById('siteSearchWrap');
@@ -19,6 +20,10 @@ function init(wrap: HTMLElement) {
   const status = document.getElementById('suggestStatus')!;
   const scriptToggle = document.getElementById('scriptToggle')!;
   const opener = document.getElementById('searchToggle');
+  // Phones have no header (PR AA): the 🔍 by the page's title (PageTools.astro) opens the box.
+  const pageOpener = document.getElementById('pageSearch');
+  const openers = [opener, pageOpener].filter((b): b is HTMLElement => b !== null);
+  let openedBy: HTMLElement | null = null;
   const base = wrap.dataset.base ?? '';
   const pageAct = wrap.dataset.act || undefined;
 
@@ -30,9 +35,19 @@ function init(wrap: HTMLElement) {
         suggester = s;
         hinglish.convertTyped();
         if (input.value.trim()) update();
+        // An Enter pressed while the list was on its way opens the top row now, if the box still says
+        // what it said then.
+        if (pendingEnter !== null && pendingEnter === input.value && shown.length) go(shown[0]);
+        pendingEnter = null;
       })
       .catch(() => {
         loading = undefined;
+        pendingEnter = null;
+        // Say so, not "coming" for ever (offline, or the file failed).
+        if (!panel.hidden && !suggester) {
+          empty.textContent = 'सुझाव नहीं आ सके: इंटरनेट जांचें और फिर लिखें';
+          status.textContent = empty.textContent;
+        }
       }));
 
   // The "अ/A" switch, and a Roman word, once ended by a space, in Hindi (scripts/hinglish.ts).
@@ -68,11 +83,20 @@ function init(wrap: HTMLElement) {
   };
 
   const go = (s: Suggestion | undefined) => {
-    if (s) location.href = `${base}${s.path}`;
+    if (!s) return;
+    // From the phone's open box, the new page takes its history entry's place (back.ts): else one Back
+    // would land on the same page with the box shut (the review of PR AA).
+    if ((history.state as { advocateOverlay?: number } | null)?.advocateOverlay) location.replace(`${base}${s.path}`);
+    else location.href = `${base}${s.path}`;
   };
 
+  /** The text the rows were found for. */
+  let queried = '';
+  /** The box's text when Enter was pressed before the list's file came. */
+  let pendingEnter: string | null = null;
   function update() {
     const text = input.value;
+    queried = text;
     if (!text.trim()) {
       shown = [];
       list.replaceChildren();
@@ -81,12 +105,27 @@ function init(wrap: HTMLElement) {
       return;
     }
     if (!suggester) {
+      // On a slow phone the list takes a few seconds the first time: say so, not nothing (the gap hunt,
+      // 2026-12-17: the box had looked dead for about 7 s).
       void load();
+      shown = [];
+      list.replaceChildren();
+      hint.hidden = true;
+      empty.textContent = 'सुझाव आ रहे हैं…';
+      empty.hidden = false;
+      status.textContent = 'सुझाव आ रहे हैं';
+      open(true);
       return;
     }
-    const result = suggester.query(text, pageAct, 8, true);
+    empty.textContent = 'कोई सुझाव नहीं';
+    // What was typed, not the Hindi the box wrote ("pocso 4", "o 7 r 11", "anticipatory bail"); the
+    // box's own text if that finds nothing.
+    const typed = hinglish.typedText();
+    let result = suggester.query(typed, pageAct, 8, true);
+    if (typed !== text && !result.suggestions.length) result = suggester.query(text, pageAct, 8, true);
     shown = result.suggestions;
-    hint.hidden = !result.reading;
+    // The reading ("खोजा: …") only when it found something: never a guess at an English word's sound.
+    hint.hidden = !result.reading || !shown.length;
     hint.textContent = result.reading ? `खोजा: ${result.reading}` : '';
     list.replaceChildren(...shown.map(row));
     empty.hidden = shown.length > 0;
@@ -103,7 +142,11 @@ function init(wrap: HTMLElement) {
     const title = document.createElement('span');
     title.className = 'suggest-title';
     if (s.mark) {
-      const [from, to] = s.mark;
+      // Whole syllables: a highlight ending before a vowel sign or after a halant drew the sign on a
+      // dotted circle ("जमानत◌ीय"; the gap hunt, 2026-12-17).
+      let [from, to] = s.mark;
+      while (from > 0 && /\p{M}/u.test(s.title[from]!)) from--;
+      while (to < s.title.length && (/\p{M}/u.test(s.title[to]!) || s.title[to - 1] === '\u094D')) to++;
       const mark = document.createElement('mark');
       mark.textContent = s.title.slice(from, to);
       title.append(s.title.slice(0, from), mark, s.title.slice(to));
@@ -128,10 +171,24 @@ function init(wrap: HTMLElement) {
       const step = event.key === 'ArrowDown' ? 1 : -1;
       setActive(active < 0 ? (step > 0 ? 0 : n - 1) : (active + step + n) % n);
     } else if (event.key === 'Enter') {
-      if (!n || panel.hidden) return;
+      // Enter right after the last letter: the rows are for the text in the box, not the text of 80 ms
+      // ago ("bns 103" had opened BNS 186; the gap hunt, 2026-12-17).
+      if (active < 0 && suggester && input.value !== queried) {
+        window.clearTimeout(timer);
+        update();
+      }
+      if (!suggester && input.value.trim()) {
+        // The list isn't here yet: the top row opens once it is.
+        event.preventDefault();
+        pendingEnter = input.value;
+        void load();
+        return;
+      }
+      if (!shown.length || panel.hidden) return;
       event.preventDefault();
       go(shown[active >= 0 ? active : 0]);
     } else if (event.key === 'Escape') {
+      pendingEnter = null;
       // The first Esc closes the list, the next clears the box, the next closes it on a phone.
       event.preventDefault();
       event.stopPropagation();
@@ -144,8 +201,15 @@ function init(wrap: HTMLElement) {
     } else if (event.key === 'Tab') open(false);
   });
 
+  // On the front page, where most readers come to search (from a WhatsApp link), the file is fetched once
+  // the page is idle, so the first word finds it there.
+  if (location.pathname === `${base}/`) {
+    const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
+    if (idle) idle(() => void load());
+    else setTimeout(() => void load(), 2000);
+  }
   // The file is fetched as the reader comes to the box, so it is there by the first word.
-  for (const target of [wrap, opener]) {
+  for (const target of [wrap, ...openers]) {
     target?.addEventListener('pointerenter', () => void load(), { once: true });
     target?.addEventListener('touchstart', () => void load(), { once: true, passive: true });
   }
@@ -154,7 +218,7 @@ function init(wrap: HTMLElement) {
     if (shown.length || (input.value.trim() && suggester)) update();
   });
   document.addEventListener('pointerdown', (event) => {
-    if (!wrap.contains(event.target as Node) && event.target !== opener) open(false);
+    if (!wrap.contains(event.target as Node) && !openers.some((b) => b.contains(event.target as Node))) open(false);
   });
   // The header scrolls away with the page (PR Y), and its box with it; the list, fixed under the header up
   // to 980 px, would stay on screen alone, so it closes once the box is gone (not the phone's open box,
@@ -256,17 +320,48 @@ function init(wrap: HTMLElement) {
   // ---------------------------------------------------------------------------------------------
   // Phones: the button opens the box under the topbar.
 
-  const closeOnPhone = () => {
+  // Back on a phone closes the open box (back.ts).
+  const shutByBack = () => {
     wrap.classList.remove('is-open');
-    opener?.setAttribute('aria-expanded', 'false');
-    opener?.focus();
+    for (const b of openers) b.setAttribute('aria-expanded', 'false');
+    open(false);
+    openedBy = null;
   };
-  opener?.addEventListener('click', () => {
+  const closeOnPhone = () => {
+    backClosed(shutByBack);
+    wrap.classList.remove('is-open');
+    for (const b of openers) b.setAttribute('aria-expanded', 'false');
+    (openedBy ?? opener)?.focus();
+    openedBy = null;
+  };
+  const toggle = (by: HTMLElement) => {
+    // On the phone's `/` the box is already in the page (Landing.astro): take the reader to it.
+    if (wrap.closest('.landing')) {
+      wrap.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      input.focus({ preventScroll: true });
+      return;
+    }
     if (wrap.classList.contains('is-open')) closeOnPhone();
     else {
       wrap.classList.add('is-open');
-      opener.setAttribute('aria-expanded', 'true');
+      for (const b of openers) b.setAttribute('aria-expanded', 'true');
+      openedBy = by;
+      backOpened(shutByBack);
       input.focus();
     }
+  };
+  for (const b of openers) b.addEventListener('click', () => toggle(b));
+  // Its own close button, shown while it is open on a phone (an installed app or iOS has no Back key).
+  document.getElementById('searchClose')?.addEventListener('click', () => {
+    if (wrap.classList.contains('is-open')) closeOnPhone();
+  });
+  // A tap outside it closes it too, not only its list.
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target as Node;
+    if (wrap.classList.contains('is-open') && !wrap.contains(target) && !openers.some((b) => b.contains(target))) closeOnPhone();
+  });
+  // Widened past 980 px (a tablet turned), the box is the header's again: shut the phone's state.
+  matchMedia('(max-width: 980px)').addEventListener('change', (e) => {
+    if (!e.matches && wrap.classList.contains('is-open')) closeOnPhone();
   });
 }

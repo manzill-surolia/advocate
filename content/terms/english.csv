@@ -72,6 +72,8 @@ abetment,दुष्प्रेरण,दुष्प्रेरण
 abetment of suicide,आत्महत्या दुष्प्रेरण,
 abortion,गर्भपात,गर्भपात
 accident,दुर्घटना,दुर्घटना
+acid,अम्ल,एसिड
+acid attack,अम्ल उपहति,एसिड अटैक
 acquittal,दोषमुक्ति|दोषमुक्त,बरी
 adalat,न्यायालय,अदालत
 adjournment,स्थगन,स्थगन
@@ -80,6 +82,7 @@ adoption,दत्तक,दत्तक
 adulteration,अपमिश्रण,अपमिश्रण
 adultery,जारकर्म,जारकर्म
 advocate,अधिवक्ता,वकील
+affidavit,शपथपत्र,हलफ़नामा
 affray,दंगा,दंगा
 agreement,करार,समझौता
 agrim jamanat,गिरफ्तारी आशंका,अग्रिम जमानत
@@ -232,6 +235,7 @@ harassment,उत्पीड़न,उत्पीड़न
 helmet,टोप,हेलमेट
 help,सहायता,मदद
 high court,उच्च न्यायालय,हाई कोर्ट
+hit and run,उपेक्षा मृत्यु,हिट एंड रन
 homicide,मानव वध,
 house,गृह,घर
 house breaking,गृह-भेदन,गृह-भेदन
@@ -276,9 +280,10 @@ licence,अनुज्ञप्ति,लाइसेंस
 license,अनुज्ञप्ति,लाइसेंस
 life imprisonment,आजीवन कारावास,उम्रकैद
 likh,लेखबद्ध,लिख
-limitation,परिसीमा,
+limitation,परिसीमा अधिनियम|परिसीमा,
 liye,लिए,लिए
 loan,ऋण,कर्ज़
+lynching,हत्या दंड,लिंचिंग
 maa,माता,मां
 maarpeet,उपहति,मारपीट
 magistrate,मजिस्ट्रेट,मजिस्ट्रेट
@@ -290,6 +295,7 @@ mesne profits,अंतःकालीन लाभ,
 minor,अवयस्क,
 misappropriation,दुर्विनियोग,दुर्विनियोग
 mischief,रिष्टि,रिष्टि
+mob lynching,हत्या दंड,मॉब लिंचिंग
 modesty,लज्जा,लज्जा
 money,धन,पैसा
 money laundering,धन-शोधन,मनी लॉन्ड्रिंग
@@ -323,6 +329,8 @@ plaint,वादपत्र,वादपत्र
 pleading,अभिवचन,अभिवचन
 pleadings,अभिवचन,अभिवचन
 police,पुलिस,पुलिस
+police custody,चौबीस घंटे अन्वेषण,पुलिस हिरासत
+police remand,चौबीस घंटे अन्वेषण,पुलिस रिमांड
 police report,पुलिस रिपोर्ट,पुलिस रिपोर्ट
 police station,पुलिस थाना|पुलिस थाने,थाना
 pollution,प्रदूषण,प्रदूषण
@@ -341,10 +349,13 @@ public nuisance,लोक न्यूसेंस,
 public property,लोक संपत्ति,
 public servant,लोक सेवक,सरकारी कर्मचारी
 punishment,दंड,सज़ा
+quash,अन्तर्निहित शक्तियों,रद्द
+quashing,अन्तर्निहित शक्तियों,क्वैशिंग
 rape,बलात्संग,बलात्कार
 record,अभिलेख,
 registration,रजिस्ट्रीकरण,रजिस्ट्री
 registry,रजिस्ट्रीकरण,रजिस्ट्री
+remand,चौबीस घंटे अन्वेषण,रिमांड
 report,रिपोर्ट,रिपोर्ट
 res judicata,पूर्व-न्याय,पूर्व-न्याय
 restitution,प्रत्यास्थापन|प्रत्यास्थापना,प्रत्यास्थापन
@@ -377,6 +388,7 @@ special marriage,विशेष विवाह,
 specific performance,विनिर्दिष्ट पालन,
 stalking,पीछा,पीछा करना
 stay,रोक,
+stay order,अपील रोका|वाद रोक,स्टे ऑर्डर
 steal,चोरी,चोरी
 stolen property,चुराई संपत्ति,चोरी का माल
 suicide,आत्महत्या,आत्महत्या

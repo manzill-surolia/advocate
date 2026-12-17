@@ -1,4 +1,5 @@
 ---
+import { snippet } from '../../lib/snippet';
 import ChapterNav from '../../components/ChapterNav.astro';
 import Counterpart from '../../components/Counterpart.astro';
 import LawText from '../../components/LawText.astro';
@@ -26,12 +27,12 @@ const breadcrumbs = {
     { name: `${annex.title_hi} — ${actName}`, item: url(href(annexPath(act.id))) },
   ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 };
-const firstLine = annex.text_hi.join(' ').slice(0, 150);
+const firstLine = snippet(annex.text_hi.join(' '));
 ---
 
 <Shell
   title={`${annex.title_hi} ${act.short_hi} — ${actName} | ${SITE_NAME}`}
-  description={`${act.name_hi}, ${annex.title_hi}: ${actName}, धारा 97। ${firstLine}…`}
+  description={`${act.name_hi}, ${annex.title_hi}: ${actName}, धारा 97। ${firstLine}`}
   jsonLd={[breadcrumbs]}
   act={act.id}
 >

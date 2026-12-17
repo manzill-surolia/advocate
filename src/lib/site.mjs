@@ -17,8 +17,9 @@ export const OFFICIAL_SOURCES = {
   bns: 'https://bprd.mha.gov.in/page/new_criminal_laws',
   bsa: 'https://bprd.mha.gov.in/page/new_criminal_laws',
   crpc: 'https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf',
-  ipc: 'https://www.indiacode.nic.in/handle/123456789/4219',
-  cpc: 'https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf',
+  // The IPC's and the CPC's India Code addresses (indiacode.nic.in/handle/123456789/4219 and
+  // …/bitstream/123456789/2191/2/hH190805.pdf) now open India Code's home page: left out until a working
+  // address is known (src/lib/data.ts, DEAD_SOURCE; docs/GAPS.md).
 };
 
 /** The MCP connector (mcp/, docs/MCP.md): the address AI assistants connect to. */
@@ -39,6 +40,11 @@ export const SUPPORT_EMAIL = 'support@manzill.com';
 export const SPECIAL_NAME = 'विशेष अधिनियम';
 export const SPECIAL_LEDE =
   'भारत के विशेष अधिनियमों की हर धारा का आधिकारिक हिंदी पाठ, एक धारा एक पृष्ठ पर, संशोधन टिप्पणियों और उल्लिखित धाराओं के लिंक के साथ।';
+
+/** Every Act on the site (/acts/; the user's word, 2026-12-17: "सभी कानून देखें" had opened the special Acts alone). */
+export const ALL_NAME = 'सभी कानून';
+export const ALL_LEDE =
+  'नए आपराधिक कानून (बीएनएस, बीएनएसएस, बीएसए), उनके पुराने रूप (आईपीसी, सीआरपीसी, साक्ष्य अधिनियम), सिविल प्रक्रिया संहिता और विशेष अधिनियम: हर धारा का आधिकारिक हिंदी पाठ, एक धारा एक पृष्ठ पर।';
 
 /** Who publishes the site, for structured data. */
 export const PUBLISHER = { name: 'Manzill', url: 'https://manzill.com/' };

@@ -4,7 +4,24 @@
 // was read from, so anyone can check it. Used for forms and the First Schedule too. A section's, or a
 // CPC rule's, forms are listed after it.
 import { acts, appendixSerial, formLabel, formPath, formsCiting, formsHeading, formsUnder, infoOf, type ActId, type Form, type Source } from '../lib/data';
+import { statSync } from 'node:fs';
 import { href } from '../lib/url';
+
+// The Gazette scans are heavy (the BNSS's 73 MB): a phone reader is told before tapping (the gap hunt,
+// 2026-12-17). The files deploy.yml copies to /pdf/<act>.pdf; a size shown from 5 MB.
+const PDF_FILES: Partial<Record<ActId, string>> = {
+  bnss: 'source/bnss/H2023-46.pdf',
+  bns: 'source/bns/H2023-45.pdf',
+  bsa: 'source/bsa/H2023-47.pdf',
+};
+const pdfSize = (act: ActId) => {
+  try {
+    const mb = Math.round(statSync(PDF_FILES[act] ?? '').size / 1e6);
+    return mb >= 5 ? ` (${mb} MB)` : '';
+  } catch {
+    return '';
+  }
+};
 
 interface Props {
   act: ActId;
@@ -42,7 +59,7 @@ const single = Boolean(infoOf(act).forms_hi);
       </a>
     )
   }
-  {pdfPage && <a href={`${href(`/pdf/${act}.pdf`)}#page=${pdfPage}`} target="_blank" rel="noopener">आधिकारिक PDF, {where}</a>}
+  {pdfPage && <a href={`${href(`/pdf/${act}.pdf`)}#page=${pdfPage}`} target="_blank" rel="noopener">आधिकारिक PDF{pdfSize(act)}, {where}</a>}
   {section.source?.url && <a href={section.source.url} target="_blank" rel="noopener noreferrer">स्रोत <span aria-hidden="true">↗</span></a>}
   {
     byAppendix.size > 0 && (

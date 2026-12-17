@@ -12,7 +12,7 @@
 // the right pane (from 1281 px) or its drawer ("सहायक" in the topbar).
 import * as codes from '../lib/data';
 import * as special from '../lib/special/data';
-import { MAJOR_ACTS } from '../lib/site.mjs';
+import { MAJOR_ACTS, SUPPORT_EMAIL } from '../lib/site.mjs';
 import { href } from '../lib/url';
 import Highlights from './Highlights.astro';
 
@@ -41,6 +41,11 @@ const major = MAJOR_ACTS.map((id) => {
 <section class="landing" aria-labelledby="landingTitle">
   <h1 class="landing-title" id="landingTitle">हर कानून, हिंदी में</h1>
   <p class="landing-lede">धारा, अधिनियम या अपनी समस्या लिखें या बोलें: हिंदी, रोमन या अंग्रेज़ी में।</p>
+  {/* Why trust it, on the first screen (the gap hunt, 2026-12-17: nothing said whose text this is). */}
+  <p class="landing-trust">
+    मुफ़्त · {lawCount} कानूनों का आधिकारिक हिंदी पाठ, राजपत्र और विधायी विभाग की PDF से · हर धारा विधि-विशेषज्ञों की टीम ने जांची ·{' '}
+    <a href={href('/about/')}>यह पाठ कैसे बना</a>
+  </p>
   <div class="landing-search-row">
     <button class="landing-search" id="landingSearch" type="button" aria-controls="siteSearch">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -65,7 +70,7 @@ const major = MAJOR_ACTS.map((id) => {
       ))
     }
     <li class="landing-acts-all">
-      <a href={href('/acts/')}><strong>सभी {special.actList.length} विशेष अधिनियम →</strong></a>
+      <a href={href('/acts/#special')}><strong>सभी {special.actList.length} विशेष अधिनियम →</strong></a>
     </li>
   </ul>
   <a class="landing-counts" href={href('/acts/')}>
@@ -75,6 +80,13 @@ const major = MAJOR_ACTS.map((id) => {
     <span><strong>{number(forms)}</strong> प्ररूप</span>
     <span class="landing-all">सभी कानून देखें <span aria-hidden="true">→</span></span>
   </a>
+  {/* Desktop: who makes it and how to reach them (phones have it at the page's foot, PageFoot.astro). */}
+  <nav class="landing-about" aria-label="परिचय और संपर्क">
+    <a href={href('/about/')}>परिचय</a>
+    <a href={href('/privacy/')}>गोपनीयता नीति</a>
+    <a href={href('/connector/')}>AI कनेक्टर</a>
+    <a href={`mailto:${SUPPORT_EMAIL}`}>संपर्क: {SUPPORT_EMAIL}</a>
+  </nav>
 </section>
 
 <script>
@@ -114,4 +126,10 @@ const major = MAJOR_ACTS.map((id) => {
   };
   placeSearch();
   phone.addEventListener('change', placeSearch);
+  // With the phone's keyboard up, the box at the screen's top, so its list has the room (the gap hunt,
+  // 2026-12-17: about three rows showed). Once the keyboard has opened (it resizes the visual viewport).
+  document.getElementById('siteSearch')?.addEventListener('focus', () => {
+    if (!phone.matches || !row?.contains(search ?? null)) return;
+    setTimeout(() => row.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 350);
+  });
 </script>

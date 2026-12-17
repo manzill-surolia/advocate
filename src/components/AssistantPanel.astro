@@ -34,6 +34,9 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
     <span class="ai-dot" id="aiDot"></span>
     <h3 id="assistantTitle">{text.title}</h3>
     <span class="chip">नया</span>
+    <button class="ai-close" id="aiClose" type="button" aria-label="सहायक बंद करें">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+    </button>
   </div>
   <div class="ai-log" id="aiLog" aria-live="polite"></div>
   <form class="ai-ask" id="aiAsk">
@@ -84,7 +87,7 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
   <p class="visually-hidden" id="aiStatus" role="status" aria-live="polite"></p>
   <div class="assistant-foot">
     <p class="hint">
-      सहायक कानून के आधार पर सलाह देता है, फ़ैसला अदालत करती है; AI गलती कर सकता है। मुफ़्त वकील और कानूनी सहायता: हेल्पलाइन <a href={`tel:${LEGAL_AID_HELPLINE}`}>{LEGAL_AID_HELPLINE}</a> पर फ़ोन करें।
+      सहायक संबंधित धाराएं और सामान्य जानकारी देता है; यह कानूनी सलाह नहीं है, फ़ैसला अदालत करती है, और AI गलती कर सकता है। मुफ़्त वकील और कानूनी सहायता: हेल्पलाइन <a href={`tel:${LEGAL_AID_HELPLINE}`}>{LEGAL_AID_HELPLINE}</a> पर फ़ोन करें।
     </p>
     <button type="button" class="ai-link" id="aiClear" hidden>बातचीत मिटाएं</button>
   </div>

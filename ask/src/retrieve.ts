@@ -104,11 +104,62 @@ export function fromHistory(history: Turn[] = []): string[] {
   return [...cited, ...fromTopic].filter((id, i, all) => all.indexOf(id) === i).slice(0, MAX_HISTORY_SOURCES);
 }
 
+/** The sections a question names, as the connector's search reads a reference: "498A" → "IPC 498A",
+ * "बीएनएस 85" → "BNS 85", "406 ipc" → "IPC 406". A bare number counts only with a section word, or with
+ * three digits or a letter after it ("420", "498A"); not an age, a year, a sum or a count of days ("10
+ * साल", "2023", "50000", "500 रुपये", "₹500", "100 दिन"). With no Act named: a lettered number or a bare
+ * one is the IPC's (readers name offences by their old numbers, "498A", "323, 504, 506"; the BNS has no
+ * lettered sections); "धारा N" may be either, so both are read, the BNS's first ("धारा 85": the BNS's
+ * cruelty, or the IPC's intoxication), unless the BNS has no such section (it ends at 358). */
+const ACT = '(ipc|bns|crpc|bnss|आईपीसी|बीएनएस|सीआरपीसी|बीएनएसएस)';
+const REFERENCE = new RegExp(
+  String.raw`(?<![\p{L}\p{M}\p{N}/.,])(?:${ACT}\s*(?:की\s+|ki\s+|ka\s+|का\s+)?)?(?:(धारा|dhara|section|sec\.?|u\/s)\s*)?(\d{2,3})(?:([a-z]{1,2}|[कखगघङचछज]|ए|बी)|[\s-]([a-z]|[कखगघङचछज]|ए|बी))?(?![\p{L}\p{M}\p{N}])(?![/,.]\p{N})(?:\s+(?:of\s+(?:the\s+)?)?${ACT}(?![\p{L}\p{M}]))?`,
+  'giu',
+);
+/** A sum or a count after the number ("500 रुपये", "100 दिन", "10 साल"), or a currency before it ("₹500",
+ * "Rs. 500"): no section. */
+const UNIT_AFTER = /^\s*(?:रुपये|रुपए|रुपया|रुपयों|रु\.?|हज़ार|हजार|लाख|करोड़|करोड|दिन|दिनों|साल|सालों|वर्ष|महीने|महीना|महीनों|घंटे|हफ़्ते|हफ्ते|rs\.?|rupees?|rupaye|rupay|hazaar|hazar|lakh|din|saal|sal|mahine|mahina|ghante|days?|years?|months?|hours?|weeks?|\/-)(?![\p{L}\p{M}])/iu;
+const UNIT_BEFORE = /(?:₹|rs\.?|inr|रु\.?)\s*$/iu;
+const ACT_NAMES: Record<string, string> = { आईपीसी: 'IPC', बीएनएस: 'BNS', सीआरपीसी: 'CrPC', बीएनएसएस: 'BNSS' };
+/** The Hindi letters of lettered sections ("498क" is 498A), and "ए", "बी" as readers write A and B. */
+const LETTERS: Record<string, string> = { क: 'A', ख: 'B', ग: 'C', घ: 'D', ङ: 'E', च: 'F', छ: 'G', ज: 'H', ए: 'A', बी: 'B' };
+/** The BNS's last section. */
+const BNS_LAST = 358;
+export function references(q: string): string[] {
+  const out: string[] = [];
+  const text = q.normalize('NFC');
+  for (const m of text.matchAll(REFERENCE)) {
+    const [whole, before, word, num, joined, spaced, after] = m;
+    const letter = joined ?? spaced;
+    if (!before && !word && !letter && num!.length < 3) continue;
+    if (UNIT_BEFORE.test(text.slice(0, m.index)) || UNIT_AFTER.test(text.slice(m.index! + whole.length))) continue;
+    const act = before ?? after;
+    const suffix = letter ? (LETTERS[letter] ?? letter.toUpperCase()) : '';
+    const names = act
+      ? [ACT_NAMES[act] ?? act.toUpperCase()]
+      : word && !letter && Number(num) <= BNS_LAST
+        ? ['BNS', 'IPC']
+        : ['IPC'];
+    for (const name of names) {
+      const ref = `${name} ${num}${suffix}`;
+      if (!out.includes(ref)) out.push(ref);
+    }
+  }
+  return out;
+}
+/** Of the sections a reference finds (the section, then its counterpart), at most this many, for the
+ * references of at most MAX_REFERENCES numbers ("323, 504, 506"; "धारा 85" is one number, read as the
+ * BNS's and the IPC's). Each reference's first section comes before any reference's second. */
+const PER_REFERENCE = 2;
+const MAX_REFERENCES = 3;
+const numberOf = (ref: string) => ref.split(' ')[1]!;
+
 export async function retrieve(mcp: Fetcher, question: Question, ip: string): Promise<Source[]> {
   const read = (id: string) => callTool<FetchedItem>(mcp, 'fetch', { id }, ip);
   const scored = scoredTopics(question.q);
   const topics = scored.map((s) => s.topic);
-  const fromTopics = topicIds(topics, MAX_TOPIC_SOURCES, scored.map((s) => s.score));
+  // The best topic may bring more than three (the cruelty topic's own four, then BNS 115 or DPA 4).
+  const fromTopics = topicIds(topics, Math.max(MAX_TOPIC_SOURCES, topics[0]?.many ?? 0), scored.map((s) => s.score));
   // A follow-up reads the conversation: a question that points back ("इसमें", "उसे"; one with a topic
   // of its own only when short), or one with no topic of its own, after its page and hints. Nothing to
   // point back at (a first question, "इसमें सज़ा क्या है?" on a section's page): the page and hints as
@@ -136,7 +187,12 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
     ...[page, ...hints].filter((p): p is string => !!p && isItemPath(p)).map(asId),
     ...(back ? [] : earlier),
   ].filter((id, i, all) => all.indexOf(id) === i);
-  const [fetched, found] = await Promise.all([
+  // The offence a settlement or a quashing turns on: the sections the question names, through the
+  // connector's search ("IPC 498A" → IPC 498A, then BNS 85).
+  const all = topics[0]?.refs ? references(question.q) : [];
+  const numbers = [...new Set(all.map(numberOf))].slice(0, MAX_REFERENCES);
+  const refs = all.filter((ref) => numbers.includes(numberOf(ref)));
+  const [fetched, found, named] = await Promise.all([
     Promise.all(first.map(read)),
     callTool<{ results: SearchHit[] }>(
       mcp,
@@ -146,18 +202,28 @@ export async function retrieve(mcp: Fetcher, question: Question, ip: string): Pr
         : { query: question.q, limit: SEARCH_LIMIT, ...(act ? { act } : {}) },
       ip,
     ),
+    Promise.all(refs.map((query) => callTool<{ results: SearchHit[] }>(mcp, 'search', { query, limit: PER_REFERENCE }, ip))),
   ]);
   const items: FetchedItem[] = [];
   const add = (item: FetchedItem | undefined) => {
     if (item && items.length < MAX_SOURCES && !items.some((i) => i.id === item.id)) items.push(item);
   };
-  fetched.forEach(add);
+  // The topics' sections, then the named ones, then the page, the hints and the conversation.
+  const namedIds = Array.from({ length: PER_REFERENCE }, (_, k) => named.map((r) => r?.results?.[k]?.id))
+    .flat()
+    .filter((id, i, all): id is string => !!id && all.indexOf(id) === i && !fromTopics.includes(id));
+  const namedItems = await Promise.all(namedIds.map(read));
+  fetched.slice(0, fromTopics.length).forEach(add);
+  namedItems.forEach(add);
+  fetched.slice(fromTopics.length).forEach(add);
   // The search is the first topic's (its words and Act), so only its `skip` applies to what it finds.
   const skip = new Set(topics[0]?.skip ?? []);
   const more = (found?.results ?? []).filter((hit) => !skip.has(hit.id) && !items.some((i) => i.id === hit.id)).slice(0, MAX_SOURCES - items.length);
   (await Promise.all(more.map((hit) => read(hit.id)))).forEach(add);
   const long = new Set([...fromTopics, ...earlier]);
-  return items.map((item) => toSource(item, long.has(item.id) ? PER_TOPIC_SOURCE : PER_SOURCE));
+  // A topic's own sections may keep more (BNSS 359's tables of compoundable offences).
+  const longer = new Map(topics.flatMap((t) => (t.long ? t.ids.map((id) => [id, t.long!] as const) : [])));
+  return items.map((item) => toSource(item, longer.get(item.id) ?? (long.has(item.id) ? PER_TOPIC_SOURCE : PER_SOURCE)));
 }
 
 function toSource(item: FetchedItem, limit: number): Source {

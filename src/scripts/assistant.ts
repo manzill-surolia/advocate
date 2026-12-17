@@ -9,6 +9,7 @@
 // so the answer reads from its start. Once there is an answer, the box under it goes on with the
 // conversation: a smaller box, its own placeholder and the questions that usually come next.
 // addMessage() is also on window.advocateAssistant.
+import { pieces, spokenText } from '../../ask/src/answer.ts';
 import { mask } from '../../ask/src/mask.ts';
 import { completions, didYouMean, hintsFor, pageItem, type Completion, type PageItem } from '../lib/ask-suggest';
 import type { Suggester } from '../lib/suggest-query';
@@ -47,7 +48,6 @@ interface AskResponse {
 }
 
 const KEY = 'advocate-assistant';
-const MARKER = /\[\[([^\]]+)\]\]/g;
 const NEXT_PLACEHOLDER = 'आगे पूछें… जैसे: इसमें सज़ा कितनी है?';
 const panel = document.getElementById('assistant');
 const log = document.getElementById('aiLog');
@@ -162,19 +162,20 @@ const linkFor = (link: AssistantLink, text = link.label) => {
   return a;
 };
 
-/** An answer's text, its [[id]] markers as links to the sections they name. */
+/** An answer's text, its [[id]] markers as links to the sections they name, never naming a section
+ * twice ("की धारा [[bns/318]]" reads "की बीएनएस धारा 318", "आईपीसी धारा 420 [[ipc/420]]" links the words
+ * already there), and its helpline numbers as tel: links (ask/src/answer.ts). */
 function answerText(message: AssistantMessage): (string | Node)[] {
-  const byId = new Map((message.links ?? []).filter((l) => l.id).map((l) => [l.id!, l]));
-  const out: (string | Node)[] = [];
-  let at = 0;
-  for (const m of message.text.matchAll(MARKER)) {
-    out.push(message.text.slice(at, m.index));
-    const link = byId.get(m[1]!);
-    if (link) out.push(linkFor(link));
-    at = m.index! + m[0].length;
-  }
-  out.push(message.text.slice(at));
-  return out;
+  return pieces(message.text, message.links ?? []).map((p) => {
+    if (typeof p === 'string') return p;
+    if ('tel' in p) {
+      const a = document.createElement('a');
+      a.href = `tel:${p.tel}`;
+      a.textContent = p.tel;
+      return a;
+    }
+    return linkFor(p.link, p.text);
+  });
 }
 
 /** "सुनें" / "रोकें" with its icon: a button of its own under each answer (the user's ask, 2026-12-17). */
@@ -187,8 +188,7 @@ function listenLabel(button: HTMLElement, speaking: boolean) {
 
 /** What "सुनें" reads: the answer with each marker read as its section. */
 function spoken(message: AssistantMessage): string {
-  const byId = new Map((message.links ?? []).filter((l) => l.id).map((l) => [l.id!, l.label]));
-  return message.text.replace(MARKER, (_, id: string) => byId.get(id) ?? '').replace(/[•*#]/g, ' ');
+  return spokenText(pieces(message.text, message.links ?? [])).replace(/[•*#]/g, ' ');
 }
 
 // "क्या आप यह पूछना चाहते थे?" under an answer that cites no section (the user's ask, 2026-12-17, after a
@@ -639,7 +639,19 @@ if (log && panel && input) {
     timer = setTimeout(save, 150);
   });
   window.addEventListener('pagehide', save);
-  clear?.addEventListener('click', clearMessages);
+  clear?.addEventListener('click', () => {
+    clearMessages();
+    // The button hides itself: the focus to the box, not lost to the page (the gap hunt, 2026-12-17);
+    // no keyboard popping up on a touch screen.
+    if (!matchMedia('(pointer: coarse)').matches) input?.focus({ preventScroll: true });
+    else {
+      const panel = document.getElementById('assistant');
+      if (panel) {
+        panel.tabIndex = -1;
+        panel.focus({ preventScroll: true });
+      }
+    }
+  });
   init(panel, input);
   (window as unknown as { advocateAssistant: unknown }).advocateAssistant = { addMessage, clearMessages };
 }

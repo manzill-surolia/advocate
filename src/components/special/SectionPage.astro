@@ -1,6 +1,7 @@
 ---
 // A special Act's section page, as advocate1 (विशेष अधिनियम) built it; src/pages/[act]/[section].astro
 // renders it for the special Acts' sections (special.sectionPages()).
+import { snippet } from '../../lib/snippet';
 import Amendments from './Amendments.astro';
 import ChapterNav from './ChapterNav.astro';
 import Counterpart from './Counterpart.astro';
@@ -37,7 +38,7 @@ const legislation = {
   isPartOf: { '@type': 'Legislation', name: act.name_hi, legislationIdentifier: act.act_no_hi, legislationDate: act.enacted },
 };
 const plain = section.text_hi.join(' ').replace(/\[\^\d+\]/g, '');
-const firstLine = plain.length > 150 ? `${plain.slice(0, 150)}…` : plain;
+const firstLine = snippet(plain);
 ---
 
 <Shell
@@ -54,7 +55,7 @@ const firstLine = plain.length > 150 ? `${plain.slice(0, 150)}…` : plain;
       <span class="sep">/</span>{' '}
       <a href={chapterHref}>{chapterName(act.id, chapter)}</a>{' '}
       <span class="sep">/</span>{' '}
-      {index} / {listedCount(act)}
+      क्रम {index} / {listedCount(act)}
     </p>
     <h1 class="doc-title"><span class="serial-chip">{label}</span>{section.title_hi}</h1>
     <SectionMeta act={act} section={section} />

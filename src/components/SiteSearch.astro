@@ -1,7 +1,9 @@
 ---
 // The topbar's box: suggestions from every Act as you type (src/scripts/suggest.ts, from /suggest.json).
-// It sits in the middle of the topbar's free space (advocate.css). On phones it is hidden behind the
-// "खोजें" button and opens full width under the topbar.
+// It sits in the middle of the topbar's free space (advocate.css). On phones (up to 980 px), where there is
+// no header, it is hidden behind the 🔍 by each page's title (PageTools.astro) and opens at the screen's top.
+// The "अ/A" switch sits inside the field's right end, the mic outside it (the user's ask, 2026-12-17:
+// "अ/A is for text, so inside the box; the mic outside"); the order in the HTML is the Tab order.
 import { href } from '../lib/url';
 
 interface Props {
@@ -38,11 +40,14 @@ const { act } = Astro.props;
       enterkeyhint="go"
     />
   </label>
+  <button class="search-script" id="scriptToggle" type="button" aria-pressed="true" title="रोमन में लिखे शब्द हिंदी में बदलें (dahej → दहेज)">
+    <span class="visually-hidden">रोमन में लिखे शब्द हिंदी में बदलें</span><span aria-hidden="true">अ/A</span>
+  </button>
   <button class="mic-btn search-mic" id="searchMic" type="button" aria-pressed="false" aria-label="बोलकर खोजें" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
   </button>
-  <button class="search-script" id="scriptToggle" type="button" aria-pressed="true" title="रोमन में लिखे शब्द हिंदी में बदलें (dahej → दहेज)">
-    <span class="visually-hidden">रोमन में लिखे शब्द हिंदी में बदलें</span><span aria-hidden="true">अ/A</span>
+  <button class="search-close" id="searchClose" type="button" aria-label="खोज बंद करें">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
   </button>
   <div class="suggest-panel" id="suggestPanel" hidden>
     <div class="xl-chips" id="suggestChips" role="group" hidden></div>

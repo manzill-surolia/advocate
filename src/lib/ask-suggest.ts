@@ -60,9 +60,22 @@ const EVERYDAY = new Set(
   ).split(' '),
 );
 
-/** The words of a text that may name the law: without EVERYDAY's. */
+/** Family words, Hindi and Roman: they name who did it, not the law, and alone they find the one title
+ * that has them ("मेरे पति मुझे मारते हैं" found BNS 82, remarriage in a spouse's lifetime, by its
+ * "पति"; the live audit, 2026-12-17). */
+const KIN = new Set(
+  (
+    'पति पत्नी बीवी बेटा बेटे बेटी बच्चा बच्चे बच्ची भाई बहन मां माँ बाप पिता पापा माता सास ससुर ससुराल देवर जेठ ननद ' +
+    'भाभी चाचा चाची मामा मामी दादा दादी नाना नानी पड़ोसी पड़ोसन ' +
+    'pati patni biwi beta bete beti bachcha bachche bacche bachi bhai behen bahan maa baap pita papa mata saas sasur ' +
+    'sasural devar jeth nanad bhabhi chacha chachi mama mami dada dadi nana nani padosi ' +
+    'mere meri mera mujhe mujhko ne ko ka ki ke me mein se par hai hain tha thi the'
+  ).split(' '),
+);
+
+/** The words of a text that may name the law: without EVERYDAY's and KIN's. */
 function lawWords(text: string): string {
-  return (text.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter((w) => !EVERYDAY.has(w)).join(' ');
+  return (text.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter((w) => !EVERYDAY.has(w) && !KIN.has(w.toLowerCase())).join(' ');
 }
 
 /** The index's entry for a path on the site ("/bns/80/"), if it has one. */
@@ -199,15 +212,21 @@ export function completions(s: Suggester, text: string, caret = text.length, pag
   const typing = !english && WORD.test(before);
   const rows: Completion[] = typing ? phrases(s, text, caret, page?.actId) : [];
   const words = lawWords(text);
+  // When an everyday situation matched, the index's questions only about its own sections, or about a
+  // section the reader named by number ("ipc 498a"): a word match beside a situation is noise ("पति
+  // दहेज के लिए मारता है" → "बीएनएस धारा 82 में सज़ा क्या है?", bigamy).
+  const topics = topicsFor(text);
+  const theirs = new Set(topics.flatMap((t) => t.ids.map((id) => `/${id}/`)));
   const best = words
     ? s
         .query(words, page?.actId, 4)
         .suggestions.filter((x) => x.kind !== KIND.form || text.includes('प्ररूप'))
+        .filter((x) => !topics.length || /\d/.test(text) || theirs.has(x.path.replace(/#.*$/, '')))
         .slice(0, 2)
     : [];
   // An everyday situation's own question first ("पुलिस ने शिकायत नहीं लिखी" → "पुलिस FIR दर्ज न करे
   // तो क्या करें?"), then the index's.
-  const questions = new Set<string>(topicsFor(text).map((t) => t.question).slice(0, 2));
+  const questions = new Set<string>(topics.map((t) => t.question).slice(0, 2));
   for (const x of best) for (const q of questionsFor(s, x)) questions.add(q);
   for (const q of [...questions].slice(0, MAX_QUESTIONS)) {
     if (q !== text.trim()) rows.push({ kind: 'question', text: q, from: 0, to: text.length });

@@ -1,4 +1,5 @@
 ---
+import { snippet } from '../../../lib/snippet';
 import ChapterNav from '../../../components/ChapterNav.astro';
 import Counterpart from '../../../components/Counterpart.astro';
 import FormText from '../../../components/FormText.astro';
@@ -61,12 +62,12 @@ const breadcrumbs = {
     { name: `${fullName} — ${form.title_hi}`, item: url(href(formPath(act.id, form.number))) },
   ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 };
-const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
+const firstLine = snippet(form.text_hi.join(' ').replace(/\t/g, ' '));
 ---
 
 <Shell
   title={`${fullName} ${act.short_hi} — ${form.title_hi} | ${SITE_NAME}`}
-  description={`${act.name_hi}, ${where}: ${firstLine}…`}
+  description={`${act.name_hi}, ${where}: ${firstLine}`}
   jsonLd={[breadcrumbs]}
   act={act.id}
 >
@@ -83,13 +84,13 @@ const firstLine = form.text_hi.join(' ').replace(/\t/g, ' ').slice(0, 150);
             <span class="sep">/</span>
             <a href={formsHref}>{appendixName(appendix)}</a>
             <span class="sep">/</span>
-            {appendix.forms.indexOf(form.number) + 1} / {appendix.forms.length}
+            क्रम {appendix.forms.indexOf(form.number) + 1} / {appendix.forms.length}
           </>
         ) : (
           <>
             <a href={formsHref}>{formsSchedule(act.id)}</a>
             <span class="sep">/</span>
-            {index} / {act.forms.length}
+            क्रम {index} / {act.forms.length}
           </>
         )
       }

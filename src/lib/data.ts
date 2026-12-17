@@ -11,14 +11,14 @@ import highlightsCsv from '../../content/mapping/highlights.csv?raw';
  * law's pages.
  */
 const CATALOG = [
-  { id: 'bnss', name_hi: 'भारतीय नागरिक सुरक्षा संहिता, 2023', short_hi: 'बीएनएसएस', about_hi: "गिरफ्तारी, FIR, पुलिस अन्वेषण (जांच), ज़मानत, आरोप पत्र, विचारण और अपील की पूरी प्रक्रिया का कानून। 1 जुलाई 2024 से इसने दंड प्रक्रिया संहिता, 1973 की जगह ली।", era: 'new', pair: 'crpc' },
+  { id: 'bnss', name_hi: 'भारतीय नागरिक सुरक्षा संहिता, 2023', short_hi: 'बीएनएसएस', about_hi: "गिरफ्तारी, FIR, पुलिस अन्वेषण (जांच), जमानत, आरोप पत्र, विचारण और अपील की पूरी प्रक्रिया का कानून। 1 जुलाई 2024 से इसने दंड प्रक्रिया संहिता, 1973 की जगह ली।", era: 'new', pair: 'crpc' },
   { id: 'bns', name_hi: 'भारतीय न्याय संहिता, 2023', short_hi: 'बीएनएस', about_hi: "अपराधों और उनकी सज़ा का मुख्य कानून: हत्या, चोरी, बलात्संग, छल (धोखाधड़ी), दहेज मृत्यु आदि। 1 जुलाई 2024 से इसने भारतीय दंड संहिता, 1860 की जगह ली।", era: 'new', pair: 'ipc' },
   {
     id: 'bsa', name_hi: 'भारतीय साक्ष्य अधिनियम, 2023', short_hi: 'बीएसए', about_hi: "अदालत में कौन-सा साक्ष्य माना जाएगा और तथ्य कैसे साबित होंगे: दस्तावेज़, इलेक्ट्रॉनिक अभिलेख, गवाह और स्वीकृति। 1 जुलाई 2024 से इसने भारतीय साक्ष्य अधिनियम, 1872 की जगह ली।", era: 'new', pair: 'iea',
     forms_hi: { schedule: 'अनुसूची', form: 'प्रमाणपत्र' },
   },
   {
-    id: 'crpc', name_hi: 'दंड प्रक्रिया संहिता, 1973', short_hi: 'सीआरपीसी', about_hi: "गिरफ्तारी, FIR, पुलिस अन्वेषण (जांच), ज़मानत, विचारण और अपील की पुरानी प्रक्रिया संहिता। 1 जुलाई 2024 से बीएनएसएस ने इसकी जगह ली; उस दिन लंबित मामले अब भी इसी के अनुसार चलते हैं।", era: 'old', pair: 'bnss', savings: '531',
+    id: 'crpc', name_hi: 'दंड प्रक्रिया संहिता, 1973', short_hi: 'सीआरपीसी', about_hi: "गिरफ्तारी, FIR, पुलिस अन्वेषण (जांच), जमानत, विचारण और अपील की पुरानी प्रक्रिया संहिता। 1 जुलाई 2024 से बीएनएसएस ने इसकी जगह ली; उस दिन लंबित मामले अब भी इसी के अनुसार चलते हैं।", era: 'old', pair: 'bnss', savings: '531',
     savings_hi: '1 जुलाई 2024 से ठीक पहले लंबित अपील, आवेदन, विचारण, जांच या अन्वेषण इसी पुरानी संहिता के अनुसार निपटाए जाते हैं',
   },
   {
@@ -283,6 +283,19 @@ const ruleFiles = import.meta.glob<Rule>('../../content/*/rules/*.json', { eager
 const appendixFiles = import.meta.glob<Appendix[]>('../../content/*/appendices.json', { eager: true, import: 'default' });
 const annexFiles = import.meta.glob<Annex>('../../content/*/annex.json', { eager: true, import: 'default' });
 const verifiedFiles = import.meta.glob<string>('../../extracted/*/verified.csv', { eager: true, query: '?raw', import: 'default' });
+
+// A source link whose site has moved: India Code's old addresses (indiacode.nic.in, the IPC's and the
+// CPC's) now redirect to its new home page, dropping the path, and the new site lists only the state
+// amendments of these two codes, with no file (the gap hunt, 2026-12-17). The pages show no "स्रोत ↗"
+// for them until a working address is known, as for the IEA; content/ keeps where the PDFs came from.
+const DEAD_SOURCE = /^https?:\/\/(www\.)?indiacode\.nic\.in\//;
+for (const files of [sectionFiles, schedulePageFiles, formFiles, ruleFiles, annexFiles, orderFiles, appendixFiles] as Record<string, unknown>[]) {
+  for (const file of Object.values(files)) {
+    for (const record of (Array.isArray(file) ? file : [file]) as { source?: { url?: string } }[]) {
+      if (record?.source?.url && DEAD_SOURCE.test(record.source.url)) delete record.source.url;
+    }
+  }
+}
 
 /** The files under `dir` ("../../content/bnss/sections/"). */
 const within = <T>(files: Record<string, T>, dir: string): Record<string, T> =>
