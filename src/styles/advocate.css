@@ -349,7 +349,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* Once there is a conversation, the box under the last answer is a smaller one, to go on with it. */
 .assistant.chatting .ai-ask textarea { min-height: 0; }
 /* In the right pane, alone there: the card fills the pane's height. */
-.rail-right .assistant { min-height: calc(100dvh - 74px); }
+.rail-right .assistant { min-height: calc(100dvh - var(--head-bottom, 0px) - 74px); }
 
 /* ---------------------------------------------------------------- the landing (`/`) */
 
@@ -801,7 +801,7 @@ body.landing-box .search-toggle { display: none; }
 .landing .suggest-panel {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; width: auto; max-width: none; margin: 0;
   max-height: 60vh; border-width: 1px; border-radius: var(--radius);
-  z-index: 40; /* under the topbar (50), which comes back over it on a scroll up */
+  z-index: 40; /* under the topbar (50) and the drawers */
 }
 @media (pointer: coarse) {
   .search-mic { width: 36px; height: 36px; margin-left: -44px; }

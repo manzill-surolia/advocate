@@ -244,7 +244,8 @@ function render(message: AssistantMessage): HTMLElement {
     }
     el.append(list);
   }
-  if (message.role === 'bot' && !message.links?.length) el.append(meantBlock(message));
+  // Not under an error (the rate limit, no network): the question was not misread, the service failed.
+  if (message.role === 'bot' && !message.error && !message.links?.length) el.append(meantBlock(message));
   if (message.role === 'bot' && !message.error) {
     const listen = document.createElement('button');
     listen.type = 'button';

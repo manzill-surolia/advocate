@@ -156,6 +156,16 @@ function init(wrap: HTMLElement) {
   document.addEventListener('pointerdown', (event) => {
     if (!wrap.contains(event.target as Node) && event.target !== opener) open(false);
   });
+  // The header scrolls away with the page (PR Y), and its box with it; the list, fixed under the header up
+  // to 980 px, would stay on screen alone, so it closes once the box is gone (not the phone's open box,
+  // which is fixed with its list).
+  addEventListener(
+    'scroll',
+    () => {
+      if (!panel.hidden && !wrap.classList.contains('is-open') && wrap.getBoundingClientRect().bottom <= 0) open(false);
+    },
+    { passive: true },
+  );
 
   // ---------------------------------------------------------------------------------------------
   // The mic (scripts/voice.ts): the words heard fill the box, in Hindi already, and the list opens; once

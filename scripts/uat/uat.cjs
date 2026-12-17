@@ -765,8 +765,8 @@ const groups = {
     check('Tab moves on from the box to its buttons', next === 'aiScript' || next === 'aiMic' || next === 'aiSend', next);
     await context.close();
   },
-  // 8. PR V (the user's asks, 2026-12-17): the black and copper header with its logo, the header moving
-  // away on a scroll down and back on a scroll up, the phone front page's search typed in place, its order,
+  // 8. PR V (the user's asks, 2026-12-17): the black and copper header with its logo, the plain header
+  // (PR Y: it scrolls away with the page), the phone front page's search typed in place, its order,
   // spoken search opening the top row, the AI सहायक asking on a pause, the copper lines between the panes.
   async 8(browser) {
     group = '8 header, scroll, phone search, voice';

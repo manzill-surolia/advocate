@@ -112,6 +112,11 @@ test('"क्या आप यह पूछना चाहते थे?": the 
   assert.ok(garbled.includes('बीएनएस धारा 24 आसान भाषा में समझाएं।'), garbled.join(' | '));
   assert.ok(garbled.length <= 4 && garbled.length >= 3, garbled.join(' | '));
   assert.ok(!garbled.some((q) => q.includes('व्यतिकारी')), garbled.join(' | '));
+  // By the section's name, never "इसमें …", which after a conversation points at the earlier topic.
+  assert.ok(!garbled.some((q) => q.startsWith('इसमें') || q.startsWith('पुराने कानून से')), garbled.join(' | '));
+  // The question itself is left out, with or without its mark.
+  const own = didYouMean(s, 'पुलिस FIR दर्ज न करे तो क्या करें', undefined);
+  assert.ok(!own.some((q) => q.startsWith('पुलिस FIR दर्ज न करे तो क्या करें')), own.join(' | '));
   // A near miss about dowry: a dowry question first.
   const dowry = didYouMean(s, 'ससुराल वाले दहेज मांगते हैं', pageItem(s, '/bns/24/'));
   assert.ok(/दहेज/.test(dowry[0] ?? ''), dowry.join(' | '));
