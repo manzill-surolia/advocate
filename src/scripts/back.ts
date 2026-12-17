@@ -49,6 +49,11 @@ export function closed(close: () => void) {
   });
 }
 
+// A page being left (a link, a script's navigation, the reader's own): no entry to take back, or the
+// "back" would cancel the new page's load (the live UAT of PR AA: a page opened right after a close).
+addEventListener('pagehide', () => window.clearTimeout(pending));
+addEventListener('beforeunload', () => window.clearTimeout(pending));
+
 addEventListener('popstate', () => {
   if (skip) {
     skip--;
