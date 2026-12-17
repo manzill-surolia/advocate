@@ -533,7 +533,7 @@ const groups = {
         await page.click('#aiInput');
         await page.waitForTimeout(500);
         const afresh = await suggestionTexts(page);
-        check('"बातचीत मिटाएं": the box as it was', c.messages === 0 && !c.chatting && c.placeholder === FIRST_PLACEHOLDER && c.rows === 6, JSON.stringify(c));
+        check('"बातचीत मिटाएं": the box as it was', c.messages === 0 && !c.chatting && c.placeholder.startsWith(FIRST_PLACEHOLDER) && c.rows === 6, JSON.stringify(c));
         check('"बातचीत मिटाएं": the starters again', JSON.stringify(afresh) === JSON.stringify(starters), `${afresh.join(' | ')} / ${starters.join(' | ')}`);
         await snap(page, 'cleared');
       }
@@ -791,8 +791,14 @@ const groups = {
         logo: Boolean(document.querySelector('.brand-mark svg.brand-logo')),
         line: getComputedStyle(document.querySelector('.rail-left')).borderRightColor,
       }));
-      check(`${label}: a black header, the name and logo in copper`, look.bar === 'rgb(17, 17, 17)' && look.brand === 'rgb(224, 160, 124)' && look.logo, JSON.stringify(look));
-      check(`${label}: a copper line between the panes`, /224|0\.87|217, 184, 163/.test(look.line), look.line);
+      check(`${label}: a warm black header, the name and logo in the logo's copper (PR W)`, look.bar === 'rgb(11, 7, 5)' && look.brand === 'rgb(232, 172, 140)' && look.logo, JSON.stringify(look));
+      check(`${label}: a copper line between the panes`, /232|0\.9|217, 184, 163/.test(look.line), look.line);
+      // No copper fills (PR W): the selected tab and the pressed अ/A are warm black with a copper ring.
+      const fills = await page.evaluate(() => [
+        getComputedStyle(document.querySelector('.highlights-tab[aria-selected="true"]')).backgroundColor,
+        getComputedStyle(document.querySelector('.topbar .search-script[aria-pressed="true"]') ?? document.body).backgroundColor,
+      ]);
+      check(`${label}: no copper fills (the selected tab, the pressed अ/A)`, fills.every((c) => !c.startsWith('rgb(232, 172, 140') && !c.startsWith('rgb(224, 160, 124')), fills.join(' · '));
       const order = await page.evaluate(() => [...document.querySelector('.landing').children].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.className.split(' ')[0]));
       check(`${label}: / title, then बड़े बदलाव, then मुख्य कानून`, order.indexOf('highlights') > 0 && order.indexOf('highlights') < order.indexOf('landing-acts-title'), order.join(' > '));
       await snap(page, `${label}-home`);
@@ -806,6 +812,26 @@ const groups = {
       await page.waitForTimeout(600);
       const back = await page.evaluate(() => ({ hidden: document.body.classList.contains('bar-hidden'), top: Math.round(document.querySelector('.topbar').getBoundingClientRect().top) }));
       check(`${label}: a scroll up brings it back`, !back.hidden && back.top === 0, JSON.stringify(back));
+      // The left list scrolls on its own: it moves the header too (PR W, "in left scroll, header sticks").
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(400);
+      await page.mouse.move(150, 600);
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(600);
+      const rail = await page.evaluate(() => ({ rail: document.querySelector('.rail-left').scrollTop, hidden: document.body.classList.contains('bar-hidden') }));
+      check(`${label}: scrolling the left list moves the header away`, rail.rail > 100 && rail.hidden, JSON.stringify(rail));
+      await page.mouse.wheel(0, -80);
+      await page.waitForTimeout(600);
+      check(`${label}: scrolling the list back brings it`, await page.evaluate(() => !document.body.classList.contains('bar-hidden')));
+      // A header button clicked, then the page scrolled by keys: the header still moves away (review of PR V).
+      await page.click('#themeToggle');
+      await page.click('#themeToggle');
+      await page.mouse.move(800, 500);
+      for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('PageDown');
+      await page.waitForTimeout(600);
+      const keys = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden') }));
+      check(`${label}: after a click on a header button, scrolling by keys still moves it away`, keys.y > 100 && keys.hidden, JSON.stringify(keys));
       check(`${label}: no errors`, log.errors.length === 0, log.errors.join(' | '));
       await context.close();
     }
@@ -830,8 +856,14 @@ const groups = {
         return { open: !panel.hidden, under: panel.getBoundingClientRect().top >= box.bottom - 1, second: Boolean(document.querySelector('.topbar #siteSearch')), width: innerWidth };
       });
       check('phone /: typing in place, the list under the box, no second box', typed.open && typed.under && !typed.second && typed.width === 360, JSON.stringify(typed));
-      const ring = await page.evaluate(() => getComputedStyle(document.getElementById('siteSearch')).boxShadow);
-      check('phone /: the box shows its focus', ring !== 'none', ring);
+      // Read after the box's .15 s transition each way.
+      const ring = { on: await page.evaluate(() => getComputedStyle(document.getElementById('siteSearch')).boxShadow) };
+      await page.evaluate(() => document.getElementById('siteSearch').blur());
+      await page.waitForTimeout(400);
+      ring.off = await page.evaluate(() => getComputedStyle(document.getElementById('siteSearch')).boxShadow);
+      await page.evaluate(() => document.getElementById('siteSearch').focus());
+      await page.waitForTimeout(400);
+      check('phone /: the box shows its focus (its ring differs focused and not)', ring.on !== ring.off, JSON.stringify(ring));
       const layer = await page.evaluate(() => Number(getComputedStyle(document.getElementById('suggestPanel')).zIndex) < Number(getComputedStyle(document.querySelector('.topbar')).zIndex));
       check('phone /: the list stays under the header', layer);
       await snap(page, 'phone-typing');
@@ -852,6 +884,22 @@ const groups = {
       await swipe(-6);
       check('phone: a swipe back brings it', await page.evaluate(() => !document.body.classList.contains('bar-hidden')));
       check('phone: no errors', log.errors.length === 0, log.errors.join(' | '));
+      // The AI सहायक's mic, its core (PR W): a labelled button in the row, large on a phone.
+      await page.goto(`${BASE}/`, { waitUntil: 'load' });
+      const mic = await page.evaluate(() => {
+        const b = document.getElementById('aiMic');
+        if (!b || b.hidden) return { shown: false };
+        const r = b.getBoundingClientRect();
+        return { shown: true, inRow: Boolean(b.closest('.ai-controls')), h: Math.round(r.height), w: Math.round(r.width), text: b.textContent.trim() };
+      });
+      check('phone: the AI mic is a labelled button in the row, at least 48 px tall', !mic.shown || (mic.inRow && mic.h >= 48 && /बोलें/.test(mic.text)), JSON.stringify(mic));
+      await snap(page, 'phone-ai-mic', { clip: await (await page.$('#assistant')).boundingBox() });
+      // The landing box's mic turns red while it listens (review of PR V: it had stayed copper/indigo).
+      await context.addInitScript(fake);
+      await page.goto(`${BASE}/`, { waitUntil: 'load' });
+      await page.tap('#searchMic');
+      const landingRed = await page.evaluate(() => getComputedStyle(document.getElementById('searchMic')).backgroundColor);
+      check('phone /: the landing mic is red while it listens', landingRed === 'rgb(220, 38, 38)', landingRed);
       await context.close();
     }
     {
@@ -873,6 +921,39 @@ const groups = {
       await page.waitForTimeout(2500);
       const sentence = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('suggestPanel').hidden }));
       check('a spoken sentence only opens the list, no page', sentence.path === '/bns/1/' && sentence.open, JSON.stringify(sentence));
+      // The review of PR V: only a reference or an exact title opens by itself.
+      for (const [said, want] of [
+        ['आईपीसी 420', '/ipc/420/'],
+        ['धारा 302', '/bns/302/'],
+        ['5 साल की सजा', null],
+        ['चेक बाउंस 138', null],
+        ['धारा 498 ए', null],
+        ['पति', null],
+      ]) {
+        await page.goto(`${BASE}/bns/1/`, { waitUntil: 'load' });
+        await page.click('#searchMic');
+        await page.evaluate((t) => window.__emit(t, true), said);
+        await page.waitForTimeout(2500);
+        const at = new URL(page.url()).pathname;
+        check(`spoken "${said}": ${want ? `opens ${want}` : 'stays, the list open'}`, at === (want ?? '/bns/1/'), at);
+      }
+      await page.goto(`${BASE}/bns/1/`, { waitUntil: 'load' });
+      await page.click('#searchMic');
+      await page.evaluate(() => window.__emit('दहेज मृत्यु', true));
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Shift');
+      await page.waitForTimeout(1200);
+      const stopped = await page.evaluate(() => ({ path: location.pathname, status: document.getElementById('suggestStatus').textContent, active: document.getElementById('siteSearch').getAttribute('aria-activedescendant') }));
+      check('a key in the moment stops it, and the status no longer says it is opening', stopped.path === '/bns/1/' && !/खुल रहा/.test(stopped.status) && !stopped.active, JSON.stringify(stopped));
+      // The header stays while its mic listens (review of PR V).
+      await page.evaluate(() => window.__end());
+      await page.click('#searchMic');
+      await page.mouse.move(800, 500);
+      await page.mouse.wheel(0, 600);
+      await page.waitForTimeout(600);
+      check('the header stays while its mic is listening', await page.evaluate(() => !document.body.classList.contains('bar-hidden')));
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.evaluate(() => window.__end());
       await page.click('#searchMic');
       const red = await page.evaluate(() => getComputedStyle(document.getElementById('searchMic')).backgroundColor);

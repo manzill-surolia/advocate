@@ -165,19 +165,39 @@ function init(wrap: HTMLElement) {
 
   let spoken = 0;
   const cancelSpoken = () => {
+    if (!spoken) return;
     window.clearTimeout(spoken);
     spoken = 0;
+    // The reader stopped it: the row is no longer about to open, and the status says so no more.
+    setActive(-1);
+    status.textContent = '';
   };
-  // Only a clear match opens by itself: a short reference with a number ("IPC 420", "धारा 302"), or a
-  // few words that are the top row's own title ("चोरी", "दहेज मृत्यु"). A spoken sentence ("मेरे पति मुझे
-  // मारते हैं") only opens the list: its top row is a word match, not what the reader meant.
+  // Only a clear match opens by itself (the review of PR V: a spoken sentence's top row is a word match):
+  // - a reference: a section word or a code's name right beside a number ("IPC 420", "धारा 302", "बीएनएस
+  //   103", "section 498A"), the top row being that number (and that code, when one is named), and no
+  //   letter left as a word of its own after it ("धारा 498 ए" is IPC 498A heard in pieces: the list);
+  // - or the whole of what was said is the top row's own title ("चोरी", "दहेज मृत्यु").
+  // Anything else only opens the list: "5 साल की सजा", "चेक बाउंस 138", "पति", "मेरे पति मुझे मारते हैं".
   const plain = (t: string) => t.toLowerCase().replace(/[।.,?!]/g, ' ').replace(/\s+/g, ' ').trim();
+  const SECTION_WORD = /^(?:धारा|धाराएं|सेक्शन|section|sec|dhara|आदेश|order|नियम|rule|अनुच्छेद|article)$/;
+  const CODES: Record<string, string> = {
+    ipc: 'ipc', 'आईपीसी': 'ipc', crpc: 'crpc', 'सीआरपीसी': 'crpc', bns: 'bns', 'बीएनएस': 'bns',
+    bnss: 'bnss', 'बीएनएसएस': 'bnss', bsa: 'bsa', 'बीएसए': 'bsa', iea: 'iea', cpc: 'cpc', 'सीपीसी': 'cpc',
+  };
+  const LETTER = /^(?:[a-z]|ए|बी|सी|डी|ई|एफ|जी|एच|क|ख|ग|घ)$/;
   const clear = (text: string, s: Suggestion) => {
-    const said = plain(text);
-    const words = said.split(' ').length;
-    if (/\d/.test(said)) return words <= 4;
-    const title = plain(s.title);
-    return words <= 3 && (title === said || title.startsWith(`${said} `) || said.startsWith(`${title} `) || said === title);
+    const words = plain(text).split(' ');
+    const at = words.findIndex((w) => /^\d+[a-z]?$/.test(w));
+    if (at >= 0) {
+      if (words.length > 4 || LETTER.test(words[at + 1] ?? '')) return false;
+      const before = words[at - 1] ?? '';
+      const code = CODES[before] ?? (SECTION_WORD.test(before) ? CODES[words[at - 2] ?? ''] : undefined);
+      if (!code && !SECTION_WORD.test(before)) return false;
+      const parts = s.path.split('/').filter(Boolean);
+      if (code && parts[0] !== code) return false;
+      return (parts[parts.length - 1] ?? '').toLowerCase() === words[at];
+    }
+    return words.length <= 3 && plain(s.title) === words.join(' ');
   };
   input.addEventListener('input', cancelSpoken);
   addEventListener('pagehide', cancelSpoken);

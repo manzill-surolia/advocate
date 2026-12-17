@@ -15,7 +15,7 @@ import type { Suggester } from '../lib/suggest-query';
 import { href } from '../lib/url';
 import { attachHinglish, attachSwitch } from './hinglish';
 import { loadSuggester } from './suggest-data';
-import { attachVoice, type Voice } from './voice';
+import { attachVoice, canListen, type Voice } from './voice';
 
 export interface AssistantLink {
   /** The connector's id: "bns/80". */
@@ -53,7 +53,10 @@ const panel = document.getElementById('assistant');
 const log = document.getElementById('aiLog');
 const clear = document.getElementById('aiClear');
 const input = document.getElementById('aiInput') as HTMLTextAreaElement | null;
-const FIRST_PLACEHOLDER = input?.placeholder ?? '';
+// Where the browser can listen, the first box says the mic is there too (the user's ask, 2026-12-17: the
+// voice is the AI सहायक's core).
+const FIRST_PLACEHOLDER = `${input?.placeholder ?? ''}${canListen && input?.placeholder ? ' या “बोलें” दबाकर बोलें।' : ''}`;
+if (input) input.placeholder = FIRST_PLACEHOLDER;
 const state: Saved = load();
 let canSpeak = false;
 
@@ -174,6 +177,14 @@ function answerText(message: AssistantMessage): (string | Node)[] {
   return out;
 }
 
+/** "सुनें" / "रोकें" with its icon: a button of its own under each answer (the user's ask, 2026-12-17). */
+const SPEAKER = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>';
+const STOP = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"></rect></svg>';
+function listenLabel(button: HTMLElement, speaking: boolean) {
+  button.innerHTML = `${speaking ? STOP : SPEAKER}<span>${speaking ? 'रोकें' : 'सुनें'}</span>`;
+  button.setAttribute('aria-pressed', String(speaking));
+}
+
 /** What "सुनें" reads: the answer with each marker read as its section. */
 function spoken(message: AssistantMessage): string {
   const byId = new Map((message.links ?? []).filter((l) => l.id).map((l) => [l.id!, l.label]));
@@ -198,8 +209,8 @@ function render(message: AssistantMessage): HTMLElement {
   if (message.role === 'bot' && !message.error) {
     const listen = document.createElement('button');
     listen.type = 'button';
-    listen.className = 'ai-link ai-listen';
-    listen.textContent = 'सुनें';
+    listen.className = 'ai-listen';
+    listenLabel(listen, false);
     listen.hidden = !canSpeak;
     listen.addEventListener('click', () => speak(message, listen));
     el.append(listen);
@@ -237,7 +248,7 @@ function hindiVoice(): SpeechSynthesisVoice | undefined {
 function speak(message: AssistantMessage, button: HTMLButtonElement) {
   const was = speaking;
   speechSynthesis.cancel();
-  if (was) was.textContent = 'सुनें';
+  if (was) listenLabel(was, false);
   speaking = undefined;
   if (was === button) return;
   const utterance = new SpeechSynthesisUtterance(spoken(message));
@@ -246,12 +257,12 @@ function speak(message: AssistantMessage, button: HTMLButtonElement) {
   if (voice) utterance.voice = voice;
   utterance.rate = 0.95;
   const done = () => {
-    button.textContent = 'सुनें';
+    listenLabel(button, false);
     if (speaking === button) speaking = undefined;
   };
   utterance.addEventListener('end', done);
   utterance.addEventListener('error', done);
-  button.textContent = 'रोकें';
+  listenLabel(button, true);
   speaking = button;
   speechSynthesis.speak(utterance);
 }
@@ -532,8 +543,10 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     },
     ended(byReader) {
       // Not while an answer is coming: "पूछें" can't send then, and the status says the answer is coming.
-      if (byReader || busy || !pause || !input.value.trim()) return;
+      if (byReader || busy || settling || !pause || !input.value.trim()) return;
       pause.hidden = false;
+      // Under the box, which after an answer sits at the pane's (or the phone page's) foot: in sight.
+      bringUp(pause, input);
       // After the suggestions' own update (scheduled by the last words), which empties the status.
       window.setTimeout(() => {
         if (!pause.hidden && !busy) status.textContent = PAUSE_SAID;
@@ -547,7 +560,9 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     mic.click();
   });
   document.getElementById('aiGo')?.addEventListener('click', () => {
-    input.focus();
+    // The box on a computer; on a phone the mic, so no keyboard opens over the answer being written.
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) input.focus();
+    else mic.focus({ preventScroll: true });
     hidePause();
     form.requestSubmit();
   });

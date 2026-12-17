@@ -340,9 +340,6 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .ai-suggest .ai-row-phrase .suggest-title { font-weight: 600; }
 .ai-controls { display: flex; align-items: center; gap: 8px; }
 .ai-controls .primary { margin-left: auto; min-width: 96px; font-size: 14.5px; }
-.ai-mic[aria-pressed="true"] { color: #fff; background: #dc2626; border-color: #dc2626; }
-.ai-listen { display: block; margin: 6px 0 0; font-size: 12.5px; }
-.ai-listen[hidden] { display: none; }
 .ai-consent { margin: 10px 0 0; padding: 11px 12px; font-family: var(--hindi); font-size: 13.4px; line-height: 1.65; background: color-mix(in srgb, #f59e0b 12%, transparent); border: 1px solid color-mix(in srgb, #f59e0b 34%, transparent); border-radius: 8px; }
 .ai-consent p { margin: 0 0 10px; }
 .ai-consent[hidden] { display: none; }
@@ -677,18 +674,21 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------------------------------------------------------------- the black topbar */
 
-/* Black and copper, as the Advocate logo (Logo.astro; the user's ask, 2026-12-17, after PR U's white bar
-   "doesn't look good"): a near-black bar, the brand and its emblem in copper, a thin copper line under it,
-   the same in both themes; the page under it keeps its theme. Copper #e0a07c on #111 is 8.5:1. */
-:root { --copper: #e0a07c; --copper-deep: #b97a56; }
+/* Black and copper, as the Advocate logo (Logo.astro; the user's asks, 2026-12-17: after PR U's white bar
+   "doesn't look good", and after PR V's copper "didn't come up well": "as was in the screenshot"). The
+   colours are sampled from the logo image the user sent: copper #e8ac8c (its lettering), #b88870 (its
+   darker strokes), on a warm black (#0b0603). As there, copper is only lettering, icons and thin lines,
+   never a filled block: a selected or pressed control is warm black with a copper ring and copper text.
+   The same in both themes; the page under the bar keeps its theme. #e8ac8c on #0b0705 is 10:1. */
+:root { --copper: #e8ac8c; --copper-deep: #b88870; --warm-black: #0b0705; --warm-dark: #1a120d; }
 .topbar {
-  --bar: #111111;
+  --bar: var(--warm-black);
   --bar-line: var(--copper);
   --on-bar: #f3f3f3;
   color: var(--on-bar);
   background: var(--bar);
   backdrop-filter: none;
-  border-bottom: 2px solid var(--bar-line);
+  border-bottom: 1px solid var(--bar-line);
 }
 .topbar :focus-visible { outline-color: var(--copper); }
 .topbar .brand { align-items: center; }
@@ -703,19 +703,17 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   border-radius: 999px;
 }
 .topbar .icon-btn:hover, .topbar .search-script:hover { color: var(--on-bar); background: rgb(255 255 255 / .12); }
-.topbar .icon-btn[aria-expanded="true"], .topbar .search-script[aria-pressed="true"] { color: #111; background: var(--copper); border-color: var(--copper); }
+.topbar .icon-btn[aria-expanded="true"], .topbar .search-script[aria-pressed="true"] { color: var(--copper); background: var(--warm-dark); border-color: var(--copper); }
 /* The box on the bar: dark, its text light, a copper ring once it has focus. */
 .topbar #siteSearch { color: #f3f3f3; background: #1d2025; border-color: #3a3f47; border-radius: 999px; padding-right: 42px; }
 .topbar #siteSearch::placeholder { color: #9aa0a8; }
-.topbar #siteSearch:focus { border-color: var(--copper); box-shadow: 0 0 0 3px rgb(224 160 124 / .3); }
+.topbar #siteSearch:focus { border-color: var(--copper); box-shadow: 0 0 0 3px rgb(232 172 140 / .28); }
 .topbar .search-icon, .topbar .site-search:focus-within .search-icon { color: #9aa0a8; }
 @media (min-width: 1281px) {
   .topbar .act-strip-list a { color: var(--on-bar); background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .22); }
   .topbar .act-strip-list a:hover { color: var(--on-bar); background: rgb(255 255 255 / .12); border-color: var(--copper); }
-  .topbar .act-strip-list a[aria-current="page"] { color: #111; background: var(--copper); border-color: var(--copper); }
-  .topbar .act-strip-list a:focus-visible { outline-color: var(--copper); }
-  /* The current chip is copper: its ring dark inside it. */
-  .topbar .act-strip-list a[aria-current="page"]:focus-visible { outline-color: #111; outline-offset: -4px; }
+  .topbar .act-strip-list a[aria-current="page"] { color: var(--copper); background: var(--warm-dark); border-color: var(--copper); }
+  .topbar .act-strip-list a:focus-visible { outline-color: var(--copper); outline-offset: 2px; }
   .topbar .act-strip-btn { color: var(--on-bar); }
   .topbar .act-strip-btn:hover:not(:disabled) { color: var(--on-bar); background: rgb(255 255 255 / .12); }
 }
@@ -750,8 +748,31 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .topbar .search-mic:hover { color: var(--copper); background: rgb(255 255 255 / .1); }
 .topbar .search-mic.is-listening, .topbar .search-mic.is-listening:hover { color: #fff; background: #dc2626; }
 /* In the AI सहायक's box: its top right corner. */
-.assistant .ai-field textarea { padding-right: 52px; }
-.ai-mic { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; background: var(--bg-sunken); }
+/* The AI सहायक's mic, its core (the user's ask, 2026-12-17: "the mic / speaker doesn't stand out"): a
+   labelled button of its own in the row under the box, between अ/A and पूछें, copper on warm black as the
+   logo; red while it listens, saying so. */
+.assistant .ai-mic {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 auto; min-width: 0;
+  width: auto; height: 46px; padding: 0 16px; border-radius: 999px;
+  font-family: var(--hindi); font-size: 15.5px; font-weight: 700; white-space: nowrap;
+  color: var(--copper); background: var(--warm-dark); border: 1.5px solid var(--copper);
+}
+.assistant .ai-mic[hidden] { display: none; }
+.assistant .ai-mic:hover { color: #f3c7ad; border-color: #f3c7ad; background: var(--warm-dark); }
+.assistant .ai-mic:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+.assistant .ai-mic .ai-mic-on, .assistant .ai-mic[aria-pressed="true"] .ai-mic-idle { display: none; }
+.assistant .ai-mic[aria-pressed="true"] .ai-mic-on { display: inline; }
+.assistant .ai-mic[aria-pressed="true"], .assistant .ai-mic.is-listening:hover { color: #fff; background: #dc2626; border-color: #dc2626; }
+.ai-controls { flex-wrap: nowrap; }
+/* "सुनें" under each answer: a button of its own, as the mic. */
+.ai-listen {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; margin: 10px 0 0; padding: 0 14px; border-radius: 999px;
+  font: inherit; font-family: var(--hindi); font-size: 14.5px; font-weight: 700; cursor: pointer;
+  color: var(--copper); background: var(--warm-dark); border: 1.5px solid var(--copper);
+}
+.ai-listen[hidden] { display: none; }
+.ai-listen:hover { color: #f3c7ad; border-color: #f3c7ad; }
+.ai-listen:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
 /* The phone landing: the topbar's own box, moved into the page by Landing.astro's script, large, its list
    under it (not under the header), and no button for it in the topbar. */
 .landing-search-row { position: relative; }
@@ -764,7 +785,7 @@ body.landing-box .search-toggle { display: none; }
 }
 .landing .search-icon { left: 18px; }
 .landing #siteSearch:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.landing .search-mic { width: 42px; height: 42px; margin-left: -50px; color: var(--accent-text); background: var(--accent-soft); }
+.landing .search-mic { width: 42px; height: 42px; margin-left: -50px; color: var(--copper); background: var(--warm-dark); box-shadow: inset 0 0 0 1.5px var(--copper); }
 .landing .search-mic.is-listening { color: #fff; background: #dc2626; }
 .landing .search-script { height: 54px; padding: 0 12px; border-radius: 999px; }
 .landing .suggest-panel {
@@ -774,8 +795,8 @@ body.landing-box .search-toggle { display: none; }
 }
 @media (pointer: coarse) {
   .search-mic { width: 36px; height: 36px; margin-left: -44px; }
-  .ai-mic { width: 44px; height: 44px; }
-  .assistant .ai-field textarea { padding-right: 56px; }
+  .assistant .ai-mic { height: 52px; font-size: 16.5px; }
+  .ai-listen { height: 44px; }
 }
 
 /* ---------------------------------------------------------------- बड़े बदलाव (Highlights.astro) */
@@ -789,7 +810,7 @@ body.landing-box .search-toggle { display: none; }
   color: var(--text-soft); background: transparent; border: 0; border-radius: 999px; cursor: pointer;
 }
 .highlights-tab:hover { color: var(--text); }
-.highlights-tab[aria-selected="true"] { color: #111; background: var(--copper); }
+.highlights-tab[aria-selected="true"] { color: var(--copper); background: var(--warm-dark); box-shadow: inset 0 0 0 1px var(--copper); }
 .highlights-panel[hidden] { display: none; }
 /* Without the script, the three panels one after another. */
 .highlights-tabs[hidden] ~ .highlights-panel + .highlights-panel { margin-top: 22px; }
