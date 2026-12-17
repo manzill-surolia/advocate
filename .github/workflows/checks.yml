@@ -15,6 +15,9 @@ name: Checks
 on:
   pull_request:
     branches: [main, claude/upbeat-tesla-rm4vy8]
+    # A change to docs alone (docs/, CLAUDE.md, README.md) runs nothing: the repo is private and its
+    # Actions minutes count (docs/GOING-LIVE.md, "Actions minutes").
+    paths-ignore: ['docs/**', 'CLAUDE.md', 'README.md']
   workflow_dispatch:
 
 permissions:
