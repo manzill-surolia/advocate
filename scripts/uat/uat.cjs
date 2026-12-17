@@ -1088,27 +1088,49 @@ const groups = {
       await page.tap('#navToggle');
       await page.waitForTimeout(400);
       all.push(...await page.evaluate(read, [['a.nav-link.acts-link.is-current', box]]));
-      // The switcher's current Act, opened.
+      // The switcher's current Act, opened, and a selected suggestion: each ringed in grey (review of PR Z).
+      const ring = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).boxShadow : 'MISSING'; };
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
       await page.locator('details.act-menu summary:visible').first().tap({ timeout: 5000 }).catch(() => all.push(['the switcher', 'MISSING']));
       await page.waitForTimeout(300);
-      all.push(...await page.evaluate(read, [['details.act-menu[open] .menu a[aria-current="true"]', box]]));
-      // A special Act's highlighted footnote.
+      const current = 'details.act-menu[open] .menu a[aria-current="true"]';
+      all.push(...await page.evaluate(read, [[current, box]]));
+      const menuRing = await page.evaluate(ring, current);
+      await page.keyboard.press('Escape');
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      await page.locator('#searchToggle:visible, #siteSearch:visible').first().tap();
+      await page.locator('#siteSearch').pressSequentially('दहेज', { delay: 60 });
+      await page.waitForSelector('#suggestList [role="option"]', { timeout: 15000 }).catch(() => {});
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(200);
+      const picked = '#suggestList [aria-selected="true"]';
+      all.push(...await page.evaluate(read, [[picked, box]]));
+      const pickRing = await page.evaluate(ring, picked);
+      check(`phone ${label}: the switcher's current Act and the selected suggestion ringed in grey`, /1\.5px inset/.test(menuRing) && /1\.5px inset/.test(pickRing), JSON.stringify({ menuRing, pickRing }));
+      // A special Act's highlighted footnote: highlighted, and in the theme's grey.
       await page.goto(`${BASE}/mva/10/#fn-1`, { waitUntil: 'load' });
-      all.push(...await page.evaluate(read, [['li#fn-1', ['backgroundColor']]]));
+      const fn = await page.evaluate(() => {
+        const e = document.getElementById('fn-1');
+        if (!e) return { bg: 'MISSING' };
+        const probe = document.createElement('i');
+        probe.style.background = 'var(--bg-sunken)';
+        document.body.append(probe);
+        const sunken = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { target: e.matches(':target'), bg: getComputedStyle(e).backgroundColor, sunken };
+      });
+      check(`phone ${label}: a special Act's footnote, when opened, is highlighted in the theme's grey`, fn.target === true && fn.bg === fn.sunken, JSON.stringify(fn));
       const bad = all.filter(([, v]) => v === 'MISSING' || ACCENTS.some((a) => v.includes(a)));
-      check(`phone ${label}: no accent borders or fills (AI buttons, अ/A, mics, tabs, rows, CTA, pills, drawer, dropdown, the box while typing)`, bad.length === 0, JSON.stringify(bad.length ? bad : all.length));
+      check(`phone ${label}: no accent borders or fills (AI buttons, अ/A, mics, tabs, rows, CTA, pills, drawer, dropdown, switcher, suggestion, the box while typing)`, bad.length === 0, JSON.stringify(bad.length ? bad : all.length));
+      // A chip that is a link keeps this theme's link blue (review of PR Z).
+      await page.goto(`${BASE}/ndps/3/`, { waitUntil: 'load' });
+      const linkChip = await page.evaluate(() => { const e = document.querySelector('.ref-chips a.chip'); return e ? getComputedStyle(e).color : 'MISSING'; });
+      check(`phone ${label}: a special Act's cited-section chip keeps the link's blue`, linkChip === (dark ? 'rgb(165, 180, 252)' : 'rgb(67, 56, 202)'), linkChip);
       await page.goto(`${BASE}/`, { waitUntil: 'load' });
       const look = await page.evaluate(() => {
         const c = (s) => getComputedStyle(document.querySelector(s));
-        const body = getComputedStyle(document.body);
-        return { send: c('#aiSend').backgroundColor, text: body.color, tab: c('.highlights-tab[aria-selected="true"]').boxShadow, soft: getComputedStyle(document.documentElement).getPropertyValue('--text-soft').trim() };
+        return { send: c('#aiSend').backgroundColor, text: getComputedStyle(document.body).color, tab: c('.highlights-tab[aria-selected="true"]').boxShadow };
       });
-      // A chip that is a link keeps the link's blue (review of PR Z).
-      await page.goto(`${BASE}/ndps/3/`, { waitUntil: 'load' });
-      const linkChip = await page.evaluate(() => { const e = document.querySelector('.ref-chips a.chip'); return e ? getComputedStyle(e).color : 'MISSING'; });
-      check(`phone ${label}: a special Act's cited-section chip keeps the link's blue`, /165, 180, 252|67, 56, 202/.test(linkChip), linkChip);
-      await page.goto(`${BASE}/`, { waitUntil: 'load' });
       check(`phone ${label}: पूछें is the theme's text colour, the selected tab ringed`, look.send === look.text && /1\.5px inset/.test(look.tab), JSON.stringify(look));
       await context.close();
     }
