@@ -1130,3 +1130,8 @@ html { scroll-padding-top: 16px; }
   .page-foot-about { display: flex; flex-wrap: wrap; gap: 4px 16px; flex-basis: 100%; font-family: var(--hindi); font-size: 14px; }
   .page-foot-about a { display: inline-flex; align-items: center; min-height: 40px; color: var(--text-soft); }
 }
+/* The phone's front page: the AI सहायक's card is moved into this slot by script; its room is kept from
+   the first paint, so the बड़े बदलाव below don't jump down 300 px on a slow phone (the gap hunt,
+   2026-12-17: CLS 0.30). The card is 271–311 px tall from 768 to 360 px. */
+@media (max-width: 980px) { .landing-assistant { min-height: 271px; } }
+@media (max-width: 420px) { .landing-assistant { min-height: 291px; } }
