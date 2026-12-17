@@ -11,3 +11,4 @@ public/pdf/
 extracted/terms/phrase-candidates-*.json
 .dev.vars
 uat-out/
+.claude/worktrees/
