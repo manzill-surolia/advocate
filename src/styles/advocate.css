@@ -961,13 +961,15 @@ html { scroll-padding-top: 16px; }
   .nav-link.is-current { background: var(--bg-sunken); border-left-color: var(--text-soft); }
   .nav-link.is-current .nav-serial, .nav-link.is-current .nav-title { color: var(--text); }
   .toc-link.is-active { color: var(--text); border-left-color: var(--text-soft); }
-  .menu a[aria-current="true"] { color: var(--text); background: var(--bg-sunken); }
-  .suggest-list [aria-selected="true"] { background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .menu a[aria-current="true"], .suggest-list [aria-selected="true"] { color: var(--text); background: var(--bg-sunken); box-shadow: inset 0 0 0 1.5px var(--text-soft); }
   .law > p:target { background: var(--bg-sunken); box-shadow: 0 0 0 4px var(--bg-sunken); }
-  :where(.special) .footnotes li:target { background: var(--bg-sunken); }
+  /* body.special: above site.css's own rule, which comes later in the bundle. */
+  body.special .footnotes li:target { background: var(--bg-sunken); }
   /* Pills, the badge, the dot, the reader's own question. */
   .serial-chip, .chip:not(.chip--ok):not(.chip--warn) { color: var(--text); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--border); }
-  .ai-head .chip { color: var(--text-soft); }
+  /* A chip that is a link (a special Act's cited sections) keeps the link's blue text. */
+  a.chip:not(.chip--ok):not(.chip--warn) { color: var(--accent-text); }
+  .ai-head .chip:not(.chip--ok):not(.chip--warn) { color: var(--text-soft); }
   .ai-dot:not(.live) { background: var(--text-faint); box-shadow: none; }
   .ai-msg.user { color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); }
   /* Text boxes while typing (their :focus shows on every tap, not only from the keyboard). */
