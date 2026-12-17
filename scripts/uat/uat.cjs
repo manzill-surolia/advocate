@@ -765,6 +765,130 @@ const groups = {
     check('Tab moves on from the box to its buttons', next === 'aiScript' || next === 'aiMic' || next === 'aiSend', next);
     await context.close();
   },
+  // 8. PR V (the user's asks, 2026-12-17): the black and copper header with its logo, the header moving
+  // away on a scroll down and back on a scroll up, the phone front page's search typed in place, its order,
+  // spoken search opening the top row, the AI सहायक asking on a pause, the copper lines between the panes.
+  async 8(browser) {
+    group = '8 header, scroll, phone search, voice';
+    const fake = () => {
+      class R {
+        constructor() { window.__r = this; }
+        start() {}
+        stop() {}
+        abort() {}
+      }
+      window.__emit = (t, final) => window.__r?.onresult?.({ results: [Object.assign([{ transcript: t }], { isFinal: final })] });
+      window.__end = () => window.__r?.onend?.();
+      window.SpeechRecognition = R;
+      window.webkitSpeechRecognition = R;
+    };
+    for (const dark of [true, false]) {
+      const { context, page, log } = await open(browser, '/', { dark });
+      const label = dark ? 'dark' : 'light';
+      const look = await page.evaluate(() => ({
+        bar: getComputedStyle(document.querySelector('.topbar')).backgroundColor,
+        brand: getComputedStyle(document.querySelector('.brand-mark')).color,
+        logo: Boolean(document.querySelector('.brand-mark svg.brand-logo')),
+        line: getComputedStyle(document.querySelector('.rail-left')).borderRightColor,
+      }));
+      check(`${label}: a black header, the name and logo in copper`, look.bar === 'rgb(17, 17, 17)' && look.brand === 'rgb(224, 160, 124)' && look.logo, JSON.stringify(look));
+      check(`${label}: a copper line between the panes`, /224|0\.87|217, 184, 163/.test(look.line), look.line);
+      const order = await page.evaluate(() => [...document.querySelector('.landing').children].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.className.split(' ')[0]));
+      check(`${label}: / title, then बड़े बदलाव, then मुख्य कानून`, order.indexOf('highlights') > 0 && order.indexOf('highlights') < order.indexOf('landing-acts-title'), order.join(' > '));
+      await snap(page, `${label}-home`);
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      await page.mouse.move(800, 500);
+      await page.mouse.wheel(0, 500);
+      await page.waitForTimeout(600);
+      const away = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden'), bottom: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom) }));
+      check(`${label}: the page scrolls and the header moves away`, away.y > 100 && away.hidden && away.bottom <= 0, JSON.stringify(away));
+      await page.mouse.wheel(0, -60);
+      await page.waitForTimeout(600);
+      const back = await page.evaluate(() => ({ hidden: document.body.classList.contains('bar-hidden'), top: Math.round(document.querySelector('.topbar').getBoundingClientRect().top) }));
+      check(`${label}: a scroll up brings it back`, !back.hidden && back.top === 0, JSON.stringify(back));
+      check(`${label}: no errors`, log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    {
+      const { context, page, log } = await open(browser, '/', { device: 'Galaxy S8', dark: true });
+      const ph = await page.evaluate(() => ({
+        width: innerWidth,
+        inPage: Boolean(document.querySelector('.landing #siteSearch')),
+        toggle: getComputedStyle(document.getElementById('searchToggle')).display,
+        order: [...document.querySelector('.landing').children].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.className.split(' ')[0]),
+      }));
+      check('phone /: the page is the screen\'s width', ph.width === 360, ph.width);
+      check('phone /: the search box is in the page, no search button in the header', ph.inPage && ph.toggle === 'none', JSON.stringify(ph));
+      const o = ph.order;
+      check('phone /: search, AI सहायक, बड़े बदलाव, मुख्य कानून', o.indexOf('landing-search-row') < o.indexOf('landing-assistant') && o.indexOf('landing-assistant') < o.indexOf('highlights') && o.indexOf('highlights') < o.indexOf('landing-acts-title'), o.join(' > '));
+      await page.tap('#siteSearch');
+      await typeInto(page, '#siteSearch', 'dahej ');
+      await page.waitForTimeout(1500);
+      const typed = await page.evaluate(() => {
+        const box = document.getElementById('siteSearch').getBoundingClientRect();
+        const panel = document.getElementById('suggestPanel');
+        return { open: !panel.hidden, under: panel.getBoundingClientRect().top >= box.bottom - 1, second: Boolean(document.querySelector('.topbar #siteSearch')), width: innerWidth };
+      });
+      check('phone /: typing in place, the list under the box, no second box', typed.open && typed.under && !typed.second && typed.width === 360, JSON.stringify(typed));
+      await snap(page, 'phone-typing');
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      const cdp = await context.newCDPSession(page);
+      const swipe = async (dy) => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 180, y: 400 }] });
+        for (let i = 1; i <= 10; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 180, y: 400 - i * dy }] });
+          await page.waitForTimeout(16);
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(700);
+      };
+      await swipe(30);
+      const down = await page.evaluate(() => ({ y: scrollY, hidden: document.body.classList.contains('bar-hidden') }));
+      check('phone: a swipe scrolls the page and the header moves away', down.y > 100 && down.hidden, JSON.stringify(down));
+      await swipe(-6);
+      check('phone: a swipe back brings it', await page.evaluate(() => !document.body.classList.contains('bar-hidden')));
+      check('phone: no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    {
+      const { context, page, log } = await open(browser, '/bns/1/', { ask: 'fake' });
+      await context.addInitScript(fake);
+      await page.goto(`${BASE}/bns/1/`, { waitUntil: 'load' });
+      await page.click('#searchMic');
+      await page.evaluate(() => window.__emit('दहेज मृत्यु', true));
+      await page.waitForURL((u) => !u.pathname.endsWith('/bns/1/'), { timeout: 8000 }).catch(() => {});
+      check('spoken search opens the top row', !page.url().endsWith('/bns/1/'), new URL(page.url()).pathname);
+      await page.goto(`${BASE}/bns/1/`, { waitUntil: 'load' });
+      await page.click('#searchMic');
+      await page.evaluate(() => window.__emit('ज़ज़ज़क्ष्त्र', true));
+      await page.waitForTimeout(2000);
+      check('spoken search with no row stays on the page', page.url().endsWith('/bns/1/'), new URL(page.url()).pathname);
+      await page.goto(`${BASE}/bns/80/`, { waitUntil: 'load' });
+      await page.click('#aiMic');
+      await page.evaluate(() => {
+        window.__emit('पति मारता है', true);
+        window.__end();
+      });
+      await page.waitForTimeout(500);
+      const asked = await page.evaluate(() => ({ shown: !document.getElementById('aiPause').hidden, said: document.getElementById('aiStatus').textContent }));
+      check('AI सहायक: a pause asks "और कुछ जोड़ना है?"', asked.shown && /जोड़ना/.test(asked.said), JSON.stringify(asked));
+      await snap(page, 'ai-pause', { clip: await (await page.$('#assistant')).boundingBox() });
+      await page.click('#aiMore');
+      await page.evaluate(() => {
+        window.__emit('और पैसे मांगता है', true);
+        window.__end();
+      });
+      await page.waitForTimeout(300);
+      const more = await page.inputValue('#aiInput');
+      check('AI सहायक: "आगे बोलें" adds to what was said', more === 'पति मारता है और पैसे मांगता है', more);
+      const sentBefore = log.ask.length;
+      await page.click('#aiGo');
+      await page.waitForTimeout(800);
+      check('AI सहायक: "पूछें" sends it and the line goes', log.ask.length === sentBefore + 1 && (await page.evaluate(() => document.getElementById('aiPause').hidden)));
+      check('no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+  },
 };
 
 (async () => {

@@ -30,6 +30,9 @@ export interface VoiceOptions {
   start?(): void;
   /** The box the words go to: once the reader types in it after a tap to stop, a late result is dropped. */
   field?: HTMLInputElement | HTMLTextAreaElement;
+  /** Called when listening ends without an error or a cancel: `byReader` after the reader's tap to stop,
+   * false when the browser stopped on a pause (the AI सहायक then asks whether to go on). */
+  ended?(byReader: boolean): void;
 }
 
 export interface Voice {
@@ -139,9 +142,11 @@ export function attachVoice(button: HTMLButtonElement, options: VoiceOptions): V
     };
     r.onend = () => {
       if (recognition !== r) return;
+      const byReader = stopping;
       recognition = undefined;
       stopping = false;
       show(false);
+      options.ended?.(byReader);
     };
     r.onerror = (event) => {
       if (recognition !== r) return;

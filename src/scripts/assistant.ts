@@ -508,12 +508,19 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   }
 
   // ---------------------------------------------------------------------------------------------
-  // The mic (scripts/voice.ts): what is heard goes after what the box already holds.
+  // The mic (scripts/voice.ts): what is heard goes after what the box already holds. When the browser
+  // stops on a pause (not the reader's own tap), a line under the box asks whether to add more or to send
+  // (the user's ask, 2026-12-17); nothing is sent by itself. Typing, a tap elsewhere or sending hides it.
 
+  const pause = document.getElementById('aiPause');
+  const hidePause = () => {
+    if (pause && !pause.hidden) pause.hidden = true;
+  };
   let before = '';
   voice = attachVoice(mic, {
     field: input,
     start() {
+      hidePause();
       before = input.value && !/\s$/.test(input.value) ? `${input.value} ` : input.value;
     },
     heard(text) {
@@ -521,6 +528,27 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
       grow();
       schedule();
     },
+    ended(byReader) {
+      if (byReader || !pause || !input.value.trim()) return;
+      pause.hidden = false;
+      // After the suggestions' own update (scheduled by the last words), which empties the status.
+      window.setTimeout(() => {
+        if (!pause.hidden) status.textContent = 'और कुछ जोड़ना है? आगे बोलें या पूछें।';
+      }, 250);
+    },
+  });
+  document.getElementById('aiMore')?.addEventListener('click', () => {
+    hidePause();
+    mic.click();
+  });
+  document.getElementById('aiGo')?.addEventListener('click', () => {
+    hidePause();
+    form.requestSubmit();
+  });
+  input.addEventListener('input', hidePause);
+  form.addEventListener('submit', hidePause);
+  document.addEventListener('pointerdown', (event) => {
+    if (pause && !pause.contains(event.target as Node) && event.target !== mic && !mic.contains(event.target as Node)) hidePause();
   });
 }
 
