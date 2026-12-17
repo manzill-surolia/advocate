@@ -33,6 +33,9 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   const base = head.dataset.base!;
   const chapters = [...rail.querySelectorAll<HTMLDetailsElement>('details.nav-group')];
   let data: Promise<NavChapter[]> | null = null;
+  // The page's own group, open as the page loads (an Order's or an Appendix's own page), kept: the reader
+  // may open and close others.
+  const own = chapters.find((d) => d.open);
 
   const load = () => (data ??= fetch(head.dataset.src!).then((r) => r.json() as Promise<NavChapter[]>));
 
@@ -89,11 +92,11 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
     }
     // An Order's or an Appendix's own page (the CPC): no section is current, but its group is open;
     // its heading at the top of the panel, marked (the gap hunt, 2026-12-17: it had opened 20 Orders up).
-    // (A group is open on load only when it is the page's own, or the Act's only chapter.)
-    const group = rail.querySelector<HTMLElement>('details.nav-group[open] > summary');
-    if (group && rail.querySelectorAll('details.nav-group').length > 1) {
-      group.setAttribute('aria-current', 'true');
-      rail.scrollTop += group.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+    if (own && chapters.length > 1) {
+      own.open = true;
+      const summary = own.querySelector<HTMLElement>(':scope > summary')!;
+      summary.setAttribute('aria-current', 'true');
+      rail.scrollTop += summary.getBoundingClientRect().top - rail.getBoundingClientRect().top;
     }
   }
   toggle.addEventListener('click', () => setOpen(rail.hidden !== false));

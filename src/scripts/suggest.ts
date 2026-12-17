@@ -339,4 +339,17 @@ function init(wrap: HTMLElement) {
     }
   };
   for (const b of openers) b.addEventListener('click', () => toggle(b));
+  // Its own close button, shown while it is open on a phone (an installed app or iOS has no Back key).
+  document.getElementById('searchClose')?.addEventListener('click', () => {
+    if (wrap.classList.contains('is-open')) closeOnPhone();
+  });
+  // A tap outside it closes it too, not only its list.
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target as Node;
+    if (wrap.classList.contains('is-open') && !wrap.contains(target) && !openers.some((b) => b.contains(target))) closeOnPhone();
+  });
+  // Widened past 980 px (a tablet turned), the box is the header's again: shut the phone's state.
+  matchMedia('(max-width: 980px)').addEventListener('change', (e) => {
+    if (!e.matches && wrap.classList.contains('is-open')) closeOnPhone();
+  });
 }

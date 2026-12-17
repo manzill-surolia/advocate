@@ -59,16 +59,27 @@ function panelInPage(d: Drawer) {
   return Boolean(panel && !d.rail.contains(panel));
 }
 
+const focusPanel = (panel: HTMLElement) => {
+  panel.tabIndex = -1;
+  panel.focus({ preventScroll: true });
+};
+
 for (const d of drawers) {
   for (const btn of d.btns) {
     btn.addEventListener('click', () => {
       if (panelInPage(d)) {
         const panel = document.getElementById('assistant')!;
         panel.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        focusPanel(panel);
         return;
       }
       const open = !isOpen(d);
       setOpen(d, open);
+      // Into the drawer, for a screen reader or a keyboard: its panel, not the box (no keyboard popping up).
+      if (open && d === aside) {
+        const panel = document.getElementById('assistant');
+        if (panel) focusPanel(panel);
+      }
       if (!open) btn.focus();
     });
   }

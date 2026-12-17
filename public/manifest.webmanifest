@@ -5,7 +5,7 @@
   "lang": "hi",
   "start_url": "/?source=app",
   "scope": "/",
-  "display": "standalone",
+  "display": "minimal-ui",
   "background_color": "#0b0705",
   "theme_color": "#0b0705",
   "icons": [
