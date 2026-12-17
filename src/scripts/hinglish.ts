@@ -74,6 +74,10 @@ interface Word {
   picked?: boolean;
 }
 
+/** Everyday words the site's lists don't hold but a reader means as often as the word the box wrote, so
+ * they stay as choices beside it: "sir" is सिर or सर, "par" पर or पैर. The lists aren't widened instead:
+ * a word there also changes how Roman words are written. */
+const CHIP_WORDS = new Set(['सर', 'पैर', 'बाल', 'हाथ', 'आंख', 'नाक', 'कान', 'पेट', 'गला', 'गर्दन', 'पीठ', 'कमर', 'छाती', 'मुंह', 'दांत', 'पेड़', 'बार', 'दिल', 'सिर']);
 const LETTERS = /[A-Za-z]/;
 /** Abbreviations a "." follows: they stay as typed ("Rs. 5000", "Mr. Sharma"). */
 const ABBREVIATION = /^(mr|mrs|ms|dr|rs|smt|shri|sh|vs|etc|ltd|pvt|govt|no|sec|art)$/i;
@@ -291,8 +295,8 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
       word.text = written.hindi;
       // Only real words as the other choices (and the word as typed, always): a known word with no known
       // alternative gets no row (Backspace still brings the Roman word back).
-      const real = written.choices.filter((c) => c !== word.text && s.knowsWord(c));
-      if (s.knowsWord(word.text)) {
+      const real = written.choices.filter((c) => c !== word.text && (s.knowsWord(c) || CHIP_WORDS.has(c)));
+      if (s.knowsWord(word.text) || CHIP_WORDS.has(word.text)) {
         if (real.length) row?.show(word.text, [word.text, ...real], typed);
         else row?.hide();
       } else row?.show(word.text, real.length ? [word.text, ...real] : written.choices, typed);

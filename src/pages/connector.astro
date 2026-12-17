@@ -27,7 +27,7 @@ const specialActs = special.actList;
     </p>
 
     <h2 class="doc-h" id="address">पता</h2>
-    <div class="code"><pre><code>{MCP_URL}</code></pre></div>
+    <div class="code code--soft"><pre><code>{MCP_URL}</code></pre></div>
     <div class="prose">
       <p>कोई खाता, लॉग-इन या शुल्क नहीं। कनेक्टर केवल पढ़ता है: वह कुछ बदलता या सहेजता नहीं।</p>
     </div>
@@ -178,7 +178,9 @@ const specialActs = special.actList;
   .doc-table td + td, .doc-table th + th { border-left: 1px solid var(--border); }
   .doc-table td:first-child { white-space: nowrap; }
   code { font-family: var(--mono); font-size: 0.86em; padding: 1px 5px; color: var(--text); background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 5px; overflow-wrap: anywhere; }
-  .code code { padding: 0; color: inherit; background: none; border: 0; font-size: 13px; }
+  /* The code block's own light text on its dark box, in both themes (the gap hunt, 2026-12-17: "inherit"
+     took the light page's near-black, 1.2:1), wrapped so the whole address shows on a phone. */
+  .code code { padding: 0; color: var(--code-fg); background: none; border: 0; font-size: 13px; }
   @media (max-width: 640px) {
     .doc-table td:first-child { white-space: normal; }
   }

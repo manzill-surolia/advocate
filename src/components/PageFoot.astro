@@ -1,7 +1,9 @@
 ---
 // Phones only (advocate.css, "phones: no header"): what the header held besides search and the AI
 // सहायक, at the foot of the middle pane: the way home (its name was the home link), the list of every
-// Act and the theme switch.
+// Act and the theme switch; and who makes the site and how to reach them (the gap hunt, 2026-12-17: no
+// page linked /about/, /privacy/ or a contact).
+import { SUPPORT_EMAIL } from '../lib/site.mjs';
 import { href } from '../lib/url';
 ---
 
@@ -9,6 +11,12 @@ import { href } from '../lib/url';
   <nav class="page-foot-links" aria-label="साइट">
     <a class="page-foot-link" href={href('/')}>होम</a>
     <a class="page-foot-link" href={href('/acts/')}>सभी 40 कानून <span aria-hidden="true">→</span></a>
+  </nav>
+  <nav class="page-foot-about" aria-label="साइट के बारे में">
+    <a href={href('/about/')}>परिचय</a>
+    <a href={href('/privacy/')}>गोपनीयता नीति</a>
+    <a href={href('/connector/')}>AI कनेक्टर</a>
+    <a href={`mailto:${SUPPORT_EMAIL}`}>संपर्क</a>
   </nav>
   <button class="page-foot-theme" type="button" data-theme-toggle aria-label="थीम बदलें: रोशनी या अंधेरा">
     <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">◑</span> थीम

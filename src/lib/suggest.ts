@@ -220,16 +220,23 @@ export function buildSuggest(): SuggestData {
   // shown as a code's pair (दुष्प्रेरण: BNS 45 (IPC 107), and POCSO 16 apart).
   const isCode = (id: string) => codes.actList.some((a) => a.id === id);
   const groups: [string, Definition[]][] = [];
+  // The CPC (unchanged, no pair) is a row of its own too: पुनरीक्षण is BNSS 438 (CrPC 397) and, apart,
+  // CPC 115.
+  const paired = (id: string) => isCode(id) && codes.actList.find((a) => a.id === id)?.era !== 'unchanged';
   for (const [key, list] of targets) {
-    const inCodes = list.filter((d) => isCode(d.act));
+    const inCodes = list.filter((d) => paired(d.act));
     if (inCodes.length) groups.push([key, inCodes]);
-    for (const d of list) if (!isCode(d.act)) groups.push([key, [d]]);
+    for (const d of list) if (!paired(d.act)) groups.push([key, [d]]);
   }
   for (const [key, list] of groups) {
     const [first, ...others] = [...list].sort((x, y) => eraOf(x.act) - eraOf(y.act));
     let at = { act: first!.act, section: first!.section, anchor: first!.anchor };
-    let old = others.map((d) => sectionEntry.get(`${d.act}/${d.section}`)).find((e) => e !== undefined);
     const code = codes.actList.find((a) => a.id === first!.act);
+    // The old law beside a new code's section is its own pair's (the CrPC's for the BNSS), never another
+    // code that shares the phrase (the gap hunt, 2026-12-17: पुनरीक्षण had read "बीएनएसएस 438 (सीपीसी 115)",
+    // अनुरोध पत्र "बीएनएसएस 112 (सीपीसी 77)"); the CPC's own row stays an entry of its own.
+    const oldRows = code?.era === 'new' && code.pair ? others.filter((d) => d.act === code.pair) : others;
+    let old = oldRows.map((d) => sectionEntry.get(`${d.act}/${d.section}`)).find((e) => e !== undefined);
     const pair = code?.era === 'old' && code.pair ? codes.counterparts(code.id, first!.section)[0] : undefined;
     if (pair !== undefined) {
       old = sectionEntry.get(`${first!.act}/${first!.section}`);

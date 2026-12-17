@@ -615,7 +615,8 @@ export class Suggester {
     let lastPartial = !/[\s,.;:/]$/.test(text);
     // An English sentence ("my brother hit me on the head", src/transliterate/english.ts) is looked up
     // by the words the site knows in English; the rest would be read as Hinglish ("hit" → हित).
-    if (isEnglishSentence(tokens)) {
+    const englishSentence = isEnglishSentence(tokens);
+    if (englishSentence) {
       const kept = tokens.filter((t, i) => this.knownInEnglish(t, i === tokens.length - 1 && lastPartial));
       if (kept.at(-1) !== tokens.at(-1)) lastPartial = false;
       tokens = kept;
@@ -727,6 +728,9 @@ export class Suggester {
         continue;
       }
       if (this.stop.has(token) || REFERENCE_WORDS[token]) continue;
+      // In an English sentence, a word known only inside a longer phrase ("hit" of "hit and run") is not
+      // read on its own: as Hinglish it would be "हित".
+      if (englishSentence && !this.english.has(token) && !this.latin.has(token) && !this.latinAlias.has(token) && !(prefix && this.englishKeys.some((key) => key.startsWith(token)))) continue;
       const read = this.romanUnit(token, prefix);
       if (!read) continue;
       const { unit, reading } = read;

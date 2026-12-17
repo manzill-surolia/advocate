@@ -32,6 +32,9 @@ function paragraphClass(text: string): string | undefined {
 
 // Tables (the compounding tables of BNSS 359 and CrPC 320) stand between the paragraphs.
 const tablesAt = (i: number) => (section.tables ?? []).filter((table) => table.at === i);
+// The space the PDF prints before "।" is kept, but not as a place to break the line: a "।" alone at a
+// line's start (the gap hunt, 2026-12-17).
+const nbspDanda = (text: string) => text.replace(/ (?=[।॥])/g, '\u00a0');
 ---
 
 <div class="law">
@@ -57,7 +60,7 @@ const tablesAt = (i: number) => (section.tables ?? []).filter((table) => table.a
         {text !== null && (
           <p class={paragraphClass(text)} id={anchors.get(i)}>{link(text).map((part) =>
               part.kind === 'text' || part.kind === 'name' ? (
-                part.text
+                nbspDanda(part.text)
               ) : part.kind === 'note' ? (
                 `[^${part.n}]`
               ) : (
