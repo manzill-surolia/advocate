@@ -1162,6 +1162,63 @@ const groups = {
       await context.close();
     }
   },
+
+  // 9. The phone sweep (the gap hunt before the WhatsApp launch, 2026-12-17; the user: "basic functions,
+  // mic, search, list pages" are what advocates will find first): four devices, the page types, both
+  // themes, then what advocates type into the box and where Enter takes them. Run on every PR that
+  // touches a page.
+  async 9(browser) {
+    group = '9 phone sweep';
+    const pages = ['/', '/bnss/', '/bns/103/', '/ipc/302/', '/cpc/order-39/rule-1/', '/cpc/forms/A3-12/', '/cpc/appendix-A/', '/bsa/forms/1/', '/mva/', '/mva/10/', '/ndps/37/', '/acts/', '/about/', '/privacy/', '/connector/', '/nope/'];
+    for (const [device, dark] of [['Galaxy S8', true], ['iPhone 13', false], ['Pixel 7', true], ['iPad Mini', false]]) {
+      const { context, page, log } = await open(browser, '/', { device, dark });
+      const bad = [];
+      for (const url of pages) {
+        await page.goto(`${BASE}${url}`, { waitUntil: 'load' });
+        await page.waitForTimeout(300);
+        const m = await page.evaluate(() => {
+          const tools = [...document.querySelectorAll('.page-tool')].filter((b) => b.offsetParent);
+          const small = tools.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length;
+          return {
+            overflow: document.scrollingElement.scrollWidth > innerWidth + 1,
+            header: Boolean(document.querySelector('.topbar .brand')?.offsetParent),
+            tools: tools.length,
+            small,
+            foot: Boolean(document.querySelector('.page-foot')?.offsetParent),
+            h1: Boolean(document.querySelector('h1')),
+          };
+        });
+        const problems = [m.overflow && 'wider than the screen', m.header && 'a header', m.tools !== 2 && `${m.tools} title buttons`, m.small && 'a title button under 44 px', !m.foot && 'no page foot', !m.h1 && 'no h1'].filter(Boolean);
+        if (problems.length) bad.push(`${url}: ${problems.join(', ')}`);
+      }
+      check(`${device}${dark ? ' dark' : ' light'}: ${pages.length} pages, no overflow, no header, the 🔍 and AI buttons, the foot`, bad.length === 0, bad.join(' | '));
+      await page.goto(`${BASE}/acts/`, { waitUntil: 'load' });
+      const acts = await page.evaluate(() => ({ cards: document.querySelectorAll('a.card').length, special: Boolean(document.getElementById('special')) }));
+      check(`${device}: /acts/ lists all 40 Acts, the special ones at #special`, acts.cards === 40 && acts.special, JSON.stringify(acts));
+      check(`${device}: no errors`, log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    // What advocates type, on a phone's front page: where Enter goes.
+    const queries = [
+      ['ipc 302', '/ipc/302/'], ['302', '/ipc/302/'], ['धारा 420', '/ipc/420/'], ['498a', '/ipc/498A/'], ['bns 103', '/bns/103/'],
+      ['crpc 438', '/crpc/438/'], ['pocso 4', '/pocso/4/'], ['ni act 138', '/nia/138/'], ['138', '/nia/138/'], ['o 7 r 11', '/cpc/order-7/rule-11/'],
+      ['order 39 rule 1', '/cpc/order-39/rule-1/'], ['anticipatory bail', '/bnss/482/'], ['cheque bounce', '/nia/138/'], ['FIR', '/bnss/173/'],
+      ['mob lynching', '/bns/103/'], ['hit and run', '/bns/106/'], ['remand', '/bnss/187/'], ['dahej', '/dpa/2/'], ['murder', '/bns/101/'], ['chori', '/bns/303/'],
+    ];
+    const { context, page } = await open(browser, '/', { device: 'Galaxy S8', dark: true });
+    const wrong = [];
+    for (const [q, want] of queries) {
+      await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+      await page.tap('#siteSearch');
+      await page.keyboard.type(q, { delay: 60 });
+      await page.waitForTimeout(1200);
+      await Promise.all([page.waitForNavigation({ timeout: 8000 }).catch(() => {}), page.keyboard.press('Enter')]);
+      const at = new URL(page.url()).pathname;
+      if (at !== want) wrong.push(`${q} → ${at} (want ${want})`);
+    }
+    check(`phone /: ${queries.length} advocates' queries, Enter opens the right page`, wrong.length === 0, wrong.join(' | '));
+    await context.close();
+  },
 };
 
 (async () => {
