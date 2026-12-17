@@ -158,18 +158,61 @@ function init(wrap: HTMLElement) {
   });
 
   // ---------------------------------------------------------------------------------------------
-  // The mic (scripts/voice.ts): the words heard fill the box, in Hindi already, and the list opens.
+  // The mic (scripts/voice.ts): the words heard fill the box, in Hindi already, and the list opens; once
+  // the words are settled, the top row is marked for a moment and then opened, as Enter does (the user's
+  // ask, 2026-12-17: "when spoken, it should auto enter and give output"). Typing, a key or a tap in that
+  // moment keeps the reader on the page; with no row, the list says so and stays.
+
+  let spoken = 0;
+  const cancelSpoken = () => {
+    window.clearTimeout(spoken);
+    spoken = 0;
+  };
+  // Only a clear match opens by itself: a short reference with a number ("IPC 420", "धारा 302"), or a
+  // few words that are the top row's own title ("चोरी", "दहेज मृत्यु"). A spoken sentence ("मेरे पति मुझे
+  // मारते हैं") only opens the list: its top row is a word match, not what the reader meant.
+  const plain = (t: string) => t.toLowerCase().replace(/[।.,?!]/g, ' ').replace(/\s+/g, ' ').trim();
+  const clear = (text: string, s: Suggestion) => {
+    const said = plain(text);
+    const words = said.split(' ').length;
+    if (/\d/.test(said)) return words <= 4;
+    const title = plain(s.title);
+    return words <= 3 && (title === said || title.startsWith(`${said} `) || said.startsWith(`${title} `) || said === title);
+  };
+  input.addEventListener('input', cancelSpoken);
+  addEventListener('pagehide', cancelSpoken);
+  document.addEventListener('keydown', cancelSpoken, true);
+  document.addEventListener('pointerdown', cancelSpoken, true);
 
   attachVoice(document.getElementById('searchMic') as HTMLButtonElement, {
     field: input,
     start() {
+      cancelSpoken();
       void load();
     },
     heard(text, final) {
+      cancelSpoken();
       input.value = text;
       hinglish.reset();
-      if (final) update();
-      else schedule();
+      if (!final) {
+        schedule();
+        return;
+      }
+      update();
+      if (!text) return;
+      void load().then(() => {
+        if (input.value !== text) return;
+        update();
+        if (!shown.length) return;
+        open(true);
+        if (!clear(text, shown[0]!)) return;
+        setActive(0);
+        status.textContent = `खुल रहा है: ${shown[0]!.title}`;
+        spoken = window.setTimeout(() => {
+          spoken = 0;
+          if (input.value === text) go(shown[0]);
+        }, 800);
+      });
     },
   });
 

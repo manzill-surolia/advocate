@@ -66,6 +66,7 @@ fail until then.
    question at the top.
 7. **Basics:** every button of the panel has a name; the box shows its focus; Tab moves on to its
    buttons.
+8. **Header, scroll, phone search, voice** (PR V): the black header with the copper name and logo, and the copper lines between the panes, in both themes; `/`'s order (बड़े बदलाव before मुख्य कानून); the page scrolls and the header moves away on a scroll down and comes back on a scroll up (mouse wheel at 1440 px, touch swipes on a Galaxy S8); on a phone's `/` the search box is in the page, typed in place, its list under it, no second box, the page the screen's width; spoken search (a fake recognizer) opens the top row, and stays with none; the AI सहायक's pause line ("और कुछ जोड़ना है?"), "आगे बोलें" adding to what was said, "पूछें" sending.
 
 Every page opened is watched for console errors and failed requests.
 

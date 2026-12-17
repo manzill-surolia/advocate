@@ -1,15 +1,13 @@
 ---
-// The site's front door (`/` only; the user's asks, 2026-12-11 and 2026-12-16): what the site holds, a
-// big search box, the AI सहायक open in the page, links to the main Acts and the new criminal laws' "बड़े
-// बदलाव". `/` is this alone (src/pages/index.astro); the BNSS's home is `/bnss/`. On desktop the "बड़े बदलाव"
-// come right under the title (the user's ask, 2026-12-16: the delta the focus); on phones under the main
-// Acts and the counts (the user's ask in PR T: "below all acts"). The HTML has the phone order, so a slow
-// phone never sees the block jump; the script below moves it up on wider screens, so the keyboard's order
-// is the screen's at both widths.
-// - The search box is a button that opens the topbar's own box (src/components/SiteSearch.astro): one
-//   box, one set of ids.
-// - The AI सहायक is the right rail's own panel, moved here by the script below on phones and back on
-//   wider screens: one panel. Without the script it stays in its drawer ("सहायक" in the topbar).
+// The site's front door (`/` only; the user's asks, 2026-12-11, 2026-12-16 and 2026-12-17): what the site
+// holds, a search box, the AI सहायक open in the page, the new criminal laws' "बड़े बदलाव", then links to the
+// main Acts and the counts, in that order at every width (the user, 2026-12-17: the delta before the Acts on
+// phones too). `/` is this alone (src/pages/index.astro); the BNSS's home is `/bnss/`.
+// - On phones the topbar's own search box (src/components/SiteSearch.astro) is moved into the page by the
+//   script below, in place of the big box, and back on wider screens: one box, one set of ids, typed where
+//   it was tapped.
+// - The AI सहायक is the right rail's own panel, moved here the same way on phones: one panel. Without the
+//   script it stays in its drawer ("सहायक" in the topbar).
 // From 981 px the big box and the AI slot are hidden: the topbar's box is on screen, and the AI सहायक is in
 // the right pane (from 1281 px) or its drawer ("सहायक" in the topbar).
 import * as codes from '../lib/data';
@@ -51,11 +49,9 @@ const major = MAJOR_ACTS.map((id) => {
       </svg>
       <span>धारा, अधिनियम या शब्द खोजें…</span>
     </button>
-    <button class="mic-btn landing-mic" id="landingMic" type="button" aria-label="बोलकर खोजें" aria-pressed="false" hidden>
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-    </button>
   </div>
   <div class="landing-assistant" id="landingAssistant"></div>
+  <Highlights />
   <h2 class="landing-acts-title" id="landingActs">मुख्य कानून</h2>
   <ul class="landing-acts" aria-labelledby="landingActs">
     {
@@ -79,13 +75,13 @@ const major = MAJOR_ACTS.map((id) => {
     <span><strong>{number(forms)}</strong> प्ररूप</span>
     <span class="landing-all">सभी कानून देखें <span aria-hidden="true">→</span></span>
   </a>
-  <Highlights />
 </section>
 
 <script>
-  import { canListen } from '../scripts/voice';
-  // The AI सहायक's panel into the page on phones, back into its pane on wider screens; the big box opens
-  // the topbar's.
+  // On phones, the AI सहायक's panel and the topbar's own search box come into the page, and go back on
+  // wider screens: one panel, one box, so the reader types where they tapped (the user's ask, 2026-12-17:
+  // the big box had opened a second one under the header). Without the script the big box is a button
+  // that does nothing, and the topbar's box is where it always is.
   const phone = matchMedia('(max-width: 980px)');
   const slot = document.getElementById('landingAssistant');
   const panel = document.getElementById('assistant');
@@ -98,42 +94,24 @@ const major = MAJOR_ACTS.map((id) => {
   };
   place();
   phone.addEventListener('change', place);
-  // "बड़े बदलाव": after the counts on phones (the HTML's order), after the AI slot (right under the title)
-  // on wider screens. A focused tab keeps the focus across the move.
-  const highlights = document.querySelector<HTMLElement>('.landing .highlights');
-  const counts = document.querySelector('.landing-counts');
-  const placeHighlights = () => {
-    if (!highlights || !counts || !slot) return;
-    const after = phone.matches ? counts : slot;
-    if (after.nextElementSibling === highlights) return;
-    const focused = highlights.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
-    after.after(highlights);
-    focused?.focus();
-  };
-  placeHighlights();
-  phone.addEventListener('change', placeHighlights);
 
-  // `focus`: the box's own mic for the mic (not the box, so a phone's keyboard doesn't cover the page
-  // while the reader speaks; the focus stays on a control for a keyboard or screen reader).
-  const openBox = (focus: 'box' | 'mic' = 'box') => {
-    const toggle = document.getElementById('searchToggle');
-    if (toggle && getComputedStyle(toggle).display !== 'none' && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
-    document.getElementById(focus === 'mic' ? 'searchMic' : 'siteSearch')?.focus();
+  const search = document.getElementById('siteSearchWrap');
+  const home = search?.parentElement;
+  const after = search?.nextElementSibling ?? null;
+  const row = document.querySelector('.landing-search-row');
+  const big = document.getElementById('landingSearch');
+  const placeSearch = () => {
+    if (!search || !home || !row) return;
+    const target = phone.matches ? row : home;
+    if (search.parentElement !== target) {
+      if (phone.matches) row.append(search);
+      else home.insertBefore(search, after);
+    }
+    search.classList.remove('is-open');
+    document.getElementById('searchToggle')?.setAttribute('aria-expanded', 'false');
+    document.body.classList.toggle('landing-box', phone.matches);
+    if (big) big.hidden = phone.matches;
   };
-  document.getElementById('landingSearch')?.addEventListener('click', () => openBox());
-  // The big box's mic: the topbar box opens and its own mic listens (scripts/voice.ts, suggest.ts).
-  const landingMic = document.getElementById('landingMic');
-  const searchMic = document.getElementById('searchMic');
-  if (landingMic && searchMic && canListen) {
-    landingMic.hidden = false;
-    landingMic.addEventListener('click', () => {
-      if (searchMic.getAttribute('aria-pressed') !== 'true') openBox('mic');
-      searchMic.click();
-    });
-    // The big box's mic shows what the topbar's does.
-    new MutationObserver(() => {
-      landingMic.setAttribute('aria-pressed', searchMic.getAttribute('aria-pressed') ?? 'false');
-      landingMic.classList.toggle('is-listening', searchMic.classList.contains('is-listening'));
-    }).observe(searchMic, { attributes: true, attributeFilter: ['aria-pressed', 'class'] });
-  }
+  placeSearch();
+  phone.addEventListener('change', placeSearch);
 </script>
