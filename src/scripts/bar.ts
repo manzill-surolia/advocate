@@ -1,27 +1,40 @@
 // The topbar moves away as the reader scrolls down and comes back on a scroll up, as a phone browser's
-// address bar does (the user's ask, 2026-12-17: "when I scroll down, it sticks, while it shouldn't").
-// `body.bar-hidden` slides it up (advocate.css, "the topbar moves away"); the rails' sticky top follows
-// through --bar-top. It stays while a drawer, the phone's search or the suggestions are open, or while
-// focus is in it, and near the top of the page.
+// address bar does (the user's ask, 2026-12-17: "when I scroll down, it sticks, while it shouldn't"), for
+// the page and for the rails, which scroll on their own (the list of Acts on the left, the AI सहायक's pane
+// on the right: "in left scroll, header sticks still"). `body.bar-hidden` slides it up (advocate.css, "the
+// topbar moves away"); the rails' sticky top follows through --bar-top. It stays while a drawer, the
+// phone's search, the suggestions or the search's mic is open, or while the reader works in it by keyboard,
+// and near the top of the page.
 
 const bar = document.querySelector<HTMLElement>('.topbar');
 if (bar) {
   const body = document.body;
-  let last = Math.max(0, scrollY);
-  let down = 0;
-  let up = 0;
-  let queued = false;
 
-  // Focus keeps it only where the reader is working in it: the search box, or a control reached by
-  // keyboard. A button left focused by a tap or a click (the theme, ☰ after closing) doesn't pin it.
+  // Focus keeps it only where the reader is working in it: the search box, or a control reached by Tab. A
+  // button left focused by a tap or a click (the theme, ☰ after closing) doesn't pin it, even once a key
+  // (an arrow, Page Down) scrolls the page: Chromium then calls that button :focus-visible.
+  let tabbed = false;
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Tab') tabbed = true;
+    },
+    true,
+  );
+  document.addEventListener('pointerdown', () => (tabbed = false), true);
   const focusKeeps = () => {
     const active = document.activeElement;
     if (!active || !bar.contains(active)) return false;
-    return Boolean(active.closest('#siteSearchWrap')) || active.matches(':focus-visible');
+    return Boolean(active.closest('#siteSearchWrap')) || tabbed;
+  };
+  const listening = () => {
+    const mic = document.getElementById('searchMic');
+    return Boolean(mic && bar.contains(mic) && mic.classList.contains('is-listening'));
   };
   const keep = () =>
     body.classList.contains('drawer-open') ||
     focusKeeps() ||
+    listening() ||
     Boolean(bar.querySelector('.site-search.is-open')) ||
     Boolean(bar.querySelector('.suggest-panel:not([hidden])'));
 
@@ -29,34 +42,67 @@ if (bar) {
     if (body.classList.contains('bar-hidden') !== hidden) body.classList.toggle('bar-hidden', hidden);
   };
 
-  const update = () => {
-    queued = false;
-    const y = Math.max(0, scrollY);
-    if (y > last) {
-      down += y - last;
-      up = 0;
-    } else if (y < last) {
-      up += last - y;
-      down = 0;
-    }
-    last = y;
-    if (y <= bar.offsetHeight || keep()) set(false);
-    else if (down > 12) set(true);
-    else if (up > 24) set(false);
+  /** One scroller's direction: down by more than 12 px hides the bar, up by more than 24 px brings it.
+   * `top` says when it is near its own top, where the bar always shows (the page only: a rail scrolled
+   * back to its top leaves the bar as the page has it). */
+  const track = (position: () => number, nearTop: () => boolean) => {
+    let last = Math.max(0, position());
+    let down = 0;
+    let up = 0;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const y = Math.max(0, position());
+      if (y > last) {
+        down += y - last;
+        up = 0;
+      } else if (y < last) {
+        up += last - y;
+        down = 0;
+      }
+      last = y;
+      if (nearTop() || keep()) set(false);
+      else if (down > 12) set(true);
+      else if (up > 24) set(false);
+    };
+    return () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
   };
 
   addEventListener(
     'scroll',
-    () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(update);
-    },
+    track(
+      () => scrollY,
+      () => scrollY <= bar.offsetHeight,
+    ),
     { passive: true },
   );
+  // The rails, where they are sticky panes beside the page (not the phone's drawers, which keep the bar:
+  // a drawer open is a reason to keep it).
+  for (const rail of document.querySelectorAll<HTMLElement>('.rail')) {
+    rail.addEventListener(
+      'scroll',
+      track(
+        () => rail.scrollTop,
+        () => false,
+      ),
+      { passive: true },
+    );
+  }
   // A keyboard reader tabbing into it, a drawer or the search opening: the bar comes back at once.
-  bar.addEventListener('focusin', () => set(false));
+  bar.addEventListener('focusin', () => {
+    if (tabbed) set(false);
+  });
   new MutationObserver(() => {
     if (keep()) set(false);
   }).observe(body, { attributes: true, attributeFilter: ['class'] });
+  const mic = document.getElementById('searchMic');
+  if (mic) {
+    new MutationObserver(() => {
+      if (listening()) set(false);
+    }).observe(mic, { attributes: true, attributeFilter: ['class'] });
+  }
 }
