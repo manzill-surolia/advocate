@@ -95,6 +95,8 @@ const LETTERS = 'कखगघङचछजझञटठ';
 const hindiId = (id: string) => id.replace(/[A-L]/g, (ch) => LETTERS[ch.charCodeAt(0) - 65]!);
 const latinId = (id: string) =>
   id.replace(/[कखगघङचछजझञटठ]/g, (ch) => String.fromCharCode(97 + LETTERS.indexOf(ch))).toLowerCase();
+/** The letters after a section's number, as the sections are numbered (its keys are lower-case: "41a", "376ab"), in order. */
+const LETTERED = ['a', 'aa', 'ab', 'b', 'ba', 'c', 'd', 'da', 'db', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'];
 const NUMBER = /^\d+(?:[a-l]{1,3}|[कखगघङचछजझञटठ]{1,3})?$/;
 const LATIN = /^[a-z]+$/;
 const DEVANAGARI = /[ऀ-ॿ]/;
@@ -423,6 +425,15 @@ export class Suggester {
     this.foldsByLength = byLength;
   }
 
+  /** Whether a Hindi word is one the site knows: in the Acts' index, the everyday list or the glossary.
+   * The "did you mean" chips offer only such words (hinglish.ts; the gap hunt, 2026-12-17: "hatya" had
+   * offered ह्त्या · हत्य · हतया beside हत्या). */
+  knowsWord(word: string): boolean {
+    this.known();
+    const n = normalize(word);
+    return this.knownNormal!.has(n) || Boolean(this.vocabulary?.has(n));
+  }
+
   /** A Hindi word written by another engine (Google's), as the site spells it: a nukta that no known
    * spelling of the word has is dropped ("दहेज़" → दहेज, as the Acts print it), and one the everyday list
    * or the glossary writes is kept (ज़मीन). A word the site doesn't know stays as it is. */
@@ -646,7 +657,11 @@ export class Suggester {
     }
     for (let i = 0; i < tokens.length; i++) {
       if (used[i] || !NUMBER.test(tokens[i]!)) continue;
-      for (const a of actsToTry()) pushRef(this.byRef.get(`${a}:${latinId(tokens[i]!)}`));
+      const id = latinId(tokens[i]!);
+      for (const a of actsToTry()) pushRef(this.byRef.get(`${a}:${id}`));
+      // A bare number also finds the lettered sections it begins, after every exact one: "498" → IPC 498,
+      // then 498A (the gap hunt, 2026-12-17: the 498 every advocate means came only with the "a" typed).
+      if (/^\d+$/.test(id)) for (const a of actsToTry()) for (const letter of LETTERED) pushRef(this.byRef.get(`${a}:${id}${letter}`));
       used[i] = true;
     }
 

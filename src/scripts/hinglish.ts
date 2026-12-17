@@ -263,7 +263,13 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     if (written.hindi && written.hindi !== typed) {
       edit(start, start + typed.length, written.hindi);
       word.text = written.hindi;
-      row?.show(word.text, written.choices, typed);
+      // Only real words as the other choices (and the word as typed, always): a known word with no known
+      // alternative gets no row (Backspace still brings the Roman word back).
+      const real = written.choices.filter((c) => c !== word.text && s.knowsWord(c));
+      if (s.knowsWord(word.text)) {
+        if (real.length) row?.show(word.text, [word.text, ...real], typed);
+        else row?.hide();
+      } else row?.show(word.text, real.length ? [word.text, ...real] : written.choices, typed);
     } else row?.hide();
     remember(word);
     changed();
