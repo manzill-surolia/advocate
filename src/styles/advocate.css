@@ -679,6 +679,8 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
    colours were sampled from the logo image the user sent (#e8ac8c, #b88870 on #0b0603), then taken a
    step darker and richer at the user's word ("copper color can go darker", 2026-12-17): #cd8a5e. As there, copper is only lettering, icons and thin lines,
    never a filled block: a selected or pressed control is warm black with a copper ring and copper text.
+   Copper is the header's and the panes' lines' alone (the user's word, 2026-12-17: "keep copper only on
+   the header and the lines between panes, the rest as per the theme, dark, light").
    The same in both themes; the page under the bar keeps its theme. #cd8a5e on #0b0705 is 7:1. */
 :root { --copper: #cd8a5e; --copper-deep: #a4653d; --copper-light: #e3a47a; --warm-black: #0b0705; --warm-dark: #1a120d; }
 .topbar {
@@ -746,22 +748,22 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* In the topbar's box: inside the field, at its right end. */
 /* A flex item after the field, pulled back over the field's right end (a button can't be inside its label). */
 .search-mic { position: relative; z-index: 1; width: 30px; height: 30px; margin-left: -40px; }
-.topbar .search-mic { color: #9aa0a8; }
-.topbar .search-mic:hover { color: var(--copper); background: rgb(255 255 255 / .1); }
+.topbar .search-mic { color: var(--copper); }
+.topbar .search-mic:hover { color: var(--copper-light); background: rgb(255 255 255 / .1); }
 .topbar .search-mic.is-listening, .topbar .search-mic.is-listening:hover { color: #fff; background: #dc2626; }
 /* In the AI सहायक's box: its top right corner. */
 /* The AI सहायक's mic, its core (the user's ask, 2026-12-17: "the mic / speaker doesn't stand out"): a
-   labelled button of its own in the row under the box, between अ/A and पूछें, copper on warm black as the
-   logo; red while it listens, saying so. */
+   labelled button of its own in the row under the box, between अ/A and पूछें, in the theme's accent (copper
+   is the header's alone); red while it listens, saying so. */
 .assistant .ai-mic {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 auto; min-width: 0;
   width: auto; height: 46px; padding: 0 16px; border-radius: 999px;
   font-family: var(--hindi); font-size: 15.5px; font-weight: 700; white-space: nowrap;
-  color: var(--copper); background: var(--warm-dark); border: 1.5px solid var(--copper);
+  color: var(--accent-text); background: var(--accent-soft); border: 1.5px solid var(--accent);
 }
 .assistant .ai-mic[hidden] { display: none; }
-.assistant .ai-mic:hover { color: var(--copper-light); border-color: var(--copper-light); background: var(--warm-dark); }
-.assistant .ai-mic:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+.assistant .ai-mic:hover { color: var(--accent-text); background: var(--surface); border-color: var(--accent); }
+.assistant .ai-mic:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .assistant .ai-mic .ai-mic-on, .assistant .ai-mic[aria-pressed="true"] .ai-mic-idle { display: none; }
 .assistant .ai-mic[aria-pressed="true"] .ai-mic-on { display: inline; }
 .assistant .ai-mic[aria-pressed="true"], .assistant .ai-mic.is-listening:hover { color: #fff; background: #dc2626; border-color: #dc2626; }
@@ -770,13 +772,12 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .ai-listen {
   display: inline-flex; align-items: center; gap: 6px; height: 38px; margin: 10px 0 0; padding: 0 14px; border-radius: 999px;
   font: inherit; font-family: var(--hindi); font-size: 14.5px; font-weight: 700; cursor: pointer;
-  color: var(--copper); background: var(--warm-dark); border: 1.5px solid var(--copper);
+  color: var(--accent-text); background: var(--accent-soft); border: 1.5px solid var(--accent);
 }
 .ai-listen[hidden] { display: none; }
-.ai-listen:hover { color: var(--copper-light); border-color: var(--copper-light); }
-.ai-listen:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+.ai-listen:hover { background: var(--surface); }
+.ai-listen:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* On the light page a copper ring is too faint (1.8:1): the site's own focus colour there. */
-[data-theme="light"] .assistant .ai-mic:focus-visible, [data-theme="light"] .ai-listen:focus-visible { outline-color: var(--accent); }
 /* Listening on a narrow phone: "रोकें" alone, so the row never gets wider than its card. */
 .assistant .ai-mic .ai-mic-short { display: none; }
 @media (max-width: 420px) {
@@ -795,7 +796,7 @@ body.landing-box .search-toggle { display: none; }
 }
 .landing .search-icon { left: 18px; }
 .landing #siteSearch:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.landing .search-mic { width: 42px; height: 42px; margin-left: -50px; color: var(--copper); background: var(--warm-dark); box-shadow: inset 0 0 0 1.5px var(--copper); }
+.landing .search-mic { width: 42px; height: 42px; margin-left: -50px; color: var(--accent-text); background: var(--accent-soft); }
 .landing .search-mic.is-listening { color: #fff; background: #dc2626; }
 .landing .search-script { height: 54px; padding: 0 12px; border-radius: 999px; }
 .landing .suggest-panel {
@@ -820,7 +821,7 @@ body.landing-box .search-toggle { display: none; }
   color: var(--text-soft); background: transparent; border: 0; border-radius: 999px; cursor: pointer;
 }
 .highlights-tab:hover { color: var(--text); }
-.highlights-tab[aria-selected="true"] { color: var(--copper); background: var(--warm-dark); box-shadow: inset 0 0 0 1px var(--copper); }
+.highlights-tab[aria-selected="true"] { color: var(--accent-text); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .highlights-panel[hidden] { display: none; }
 /* Without the script, the three panels one after another. */
 .highlights-tabs[hidden] ~ .highlights-panel + .highlights-panel { margin-top: 22px; }
@@ -830,9 +831,9 @@ body.landing-box .search-toggle { display: none; }
 .highlights-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .highlights-list a {
   display: grid; gap: 4px; padding: 10px 14px; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--copper); border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px;
 }
-.highlights-list a:hover, .highlights-list a:focus-visible { border-color: var(--accent); border-left-color: var(--copper); }
+.highlights-list a:hover, .highlights-list a:focus-visible { border-color: var(--accent); border-left-color: var(--accent); }
 .highlights-ref { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-family: var(--hindi); }
 .highlights-new { font-size: 14px; font-weight: 700; color: var(--accent-text); }
 .highlights-old { font-size: 12.5px; color: var(--text-faint); }
@@ -846,7 +847,7 @@ body.landing-box .search-toggle { display: none; }
 .mic-note {
   position: fixed; left: 50%; bottom: 18px; z-index: 90; width: max-content; max-width: min(92vw, 460px); margin: 0; padding: 10px 16px;
   transform: translateX(-50%); font-family: var(--hindi); font-size: 14.5px; line-height: 1.5; text-align: center;
-  color: #fff; background: #1f2328; border: 1px solid var(--copper); border-radius: 12px; box-shadow: var(--shadow-lg);
+  color: #fff; background: #1f2328; border: 1px solid #5b6470; border-radius: 12px; box-shadow: var(--shadow-lg);
 }
 .mic-note:not(.is-shown) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -911,7 +912,7 @@ html { scroll-padding-top: 16px; }
 /* ---------------------------------------------------------------- "क्या आप यह पूछना चाहते थे?" */
 
 /* Under an answer that cites no section (assistant.ts meantBlock): the closest questions, the page's own,
-   common ones; a tap asks it. Copper on warm black, as the mic and सुनें. */
+   common ones; a tap asks it. In the theme's accent, as the mic and सुनें. */
 .ai-meant { margin: 12px 0 0; }
 .ai-meant[hidden] { display: none; }
 .ai-meant-title { margin: 0 0 8px; font-family: var(--hindi); font-size: 14px; font-weight: 700; color: var(--text); }
@@ -919,11 +920,10 @@ html { scroll-padding-top: 16px; }
 .ai-meant-q {
   display: inline-flex; align-items: center; min-height: 38px; padding: 6px 14px; border-radius: 999px; text-align: left;
   font: inherit; font-family: var(--hindi); font-size: 14px; line-height: 1.4; cursor: pointer;
-  color: var(--copper); background: var(--warm-dark); border: 1.5px solid var(--copper);
+  color: var(--accent-text); background: var(--accent-soft); border: 1.5px solid var(--accent);
 }
-.ai-meant-q:hover { color: var(--copper-light); border-color: var(--copper-light); }
-.ai-meant-q:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
-[data-theme="light"] .ai-meant-q:focus-visible { outline-color: var(--accent); }
+.ai-meant-q:hover { background: var(--surface); }
+.ai-meant-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (pointer: coarse) {
   .ai-meant-q { min-height: 44px; }
 }
