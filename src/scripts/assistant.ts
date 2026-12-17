@@ -639,7 +639,19 @@ if (log && panel && input) {
     timer = setTimeout(save, 150);
   });
   window.addEventListener('pagehide', save);
-  clear?.addEventListener('click', clearMessages);
+  clear?.addEventListener('click', () => {
+    clearMessages();
+    // The button hides itself: the focus to the box, not lost to the page (the gap hunt, 2026-12-17);
+    // no keyboard popping up on a touch screen.
+    if (!matchMedia('(pointer: coarse)').matches) input?.focus({ preventScroll: true });
+    else {
+      const panel = document.getElementById('assistant');
+      if (panel) {
+        panel.tabIndex = -1;
+        panel.focus({ preventScroll: true });
+      }
+    }
+  });
   init(panel, input);
   (window as unknown as { advocateAssistant: unknown }).advocateAssistant = { addMessage, clearMessages };
 }

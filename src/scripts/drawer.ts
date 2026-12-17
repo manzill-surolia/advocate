@@ -1,3 +1,5 @@
+import { closed, opened } from './back';
+
 // CCAF's drawer behaviour (site/assets/app.js): below 980px the left rail, and below 1280px the
 // right rail (the assistant), slide in over the page, with a scrim behind. Each opens from its
 // topbar button and, on phones, where there is no header (PR AA), from the AI button by the page's
@@ -24,10 +26,16 @@ const scrim = document.getElementById('scrim');
 const active = (d: Drawer) => d.media.matches;
 const isOpen = (d: Drawer | null) => Boolean(d?.rail.classList.contains('is-open'));
 
-function setOpen(d: Drawer | null, open: boolean) {
-  if (!d) return;
+// Back on a phone closes the drawer (back.ts): each drawer's own close, which doesn't touch history.
+const shut = new Map<Drawer, () => void>();
+
+function setOpen(d: Drawer | null, open: boolean, fromBack = false) {
+  if (!d || isOpen(d) === open) return;
   // One drawer at a time.
   if (open) for (const other of drawers) if (other !== d && isOpen(other)) setOpen(other, false);
+  if (!shut.has(d)) shut.set(d, () => setOpen(d, false, true));
+  if (open) opened(shut.get(d)!);
+  else if (!fromBack) closed(shut.get(d)!);
   d.rail.classList.toggle('is-open', open);
   for (const btn of d.btns) btn.setAttribute('aria-expanded', String(open));
   const any = drawers.some(isOpen);
@@ -69,8 +77,21 @@ scrim?.addEventListener('click', () => drawers.forEach((d) => setOpen(d, false))
 nav?.rail.addEventListener('click', (e) => {
   if ((e.target as Element).closest('.nav-link')) setNavOpen(false);
 });
+/** The button that opens a drawer and is on screen: the header's, or on phones the one by the title. */
+const shownBtn = (d: Drawer) => d.btns.find((b) => b.offsetParent !== null) ?? d.btns[0];
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') drawers.filter(isOpen).forEach((d) => setOpen(d, false));
+  if (e.key !== 'Escape') return;
+  for (const d of drawers.filter(isOpen)) {
+    setOpen(d, false);
+    shownBtn(d)?.focus();
+  }
+});
+// The AI सहायक's own close button (AssistantPanel.astro), shown while it is a drawer: on a phone the
+// drawer is the screen's width, with no scrim to tap.
+document.getElementById('aiClose')?.addEventListener('click', () => {
+  if (!aside) return;
+  setOpen(aside, false);
+  shownBtn(aside)?.focus();
 });
 // Widening the window turns a drawer back into a rail; drop the scrim with it. (A phone's keyboard
 // resizes the window too, which must not close the drawer it is typing in: only the width counts.)

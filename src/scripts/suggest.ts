@@ -5,6 +5,7 @@
 import type { Suggester, Suggestion } from '../lib/suggest-query';
 import { attachHinglish, attachSwitch } from './hinglish';
 import { loadSuggester } from './suggest-data';
+import { closed as backClosed, opened as backOpened } from './back';
 import { attachVoice } from './voice';
 
 const wrap = document.getElementById('siteSearchWrap');
@@ -260,7 +261,15 @@ function init(wrap: HTMLElement) {
   // ---------------------------------------------------------------------------------------------
   // Phones: the button opens the box under the topbar.
 
+  // Back on a phone closes the open box (back.ts).
+  const shutByBack = () => {
+    wrap.classList.remove('is-open');
+    for (const b of openers) b.setAttribute('aria-expanded', 'false');
+    open(false);
+    openedBy = null;
+  };
   const closeOnPhone = () => {
+    backClosed(shutByBack);
     wrap.classList.remove('is-open');
     for (const b of openers) b.setAttribute('aria-expanded', 'false');
     (openedBy ?? opener)?.focus();
@@ -278,6 +287,7 @@ function init(wrap: HTMLElement) {
       wrap.classList.add('is-open');
       for (const b of openers) b.setAttribute('aria-expanded', 'true');
       openedBy = by;
+      backOpened(shutByBack);
       input.focus();
     }
   };

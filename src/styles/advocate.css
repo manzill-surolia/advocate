@@ -1074,3 +1074,28 @@ html { scroll-padding-top: 16px; }
   margin: 40px 0 16px; padding: 24px 0 0; border-top: 1px solid var(--border);
   font-family: var(--hindi); font-size: 22px; font-weight: 700; line-height: 1.3;
 }
+/* The dropdown on an Order's or an Appendix's own page: its group's heading, marked (nav.ts). */
+.act-panel summary[aria-current="true"] { color: var(--text); box-shadow: inset 3px 0 0 var(--text-soft); }
+
+/* ---------------------------------------------------------------- the AI सहायक's drawer: a way out */
+
+/* The gap hunt, 2026-12-17: on a phone the drawer took the screen's width, with no scrim to tap and no
+   close button; with no header, nothing would have closed it. A × in its head while it is a drawer, and
+   a strip of the page left beside it to tap. */
+.ai-close { display: none; }
+@media (max-width: 1280px) {
+  .rail-right .ai-close {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -8px -8px -8px 4px; padding: 0;
+    color: var(--text-soft); background: transparent; border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+  }
+  .rail-right .ai-close:hover { color: var(--text); border-color: var(--text-faint); }
+  .rail-right .ai-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+@media (max-width: 600px) {
+  .rail-right { width: calc(100vw - 44px); }
+}
+/* A short screen (a phone on its side): the box three lines, so बोलें and पूछें stay in view. */
+@media (max-height: 480px) {
+  .assistant .ai-ask textarea { min-height: 0; height: 5.2em; }
+}
+#aiClear { min-height: 44px; padding-inline: 6px; }

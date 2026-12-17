@@ -4,6 +4,8 @@
 // rendered into the page; the others load from /data/<act>.json when opened. Its search box was removed
 // (PR R, the user's ask, 2026-12-12): the topbar's box searches, the page's Act first.
 
+import { closed, opened } from './back';
+
 interface NavSection {
   n: string;
   /** Printed number: "41क" for id "41A". */
@@ -69,15 +71,29 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
 
   // The dropdown: shut when the page loads; on opening, the current section in view inside it,
   // without scrolling the page.
-  function setOpen(open: boolean) {
+  // Back on a phone closes it (back.ts).
+  const shut = () => setOpen(false, true);
+  function setOpen(open: boolean, fromBack = false) {
     if (rail.hidden === !open) return;
     rail.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     bar.classList.toggle('is-open', open);
-    const current = open ? rail.querySelector<HTMLElement>('.nav-link.is-current') : null;
+    if (open) opened(shut);
+    else if (!fromBack) closed(shut);
+    if (!open) return;
+    const current = rail.querySelector<HTMLElement>('.nav-link.is-current');
     if (current) {
       const offset = current.getBoundingClientRect().top - rail.getBoundingClientRect().top;
       rail.scrollTop += offset - rail.clientHeight / 2 + current.offsetHeight / 2;
+      return;
+    }
+    // An Order's or an Appendix's own page (the CPC): no section is current, but its group is open;
+    // its heading at the top of the panel, marked (the gap hunt, 2026-12-17: it had opened 20 Orders up).
+    // (A group is open on load only when it is the page's own, or the Act's only chapter.)
+    const group = rail.querySelector<HTMLElement>('details.nav-group[open] > summary');
+    if (group && rail.querySelectorAll('details.nav-group').length > 1) {
+      group.setAttribute('aria-current', 'true');
+      rail.scrollTop += group.getBoundingClientRect().top - rail.getBoundingClientRect().top;
     }
   }
   toggle.addEventListener('click', () => setOpen(rail.hidden !== false));
