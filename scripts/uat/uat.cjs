@@ -792,6 +792,8 @@ const groups = {
         line: getComputedStyle(document.querySelector('.rail-left')).borderRightColor,
       }));
       check(`${label}: a warm black header, the name and logo in the logo's copper (PR W)`, look.bar === 'rgb(11, 7, 5)' && look.brand === 'rgb(205, 138, 94)' && look.logo, JSON.stringify(look));
+      const deskMic = await page.evaluate(() => getComputedStyle(document.getElementById('aiMic')).borderTopColor);
+      check(`${label}: the desktop keeps the accent on the AI mic`, /129, 140, 248|79, 70, 229/.test(deskMic), deskMic);
       check(`${label}: a copper line between the panes`, /205|0\.8|201, 154, 122/.test(look.line), look.line);
       // No copper fills (PR W): the selected tab and the pressed अ/A are warm black with a copper ring.
       const fills = await page.evaluate(() => [
@@ -1048,6 +1050,88 @@ const groups = {
       });
       await page.waitForTimeout(500);
       check('AI सहायक: no pause line while an answer is coming', await page.evaluate(() => document.getElementById('aiPause').hidden));
+      await context.close();
+    }
+    // PR Z (the user's ask, 2026-12-17: "blue corners are standing out like odd colors … merge with theme"): on a
+    // phone no accent border or fill, in either theme, on the home page, an Act's home and a section with its
+    // ☰ drawer and dropdown open; the primary buttons the theme's text colour, the selected tab and the pressed
+    // अ/A ringed in grey. A missing element fails the check, so it cannot pass on a wrong selector.
+    const ACCENTS = ['129, 140, 248', '79, 70, 229', '238, 240, 254', '30, 33, 48', '165, 180, 252', '67, 56, 202'];
+    const read = (sels) => sels.map(([s, keys]) => {
+      const e = document.querySelector(s);
+      if (!e) return [s, 'MISSING'];
+      const c = getComputedStyle(e);
+      return [s, keys.map((k) => c[k]).join(' | ')];
+    });
+    for (const dark of [true, false]) {
+      const label = dark ? 'dark' : 'light';
+      const { context, page } = await open(browser, '/', { device: 'Galaxy S8', dark });
+      const all = [];
+      const box = ['borderTopColor', 'borderLeftColor', 'backgroundColor', 'boxShadow'];
+      all.push(...await page.evaluate(read, [
+        ['#aiMic', box], ['#aiSend', box], ['#aiScript', box], ['#searchMic', box], ['#scriptToggle', box],
+        ['.ai-head .chip', ['backgroundColor', 'color']], ['#aiDot', ['backgroundColor']],
+        ['.highlights-tab[aria-selected="true"]', box], ['.highlights-list a', box],
+      ]));
+      await page.tap('#siteSearch');
+      await page.waitForTimeout(400); // after the box's .15 s transition
+      all.push(...await page.evaluate(read, [['#siteSearch', box]]));
+      if (await page.evaluate(() => document.activeElement?.id) !== 'siteSearch') all.push(['#siteSearch focused', 'MISSING']);
+      await page.goto(`${BASE}/bnss/`, { waitUntil: 'load' });
+      all.push(...await page.evaluate(read, [['.hero-actions .btn.primary', box]]));
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      all.push(...await page.evaluate(read, [['.doc-title .serial-chip', ['backgroundColor', 'color']], ['.counterpart-link .serial-chip', ['backgroundColor', 'color']]]));
+      await page.tap('#actToggle');
+      await page.waitForTimeout(600);
+      all.push(...await page.evaluate(read, [['#actToggle', box], ['#actPanel a.nav-link.is-current', box]]));
+      await page.tap('#actToggle');
+      await page.tap('#navToggle');
+      await page.waitForTimeout(400);
+      all.push(...await page.evaluate(read, [['a.nav-link.acts-link.is-current', box]]));
+      // The switcher's current Act, opened, and a selected suggestion: each ringed in grey (review of PR Z).
+      const ring = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).boxShadow : 'MISSING'; };
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      await page.locator('details.act-menu summary:visible').first().tap({ timeout: 5000 }).catch(() => all.push(['the switcher', 'MISSING']));
+      await page.waitForTimeout(300);
+      const current = 'details.act-menu[open] .menu a[aria-current="true"]';
+      all.push(...await page.evaluate(read, [[current, box]]));
+      const menuRing = await page.evaluate(ring, current);
+      await page.keyboard.press('Escape');
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      await page.locator('#searchToggle:visible, #siteSearch:visible').first().tap();
+      await page.locator('#siteSearch').pressSequentially('दहेज', { delay: 60 });
+      await page.waitForSelector('#suggestList [role="option"]', { timeout: 15000 }).catch(() => {});
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(200);
+      const picked = '#suggestList [aria-selected="true"]';
+      all.push(...await page.evaluate(read, [[picked, box]]));
+      const pickRing = await page.evaluate(ring, picked);
+      check(`phone ${label}: the switcher's current Act and the selected suggestion ringed in grey`, /1\.5px inset/.test(menuRing) && /1\.5px inset/.test(pickRing), JSON.stringify({ menuRing, pickRing }));
+      // A special Act's highlighted footnote: highlighted, and in the theme's grey.
+      await page.goto(`${BASE}/mva/10/#fn-1`, { waitUntil: 'load' });
+      const fn = await page.evaluate(() => {
+        const e = document.getElementById('fn-1');
+        if (!e) return { bg: 'MISSING' };
+        const probe = document.createElement('i');
+        probe.style.background = 'var(--bg-sunken)';
+        document.body.append(probe);
+        const sunken = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { target: e.matches(':target'), bg: getComputedStyle(e).backgroundColor, sunken };
+      });
+      check(`phone ${label}: a special Act's footnote, when opened, is highlighted in the theme's grey`, fn.target === true && fn.bg === fn.sunken, JSON.stringify(fn));
+      const bad = all.filter(([, v]) => v === 'MISSING' || ACCENTS.some((a) => v.includes(a)));
+      check(`phone ${label}: no accent borders or fills (AI buttons, अ/A, mics, tabs, rows, CTA, pills, drawer, dropdown, switcher, suggestion, the box while typing)`, bad.length === 0, JSON.stringify(bad.length ? bad : all.length));
+      // A chip that is a link keeps this theme's link blue (review of PR Z).
+      await page.goto(`${BASE}/ndps/3/`, { waitUntil: 'load' });
+      const linkChip = await page.evaluate(() => { const e = document.querySelector('.ref-chips a.chip'); return e ? getComputedStyle(e).color : 'MISSING'; });
+      check(`phone ${label}: a special Act's cited-section chip keeps the link's blue`, linkChip === (dark ? 'rgb(165, 180, 252)' : 'rgb(67, 56, 202)'), linkChip);
+      await page.goto(`${BASE}/`, { waitUntil: 'load' });
+      const look = await page.evaluate(() => {
+        const c = (s) => getComputedStyle(document.querySelector(s));
+        return { send: c('#aiSend').backgroundColor, text: getComputedStyle(document.body).color, tab: c('.highlights-tab[aria-selected="true"]').boxShadow };
+      });
+      check(`phone ${label}: पूछें is the theme's text colour, the selected tab ringed`, look.send === look.text && /1\.5px inset/.test(look.tab), JSON.stringify(look));
       await context.close();
     }
   },
