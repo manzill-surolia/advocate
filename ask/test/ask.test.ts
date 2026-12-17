@@ -6,7 +6,8 @@ import { handle, parse, type Env } from '../src/ask.ts';
 import { generate } from '../src/gemini.ts';
 import { cite } from '../src/links.ts';
 import { mask, MASK } from '../src/mask.ts';
-import { fromHistory, MAX_HISTORY_SOURCES, PER_SOURCE, PER_TOPIC_SOURCE, retrieve, type Source } from '../src/retrieve.ts';
+import { fromHistory, MAX_HISTORY_SOURCES, PER_SOURCE, PER_TOPIC_SOURCE, references, retrieve, type Source } from '../src/retrieve.ts';
+import { pieces, spokenText, type Piece } from '../src/answer.ts';
 import { fold, scoredTopics, TOPICS, topicIds, topicsFor } from '../src/topics.ts';
 import { ACTS, homeAct, scopeIds } from '../src/acts.ts';
 import { opening, questionTurn, roman, RULES } from '../src/prompt.ts';
@@ -17,6 +18,8 @@ const ITEMS: Record<string, { id: string; title: string; text: string; url: stri
   'bns/80': { id: 'bns/80', title: 'बीएनएस धारा 80 — दहेज मृत्यु', text: 'दहेज मृत्यु का पाठ', url: `${SITE}/bns/80/` },
   'ipc/498A': { id: 'ipc/498A', title: 'आईपीसी धारा 498क — क्रूरता', text: 'क्रूरता का पाठ', url: `${SITE}/ipc/498A/` },
   'bnss/173': { id: 'bnss/173', title: 'बीएनएसएस धारा 173 — संज्ञेय मामलों में इत्तिला', text: 'इत्तिला का पाठ', url: `${SITE}/bnss/173/` },
+  // Long, as BNSS 359 with its two tables of compoundable offences is (about 9,000 characters).
+  'bnss/359': { id: 'bnss/359', title: 'बीएनएसएस धारा 359 — अपराधों का शमन', text: 'शमन '.repeat(2300), url: `${SITE}/bnss/359/` },
 };
 
 /** A connector that knows ITEMS: `search` finds bns/80 and ipc/498A, `fetch` reads by id or path. */
@@ -277,7 +280,8 @@ test('everyday questions find their situation, typos and all; a question of comm
   assert.equal(first('अग्रिम जमानत कैसे मिलती है?'), 'bnss/482', 'two words matched beat one');
   assert.equal(first('झूठी FIR रद्द कैसे होगी'), 'bnss/528');
   assert.equal(first('attempt to murder'), 'bns/109');
-  assert.equal(first('मेरे पति मुझे मारते हैं'), 'pwdva/12');
+  // A husband's blows are cruelty first (BNS 85), not the DV Act alone (the live audit, 2026-12-17).
+  assert.equal(first('मेरे पति मुझे मारते हैं'), 'bns/85');
   assert.equal(first('बाल-विवाह'), 'pcma/9');
   assert.equal(first('माता-पिता को घर से निकाल दिया'), 'mwpsca/5');
   assert.deepEqual(topicsFor('मुझे क्या करना चाहिए, मेरी बात सुनो नहीं तो'), []);
@@ -436,7 +440,7 @@ test('topics: English words one letter away from a hitting word are not hitting;
   for (const q of ['my husband hit me in the car', 'he hit me in the bus', 'the bus conductor hit me on the head', 'my neighbour hit me with his car keys', 'I was hit by my husband in the car']) {
     assert.notEqual(first(q), 'सड़क दुर्घटना का मुआवज़ा', q);
   }
-  assert.equal(first('I was hit by my husband in the car'), 'घरेलू हिंसा');
+  assert.equal(first('I was hit by my husband in the car'), 'पति या ससुराल की क्रूरता');
   assert.equal(first('he hit me in the bus'), 'मारपीट');
   // The chest and the mouth are where a blow lands, not "cheat".
   assert.equal(first('he kicked my chest'), 'मारपीट');
@@ -470,11 +474,11 @@ test('topics: the words of the reviews of PR K, Roman and English, find their si
     ['the truck driver hit my brother with a rod', 'हथियार से हमला'],
     ['padosi mujhe roz maarta hai', 'मारपीट'],
     ['padosi ne mujhe peet diya', 'मारपीट'],
-    ['sasur mujhe maarte hain', 'मारपीट'],
+    ['sasur mujhe maarte hain', 'पति या ससुराल की क्रूरता'],
     ['he hitted me on my head', 'मारपीट'],
     ['he slaped me in front of everyone', 'मारपीट'],
     ['the bus driver hit me when I asked for my change', 'मारपीट'],
-    ['my husband hit me while driving the car', 'घरेलू हिंसा'],
+    ['my husband hit me while driving the car', 'पति या ससुराल की क्रूरता'],
     ['police nahi sunegi to kya karein', 'FIR दर्ज न होना'],
     ['police is not listening to me', 'FIR दर्ज न होना'],
     ['my son was hit by a car and broke his leg', 'सड़क दुर्घटना का मुआवज़ा'],
@@ -503,10 +507,10 @@ test('topics: the words of the reviews of PR K, Roman and English, find their si
     ['mera phone chheena', 'झपटमारी'],
     ['meri badnami ki', 'बदनामी'],
     ['police mukadme ko darj nahi kar rahi', 'FIR दर्ज न होना'],
-    ['pati maarta hai', 'घरेलू हिंसा'],
-    ['sasural wale pareshaan karte hain', 'ससुराल में क्रूरता'],
-    ['sasuraal wale tang karte hain', 'ससुराल में क्रूरता'],
-    ['cruelty by in-laws', 'ससुराल में क्रूरता'],
+    ['pati maarta hai', 'पति या ससुराल की क्रूरता'],
+    ['sasural wale pareshaan karte hain', 'पति या ससुराल की क्रूरता'],
+    ['sasuraal wale tang karte hain', 'पति या ससुराल की क्रूरता'],
+    ['cruelty by in-laws', 'पति या ससुराल की क्रूरता'],
     ['worker injured at factory', 'काम पर चोट का मुआवज़ा'],
     ['car collision', 'सड़क दुर्घटना का मुआवज़ा'],
     ['hit by a speeding red car', 'सड़क दुर्घटना का मुआवज़ा'],
@@ -720,7 +724,8 @@ test('the ninth review: both readings when a question reads both ways; a dowry k
   for (const q of ['my son was hit by the auto driver after an argument', 'my father was hit by a truck driver who then abused us and ran away'])
     assert.ok(ids(q).includes('mva/166') && ids(q).includes('bns/115'), q);
   assert.deepEqual(ids('dahej ke liye meri behen ko maar diya').slice(0, 2), ['bns/80', 'bns/115']);
-  assert.ok(ids('my husband beat me, I want dahej back').includes('bns/115'));
+  // A beating by the husband is cruelty first (its BNS 115 comes after, `many`: the next test).
+  assert.equal(ids('my husband beat me, I want dahej back')[0], 'bns/85');
   for (const q of ['patwari ghus ke paise maang raha hai', 'bina ghus ke kaam nahi hota', 'patwari ghuskhor hai, kya karu']) assert.equal(ids(q)[0], 'pca/7', q);
 });
 
@@ -834,4 +839,155 @@ test('PR U\'s four review rounds: the child-bail, remand and servant topics only
     ['the worker came to repair and stole my phone', 'bns/303'],
   ];
   for (const [q, want] of cases) assert.equal(first(q), want, q);
+});
+
+// ---------------------------------------------------------------------------------------------
+// The live audit of 2026-12-17 (four blockers and three polish items), each fixed and kept here.
+
+/** The sections retrieve() asks the connector for, in order, and its searches. */
+async function asked(q: string, page = '/') {
+  const calls: { name: string; args: Record<string, unknown>; ip: string | null }[] = [];
+  const sources = await retrieve(fakeMcp(calls), { q, page, hints: [] }, 'ip');
+  return {
+    sources,
+    fetched: calls.filter((c) => c.name === 'fetch').map((c) => String(c.args.id)),
+    searches: calls.filter((c) => c.name === 'search').map((c) => c.args),
+  };
+}
+
+test('the audit: ids the model writes out never reach the reader; sentences about the prompt are dropped', () => {
+  const sources: Source[] = [
+    { id: 'ipc/498A', title: 'आईपीसी धारा 498क — क्रूरता', label: 'आईपीसी धारा 498क', path: '/ipc/498A/', text: '' },
+    { id: 'bns/85', title: 'बीएनएस धारा 85 — क्रूरता', label: 'बीएनएस धारा 85', path: '/bns/85/', text: '' },
+  ];
+  // The live answer, as the model wrote it (the counterparts' "(id: …)" in the connector's text copied).
+  const live =
+    '• यहाँ दी गई धाराओं में इस बात की जानकारी नहीं है कि धारा 498क (id: ipc/498A) या बीएनएस धारा 85 (id: bns/85) में समझौता (राजीनामा) हो सकता है या नहीं।\n\n' +
+    '• यहाँ दी गई धाराओं में केवल माध्यस्थम् (id: arb/30, id: arb/73) और मोटर यान अधिनियम (id: mva/152) के समझौतों का नियम है।\n\n' +
+    '• सबसे पहले वकील से मिलें।';
+  const { answer, links } = cite(live, sources);
+  assert.equal(answer, '• सबसे पहले वकील से मिलें।');
+  assert.deepEqual(links, []);
+  // An id given becomes its marker, one not given is dropped, a page address after it too.
+  const ids = cite('क्रूरता धारा 498क (id: ipc/498A, https://advocate.manzill.com/ipc/498A/) में है; पति id: bns/85 देखें, (id: arb/30) नहीं।', sources);
+  assert.equal(ids.answer, 'क्रूरता धारा 498क [[ipc/498A]] में है; पति [[bns/85]] देखें, नहीं।');
+  assert.deepEqual(ids.links.map((l) => l.id), ['ipc/498A', 'bns/85']);
+  assert.doesNotMatch(ids.answer, /id:/);
+  // A sentence about the sections given goes, its bullet stays with what is left; an ordinary "दी गई" stays.
+  assert.equal(cite('• यहां दी गई धाराओं में यह नहीं है। सबसे पहले थाने जाएं।\n• दूसरा।', sources).answer, '• सबसे पहले थाने जाएं।\n• दूसरा।');
+  const ok = '• धारा 85 में दी गई सज़ा तीन साल तक है। नीचे दी गई धाराएं पढ़ें।';
+  assert.equal(cite(ok, sources).answer, ok);
+});
+
+test('the audit: a settlement of a criminal case reads the compounding table, the High Court\'s power to quash and the offence named', async () => {
+  const first = (q: string) => topicsFor(q)[0]?.name;
+  for (const q of ['498A में समझौता हो सकता है?', 'IPC 323 me samjhauta ho sakta hai', 'chori ke case me rajinama', 'मारपीट के केस में राजीनामा कैसे होगा', 'can 498a be compromised in court', 'case wapas lena hai', 'एफआईआर वापस कैसे लें', 'कौन से अपराध शमनीय हैं'])
+    assert.equal(first(q), 'समझौता या राजीनामा', q);
+  // A civil suit's compromise, or an agreement, is not a compounding.
+  for (const q of ['जमीन के केस में समझौता', 'किराए का समझौता कैसे लिखें', 'property case me samjhauta', 'पति से समझौता'])
+    assert.ok(!topicsFor(q).some((t) => t.name === 'समझौता या राजीनामा'), q);
+  const topic = TOPICS.find((t) => t.name === 'समझौता या राजीनामा')!;
+  assert.deepEqual(topic.ids, ['bnss/359', 'bnss/528', 'bnss/360']);
+  // The question's own offence, through the connector's search as a reference ("IPC 498A" → IPC 498A, BNS 85).
+  const { fetched, searches, sources } = await asked('498A में समझौता हो सकता है?');
+  assert.deepEqual(fetched.slice(0, 3), ['bnss/359', 'bnss/528', 'bnss/360']);
+  assert.ok(searches.some((a) => a.query === 'IPC 498A' && a.limit === 2), JSON.stringify(searches));
+  assert.ok(fetched.includes('ipc/498A'), fetched.join(' '));
+  // BNSS 359 whole, its tables of compoundable offences included.
+  assert.equal(sources.find((x) => x.id === 'bnss/359')!.text.length, 'शमन '.repeat(2300).length);
+  // References: a section word, an Act, three digits or a letter; never an age, a year, a sum or a case number.
+  assert.deepEqual(references('498A में समझौता'), ['IPC 498A']);
+  assert.deepEqual(references('धारा 498क या 498-ए'), ['IPC 498A']);
+  assert.deepEqual(references('बीएनएस 85 और IPC 323 me samjhauta'), ['BNS 85', 'IPC 323']);
+  assert.deepEqual(references('u/s 406 ipc'), ['IPC 406']);
+  assert.deepEqual(references('10 साल पुराना केस, 2023 में, 50000 रुपये, FIR 123/2024, धारा 9'), []);
+});
+
+test('the audit: a husband or in-laws beating or harassing is cruelty (BNS 85, 86) and the DV Act; BNS 80 only for a death', async () => {
+  // The live question, as sent (the box had written "pati dahej ke liye marta hai" in Hindi).
+  for (const q of ['पति दहेज के लिए मारता है', 'pati dahej ke liye marta hai']) {
+    const { fetched } = await asked(q);
+    assert.deepEqual(fetched.slice(0, 6), ['bns/85', 'bns/86', 'pwdva/12', 'pwdva/18', 'bns/115', 'dpa/4'], q);
+    assert.ok(!fetched.includes('bns/80'), `${q}: no dowry death without a death`);
+  }
+  for (const q of ['मेरे पति मुझे मारते हैं', 'mere pati mujhe marte hai', 'सास ताने मारती है', 'sasural wale pareshaan karte hain', 'पति ने घर से निकाल दिया', 'my husband beats me', 'my in-laws harass me for dowry'])
+    assert.equal(topicIds(topicsFor(q), 1)[0], 'bns/85', q);
+  // A beating by the husband keeps BNS 115 after them.
+  assert.ok((await asked('मेरे पति मुझे मारते हैं')).fetched.slice(0, 6).includes('bns/115'));
+  // The husband hurt, not hurting; a dowry demand without a blow (DPA 4 first: "मांगते" is not "मारते").
+  for (const q of ['मेरे पति को पुलिस ने मारा', 'they beat my husband', 'मेरे पति को मारने की धमकी मिल रही है'])
+    assert.ok(!topicsFor(q).some((t) => t.name === 'पति या ससुराल की क्रूरता'), q);
+  assert.equal(topicIds(topicsFor('ससुराल वाले दहेज मांगते हैं'), 1)[0], 'dpa/4');
+  assert.equal(topicIds(topicsFor('दहेज मांग रहे हैं'), 1)[0], 'dpa/4');
+  // A death: BNS 80 first, before a husband's blows.
+  for (const q of ['दहेज मृत्यु की सज़ा क्या है?', 'मेरी बेटी ने दहेज के कारण आत्महत्या कर ली', 'पति ने दहेज के लिए मारा, वह मर गई', 'dowry death case'])
+    assert.equal(topicIds(scoredTopics(q).map((t) => t.topic), 1, scoredTopics(q).map((t) => t.score))[0], 'bns/80', q);
+  // A stranger's blow stays मारपीट.
+  assert.equal(topicsFor('पड़ोसी ने मुझे थप्पड़ मारा')[0]?.name, 'मारपीट');
+});
+
+test('the audit: a tenant who will not leave is a civil matter (TPA 106, 111, 108; CPC 9, 26), never the magistrate', async () => {
+  for (const q of ['किरायेदार मकान खाली नहीं कर रहा', 'kirayedar makan khali nahi kar raha', 'my tenant is not paying rent', 'किरायेदार किराया नहीं दे रहा', 'how to evict a tenant', 'दुकान खाली नहीं कर रहा'])
+    assert.equal(topicsFor(q)[0]?.name, 'किरायेदार से मकान खाली कराना', q);
+  const { fetched } = await asked('किरायेदार मकान खाली नहीं कर रहा');
+  assert.deepEqual(fetched.slice(0, 5), ['tpa/106', 'tpa/111', 'tpa/108', 'cpc/9', 'cpc/26']);
+  // Before a land grab's criminal trespass.
+  assert.ok(!topicIds(topicsFor('kirayedar ne makan par kabza kar liya'), 5).includes('bns/329'));
+  assert.deepEqual(topicsFor('किराए का समझौता कैसे लिखें'), []);
+  assert.match(RULES, /सिविल न्यायालय/);
+  assert.match(RULES, /मजिस्ट्रेट या पुलिस के पास न भेजें/);
+  assert.match(RULES, /किराया अधिकरण/);
+});
+
+test('the audit: the rules: no talk of the sections given, markers in place of names, BNS 80, compounding, anticipatory bail, धारा feminine, हलफ़नामा', () => {
+  assert.match(RULES, /"दी गई धाराएं"/);
+  assert.match(RULES, /\(id: bns\/303\)/);
+  assert.match(RULES, /नाम लिखने की जगह उसका id/);
+  assert.match(RULES, /केवल तब है जब महिला की मृत्यु हो चुकी हो/);
+  assert.match(RULES, /धारा 359 की सारणियों/);
+  assert.match(RULES, /धारा 528/);
+  assert.match(RULES, /पक्का नहीं/);
+  assert.match(RULES, /धारा 480 की शर्तें/);
+  assert.match(RULES, /"धारा" स्त्रीलिंग है/);
+  assert.match(RULES, /हलफ़नामा/);
+  // The anticipatory-bail topic reads no BNSS 480, nor does its search add it.
+  const anticipatory = TOPICS.find((t) => t.name === 'अग्रिम जमानत')!;
+  assert.ok(!anticipatory.ids.includes('bnss/480') && anticipatory.skip?.includes('bnss/480'));
+});
+
+test('the audit: an answer names each section once; a lone marker at a sentence end in brackets; helplines are tel: links', () => {
+  const L = (id: string, label: string) => ({ id, label, path: `/${id}/` });
+  const links = [L('bns/318', 'बीएनएस धारा 318'), L('ipc/420', 'आईपीसी धारा 420'), L('bnss/482', 'बीएनएसएस धारा 482'), L('bns/103', 'बीएनएस धारा 103'),
+    L('ipc/498A', 'आईपीसी धारा 498क'), L('pwdva/5', 'घरेलू हिंसा अधिनियम धारा 5'), L('pwdva/9', 'घरेलू हिंसा अधिनियम धारा 9'), L('bnss/173', 'बीएनएसएस धारा 173'),
+    L('cpc/order-39/rule-1', 'सीपीसी आदेश 39 नियम 1'), L('bns/85', 'बीएनएस धारा 85'), L('bns/86', 'बीएनएस धारा 86')];
+  const show = (text: string) =>
+    pieces(text, links)
+      .map((p: Piece) => (typeof p === 'string' ? p : 'tel' in p ? `<tel:${p.tel}>` : `<${p.text}>`))
+      .join('');
+  // The live answers (2026-12-17).
+  assert.equal(show('यह छल है, जो भारतीय न्याय संहिता की धारा [[bns/318]] के अंतर्गत आता है (पुराने मामलों के लिए आईपीसी धारा 420 [[ipc/420]] लागू होती है)।'),
+    'यह छल है, जो भारतीय न्याय संहिता की <धारा 318> के अंतर्गत आता है (पुराने मामलों के लिए आईपीसी <धारा 420> लागू होती है)।');
+  assert.equal(show('नया धारा भारतीय न्याय संहिता, 2023 की धारा [[bns/103]] है।'), 'नया धारा भारतीय न्याय संहिता, 2023 की <धारा 103> है।');
+  assert.equal(show('आप अर्जी दे सकते हैं [[bnss/482]]।'), 'आप अर्जी दे सकते हैं (<बीएनएसएस धारा 482>)।');
+  assert.equal(show('सुरक्षा अधिकारी से मिलें [[pwdva/5]], [[pwdva/9]]।'), 'सुरक्षा अधिकारी से मिलें (<घरेलू हिंसा अधिनियम धारा 5>, <घरेलू हिंसा अधिनियम धारा 9>)।');
+  // "की धारा" without the Act: the label in its place; a number already written: the link takes it.
+  assert.equal(show('यह चोरी की धारा [[bns/318]] है।'), 'यह चोरी की <बीएनएस धारा 318> है।');
+  assert.equal(show('धारा 498क [[ipc/498A]] में क्रूरता है।'), '<आईपीसी धारा 498क> में क्रूरता है।');
+  assert.equal(show('धारा 173(4) [[bnss/173]] के अनुसार लिखें।'), '<बीएनएसएस धारा 173(4)> के अनुसार लिखें।');
+  assert.equal(show('IPC 420 [[ipc/420]] अब [[bns/318]] है।'), '<IPC 420> अब <बीएनएस धारा 318> है।');
+  assert.equal(show('रोक आदेश 39 नियम 1 [[cpc/order-39/rule-1]] में है।'), 'रोक <सीपीसी आदेश 39 नियम 1> में है।');
+  assert.equal(show('बीएनएस [[bns/85]] और [[bns/86]] देखें।'), '<बीएनएस धारा 85> और <बीएनएस धारा 86> देखें।');
+  // A marker as the section's name (rule 2) reads as before; one inside a list or after "(" is not bracketed.
+  assert.equal(show('शिकायत [[bnss/173]] में लिखी जाती है।'), 'शिकायत <बीएनएसएस धारा 173> में लिखी जाती है।');
+  assert.equal(show('• [[bns/85]]'), '• <बीएनएस धारा 85>');
+  assert.equal(show('क्रूरता (देखें [[bns/85]]) और [[bns/86]]।'), 'क्रूरता (देखें <बीएनएस धारा 85>) और <बीएनएस धारा 86>।');
+  // A marker of a section not given is left out.
+  assert.equal(show('देखें [[bns/9999]]।'), 'देखें।');
+  // Helplines: whole numbers beside a word for calling, never a section's number, a year or a case number.
+  assert.equal(
+    show('हेल्पलाइन 15100 पर फ़ोन करें। साइबर ठगी में 1930 पर कॉल करें, आपात में 112 डायल करें। धारा 112 संगठित अपराध है। 1930 में बना कानून। धाराएं 110, 112 देखें। 181 महिला हेल्पलाइन। चाइल्डलाइन 1098, FIR 15100/2024'),
+    'हेल्पलाइन <tel:15100> पर फ़ोन करें। साइबर ठगी में <tel:1930> पर कॉल करें, आपात में <tel:112> डायल करें। धारा 112 संगठित अपराध है। 1930 में बना कानून। धाराएं 110, 112 देखें। <tel:181> महिला हेल्पलाइन। चाइल्डलाइन <tel:1098>, FIR 15100/2024',
+  );
+  // Read aloud by the same words.
+  assert.equal(spokenText(pieces('की धारा [[bns/318]] देखें, 15100 पर फ़ोन करें।', links)), 'की बीएनएस धारा 318 देखें, 15100 पर फ़ोन करें।');
 });

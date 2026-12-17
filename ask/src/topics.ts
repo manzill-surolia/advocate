@@ -49,6 +49,21 @@ export interface Topic {
   skip?: string[];
   /** A question this topic never reads, whatever matched ("बालक की जमानत": a child who is the victim). */
   unless?: RegExp;
+  /** Topics this one comes before when both match, its score raised above theirs: a husband who beats
+   * his wife is cruelty first (BNS 85), not a stranger's blow (BNS 115) nor the DV Act alone. */
+  over?: string[];
+  /** How many sections this topic brings when it is the best (MAX_TOPIC_SOURCES otherwise, 3): the
+   * cruelty topic's own four and the next topic's first (BNS 115 for a beating, DPA 4 for dowry). */
+  many?: number;
+  /** How much of each of its sections' text it keeps (PER_TOPIC_SOURCE otherwise, 6,000 characters):
+   * BNSS 359's two tables of compoundable offences run to 9,000. */
+  long?: number;
+  /** Reads a death ("मर गई", "मारी गई") as its own: those words are left out for the other topics
+   * (`DIED`), but a dowry death turns on them ("पति ने दहेज के लिए मारा, वह मर गई"). */
+  deaths?: boolean;
+  /** The sections the question names ("498A में समझौता", "IPC 323 me rajinama") are read too, through
+   * the connector's search (ask/src/retrieve.ts, `references`): a settlement turns on the offence. */
+  refs?: boolean;
   search: string;
   question: string;
 }
@@ -109,6 +124,33 @@ const ROAD_HIT = [
 const WEAPON =
   'चाकू|छुरा|छुरी|गोली|बंदूक|कट्टा|तमंचा|पिस्तौल|तलवार|फरसा|लाठी|डंडा|डंडे|पत्थर|हथियार|रॉड|chaku|chaaku|chhura|chhuri|knife|knives|goli|bandook|banduk|gun|pistol|katta|tamancha|talwar|farsa|lathi|danda|dande|pathar|patthar|stone|stick$|sticks$|hathiyar|weapon|rod';
 
+/** A killing, or a death: "maar diya", "मार डाला", "mara gaya". */
+const KILLED = /(?<![\p{L}\p{M}])(?:मार|मारा|मारी|मारे|maar|mar|maara|mara|maari|mari|maare|mare)\s*(?:दिया|दी|दिए|डाला|डाली|डाले|गया|गई|गयी|गए|diya|di|diye|dala|daala|dali|daali|gaya|gayi|gai|gaye|gae)(?![\p{L}\p{M}])/iu;
+const DOWRY = 'दहेज|dahej|dahez|dowry';
+/** A dowry death in the reader's words: a death, a suicide, burning (BNS 80 is a death only). */
+const DEATH =
+  'मृत्यु|मौत|मर$|मरी$|मृत$|आत्महत्या|खुदकुशी|जलाकर|जला$|जलाया|फांसी|फंदा|mrityu|maut$|aatmhatya|atmahatya|khudkushi|jalakar|jala$|jalaya|death|deaths|died|dead$|killed|kill$|kills$|murder|burnt|burned|suicide|hanged';
+/** The husband and his family (BNS 85: "पति या पति का नातेदार"): Roman "pati" and "saas" whole, not
+ * patient or saasu-maa's cousins. Not a sister-in-law, who may be the reader's brother's wife. */
+const KIN =
+  'पति|ससुराल|सास|ससुर|जेठ|देवर|ननद|pati$|husband|husbands$|sasural|sasuraal|saas$|sasur|jeth$|devar$|dewar$|nanad$|inlaws|in-laws|mother-in-law|father-in-law';
+/** Cruelty in the reader's words: a blow, harassment, abuse, being thrown out. The Hindi forms of मार
+ * whole ("$"): one letter away, "मारते" is "मांगते" ("ससुराल वाले दहेज मांगते हैं" is a dowry demand, DPA 4
+ * first). */
+const CRUEL = `मारा$|मारी$|मारे$|मारकर$|मारता$|मारती$|मारते$|मारतीं$|मारतें$|${HIT.split('|').filter((w) => !w.startsWith('मार')).join('|')}|मारपीट|पिटाई|तंग|परेशान|ताने|ताना|क्रूर|प्रताड़|प्रताड|हिंसा|गाली|निकाल|tang$|pareshan|pareshaan|taane$|tane$|harass|torture|cruel|abuse|abused|abusing|violence|violent|gaali$|gali$|nikal|maarpeet|marpeet|marpit|pitai`;
+
+/** The husband as the one hurt or threatened, not the one who hurt ("मेरे पति को पुलिस ने मारा", "पति को
+ * मारने की धमकी", "they beat my husband"): when the reader names no blow to herself (मुझे, me). */
+const HUSBAND_HURT =
+  /^(?![^]*(?:मुझे|मुझको|मुझपर|मुझ\s+पर|mujhe|mujhko|mujhpe|\bme\b))[^]*(?:पति|pati)\s+(?:को|ko)(?![\p{L}\p{M}])|\b(?:hit|hits|beat|beats|beaten|attacked|slapped|kicked|arrested|harassed|threatened)\s+(?:my\s+|her\s+)?husband/u;
+/** A criminal case in the reader's words, for a settlement ("498A में समझौता", "chori ke case me
+ * rajinama"): not "समझौता" alone, which is as often an agreement (किराए का समझौता). */
+const CASE_WORDS =
+  'केस|मुकदमा|मुकदमे|एफआईआर|धारा|अपराध|पुलिस|थाने|थाना|कोर्ट|अदालत|आईपीसी|बीएनएस|मारपीट|चोरी|धोखा|दहेज|रद्द|498|498a|498क|498ए|420|323|324|325|354|406|506|307|fir|case|cases$|mukadma|mukadme|dhara|section|offence|offense|crime|criminal|police|thana|court|ipc|bns|marpeet|chori|dhokha|fraud|cheating|dahej|dowry|quash';
+/** A civil matter with no crime in it: a settlement of a suit (CPC Order 23), not a compounding. */
+const CIVIL_ONLY =
+  /^(?![^]*(?:fir|एफआईआर|पुलिस|police|थाने|thane|अपराध|crime|criminal|498|420|323|मारपीट|चोरी|धोखा|दहेज|dahej|dowry|ipc|bns|आईपीसी|बीएनएस|marpeet|chori))[^]*(?:जमीन|ज़मीन|मकान|प्लॉट|संपत्ति|बंटवारा|किराय|किराए|property|land|civil|सिविल|वसूली|loan|लोन|partition|tenant|zameen|jameen|makan|batwara|bantwara)/u;
+
 export const TOPICS: Topic[] = [
   {
     name: 'FIR दर्ज न होना',
@@ -122,8 +164,11 @@ export const TOPICS: Topic[] = [
   {
     name: 'अग्रिम जमानत',
     when: [['अग्रिम|agrim|anticipatory|advance', 'जमानत|ज़मानत|jamanat|zamanat|bail'], ['गिरफ्तारी|giraftari|arrest', 'आशंका|डर|dar|fear']],
-    ids: ['bnss/482', 'bnss/478', 'bnss/480'],
+    // Not BNSS 480 (regular bail in a non-bailable offence): its limits (death or life imprisonment …)
+    // were brought into an anticipatory-bail answer as if they applied (the live audit, 2026-12-17).
+    ids: ['bnss/482', 'bnss/478'],
     act: 'bnss',
+    skip: ['bnss/480'],
     search: 'गिरफ्तारी की आशंका करने वाले व्यक्ति की जमानत',
     question: 'अग्रिम जमानत कैसे मिलती है?',
   },
@@ -172,22 +217,49 @@ export const TOPICS: Topic[] = [
     question: 'मुफ़्त सरकारी वकील कैसे मिलता है?',
   },
   {
-    name: 'दहेज',
-    when: [['दहेज|dahej|dahez|dowry']],
-    ids: ['bns/80', 'dpa/3', 'dpa/4', 'bns/85'],
-    search: 'दहेज मृत्यु दहेज लेने देने मांगने के लिए शास्ति',
-    question: 'दहेज मांगने पर क्या कार्रवाई होती है?',
+    // A husband or his family beating or harassing a woman, for dowry or not: cruelty (BNS 85, defined
+    // in 86; the old IPC 498A), and the DV Act's protection; before a stranger's blow (मारपीट: BNS 115,
+    // which comes after them for a beating) and the DV Act's row (the live audit of 2026-12-17: "pati
+    // dahej ke liye marta hai" was answered from BNS 115 and 80, dowry death, and never 85). Not when
+    // someone else did it to the husband ("मेरे पति को पुलिस ने मारा", "they beat my husband").
+    name: 'पति या ससुराल की क्रूरता',
+    when: [[KIN, CRUEL], ['क्रूरता|cruelty', KIN]],
+    // Nor a road accident in the husband's or his family's vehicle ("hit by my husband's car").
+    unless: new RegExp(`${HUSBAND_HURT.source}|(?:husband|husbands|in-law|pati)(?:['’]s|\\s+ki|\\s+ke)\\s+(?:[\\w'’-]+\\s+)?${ROAD_VEHICLE}\\b`, 'u'),
+    over: ['घरेलू हिंसा', 'मारपीट', 'दहेज'],
+    ids: ['bns/85', 'bns/86', 'pwdva/12', 'pwdva/18'],
+    many: 6,
+    // No death named: the search's BNS 80 (whose text speaks of cruelty too) is left out.
+    skip: ['bns/80'],
+    search: 'महिला के पति या पति के नातेदार द्वारा क्रूरता',
+    question: 'पति या ससुराल वाले मारें या परेशान करें तो क्या करें?',
   },
   {
-    name: 'ससुराल में क्रूरता',
-    when: [['ससुराल|sasural|sasuraal|inlaws|in-laws|सास|saas', 'मार|पीट|तंग|परेशान|ताने|क्रूर|maar|peet|tang|pareshan|pareshaan|harass|torture|cruel'], ['क्रूरता|cruelty', 'पति|husband|pati']],
-    ids: ['bns/85', 'bns/86', 'pwdva/12'],
-    search: 'महिला के पति या पति के नातेदार द्वारा क्रूरता',
-    question: 'ससुराल वाले परेशान करें तो क्या करें?',
+    // BNS 80 is a death only (the live audit: a beating for dowry was called "दहेज मृत्यु या गंभीर
+    // क्रूरता"). "maar diya" may be a killing or a blow: scored as मारपीट is, so both are read.
+    name: 'दहेज मृत्यु',
+    when: [[DOWRY, DEATH]],
+    deaths: true,
+    // A death told beside a beating by the husband ("पति ने मारा, वह मर गई"): the death first.
+    over: ['पति या ससुराल की क्रूरता'],
+    near: [new RegExp(`^(?=[^]*(?:${DOWRY}))[^]*${KILLED.source}`, 'iu')],
+    ids: ['bns/80', 'bsa/118', 'bns/85'],
+    search: 'दहेज मृत्यु',
+    question: 'दहेज के कारण मौत हो जाए तो क्या करें?',
+  },
+  {
+    // Dowry asked for, given or taken (DPA 4, 3), and the harassment for it that is cruelty (BNS 85,
+    // 86(ख)); no death named.
+    name: 'दहेज',
+    when: [[DOWRY]],
+    ids: ['dpa/4', 'dpa/3', 'bns/85'],
+    search: 'दहेज मांगने के लिए शास्ति दहेज देने या लेने',
+    question: 'दहेज मांगने पर क्या कार्रवाई होती है?',
   },
   {
     name: 'घरेलू हिंसा',
     when: [['घरेलू|gharelu|domestic', 'हिंसा|hinsa|violence'], ['पति|pati|husband', 'मार|पीट|maar|mar|peet|beat|beats|hit']],
+    unless: HUSBAND_HURT,
     ids: ['pwdva/12', 'pwdva/18', 'pwdva/19', 'pwdva/3'],
     search: 'घरेलू हिंसा संरक्षण आदेश मजिस्ट्रेट को आवेदन',
     question: 'घरेलू हिंसा होने पर कहाँ और कैसे आवेदन करें?',
@@ -304,7 +376,7 @@ export const TOPICS: Topic[] = [
     name: 'मारपीट',
     when: [['मारपीट|मार-पीट|पिटाई|चोट|हमला|हमले|marpeet|maarpeet|marpit|pitai|chot|hamla|hamle|assault|attack|attacked|beaten|hurt|injury|injured'], [HIT, WHOM]],
     // A dowry death, a death in custody: those first ("dahej ke liye meri behen ko maar diya"; `KILLED`).
-    under: ['दहेज', 'गिरफ्तारी और उसके अधिकार'],
+    under: ['दहेज मृत्यु', 'दहेज', 'गिरफ्तारी और उसके अधिकार'],
     ids: ['bns/115', 'bns/117', 'bns/118'],
     search: 'स्वेच्छया उपहति कारित करना',
     question: 'मारपीट होने पर कौन-सी धारा लगती है?',
@@ -464,9 +536,50 @@ export const TOPICS: Topic[] = [
     question: 'सज़ा के ख़िलाफ़ अपील कैसे करें?',
   },
   {
+    // A settlement of a criminal case (the live audit, 2026-12-17: "498A में समझौता हो सकता है?" found the
+    // Arbitration Act and the MV Act, leaked their ids and cited nothing). Only the offences in BNSS 359's
+    // two tables can be compounded (some with the court's leave); for any other (BNS 85, the old 498A) a
+    // settlement can at most lead the High Court to quash the case (BNSS 528), which it decides; a
+    // prosecution is withdrawn only by the Public Prosecutor (BNSS 360). The offence the question names
+    // is read too (`refs`). A civil suit's compromise (CPC Order 23) is not this: no civil word without a
+    // criminal one.
+    name: 'समझौता या राजीनामा',
+    when: [
+      ['शमन|शमनीय|compoundable|compounding'],
+      ['समझौता|समझौते|समझोता|राजीनामा|राज़ीनामा|samjhauta|samjhota|samjhaute|samjhote|rajinama|razinama|raazinama|compromise|compound$|compounded$|settlement|settle$|settled$', CASE_WORDS],
+      ['केस|मुकदमा|मुकदमे|एफआईआर|शिकायत|fir|case|mukadma|mukadme|complaint', 'वापस|wapas|vapas|vaapas|withdraw'],
+    ],
+    unless: CIVIL_ONLY,
+    ids: ['bnss/359', 'bnss/528', 'bnss/360'],
+    many: 4,
+    long: 10000,
+    refs: true,
+    act: 'bnss',
+    search: 'अपराधों का शमन',
+    question: 'किस केस में समझौता (राजीनामा) हो सकता है?',
+  },
+  {
+    // A tenant who won't leave (the live audit, 2026-12-17: the landlord was sent to a magistrate): the
+    // lease ends by notice (TPA 106, 111), the tenant must give the house back (108(q)), and the landlord
+    // sues in the civil court (CPC 9, 26), or before the Rent Controller or Rent Tribunal where the
+    // state's rent law applies (not on this site; the rules say so). Before a land-grab's row (BNS 329).
+    name: 'किरायेदार से मकान खाली कराना',
+    when: [
+      ['किरायेदार|किराएदार|किरायदार|किरायेदारों|किराएदारों|kirayedar|kirayedaar|kiraedar|kirayadar|kiraydar|tenant|tenancy|evict|eviction'],
+      ['मकान|घर|दुकान|कमरा|फ्लैट|makan|makaan|ghar$|dukan|dukaan|kamra|room|house|shop|flat$|premises', 'खाली|khali|khaali|vacate|vacating'],
+      ['किराया|किराये|किराए|kiraya|kiraye|kiraaya|rent', 'नहीं|nahi|nahin|बकाया|baki|baaki|arrears|unpaid|not$'],
+    ],
+    over: ['ज़मीन-मकान पर कब्ज़ा'],
+    ids: ['tpa/106', 'tpa/111', 'tpa/108', 'cpc/9', 'cpc/26'],
+    many: 5,
+    search: 'पट्टे का पर्यवसान सूचना पट्टेदार कब्जा',
+    question: 'किरायेदार मकान खाली न करे तो क्या करें?',
+  },
+  {
     name: 'FIR रद्द कराना',
     when: [['रद्द|खारिज|quash|cancel', 'fir|एफआईआर|केस|मुकदमा|case']],
     ids: ['bnss/528'],
+    refs: true,
     search: 'उच्च न्यायालय की अन्तर्निहित शक्तियों की व्यावृत्ति',
     question: 'झूठी FIR रद्द कैसे होती है?',
   },
@@ -622,8 +735,6 @@ const BARGED = /(?<![\p{L}\p{M}])(?:घुसकर|घुस\s+कर|घुस
 
 /** What a matching phrase scores: as much as a trigger of three words. */
 const PHRASE = 3;
-/** A killing, or a death: "maar diya", "मार डाला", "mara gaya". */
-const KILLED = /(?<![\p{L}\p{M}])(?:मार|मारा|मारी|मारे|maar|mar|maara|mara|maari|mari|maare|mare)\s*(?:दिया|दी|दिए|डाला|डाली|डाले|गया|गई|गयी|गए|diya|di|diye|dala|daala|dali|daali|gaya|gayi|gai|gaye|gae)(?![\p{L}\p{M}])/iu;
 /** What a near phrase scores. */
 const NEAR = 2;
 
@@ -638,7 +749,10 @@ export function scoredTopics(text: string): { topic: Topic; score: number }[] {
   // raste me rok kar mara gaya").
   if (!BEATEN.test(nfc) && DIED.test(nfc)) {
     DIED.lastIndex = 0;
-    const died = scoreText(nfc.replace(DIED, ' '));
+    const without = scoreText(nfc.replace(DIED, ' '));
+    // A topic that reads the death itself (a dowry death) keeps it.
+    const own = scoreText(nfc).filter((t) => t.topic.deaths && !without.some((w) => w.topic === t.topic));
+    const died = [...own, ...without].sort(order);
     // "मेरा बेटा मारा गया" (no "को"): died, and no topic says more.
     if (!/(?<![\p{L}\p{M}])(?:को|ko)(?![\p{L}\p{M}])/iu.test(nfc)) return died;
     // With "को" it may be either: the topics the question has without it ("chori ke shak me", "दहेज के
@@ -648,11 +762,15 @@ export function scoredTopics(text: string): { topic: Topic; score: number }[] {
       const names = new Set(died.map((d) => d.topic.name));
       return scoreText(nfc)
         .map((t) => (names.has(t.topic.name) ? t : { ...t, score: Math.min(t.score, cap) }))
-        .sort((a, b) => Number(!!a.topic.generic) - Number(!!b.topic.generic) || b.score - a.score || TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic));
+        .sort(order);
     }
   }
   return scoreText(nfc);
 }
+
+/** Particular topics before a generic one, then the best score, then the table's order. */
+const order = (a: { topic: Topic; score: number }, b: { topic: Topic; score: number }) =>
+  Number(!!a.topic.generic) - Number(!!b.topic.generic) || b.score - a.score || TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic);
 
 function scoreText(nfc: string): { topic: Topic; score: number }[] {
   const words = tokens(nfc);
@@ -675,6 +793,12 @@ function scoreText(nfc: string): { topic: Topic; score: number }[] {
   for (const s of KILLED.test(nfc) ? scored : []) {
     const over = scored.filter((o) => s.topic.under?.includes(o.topic.name));
     if (over.length) s.score = Math.min(s.score, Math.max(...over.map((o) => o.score)));
+  }
+  // A topic that comes before others when both match ("पति दहेज के लिए मारता है": cruelty before मारपीट,
+  // the DV Act's row and dowry), in the table's order, so a chain holds (a dowry death over cruelty).
+  for (const s of scored) {
+    const below = scored.filter((o) => s.topic.over?.includes(o.topic.name));
+    if (below.length) s.score = Math.max(s.score, Math.max(...below.map((o) => o.score)) + 1);
   }
   return scored
     .sort((a, b) => Number(!!a.topic.generic) - Number(!!b.topic.generic) || b.score - a.score || a.order - b.order)
