@@ -230,7 +230,7 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     // "act" after an Act's short name ("ni act", "arms act", "dv act"): the name goes back as typed, and
     // "act" stays (the gap hunt, 2026-12-17: "ni act" had read "नई act", "new act").
     if (/^acts?$/i.test(typed)) {
-      if (before && before.text !== before.typed && LETTERS.test(before.typed) && !before.typed.includes(' ') && present(before)) {
+      if (before && before.text !== before.typed && LETTERS.test(before.typed) && !before.typed.includes(' ') && present(before) && s.isActWord(before.typed)) {
         start += replace(before, before.typed);
         before.source = undefined;
       }
@@ -457,10 +457,13 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
       let text = field.value;
       const done = new Set<number>();
       // The newest record of each place, from the end of the text back, so earlier places don't move.
+      const s = suggester();
       const words = [...all].reverse().filter((w) => {
         if (done.has(w.start)) return false;
         done.add(w.start);
-        return w.text !== w.typed && LETTERS.test(w.typed) && present(w);
+        // Not a word the reader picked from the chips, and only the words the search reads better as
+        // typed (an Act's name, a letter, an English phrase's word); the rest as the box wrote them.
+        return w.text !== w.typed && !w.picked && LETTERS.test(w.typed) && !w.typed.includes(' ') && present(w) && Boolean(s?.readsRomanBetter(w.typed));
       });
       for (const w of words.sort((a, b) => b.start - a.start)) text = text.slice(0, w.start) + w.typed + text.slice(w.start + w.text.length);
       return text;

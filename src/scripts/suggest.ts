@@ -35,12 +35,19 @@ function init(wrap: HTMLElement) {
         suggester = s;
         hinglish.convertTyped();
         if (input.value.trim()) update();
-        // An Enter pressed while the list was on its way opens the top row now.
-        if (pendingEnter && shown.length && input.value.trim()) go(shown[0]);
-        pendingEnter = false;
+        // An Enter pressed while the list was on its way opens the top row now, if the box still says
+        // what it said then.
+        if (pendingEnter !== null && pendingEnter === input.value && shown.length) go(shown[0]);
+        pendingEnter = null;
       })
       .catch(() => {
         loading = undefined;
+        pendingEnter = null;
+        // Say so, not "coming" for ever (offline, or the file failed).
+        if (!panel.hidden && !suggester) {
+          empty.textContent = 'सुझाव नहीं आ सके: इंटरनेट जांचें और फिर लिखें';
+          status.textContent = empty.textContent;
+        }
       }));
 
   // The "अ/A" switch, and a Roman word, once ended by a space, in Hindi (scripts/hinglish.ts).
@@ -76,13 +83,17 @@ function init(wrap: HTMLElement) {
   };
 
   const go = (s: Suggestion | undefined) => {
-    if (s) location.href = `${base}${s.path}`;
+    if (!s) return;
+    // From the phone's open box, the new page takes its history entry's place (back.ts): else one Back
+    // would land on the same page with the box shut (the review of PR AA).
+    if ((history.state as { advocateOverlay?: number } | null)?.advocateOverlay) location.replace(`${base}${s.path}`);
+    else location.href = `${base}${s.path}`;
   };
 
   /** The text the rows were found for. */
   let queried = '';
-  /** Enter pressed before the list's file came. */
-  let pendingEnter = false;
+  /** The box's text when Enter was pressed before the list's file came. */
+  let pendingEnter: string | null = null;
   function update() {
     const text = input.value;
     queried = text;
@@ -169,7 +180,7 @@ function init(wrap: HTMLElement) {
       if (!suggester && input.value.trim()) {
         // The list isn't here yet: the top row opens once it is.
         event.preventDefault();
-        pendingEnter = true;
+        pendingEnter = input.value;
         void load();
         return;
       }
@@ -177,6 +188,7 @@ function init(wrap: HTMLElement) {
       event.preventDefault();
       go(shown[active >= 0 ? active : 0]);
     } else if (event.key === 'Escape') {
+      pendingEnter = null;
       // The first Esc closes the list, the next clears the box, the next closes it on a phone.
       event.preventDefault();
       event.stopPropagation();

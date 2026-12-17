@@ -281,6 +281,11 @@ test('the gap hunt: famous numbers, lettered sections, sub-sections, headline ch
   assert.equal(paths('remand')[0], '/bnss/187/');
   assert.equal(paths('police custody')[0], '/bnss/187/');
   assert.ok(paths('stay order').slice(0, 2).includes('/cpc/order-41/rule-5/'));
+  // "limitation": the Act, and the sections on the period (the review of PR AA).
+  assert.ok(paths('limitation').includes('/la/'), paths('limitation').join(' '));
+  assert.ok(paths('limitation').some((p) => /^\/(bnss\/51[35]|crpc\/46[78])\//.test(p)), paths('limitation').join(' '));
+  // An Act's name in brackets is no sub-section.
+  assert.equal(paths('302 (ipc)', 'bns')[0], '/ipc/302/');
   // As the box now reads them, from what was typed (hinglish.ts typedText).
   assert.equal(paths('pocso 4')[0], '/pocso/4/');
   assert.equal(paths('o 7 r 11')[0], '/cpc/order-7/rule-11/');

@@ -434,6 +434,28 @@ export class Suggester {
     this.foldsByLength = byLength;
   }
 
+  /** Whether a Roman word the box wrote in Hindi is read better as typed: an Act's name or short name
+   * ("pocso", "ni" of "ni act", "arms"), a letter ("o 7 r 11"), or a word of an English phrase of the
+   * glossary ("anticipatory" of "anticipatory bail", "cheque bounce", "mob lynching"). Only these go back
+   * to Roman for the search (hinglish.ts `typedText`): the box's Hindi reads everyday Hinglish better
+   * ("ghar me chori" → घर में चोरी; the review of PR AA). */
+  readsRomanBetter(word: string): boolean {
+    const w = word.toLowerCase();
+    if (!/^[a-z]+$/.test(w)) return false;
+    if (w.length === 1 || ORDER_WORDS.has(w) || RULE_WORDS.has(w)) return true;
+    if (this.latinAlias.has(w) || this.aliases.some((alias) => alias.words.includes(w))) return true;
+    this.phraseKeyWords ??= new Set(this.englishKeys.filter((key) => key.includes(' ')).flatMap((key) => key.split(' ')).filter((x) => x.length > 2 && !this.stop.has(x)));
+    return this.phraseKeyWords.has(w);
+  }
+  private phraseKeyWords?: Set<string>;
+
+  /** Whether a Roman word is an Act's name or short name ("ni", "dv", "arms", "pocso"): before "act" the
+   * box keeps it as typed (hinglish.ts). */
+  isActWord(word: string): boolean {
+    const w = word.toLowerCase();
+    return this.latinAlias.has(w) || this.aliases.some((alias) => alias.words.includes(w) && alias.words.length > 1);
+  }
+
   /** Whether a Hindi word is one the site knows: in the Acts' index, the everyday list or the glossary.
    * The "did you mean" chips offer only such words (hinglish.ts; the gap hunt, 2026-12-17: "hatya" had
    * offered ह्त्या · हत्य · हतया beside हत्या). */
@@ -500,7 +522,7 @@ export class Suggester {
     }
     // A short word with a row of its own is that word, not the start of a longer one: "fir" is the FIR,
     // not "firearm" (the gap hunt, 2026-12-17: "FIR" had put the Arms Act's firearms first).
-    if (prefix && token.length >= 3 && !(english && token.length <= 3)) {
+    if (prefix && token.length >= 3 && !(english?.hindi.length && token.length <= 3)) {
       let more = 0;
       for (const key of this.englishKeys) {
         if (more >= 4) break;
@@ -610,7 +632,8 @@ export class Suggester {
   private collect(text: string, pageAct: string | undefined, limit: number): Result {
     // A sub-section after a section's number ("103(2)", "156 (3)", "103(2)(क)") is part of that reference,
     // not a section of its own (the gap hunt, 2026-12-17: "bns 103(2)" also listed BNS 2).
-    const typed = normalize(text).replace(/([\p{N}][\p{L}]{0,3})\s*(?:\(\s*[\p{L}\p{N}]{1,4}\s*\))+/gu, '$1 ');
+    // Only a label is taken so ("(2)", "(3क)", "(ii)", "(क)"), never an Act's name in brackets ("302 (ipc)").
+    const typed = normalize(text).replace(/([\p{N}][\p{L}]{0,3})\s*(?:\(\s*(?:\d{1,3}[a-z\u0915-\u0939]?|[a-z]|[ivx]{1,4}|[\u0915-\u0939]{1,2})\s*\))+/gu, '$1 ');
     let tokens = (typed.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).flatMap(splitToken);
     let lastPartial = !/[\s,.;:/]$/.test(text);
     // An English sentence ("my brother hit me on the head", src/transliterate/english.ts) is looked up
