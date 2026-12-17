@@ -174,6 +174,12 @@ npm run dev       # http://localhost:4321
 npm run build     # static site in dist/
 ```
 
+## Licence
+
+- **Code** (the site, scripts, the MCP connector, the AI सहायक's Worker, the pamphlets): MIT, see [LICENSE](LICENSE).
+- **The Acts' text** (`Indian Laws/`, `source/`, `content/<act>/`): the Government of India's official text. Section 52(1)(q) of the Copyright Act, 1957 allows it to be reproduced. The official PDFs are kept as published.
+- **Our own writing** (the change lines `content/mapping/changes.csv` and `highlights.csv`, the pairings in `content/mapping/`, the glossary and phrase lists in `content/terms/`, the Acts' descriptions): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit "Advocate, advocate.manzill.com".
+
 ## Disclaimer
 
 यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
