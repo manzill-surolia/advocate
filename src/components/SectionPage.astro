@@ -1,5 +1,6 @@
 ---
 // A section page of the seven codes; src/pages/[act]/[section].astro renders it for sectionPages().
+import { snippet } from '../lib/snippet';
 import ChapterNav from './ChapterNav.astro';
 import Counterpart from './Counterpart.astro';
 import LawText from './LawText.astro';
@@ -23,12 +24,12 @@ const breadcrumbs = {
     { name: `धारा ${label} — ${section.title_hi}`, item: url(href(sectionPath(act.id, section.number))) },
   ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 };
-const firstLine = section.text_hi.join(' ').slice(0, 150);
+const firstLine = snippet(section.text_hi.join(' '));
 ---
 
 <Shell
   title={`धारा ${label} ${act.short_hi} — ${section.title_hi} | ${SITE_NAME}`}
-  description={`${act.name_hi} की धारा ${label}: ${firstLine}…`}
+  description={`${act.name_hi} की धारा ${label}: ${firstLine}`}
   jsonLd={[breadcrumbs]}
   act={act.id}
 >

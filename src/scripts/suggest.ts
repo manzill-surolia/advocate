@@ -35,6 +35,9 @@ function init(wrap: HTMLElement) {
         suggester = s;
         hinglish.convertTyped();
         if (input.value.trim()) update();
+        // An Enter pressed while the list was on its way opens the top row now.
+        if (pendingEnter && shown.length && input.value.trim()) go(shown[0]);
+        pendingEnter = false;
       })
       .catch(() => {
         loading = undefined;
@@ -78,6 +81,8 @@ function init(wrap: HTMLElement) {
 
   /** The text the rows were found for. */
   let queried = '';
+  /** Enter pressed before the list's file came. */
+  let pendingEnter = false;
   function update() {
     const text = input.value;
     queried = text;
@@ -89,9 +94,19 @@ function init(wrap: HTMLElement) {
       return;
     }
     if (!suggester) {
+      // On a slow phone the list takes a few seconds the first time: say so, not nothing (the gap hunt,
+      // 2026-12-17: the box had looked dead for about 7 s).
       void load();
+      shown = [];
+      list.replaceChildren();
+      hint.hidden = true;
+      empty.textContent = 'सुझाव आ रहे हैं…';
+      empty.hidden = false;
+      status.textContent = 'सुझाव आ रहे हैं';
+      open(true);
       return;
     }
+    empty.textContent = 'कोई सुझाव नहीं';
     // What was typed, not the Hindi the box wrote ("pocso 4", "o 7 r 11", "anticipatory bail"); the
     // box's own text if that finds nothing.
     const typed = hinglish.typedText();
@@ -151,6 +166,13 @@ function init(wrap: HTMLElement) {
         window.clearTimeout(timer);
         update();
       }
+      if (!suggester && input.value.trim()) {
+        // The list isn't here yet: the top row opens once it is.
+        event.preventDefault();
+        pendingEnter = true;
+        void load();
+        return;
+      }
       if (!shown.length || panel.hidden) return;
       event.preventDefault();
       go(shown[active >= 0 ? active : 0]);
@@ -167,6 +189,13 @@ function init(wrap: HTMLElement) {
     } else if (event.key === 'Tab') open(false);
   });
 
+  // On the front page, where most readers come to search (from a WhatsApp link), the file is fetched once
+  // the page is idle, so the first word finds it there.
+  if (location.pathname === `${base}/`) {
+    const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
+    if (idle) idle(() => void load());
+    else setTimeout(() => void load(), 2000);
+  }
   // The file is fetched as the reader comes to the box, so it is there by the first word.
   for (const target of [wrap, ...openers]) {
     target?.addEventListener('pointerenter', () => void load(), { once: true });
