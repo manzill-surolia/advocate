@@ -245,9 +245,11 @@ export function didYouMean(s: Suggester, asked: string, page?: PageItem, max = 4
   // The page's questions by its own name ("बीएनएस धारा 24 में सज़ा क्या है?"), not the empty box's
   // "इसमें …": after a conversation the Worker reads "इसमें" as the earlier topic (the review of PR Y).
   const x = page?.suggestion;
-  // Its plain explanation first, then the rest (punishment, bail …).
-  if (x && x.kind === KIND.section) for (const q of questionsFor(s, x).sort((a, b) => Number(b.endsWith('समझाएं।')) - Number(a.endsWith('समझाएं।')))) out.add(q);
-  for (const q of starters(s, page)) if (!/^(?:इसमें|पुराने कानून से)/.test(q)) out.add(q);
+  // Its plain explanation first ("बीएनएस धारा 24 आसान भाषा में समझाएं।"), then the rest (punishment, bail …).
+  const start = starters(s, page).filter((q) => !/^(?:इसमें|पुराने कानून से)/.test(q));
+  for (const q of start.filter((q) => q.endsWith('समझाएं।'))) out.add(q);
+  if (x && x.kind === KIND.section) for (const q of questionsFor(s, x)) out.add(q);
+  for (const q of start) out.add(q);
   // Never the question itself, whatever mark it ended on.
   const bare = (q: string) => q.replace(/[\s?।.!]+$/u, '');
   return [...out].filter((q) => bare(q) !== bare(said)).slice(0, max);
