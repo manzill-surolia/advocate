@@ -10,6 +10,8 @@ import ActsNav from '../components/ActsNav.astro';
 import ActSwitcher from '../components/ActSwitcher.astro';
 import AssistantPanel from '../components/AssistantPanel.astro';
 import Logo from '../components/Logo.astro';
+import PageFoot from '../components/PageFoot.astro';
+import PageTools from '../components/PageTools.astro';
 import SiteSearch from '../components/SiteSearch.astro';
 import { hasSample, type ActId } from '../lib/data';
 import * as special from '../lib/special/data';
@@ -121,9 +123,11 @@ const ld = (data: Record<string, unknown>) =>
             </div>
           </nav>
           <main class="content" id="content">
+            <PageTools ai />
             {act && hasActNav && !Astro.props.hero && <ActSwitcher current={act} variant="bar" />}
             {hasActNav && <slot name="act-nav" />}
             <slot />
+            <PageFoot />
           </main>
           <aside class="rail rail-right" id="railRight" aria-label="सहायक">
             <div class="rail-inner">
@@ -133,7 +137,9 @@ const ld = (data: Record<string, unknown>) =>
         </div>
       ) : (
         <main class="content" id="content">
+          <PageTools ai={false} />
           <slot />
+          <PageFoot />
         </main>
       )
     }

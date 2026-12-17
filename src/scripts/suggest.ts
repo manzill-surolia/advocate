@@ -19,6 +19,10 @@ function init(wrap: HTMLElement) {
   const status = document.getElementById('suggestStatus')!;
   const scriptToggle = document.getElementById('scriptToggle')!;
   const opener = document.getElementById('searchToggle');
+  // Phones have no header (PR AA): the 🔍 by the page's title (PageTools.astro) opens the box.
+  const pageOpener = document.getElementById('pageSearch');
+  const openers = [opener, pageOpener].filter((b): b is HTMLElement => b !== null);
+  let openedBy: HTMLElement | null = null;
   const base = wrap.dataset.base ?? '';
   const pageAct = wrap.dataset.act || undefined;
 
@@ -145,7 +149,7 @@ function init(wrap: HTMLElement) {
   });
 
   // The file is fetched as the reader comes to the box, so it is there by the first word.
-  for (const target of [wrap, opener]) {
+  for (const target of [wrap, ...openers]) {
     target?.addEventListener('pointerenter', () => void load(), { once: true });
     target?.addEventListener('touchstart', () => void load(), { once: true, passive: true });
   }
@@ -154,7 +158,7 @@ function init(wrap: HTMLElement) {
     if (shown.length || (input.value.trim() && suggester)) update();
   });
   document.addEventListener('pointerdown', (event) => {
-    if (!wrap.contains(event.target as Node) && event.target !== opener) open(false);
+    if (!wrap.contains(event.target as Node) && !openers.some((b) => b.contains(event.target as Node))) open(false);
   });
   // The header scrolls away with the page (PR Y), and its box with it; the list, fixed under the header up
   // to 980 px, would stay on screen alone, so it closes once the box is gone (not the phone's open box,
@@ -258,15 +262,24 @@ function init(wrap: HTMLElement) {
 
   const closeOnPhone = () => {
     wrap.classList.remove('is-open');
-    opener?.setAttribute('aria-expanded', 'false');
-    opener?.focus();
+    for (const b of openers) b.setAttribute('aria-expanded', 'false');
+    (openedBy ?? opener)?.focus();
+    openedBy = null;
   };
-  opener?.addEventListener('click', () => {
+  const toggle = (by: HTMLElement) => {
+    // On the phone's `/` the box is already in the page (Landing.astro): take the reader to it.
+    if (wrap.closest('.landing')) {
+      wrap.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      input.focus({ preventScroll: true });
+      return;
+    }
     if (wrap.classList.contains('is-open')) closeOnPhone();
     else {
       wrap.classList.add('is-open');
-      opener.setAttribute('aria-expanded', 'true');
+      for (const b of openers) b.setAttribute('aria-expanded', 'true');
+      openedBy = by;
       input.focus();
     }
-  });
+  };
+  for (const b of openers) b.addEventListener('click', () => toggle(b));
 }

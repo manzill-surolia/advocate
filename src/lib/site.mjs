@@ -40,6 +40,11 @@ export const SPECIAL_NAME = 'विशेष अधिनियम';
 export const SPECIAL_LEDE =
   'भारत के विशेष अधिनियमों की हर धारा का आधिकारिक हिंदी पाठ, एक धारा एक पृष्ठ पर, संशोधन टिप्पणियों और उल्लिखित धाराओं के लिंक के साथ।';
 
+/** Every Act on the site (/acts/; the user's word, 2026-12-17: "सभी कानून देखें" had opened the special Acts alone). */
+export const ALL_NAME = 'सभी कानून';
+export const ALL_LEDE =
+  'नए आपराधिक कानून (बीएनएस, बीएनएसएस, बीएसए), उनके पुराने रूप (आईपीसी, सीआरपीसी, साक्ष्य अधिनियम), सिविल प्रक्रिया संहिता और विशेष अधिनियम: हर धारा का आधिकारिक हिंदी पाठ, एक धारा एक पृष्ठ पर।';
+
 /** Who publishes the site, for structured data. */
 export const PUBLISHER = { name: 'Manzill', url: 'https://manzill.com/' };
 

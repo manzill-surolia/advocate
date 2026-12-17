@@ -1,0 +1,37 @@
+---
+// Phones (up to 980 px) have no header (the user's ask, 2026-12-17: "remove header from mobile, no use";
+// "give text search bar icon and AI search icon on all pages on right side of all content title"). Two
+// round buttons float at the right of the middle pane's first line, so the page's title wraps beside them:
+// 🔍 opens the site's one search box (SiteSearch.astro; on `/` it is already in the page: the button takes
+// the reader to it), and AI opens the AI सहायक's drawer (drawer.ts; on `/` the panel is in the page). A page
+// with no AI drawer (/about/, /privacy/, /connector/, 404) links to the front page's AI सहायक. Hidden from
+// 981 px, where the header holds them (advocate.css, "phones: no header").
+import { href } from '../lib/url';
+
+interface Props {
+  /** The page has the AI सहायक's drawer (a page with rails). */
+  ai: boolean;
+}
+
+const { ai } = Astro.props;
+---
+
+<div class="page-tools">
+  <button class="page-tool" id="pageSearch" type="button" aria-controls="siteSearchWrap" aria-expanded="false" aria-label="खोजें: धारा, अधिनियम या शब्द">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"></circle>
+      <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  {
+    ai ? (
+      <button class="page-tool page-tool--ai" id="pageAi" type="button" aria-controls="railRight" aria-expanded="false" aria-label="AI सहायक">
+        AI
+      </button>
+    ) : (
+      <a class="page-tool page-tool--ai" href={href('/#landingAssistant')} aria-label="AI सहायक">
+        AI
+      </a>
+    )
+  }
+</div>
