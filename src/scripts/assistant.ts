@@ -10,7 +10,7 @@
 // conversation: a smaller box, its own placeholder and the questions that usually come next.
 // addMessage() is also on window.advocateAssistant.
 import { mask } from '../../ask/src/mask.ts';
-import { completions, hintsFor, pageItem, type Completion, type PageItem } from '../lib/ask-suggest';
+import { completions, didYouMean, hintsFor, pageItem, type Completion, type PageItem } from '../lib/ask-suggest';
 import type { Suggester } from '../lib/suggest-query';
 import { href } from '../lib/url';
 import { attachHinglish, attachSwitch } from './hinglish';
@@ -191,6 +191,44 @@ function spoken(message: AssistantMessage): string {
   return message.text.replace(MARKER, (_, id: string) => byId.get(id) ?? '').replace(/[•*#]/g, ' ');
 }
 
+// "क्या आप यह पूछना चाहते थे?" under an answer that cites no section (the user's ask, 2026-12-17, after a
+// garbled spoken question got "कोई जानकारी नहीं मिली" and nothing to tap): the closest questions, the
+// page's own, common ones (didYouMean, ask-suggest.ts); a tap asks it. The index loads lazily, so an
+// answer rendered before it (a restored conversation) is filled once it has come (init).
+let meantFor: ((asked: string) => string[]) | undefined;
+let askNow: ((question: string) => void) | undefined;
+const waitingMeant: Array<() => void> = [];
+
+function meantBlock(message: AssistantMessage): HTMLElement {
+  const i = state.messages.indexOf(message);
+  const asked = [...state.messages.slice(0, i < 0 ? state.messages.length : i)].reverse().find((m) => m.role === 'user')?.text ?? '';
+  const box = document.createElement('div');
+  box.className = 'ai-meant';
+  box.hidden = true;
+  const fill = () => {
+    const questions = meantFor?.(asked) ?? [];
+    if (!questions.length) return;
+    const title = document.createElement('p');
+    title.className = 'ai-meant-title';
+    title.textContent = 'क्या आप यह पूछना चाहते थे?';
+    const list = document.createElement('div');
+    list.className = 'ai-meant-list';
+    for (const q of questions) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ai-meant-q';
+      b.textContent = q;
+      b.addEventListener('click', () => askNow?.(q));
+      list.append(b);
+    }
+    box.replaceChildren(title, list);
+    box.hidden = false;
+  };
+  if (meantFor) fill();
+  else waitingMeant.push(fill);
+  return box;
+}
+
 function render(message: AssistantMessage): HTMLElement {
   const el = document.createElement('div');
   el.className = `ai-msg ${message.role}${message.error ? ' err' : ''}`;
@@ -206,6 +244,7 @@ function render(message: AssistantMessage): HTMLElement {
     }
     el.append(list);
   }
+  if (message.role === 'bot' && !message.links?.length) el.append(meantBlock(message));
   if (message.role === 'bot' && !message.error) {
     const listen = document.createElement('button');
     listen.type = 'button';
@@ -300,6 +339,8 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
       .then((s) => {
         suggester = s;
         page = pageItem(s, pagePath);
+        meantFor = (asked) => didYouMean(s, asked, page);
+        for (const fill of waitingMeant.splice(0)) fill();
         hinglish.convertTyped();
         if (document.activeElement === input) update();
       })
@@ -568,6 +609,15 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   });
   input.addEventListener('input', hidePause);
   form.addEventListener('submit', hidePause);
+
+  // "क्या आप यह पूछना चाहते थे?": a tap asks it at once; a restored conversation's answers wait for the index.
+  askNow = (question) => {
+    if (busy) return;
+    input.value = question;
+    grow();
+    form.requestSubmit();
+  };
+  if (waitingMeant.length) void load();
   document.addEventListener('pointerdown', (event) => {
     if (pause && !pause.contains(event.target as Node) && event.target !== mic && !mic.contains(event.target as Node)) hidePause();
   });

@@ -1,7 +1,8 @@
 ---
 // The Advocate emblem beside the name in the topbar (the user's ask, 2026-12-17): the scales of justice
 // in a laurel wreath, after the image the user showed, drawn here as a small SVG so it stays sharp at
-// header size. Copper with the image's own light-to-deep gradient (#f0b898 → #b88870, sampled from it);
+// header size. Copper with the image's light-to-deep gradient, a step darker at the user's word (#e3a47a →
+// #a4653d);
 // decorative, as the link it sits in is named by its text. One per page (the topbar), so its gradient's id
 // is unique.
 interface Props {
@@ -13,8 +14,8 @@ const { size = 28 } = Astro.props;
 <svg class="brand-logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="brandCopper" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="30">
-      <stop offset="0" stop-color="#f0b898"></stop>
-      <stop offset="1" stop-color="#b88870"></stop>
+      <stop offset="0" stop-color="#e3a47a"></stop>
+      <stop offset="1" stop-color="#a4653d"></stop>
     </linearGradient>
   </defs>
   <g fill="none" stroke="url(#brandCopper)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">

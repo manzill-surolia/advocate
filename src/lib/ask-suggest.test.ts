@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { COMMON, completions, FOLLOW_UPS, hintsFor, pageItem } from './ask-suggest.ts';
+import { COMMON, completions, didYouMean, FOLLOW_UPS, hintsFor, pageItem } from './ask-suggest.ts';
 import { topicsFor } from '../../ask/src/topics.ts';
 import { Suggester, type SuggestData } from './suggest-query.ts';
 
@@ -104,4 +104,19 @@ test('an English sentence: questions from the words the site knows in English, n
   // A sentence begun in Hindi isn't English for one English word in it: the Hindi word being typed
   // is still completed.
   assert.ok(texts('मेरे पति ने कहा that दहे', 'phrase').some((t) => t.includes('दहेज')), texts('मेरे पति ने कहा that दहे', 'phrase').join(' | '));
+});
+
+test('"क्या आप यह पूछना चाहते थे?": the closest questions, the page\'s own, common ones (PR Y)', () => {
+  // The user's screenshot: a garbled spoken question on /bns/24/ found nothing; the page's questions come.
+  const garbled = didYouMean(s, 'देश में जहां कोई दिशा गयाकर प्यार', pageItem(s, '/bns/24/'));
+  assert.ok(garbled.includes('बीएनएस धारा 24 आसान भाषा में समझाएं।'), garbled.join(' | '));
+  assert.ok(garbled.length <= 4 && garbled.length >= 3, garbled.join(' | '));
+  assert.ok(!garbled.some((q) => q.includes('व्यतिकारी')), garbled.join(' | '));
+  // A near miss about dowry: a dowry question first.
+  const dowry = didYouMean(s, 'ससुराल वाले दहेज मांगते हैं', pageItem(s, '/bns/24/'));
+  assert.ok(/दहेज/.test(dowry[0] ?? ''), dowry.join(' | '));
+  // On a page of no Act, the common questions fill it; never the question itself; no repeats.
+  const plain = didYouMean(s, 'xyz', undefined);
+  assert.deepEqual(plain.slice(-COMMON.length), COMMON);
+  assert.equal(new Set(plain).size, plain.length);
 });

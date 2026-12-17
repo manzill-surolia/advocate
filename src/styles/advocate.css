@@ -349,7 +349,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* Once there is a conversation, the box under the last answer is a smaller one, to go on with it. */
 .assistant.chatting .ai-ask textarea { min-height: 0; }
 /* In the right pane, alone there: the card fills the pane's height. */
-.rail-right .assistant { min-height: calc(100dvh - var(--bar-top, var(--topbar-h)) - 74px); }
+.rail-right .assistant { min-height: calc(100dvh - 74px); }
 
 /* ---------------------------------------------------------------- the landing (`/`) */
 
@@ -676,11 +676,11 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 /* Black and copper, as the Advocate logo (Logo.astro; the user's asks, 2026-12-17: after PR U's white bar
    "doesn't look good", and after PR V's copper "didn't come up well": "as was in the screenshot"). The
-   colours are sampled from the logo image the user sent: copper #e8ac8c (its lettering), #b88870 (its
-   darker strokes), on a warm black (#0b0603). As there, copper is only lettering, icons and thin lines,
+   colours were sampled from the logo image the user sent (#e8ac8c, #b88870 on #0b0603), then taken a
+   step darker and richer at the user's word ("copper color can go darker", 2026-12-17): #cd8a5e. As there, copper is only lettering, icons and thin lines,
    never a filled block: a selected or pressed control is warm black with a copper ring and copper text.
-   The same in both themes; the page under the bar keeps its theme. #e8ac8c on #0b0705 is 10:1. */
-:root { --copper: #e8ac8c; --copper-deep: #b88870; --warm-black: #0b0705; --warm-dark: #1a120d; }
+   The same in both themes; the page under the bar keeps its theme. #cd8a5e on #0b0705 is 7:1. */
+:root { --copper: #cd8a5e; --copper-deep: #a4653d; --copper-light: #e3a47a; --warm-black: #0b0705; --warm-dark: #1a120d; }
 .topbar {
   --bar: var(--warm-black);
   --bar-line: var(--copper);
@@ -707,7 +707,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* The box on the bar: dark, its text light, a copper ring once it has focus. */
 .topbar #siteSearch { color: #f3f3f3; background: #1d2025; border-color: #3a3f47; border-radius: 999px; padding-right: 42px; }
 .topbar #siteSearch::placeholder { color: #9aa0a8; }
-.topbar #siteSearch:focus { border-color: var(--copper); box-shadow: 0 0 0 3px rgb(232 172 140 / .28); }
+.topbar #siteSearch:focus { border-color: var(--copper); box-shadow: 0 0 0 3px rgb(205 138 94 / .3); }
 .topbar .search-icon, .topbar .site-search:focus-within .search-icon { color: #9aa0a8; }
 @media (min-width: 1281px) {
   .topbar .act-strip-list a { color: var(--on-bar); background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .22); }
@@ -760,7 +760,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   color: var(--copper); background: var(--warm-dark); border: 1.5px solid var(--copper);
 }
 .assistant .ai-mic[hidden] { display: none; }
-.assistant .ai-mic:hover { color: #f3c7ad; border-color: #f3c7ad; background: var(--warm-dark); }
+.assistant .ai-mic:hover { color: var(--copper-light); border-color: var(--copper-light); background: var(--warm-dark); }
 .assistant .ai-mic:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
 .assistant .ai-mic .ai-mic-on, .assistant .ai-mic[aria-pressed="true"] .ai-mic-idle { display: none; }
 .assistant .ai-mic[aria-pressed="true"] .ai-mic-on { display: inline; }
@@ -773,7 +773,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
   color: var(--copper); background: var(--warm-dark); border: 1.5px solid var(--copper);
 }
 .ai-listen[hidden] { display: none; }
-.ai-listen:hover { color: #f3c7ad; border-color: #f3c7ad; }
+.ai-listen:hover { color: var(--copper-light); border-color: var(--copper-light); }
 .ai-listen:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
 /* On the light page a copper ring is too faint (1.8:1): the site's own focus colour there. */
 [data-theme="light"] .assistant .ai-mic:focus-visible, [data-theme="light"] .ai-listen:focus-visible { outline-color: var(--accent); }
@@ -855,7 +855,7 @@ body.landing-box .search-toggle { display: none; }
 /* A thin copper line between the left, middle and right panes, to match the logo (the user's ask,
    2026-12-17: the theme's own border hardly showed in the dark theme). Muted, so it parts the panes
    without competing with the text or the header's brighter line. */
-:root { --pane-line: #d9b8a3; }
+:root { --pane-line: #c99a7a; }
 [data-theme="dark"] { --pane-line: color-mix(in srgb, var(--copper) 45%, transparent); }
 @media (min-width: 981px) {
   .rail-left { border-right-color: var(--pane-line); }
@@ -864,24 +864,37 @@ body.landing-box .search-toggle { display: none; }
   .rail-right { border-left-color: var(--pane-line); }
 }
 
-/* ---------------------------------------------------------------- the topbar moves away */
+/* ---------------------------------------------------------------- a plain header */
 
-/* scripts/bar.ts sets body.bar-hidden on a scroll down and drops it on a scroll up (the user's ask,
-   2026-12-17). --bar-top is where the sticky things below the bar start: the bar's height, or 0 while it
-   is away. CCAF's rules keep --topbar-h (ccaf.css stays as CCAF wrote it); these override them. */
-:root { --bar-top: var(--topbar-h); }
-body.bar-hidden { --bar-top: 0px; }
-.topbar { transition: transform .22s ease; }
-body.bar-hidden .topbar { transform: translateY(calc(-100% - 2px)); }
-.progress { top: var(--bar-top); transition: top .22s ease; }
+/* As on manzill.com (the user's ask, 2026-12-17: "I don't like the header's scroll dance; as in normal
+   websites"): the header scrolls away with the page and stays away; the rails stick at the screen's top
+   once it has gone. (PRs V–X had slid it away and back.) CCAF's sticky header and its offsets are
+   overridden here; ccaf.css stays as CCAF wrote it.
+   --head-bottom is where the header's bottom edge is on screen (the bar's height at the page's top, 0
+   once it has scrolled away), kept by ui.ts, for what opens under it on a phone: the drawers, the open
+   search box and its list. */
+:root { --head-bottom: var(--topbar-h); }
+html { scroll-padding-top: 16px; }
+.doc-h { scroll-margin-top: 20px; }
+.topbar { position: relative; }
+.progress { top: 0; }
 @media (min-width: 981px) {
-  .rail-left { top: calc(var(--bar-top) + 2px); height: calc(100dvh - var(--bar-top) - 2px); transition: top .22s ease, height .22s ease; }
+  .rail-left { top: 0; height: 100vh; height: 100dvh; }
 }
 @media (min-width: 1281px) {
-  .rail-right { top: calc(var(--bar-top) + 2px); height: calc(100dvh - var(--bar-top) - 2px); transition: top .22s ease, height .22s ease; }
+  .rail-right { top: 0; height: 100vh; height: 100dvh; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .topbar, .progress, .rail-left, .rail-right { transition: none; }
+@media (max-width: 1280px) {
+  .rail-right { inset: calc(var(--head-bottom) + 2px) 0 0 auto; }
+  .scrim { inset: calc(var(--head-bottom) + 2px) 0 0; }
+}
+@media (max-width: 980px) {
+  .rail-left { inset: calc(var(--head-bottom) + 2px) auto 0 0; }
+  .suggest-panel { top: calc(var(--head-bottom) + 4px); }
+}
+@media (max-width: 600px) {
+  .site-search.is-open { top: var(--head-bottom); }
+  .suggest-panel { top: calc(var(--head-bottom) + 51px); max-height: calc(100dvh - var(--head-bottom) - 51px); }
 }
 
 /* ---------------------------------------------------------------- the AI सहायक's pause line */
@@ -893,4 +906,24 @@ body.bar-hidden .topbar { transform: translateY(calc(-100% - 2px)); }
 .ai-pause .ai-btn { display: inline-flex; align-items: center; gap: 6px; }
 @media (pointer: coarse) {
   .ai-pause .ai-btn { min-height: 44px; }
+}
+
+/* ---------------------------------------------------------------- "क्या आप यह पूछना चाहते थे?" */
+
+/* Under an answer that cites no section (assistant.ts meantBlock): the closest questions, the page's own,
+   common ones; a tap asks it. Copper on warm black, as the mic and सुनें. */
+.ai-meant { margin: 12px 0 0; }
+.ai-meant[hidden] { display: none; }
+.ai-meant-title { margin: 0 0 8px; font-family: var(--hindi); font-size: 14px; font-weight: 700; color: var(--text); }
+.ai-meant-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-meant-q {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 6px 14px; border-radius: 999px; text-align: left;
+  font: inherit; font-family: var(--hindi); font-size: 14px; line-height: 1.4; cursor: pointer;
+  color: var(--copper); background: var(--warm-dark); border: 1.5px solid var(--copper);
+}
+.ai-meant-q:hover { color: var(--copper-light); border-color: var(--copper-light); }
+.ai-meant-q:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+[data-theme="light"] .ai-meant-q:focus-visible { outline-color: var(--accent); }
+@media (pointer: coarse) {
+  .ai-meant-q { min-height: 44px; }
 }
