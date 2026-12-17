@@ -61,9 +61,10 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
       </button>
       {/* The mic: the AI सहायक's core, so a labelled button of its own in the row, not an icon in the box's
           corner (the user's ask, 2026-12-17). Its words change with aria-pressed (advocate.css). */}
-      <button class="mic-btn ai-mic" id="aiMic" type="button" aria-pressed="false" aria-label="बोलकर पूछें" hidden>
+      <button class="mic-btn ai-mic" id="aiMic" type="button" aria-pressed="false" hidden>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        <span class="ai-mic-idle" aria-hidden="true">बोलें</span><span class="ai-mic-on" aria-hidden="true">सुन रहा है… रोकें</span>
+        {/* Its name is its visible words (WCAG 2.5.3), the hidden ones left out by display: none. */}
+        <span class="ai-mic-idle">बोलें</span><span class="ai-mic-on">सुन रहा है… रोकें</span><span class="ai-mic-short">रोकें</span>
       </button>
       <button type="submit" class="ai-btn primary" id="aiSend">पूछें</button>
     </div>

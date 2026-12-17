@@ -178,12 +178,16 @@ function init(wrap: HTMLElement) {
   //   letter left as a word of its own after it ("धारा 498 ए" is IPC 498A heard in pieces: the list);
   // - or the whole of what was said is the top row's own title ("चोरी", "दहेज मृत्यु").
   // Anything else only opens the list: "5 साल की सजा", "चेक बाउंस 138", "पति", "मेरे पति मुझे मारते हैं".
-  const plain = (t: string) => t.toLowerCase().replace(/[।.,?!]/g, ' ').replace(/\s+/g, ' ').trim();
-  const SECTION_WORD = /^(?:धारा|धाराएं|सेक्शन|section|sec|dhara|आदेश|order|नियम|rule|अनुच्छेद|article)$/;
+  const plain = (t: string) => t.normalize('NFC').toLowerCase().replace(/[।.,?!]/g, ' ').replace(/\s+/g, ' ').trim();
+  // Sections only: an Order and its rules ("आदेश 39 नियम 1") have paths of their own, and the site has no
+  // Constitution ("article 21"), so those words only open the list.
+  const SECTION_WORD = new RegExp('^(?:' + ['धारा', 'धाराएं', 'सेक्शन', 'section', 'sec', 'dhara'].map((w) => w.normalize('NFC')).join('|') + ')$');
   const CODES: Record<string, string> = {
     ipc: 'ipc', 'आईपीसी': 'ipc', crpc: 'crpc', 'सीआरपीसी': 'crpc', bns: 'bns', 'बीएनएस': 'bns',
-    bnss: 'bnss', 'बीएनएसएस': 'bnss', bsa: 'bsa', 'बीएसए': 'bsa', iea: 'iea', cpc: 'cpc', 'सीपीसी': 'cpc',
+    bnss: 'bnss', 'बीएनएसएस': 'bnss', bsa: 'bsa', 'बीएसए': 'bsa', iea: 'iea', 'आईईए': 'iea', cpc: 'cpc', 'सीपीसी': 'cpc',
   };
+  // Read in one Unicode form, as `plain()` gives the words.
+  const CODE_OF = new Map(Object.entries(CODES).map(([k, v]) => [k.normalize('NFC'), v]));
   const LETTER = /^(?:[a-z]|ए|बी|सी|डी|ई|एफ|जी|एच|क|ख|ग|घ)$/;
   const clear = (text: string, s: Suggestion) => {
     const words = plain(text).split(' ');
@@ -191,8 +195,11 @@ function init(wrap: HTMLElement) {
     if (at >= 0) {
       if (words.length > 4 || LETTER.test(words[at + 1] ?? '')) return false;
       const before = words[at - 1] ?? '';
-      const code = CODES[before] ?? (SECTION_WORD.test(before) ? CODES[words[at - 2] ?? ''] : undefined);
-      if (!code && !SECTION_WORD.test(before)) return false;
+      // A code named ("आईपीसी 420", "बीएनएस धारा 103"); with a section word alone, the page's own Act ("धारा
+      // 302" on a BNS page), and on a page of no Act nothing opens: BNS 302 and BNSS 302 are both there.
+      const named = CODE_OF.get(before) ?? (SECTION_WORD.test(before) ? CODE_OF.get(words[at - 2] ?? '') : undefined);
+      const code = named ?? (SECTION_WORD.test(before) ? pageAct : undefined);
+      if (!code) return false;
       const parts = s.path.split('/').filter(Boolean);
       if (code && parts[0] !== code) return false;
       return (parts[parts.length - 1] ?? '').toLowerCase() === words[at];
