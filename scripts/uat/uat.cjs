@@ -899,18 +899,6 @@ const groups = {
       });
       check('phone: the AI mic is a labelled button in the row, at least 48 px tall', !mic.shown || (mic.inRow && mic.h >= 48 && /बोलें/.test(mic.text)), JSON.stringify(mic));
       await snap(page, 'phone-ai-mic', { clip: await (await page.$('#assistant')).boundingBox() });
-      // On a phone the accent's borders and fills give way to the theme's greys (the user's ask, 2026-12-17:
-      // "blue corners are standing out like odd colors … merge with theme"); the desktop keeps them.
-      const accents = ['129, 140, 248', '79, 70, 229', '238, 240, 254', '30, 33, 48', '165, 180, 252', '67, 56, 202'];
-      const blues = await page.evaluate(() => {
-        const g = (s, k) => { const e = document.querySelector(s); return e && !e.hidden ? getComputedStyle(e)[k] : ''; };
-        return {
-          mic: g('#aiMic', 'borderTopColor'), micText: g('#aiMic', 'color'), send: g('#aiSend', 'backgroundColor'),
-          script: g('#aiScript', 'backgroundColor'), tab: g('.highlights-tab[aria-selected="true"]', 'boxShadow'),
-          row: g('.highlights-list a', 'borderLeftColor'), dot: g('#aiDot', 'backgroundColor'),
-        };
-      });
-      check('phone: no accent borders or fills (the AI buttons, अ/A, the tabs, the rows)', Object.values(blues).every((c) => !accents.some((a) => c.includes(a))), JSON.stringify(blues));
       // The landing box's mic turns red while it listens (review of PR V: it had stayed copper/indigo).
       await context.addInitScript(fake);
       await page.goto(`${BASE}/`, { waitUntil: 'load' });
@@ -1062,6 +1050,51 @@ const groups = {
       });
       await page.waitForTimeout(500);
       check('AI सहायक: no pause line while an answer is coming', await page.evaluate(() => document.getElementById('aiPause').hidden));
+      await context.close();
+    }
+    // PR Z (the user's ask, 2026-12-17: "blue corners are standing out like odd colors … merge with theme"): on a
+    // phone no accent border or fill, in either theme, on the home page, an Act's home and a section with its
+    // ☰ drawer and dropdown open; the primary buttons the theme's text colour, the selected tab and the pressed
+    // अ/A ringed in grey. A missing element fails the check, so it cannot pass on a wrong selector.
+    const ACCENTS = ['129, 140, 248', '79, 70, 229', '238, 240, 254', '30, 33, 48', '165, 180, 252', '67, 56, 202'];
+    const read = (sels) => sels.map(([s, keys]) => {
+      const e = document.querySelector(s);
+      if (!e) return [s, 'MISSING'];
+      const c = getComputedStyle(e);
+      return [s, keys.map((k) => c[k]).join(' | ')];
+    });
+    for (const dark of [true, false]) {
+      const label = dark ? 'dark' : 'light';
+      const { context, page } = await open(browser, '/', { device: 'Galaxy S8', dark });
+      const all = [];
+      const box = ['borderTopColor', 'borderLeftColor', 'backgroundColor', 'boxShadow'];
+      all.push(...await page.evaluate(read, [
+        ['#aiMic', box], ['#aiSend', box], ['#aiScript', box], ['#searchMic', box], ['#scriptToggle', box],
+        ['.ai-head .chip', ['backgroundColor', 'color']], ['#aiDot', ['backgroundColor']],
+        ['.highlights-tab[aria-selected="true"]', box], ['.highlights-list a', box],
+      ]));
+      await page.tap('#siteSearch');
+      all.push(...await page.evaluate(read, [['#siteSearch', box]]));
+      await page.goto(`${BASE}/bnss/`, { waitUntil: 'load' });
+      all.push(...await page.evaluate(read, [['.hero-actions .btn.primary', box]]));
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      all.push(...await page.evaluate(read, [['.doc-title .serial-chip', ['backgroundColor', 'color']], ['.counterpart-link .serial-chip', ['backgroundColor', 'color']]]));
+      await page.tap('#actToggle');
+      await page.waitForTimeout(600);
+      all.push(...await page.evaluate(read, [['#actToggle', box], ['#actPanel a.nav-link.is-current', box]]));
+      await page.tap('#actToggle');
+      await page.tap('#navToggle');
+      await page.waitForTimeout(400);
+      all.push(...await page.evaluate(read, [['a.nav-link.acts-link.is-current', box]]));
+      const bad = all.filter(([, v]) => v === 'MISSING' || ACCENTS.some((a) => v.includes(a)));
+      check(`phone ${label}: no accent borders or fills (AI buttons, अ/A, mics, tabs, rows, CTA, pills, drawer, dropdown, the box while typing)`, bad.length === 0, JSON.stringify(bad.length ? bad : all.length));
+      await page.goto(`${BASE}/`, { waitUntil: 'load' });
+      const look = await page.evaluate(() => {
+        const c = (s) => getComputedStyle(document.querySelector(s));
+        const body = getComputedStyle(document.body);
+        return { send: c('#aiSend').backgroundColor, text: body.color, tab: c('.highlights-tab[aria-selected="true"]').boxShadow, soft: getComputedStyle(document.documentElement).getPropertyValue('--text-soft').trim() };
+      });
+      check(`phone ${label}: पूछें is the theme's text colour, the selected tab ringed`, look.send === look.text && /1\.5px inset/.test(look.tab), JSON.stringify(look));
       await context.close();
     }
   },

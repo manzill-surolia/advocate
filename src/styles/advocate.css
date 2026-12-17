@@ -931,25 +931,51 @@ html { scroll-padding-top: 16px; }
 /* ---------------------------------------------------------------- phones: the theme's own greys */
 
 /* On a phone the accent's borders and fills stood out as odd colours (the user's ask, 2026-12-17: "remove
-   blue corners in voice, and elsewhere down such as around bnss … merge with theme"): the AI सहायक's
-   buttons, the mic, अ/A, the badge, the बड़े बदलाव tabs and rows take the theme's greys, dark or light. Desktop keeps the
-   accent (the user: "desktop, no further work"); focus rings keep it everywhere, for the keyboard. */
+   blue corners in voice, and elsewhere down such as around bnss … merge with theme"): up to 980 px every
+   accent border and fill takes the theme's greys, dark or light. A primary button is the theme's text
+   colour, inverted (near-black on the light page, near-white on the dark), so it still reads as the one
+   to press; a selected or pressed control keeps a grey ring of 3:1 or more (WCAG 1.4.11). Desktop keeps
+   the accent (the user: "desktop, no further work"); links stay blue, and focus-visible rings keep the
+   accent everywhere, for the keyboard. A review (wf_57d9ae99-eb1, 15 confirmed) found the places. */
 @media (max-width: 980px) {
-  .ai-dot:not(.live) { background: var(--text-faint); box-shadow: none; }
-  .ai-btn:hover { border-color: var(--text-faint); }
-  .ai-btn.primary { color: var(--text); background: var(--border-strong); border-color: var(--border-strong); }
+  /* Buttons. */
+  .ai-btn.primary, .btn.primary { color: var(--bg); background: var(--text); border-color: var(--text); }
+  .ai-btn:hover, .btn:hover, .pager-link:hover, .card:hover, .landing-acts a:hover { border-color: var(--text-faint); }
+  .ai-btn.primary:hover, .btn.primary:hover { border-color: var(--text); }
   .assistant .ai-mic, .ai-listen, .ai-meant-q {
     color: var(--text); background: var(--bg-sunken); border: 1px solid var(--border-strong);
   }
   .assistant .ai-mic:hover, .ai-listen:hover, .ai-meant-q:hover { color: var(--text); background: var(--surface); border-color: var(--text-faint); }
   .assistant .ai-mic[aria-pressed="true"], .assistant .ai-mic.is-listening:hover { color: #fff; background: #dc2626; border-color: #dc2626; }
-  .landing .search-mic { color: var(--text-soft); background: var(--bg-sunken); }
+  .landing .search-mic, .mic-btn:hover { color: var(--text-soft); background: var(--bg-sunken); }
   .landing .search-mic.is-listening { color: #fff; background: #dc2626; }
-  .highlights-tab[aria-selected="true"] { color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .search-script[aria-pressed="true"], .topbar .site-search.is-open .search-script[aria-pressed="true"] {
+    color: var(--text); background: var(--bg-sunken); border-color: var(--text-soft);
+  }
+  .xl-chip:hover { color: var(--text); background: var(--bg-sunken); border-color: var(--text-faint); }
+  .act-toggle:hover, .act-bar.is-open .act-toggle { color: var(--text); border-color: var(--text-faint); }
+  /* Selected and current. */
+  .highlights-tab[aria-selected="true"] { color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--text-soft); }
   .highlights-list a { border-left: 1px solid var(--border); }
   .highlights-list a:hover { border-color: var(--border-strong); }
-  .search-script[aria-pressed="true"], .topbar .site-search.is-open .search-script[aria-pressed="true"] {
-    color: var(--text); background: var(--bg-sunken); border-color: var(--border-strong);
+  .nav-link.is-current { background: var(--bg-sunken); border-left-color: var(--text-soft); }
+  .nav-link.is-current .nav-serial, .nav-link.is-current .nav-title { color: var(--text); }
+  .toc-link.is-active { color: var(--text); border-left-color: var(--text-soft); }
+  .menu a[aria-current="true"] { color: var(--text); background: var(--bg-sunken); }
+  .suggest-list [aria-selected="true"] { background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .law > p:target { background: var(--bg-sunken); box-shadow: 0 0 0 4px var(--bg-sunken); }
+  :where(.special) .footnotes li:target { background: var(--bg-sunken); }
+  /* Pills, the badge, the dot, the reader's own question. */
+  .serial-chip, .chip:not(.chip--ok):not(.chip--warn) { color: var(--text); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--border); }
+  .ai-head .chip { color: var(--text-soft); }
+  .ai-dot:not(.live) { background: var(--text-faint); box-shadow: none; }
+  .ai-msg.user { color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); }
+  /* Text boxes while typing (their :focus shows on every tap, not only from the keyboard). */
+  #siteSearch:focus, .landing #siteSearch:focus, .topbar .site-search.is-open #siteSearch:focus, #navFilter:focus,
+  .ai-ask textarea:focus, .ai-label select:focus, .ai-label input:focus, .rail-search input:focus, .schedule-filter input:focus {
+    border-color: var(--text-faint); box-shadow: 0 0 0 3px var(--border);
   }
-  .ai-head .chip { color: var(--text-soft); background: var(--bg-sunken); }
+  .site-search:focus-within .search-icon, .rail-search:focus-within .rail-search-icon { color: var(--text-soft); }
+  #siteSearch::-webkit-search-cancel-button { filter: grayscale(1); }
+  .progress span { background: var(--text-soft); }
 }
