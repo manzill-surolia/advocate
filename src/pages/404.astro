@@ -1,14 +1,21 @@
 ---
+// The 404 page. A link typed or shared with the wrong letter case (/ipc/498a/, /BNS/103/, /ndps/27a) is
+// sent to its page; else the page names the Act in the address, and links every Act (the gap hunt,
+// 2026-12-17: it had offered the seven codes alone, and "सभी धाराएं देखें" was no link).
 import Shell from '../layouts/Shell.astro';
+import { allActs } from '../lib/all-acts';
 import { actList, overviewPath } from '../lib/data';
 import { SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
+
+const names = Object.fromEntries(allActs.map((act) => [act.id, { name: act.name, path: href(act.path) }]));
 ---
 
 <Shell title={`पृष्ठ नहीं मिला — ${SITE_NAME}`} noindex>
   <article class="doc">
     <h1 class="doc-title">पृष्ठ नहीं मिला</h1>
-    <p class="lede">यह पृष्ठ मौजूद नहीं है। धारा संख्या जांचें, या सभी धाराएं देखें।</p>
+    <p class="lede">यह पृष्ठ मौजूद नहीं है। धारा संख्या जांचें, ऊपर के खोज बटन से खोजें, या <a href={href('/acts/')}>सभी 40 कानून देखें</a>।</p>
+    <p class="lede" id="notFoundAct" hidden></p>
     <div class="hero-actions">
       {
         actList.map((act, i) => (
@@ -17,6 +24,45 @@ import { href } from '../lib/url';
           </a>
         ))
       }
+      <a class="btn" href={href('/acts/')}>सभी 40 कानून</a>
     </div>
   </article>
+  <script is:inline type="application/json" id="notFoundActs" set:html={JSON.stringify(names).replace(/</g, '\\u003c')} />
 </Shell>
+
+<script>
+  // "/IPC/498a" → "/ipc/498A/": the Act's id in small letters, a section's, rule's or form's letters
+  // capital, a closing "/". Tried once, by a HEAD request; nothing is shown while it is tried.
+  const parts = location.pathname.split('/').filter(Boolean);
+  const acts = JSON.parse(document.getElementById('notFoundActs')?.textContent || '{}') as Record<string, { name: string; path: string }>;
+  const act = parts[0]?.toLowerCase();
+  if (act && acts[act]) {
+    const fixed = [
+      act,
+      ...parts.slice(1).map((part, i, rest) =>
+        rest[i - 1]?.toLowerCase() === 'forms'
+          ? part.toUpperCase()
+          : part
+              .toLowerCase()
+              .replace(/^((?:order-|rule-)?)(\d+)([a-z]*)$/, (_, pre: string, n: string, l: string) => pre + n + l.toUpperCase())
+              .replace(/^appendix-([a-z])$/, (_, l: string) => `appendix-${l.toUpperCase()}`),
+      ),
+    ];
+    const path = `/${fixed.join('/')}/`;
+    if (path !== location.pathname) {
+      fetch(path, { method: 'HEAD' })
+        .then((r) => {
+          if (r.ok) location.replace(path + location.search + location.hash);
+        })
+        .catch(() => {});
+    }
+    const line = document.getElementById('notFoundAct');
+    if (line) {
+      const link = document.createElement('a');
+      link.href = acts[act].path;
+      link.textContent = acts[act].name;
+      line.append('इस कानून की सभी धाराएं: ', link);
+      line.hidden = false;
+    }
+  }
+</script>

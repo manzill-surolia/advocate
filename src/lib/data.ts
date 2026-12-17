@@ -284,6 +284,19 @@ const appendixFiles = import.meta.glob<Appendix[]>('../../content/*/appendices.j
 const annexFiles = import.meta.glob<Annex>('../../content/*/annex.json', { eager: true, import: 'default' });
 const verifiedFiles = import.meta.glob<string>('../../extracted/*/verified.csv', { eager: true, query: '?raw', import: 'default' });
 
+// A source link whose site has moved: India Code's old addresses (indiacode.nic.in, the IPC's and the
+// CPC's) now redirect to its new home page, dropping the path, and the new site lists only the state
+// amendments of these two codes, with no file (the gap hunt, 2026-12-17). The pages show no "स्रोत ↗"
+// for them until a working address is known, as for the IEA; content/ keeps where the PDFs came from.
+const DEAD_SOURCE = /^https?:\/\/(www\.)?indiacode\.nic\.in\//;
+for (const files of [sectionFiles, schedulePageFiles, formFiles, ruleFiles, annexFiles, orderFiles, appendixFiles] as Record<string, unknown>[]) {
+  for (const file of Object.values(files)) {
+    for (const record of (Array.isArray(file) ? file : [file]) as { source?: { url?: string } }[]) {
+      if (record?.source?.url && DEAD_SOURCE.test(record.source.url)) delete record.source.url;
+    }
+  }
+}
+
 /** The files under `dir` ("../../content/bnss/sections/"). */
 const within = <T>(files: Record<string, T>, dir: string): Record<string, T> =>
   Object.fromEntries(Object.entries(files).filter(([path]) => path.startsWith(dir)));

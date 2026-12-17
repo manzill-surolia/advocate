@@ -1,11 +1,15 @@
 ---
 // Phones only (advocate.css, "phones: no header"): what the header held besides search and the AI
-// सहायक, at the foot of the middle pane: the list of every Act and the theme switch.
+// सहायक, at the foot of the middle pane: the way home (its name was the home link), the list of every
+// Act and the theme switch.
 import { href } from '../lib/url';
 ---
 
 <div class="page-foot">
-  <a class="page-foot-link" href={href('/acts/')}>सभी 40 कानून <span aria-hidden="true">→</span></a>
+  <nav class="page-foot-links" aria-label="साइट">
+    <a class="page-foot-link" href={href('/')}>होम</a>
+    <a class="page-foot-link" href={href('/acts/')}>सभी 40 कानून <span aria-hidden="true">→</span></a>
+  </nav>
   <button class="page-foot-theme" type="button" data-theme-toggle aria-label="थीम बदलें: रोशनी या अंधेरा">
     <span class="sun" aria-hidden="true">☀</span><span class="moon" aria-hidden="true">◑</span> थीम
   </button>

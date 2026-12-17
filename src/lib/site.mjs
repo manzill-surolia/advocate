@@ -17,8 +17,9 @@ export const OFFICIAL_SOURCES = {
   bns: 'https://bprd.mha.gov.in/page/new_criminal_laws',
   bsa: 'https://bprd.mha.gov.in/page/new_criminal_laws',
   crpc: 'https://crpf.mha.gov.in/writereaddata/images/pdf/crpc_1973_in_hindi.pdf',
-  ipc: 'https://www.indiacode.nic.in/handle/123456789/4219',
-  cpc: 'https://www.indiacode.nic.in/bitstream/123456789/2191/2/hH190805.pdf',
+  // The IPC's and the CPC's India Code addresses (indiacode.nic.in/handle/123456789/4219 and
+  // …/bitstream/123456789/2191/2/hH190805.pdf) now open India Code's home page: left out until a working
+  // address is known (src/lib/data.ts, DEAD_SOURCE; docs/GAPS.md).
 };
 
 /** The MCP connector (mcp/, docs/MCP.md): the address AI assistants connect to. */
