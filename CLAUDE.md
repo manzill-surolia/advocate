@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Advocate (first called नई–पुरानी धारा): a Hindi site with every section of the new criminal laws (BNSS, BNS, BSA) and the old ones (CrPC, IPC, Evidence Act), each linked to its counterpart with a line or two on what changed. Astro, deployed to GitHub Pages (https://advocate.manzill.com/). The repo is **public** since 2026-12-16 (the owner's decision: a public repo's GitHub Actions minutes are free; the account's 3,000 a month ran out). Personal data never goes in it: the outreach list of advocates' phone numbers lives in the private `manzill-surolia/Whatsapp` repo, and its history here was scrubbed. Work runs across many sessions, so the handover rules below matter as much as the code.
+Advocate (first called नई–पुरानी धारा): a Hindi site with every section of the new criminal laws (BNSS, BNS, BSA) and the old ones (CrPC, IPC, Evidence Act), each linked to its counterpart with a line or two on what changed. Astro, deployed to GitHub Pages (https://advocate.manzill.com/). The repo is **private** (public from 2026-12-16 to 2026-12-17, then private again by the owner's decision; the site on GitHub Pages stays public). Its GitHub Actions minutes count against the account's 3,000 a month, so a PR or merge that changes only docs (`docs/`, `CLAUDE.md`, `README.md`) runs no Actions (`paths-ignore`). Personal data never goes in it: the outreach list of advocates' phone numbers lives in the private `manzill-surolia/Whatsapp` repo, and its history here was scrubbed. Work runs across many sessions, so the handover rules below matter as much as the code.
 
 ## Start of a session (takeover)
 
@@ -45,7 +45,7 @@ Advocate (first called नई–पुरानी धारा): a Hindi site w
 | `ask/`, `docs/ASSISTANT.md` | The AI सहायक's Worker (`advocate-ask`): a question → sections through the MCP connector (a service binding) → one Gemini request → an answer in simple Hindi with links; the sections alone when Gemini can't answer; deployed by `.github/workflows/deploy-ask.yml` with the repo secret `GEMINI_API_KEY`. Its panel: `src/components/AssistantPanel.astro`, `src/scripts/assistant.ts`, suggestions `src/lib/ask-suggest.ts`, typing shared with the topbar box `src/scripts/hinglish.ts` |
 | `print/`, `docs/PRINT.md` | The pamphlets (A4 for lawyers, a 12 × 36 inch pole poster, an A5 flyer): HTML rendered to PDF with bleed, `print/out/*.pdf`; outside the site's build |
 | `src/lib/suggest.ts`, `src/lib/suggest-query.ts`, `src/lib/roman.ts`, `content/terms/english.csv`, `docs/SUGGEST.md` | The topbar box's suggestions as you type, from every Act (`/suggest.json`, a trie): Hindi, Hinglish ("dahej" → दहेज in the box) and English through the glossary ("murder" → हत्या); the box is `src/components/SiteSearch.astro` with `src/scripts/suggest.ts`; tests `src/lib/suggest.test.ts` |
-| `public/robots.txt`, `docs/GOING-LIVE.md` | Hosting (a public repo since 2026-12-16, GitHub Pages), the sitemap and Search Console, which crawlers may read the site |
+| `public/robots.txt`, `docs/GOING-LIVE.md` | Hosting (a private repo, GitHub Pages), the sitemap and Search Console, which crawlers may read the site |
 
 ## Commands
 
