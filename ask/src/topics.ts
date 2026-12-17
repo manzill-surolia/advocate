@@ -42,7 +42,8 @@ export interface Topic {
    * of a child), when the best topic has one. */
   act?: string;
   /** The most this topic scores, for a topic that only narrows another (theft in a house → BNS 305): so
-   * it never pushes a third topic's sections out ("गाड़ी चोरी का केस, जमानत" keeps the bail sections). */
+   * it never pushes a third topic's sections out ("गाड़ी चोरी का केस, जमानत" keeps the bail sections).
+   * Leading another topic all the same (by `over`, or a higher score), it leaves its last place to it. */
   cap?: number;
   /** Sections the top-up search leaves out: a special case the question didn't name ("मेरा मोबाइल चोरी
    * हो गया": not BNS 305, theft in a house or vehicle, which the answer then led with). */
@@ -134,22 +135,66 @@ const DEATH =
  * patient or saasu-maa's cousins. Not a sister-in-law, who may be the reader's brother's wife. */
 const KIN =
   'पति|ससुराल|सास|ससुर|जेठ|देवर|ननद|pati$|husband|husbands$|sasural|sasuraal|saas$|sasur|jeth$|devar$|dewar$|nanad$|inlaws|in-laws|mother-in-law|father-in-law';
-/** Cruelty in the reader's words: a blow, harassment, abuse, being thrown out. The Hindi forms of मार
- * whole ("$"): one letter away, "मारते" is "मांगते" ("ससुराल वाले दहेज मांगते हैं" is a dowry demand, DPA 4
- * first). */
-const CRUEL = `मारा$|मारी$|मारे$|मारकर$|मारता$|मारती$|मारते$|मारतीं$|मारतें$|${HIT.split('|').filter((w) => !w.startsWith('मार')).join('|')}|मारपीट|पिटाई|तंग|परेशान|ताने|ताना|क्रूर|प्रताड़|प्रताड|हिंसा|गाली|निकाल|tang$|pareshan|pareshaan|taane$|tane$|harass|torture|cruel|abuse|abused|abusing|violence|violent|gaali$|gali$|nikal|maarpeet|marpeet|marpit|pitai`;
+/** Cruelty in the reader's words: a blow, harassment, abuse. The Hindi forms of मार whole ("$"): one
+ * letter away, "मारते" is "मांगते" ("ससुराल वाले दहेज मांगते हैं" is a dowry demand, DPA 4 first). Not
+ * निकाल alone: "पति के बैंक खाते से पैसे निकाल लिए" is no cruelty; being thrown out is `THROWN_OUT`. */
+const CRUEL = `मारा$|मारी$|मारे$|मारकर$|मारता$|मारती$|मारते$|मारतीं$|मारतें$|${HIT.split('|').filter((w) => !w.startsWith('मार')).join('|')}|मारपीट|पिटाई|तंग|परेशान|ताने|ताना|क्रूर|प्रताड़|प्रताड|हिंसा|गाली|tang$|pareshan|pareshaan|taane$|tane$|harass|torture|cruel|abuse|abused|abusing|violence|violent|gaali$|gali$|maarpeet|marpeet|marpit|pitai`;
+/** KIN as a regular expression, for phrases that need the husband or his family named. */
+const KIN_NAMED = String.raw`(?:पति|ससुराल|सास|ससुर|जेठ|देवर|ननद|(?<![\p{L}\p{M}])(?:pati|husband|husbands|sasural|sasuraal|saas|sasur|jeth|devar|dewar|nanad|inlaws|in-laws|mother-in-law|father-in-law)(?![\p{L}\p{M}]))`;
+/** A woman thrown out of the house: "घर से निकाल दिया", "मुझे निकाल दिया", "ghar se nikal diya", "threw me
+ * out". */
+const THROWN_OUT = String.raw`(?:(?:घर|मकान|ससुराल|ghar|makan|makaan|sasural)\s+(?:से|se)\s+(?:बाहर\s+|bahar\s+|baahar\s+)?(?:निकाल|निकला|निकल|nikal|nikaal|nikala)|(?:मुझे|मुझको|हमें|बहू\s+को|mujhe|mujhko|hame|bahu\s+ko)\s+(?:घर\s+से\s+|ghar\s+se\s+)?(?:बाहर\s+|bahar\s+)?(?:निकाल|nikal|nikaal)|thr[eo]wn?\s+(?:me\s+)?out|throw\s+me\s+out)`;
+/** Told to leave it: "घर खाली करने को कहा", "घर छोड़कर जाने को कहते हैं", "asked me to leave the house". */
+const TOLD_TO_LEAVE = String.raw`(?:(?:घर|मकान|ghar|makan|makaan)\s+(?:खाली|छोड़|छोड|khali|khaali|chhod|chod)|leave\s+the\s+(?:house|home))`;
 
-/** The husband as the one hurt or threatened, not the one who hurt ("मेरे पति को पुलिस ने मारा", "पति को
- * मारने की धमकी", "they beat my husband"): when the reader names no blow to herself (मुझे, me). */
-const HUSBAND_HURT =
-  /^(?![^]*(?:मुझे|मुझको|मुझपर|मुझ\s+पर|mujhe|mujhko|mujhpe|\bme\b))[^]*(?:पति|pati)\s+(?:को|ko)(?![\p{L}\p{M}])|\b(?:hit|hits|beat|beats|beaten|attacked|slapped|kicked|arrested|harassed|threatened)\s+(?:my\s+|her\s+)?husband/u;
+/** The husband as the one hurt or threatened by someone else, not the one who hurt: someone ("ने", the
+ * police, goons) acting on him in the same clause ("मेरे पति को पुलिस ने मारा", "पुलिस मेरे पति को उठा ले
+ * गई", "pati ko kisi ne peeta"), a threat to kill him ("पति को मारने की धमकी"), or "they beat my
+ * husband". Not "पति को शराब की लत है, रोज़ मारता है", "pati ko gussa aata hai to maarta hai": the
+ * husband is the one who beats, "को" belongs to his drink or his temper. Never when the reader names
+ * herself as the one hurt (मुझे, मुझसे, मेरे साथ, "beats me"; not a bare "me", which in Hinglish is में). */
+const VICTIM = String.raw`(?:मुझे|मुझको|मुझपर|मुझ\s+पर|मुझसे|मुझ\s+से|मेरे\s+साथ|मेरे\s+संग|मेरी\s+पिटाई|(?<![\p{L}\p{M}])(?:mujhe|mujhko|mujhpe|mujhse|mujh\s+se|mere\s+saath|mere\s+sath)(?![\p{L}\p{M}])|\b(?:hit|hits|hitting|beat|beats|beating|slapped|slaps|kicked|kicks|harass\w*|abuses|abused|tortures|tortured|threatens|threatened|with|to)\s+me\b)`;
+const AGENT = String.raw`(?:(?<![\p{L}\p{M}])(?:ने|ne|kisi|किसी|पुलिस|पोलिस|police|pulis|polis|दरोगा|daroga|गुंड|बदमाश|goons?|लोगों|logon)(?![\p{L}\p{M}])|गुंडों|गुंडे|बदमाशों)`;
+/** What was done to him: not the habitual forms ("मारता", "maarte"), whose subject is the husband ("सास ने
+ * पति को भड़काया और वो मारता है"). */
+const HARM = String.raw`(?:मार|पीट|गिरफ्तार|गिरफ़्तार|पकड़|पकड|उठा|हमला|चोट|घायल|फंसा|फँसा|बंद|maar|mar|peet|pit|giraftar|arrest|pakad|utha|hamla|chot|ghayal|fansa|band)(?!त[ािीे]|t[aie](?![\p{L}\p{M}])|tt[aie])`;
+const CLAUSE = String.raw`[^,।.?!\n]`;
+const HUSBAND_HURT = new RegExp(
+  String.raw`^(?![^]*${VICTIM})[^]*(?:` +
+    // "मेरे पति को पुलिस ने मारा", "pati ko kisi ne peeta"
+    String.raw`(?:पति|pati)\s+(?:को|ko)(?![\p{L}\p{M}])${CLAUSE}{0,40}?${AGENT}${CLAUSE}{0,30}?${HARM}` +
+    // "पुलिस ने मेरे पति को मारा", "पुलिस मेरे पति को उठा ले गई"
+    String.raw`|${AGENT}${CLAUSE}{0,40}?(?:पति|pati)\s+(?:को|ko)(?![\p{L}\p{M}])${CLAUSE}{0,30}?${HARM}` +
+    // "पति को मारने की धमकी", "pati ko jaan se maarne ki dhamki"
+    String.raw`|(?:पति|pati)\s+(?:को|ko)(?![\p{L}\p{M}])${CLAUSE}{0,30}?(?:धमकी|धमका|dhamki|dhamka|threat)` +
+    String.raw`)|\b(?:hit|hits|beat|beats|beaten|attacked|slapped|kicked|arrested|harassed|threatened|took|picked\s+up)\s+(?:my\s+|her\s+)?husband|\bpolice\s+(?:\w+\s+){0,3}?(?:my|her)\s+husband`,
+  'u',
+);
+/** A tenant or a landlord named outright ("किरायेदार", "मकान मालिक", "tenant", "landlord"). */
+const TENANT_NAMED = String.raw`(?:किरायेदार|किराएदार|किरायदार|मकान[\s-]*मालिक|(?<![\p{L}\p{M}])(?:kirayedar|kirayedaar|kiraedar|kirayadar|kiraydar|tenants?|tenancy|landlord|landlady|makan\s*malik|makaan\s*malik)(?![\p{L}\p{M}]))`;
+/** Old age, a senior citizen: the Maintenance and Welfare of Parents and Senior Citizens Act's. */
+const OLD_AGE = String.raw`(?:बुजुर्ग|बुज़ुर्ग|वृद्ध|वरिष्ठ|बूढ़|बूढ|(?<![\p{L}\p{M}])(?:buzurg|bujurg|senior|elderly|old\s+age|budhe|boodhe|budha|boodha)(?![\p{L}\p{M}]))`;
+/** What a house left empty or a hired vehicle is about, not a tenancy: a theft ("घर खाली था तब चोरी हो
+ * गई"), a vehicle ("kiraye ki gaadi ka accident"), old age ("बेटा बहू घर खाली नहीं कर रहे, मैं बुजुर्ग
+ * हूं"); the husband or his family, unless a tenant or a landlord is named ("ससुराल वाले किराया मांगते हैं
+ * और घर खाली करने को कहते हैं" is the wife's right to live there). */
+const NOT_TENANCY = new RegExp(
+  String.raw`चोरी|चुरा|चोर(?![\p{L}\p{M}])|(?<![\p{L}\p{M}])(?:chori|chor|chura|churaya|theft|thief|thieves|stole|stolen|steal|burglary|burglar)(?![\p{L}\p{M}])` +
+    String.raw`|गाड़ी|गाडी|वाहन|ट्रक|बाइक|स्कूटी|स्कूटर|टैक्सी|बीमा|(?<![\p{L}\p{M}])(?:gaadi|gadi|car|cars|bike|scooty|scooter|taxi|cab|truck|vehicle|insurance|accident)(?![\p{L}\p{M}])` +
+    `|${OLD_AGE}|^(?![^]*${TENANT_NAMED})[^]*${KIN_NAMED}`,
+  'iu',
+);
 /** A criminal case in the reader's words, for a settlement ("498A में समझौता", "chori ke case me
  * rajinama"): not "समझौता" alone, which is as often an agreement (किराए का समझौता). */
 const CASE_WORDS =
   'केस|मुकदमा|मुकदमे|एफआईआर|धारा|अपराध|पुलिस|थाने|थाना|कोर्ट|अदालत|आईपीसी|बीएनएस|मारपीट|चोरी|धोखा|दहेज|रद्द|498|498a|498क|498ए|420|323|324|325|354|406|506|307|fir|case|cases$|mukadma|mukadme|dhara|section|offence|offense|crime|criminal|police|thana|court|ipc|bns|marpeet|chori|dhokha|fraud|cheating|dahej|dowry|quash';
-/** A civil matter with no crime in it: a settlement of a suit (CPC Order 23), not a compounding. */
+/** A civil or family matter with no crime in it: a settlement of a suit (CPC Order 23), a divorce or a
+ * maintenance case ("तलाक के केस में समझौता", "भरणपोषण केस में राजीनामा"), not a compounding. */
 const CIVIL_ONLY =
-  /^(?![^]*(?:fir|एफआईआर|पुलिस|police|थाने|thane|अपराध|crime|criminal|498|420|323|मारपीट|चोरी|धोखा|दहेज|dahej|dowry|ipc|bns|आईपीसी|बीएनएस|marpeet|chori))[^]*(?:जमीन|ज़मीन|मकान|प्लॉट|संपत्ति|बंटवारा|किराय|किराए|property|land|civil|सिविल|वसूली|loan|लोन|partition|tenant|zameen|jameen|makan|batwara|bantwara)/u;
+  /^(?![^]*(?:fir|एफआईआर|पुलिस|police|थाने|thane|अपराध|crime|criminal|498|420|323|मारपीट|चोरी|धोखा|दहेज|dahej|dowry|ipc|bns|आईपीसी|बीएनएस|marpeet|chori))[^]*(?:जमीन|ज़मीन|मकान|प्लॉट|संपत्ति|बंटवारा|किराय|किराए|property|land|civil|सिविल|वसूली|loan|लोन|partition|tenant|zameen|jameen|makan|batwara|bantwara|तलाक|विवाह-विच्छेद|talaq|talak|divorce|भरणपोषण|भरण-पोषण|भरण\s+पोषण|गुजारा|गुज़ारा|bharan|gujara|guzara|maintenance|alimony)/u;
+/** A cheque in the question: a cheque bounce is the NI Act's, compoundable by its own section 147. Not
+ * the English verb "check". "138" alone is the NI Act's (the IPC's 138 is a soldier's insubordination). */
+const CHEQUE = /चेक|cheque|(?<![\p{N}])138(?![\p{N}])|(?<![\p{L}\p{M}])chek(?![\p{L}\p{M}])|\bcheck\s*(?:bounce|bounced|bounse|dishono)|(?<![\p{L}\p{M}])(?:ni|एनआई)\s*act|एनआई\s*एक्ट|परक्राम्य/iu;
 
 export const TOPICS: Topic[] = [
   {
@@ -224,9 +269,12 @@ export const TOPICS: Topic[] = [
     // someone else did it to the husband ("मेरे पति को पुलिस ने मारा", "they beat my husband").
     name: 'पति या ससुराल की क्रूरता',
     when: [[KIN, CRUEL], ['क्रूरता|cruelty', KIN]],
+    // Thrown out by the husband or his family ("पति ने घर से निकाल दिया"); told to leave alone is the
+    // residence topic's ("ससुराल वालों ने घर खाली करने को कहा").
+    phrases: [new RegExp(String.raw`^(?=[^]*${KIN_NAMED})[^]*${THROWN_OUT}`, 'iu')],
     // Nor a road accident in the husband's or his family's vehicle ("hit by my husband's car").
     unless: new RegExp(`${HUSBAND_HURT.source}|(?:husband|husbands|in-law|pati)(?:['’]s|\\s+ki|\\s+ke)\\s+(?:[\\w'’-]+\\s+)?${ROAD_VEHICLE}\\b`, 'u'),
-    over: ['घरेलू हिंसा', 'मारपीट', 'दहेज'],
+    over: ['घरेलू हिंसा', 'मारपीट', 'दहेज', 'ससुराल के घर में रहने का अधिकार'],
     ids: ['bns/85', 'bns/86', 'pwdva/12', 'pwdva/18'],
     many: 6,
     // No death named: the search's BNS 80 (whose text speaks of cruelty too) is left out.
@@ -265,8 +313,24 @@ export const TOPICS: Topic[] = [
     question: 'घरेलू हिंसा होने पर कहाँ और कैसे आवेदन करें?',
   },
   {
+    // A wife told to leave the house she shares with her husband or his family, or thrown out of it: her
+    // right to live there (DV Act 17) and the Magistrate's residence order (19), then the application (12).
+    // Not a tenant's house (the tenancy topic) nor an elder's (the next topic).
+    name: 'ससुराल के घर में रहने का अधिकार',
+    when: [['साझी|साझा|साझे|shared', 'गृहस्थी|घर|household|house|home']],
+    phrases: [new RegExp(String.raw`^(?=[^]*${KIN_NAMED})[^]*(?:${THROWN_OUT}|${TOLD_TO_LEAVE})`, 'iu')],
+    unless: new RegExp(String.raw`${OLD_AGE}|${TENANT_NAMED}`, 'iu'),
+    ids: ['pwdva/17', 'pwdva/19', 'pwdva/12'],
+    search: 'साझी गृहस्थी में निवास करने का अधिकार निवास आदेश',
+    question: 'पति या ससुराल वाले घर से निकालें तो क्या करें?',
+  },
+  {
     name: 'माता-पिता और बुजुर्गों का भरणपोषण',
-    when: [['माता|पिता|मां|माँ|बाप|बुजुर्ग|बुज़ुर्ग|वरिष्ठ|parents|mata|pita|maa|baap|buzurg|bujurg|senior|elderly', 'भरण|खर्च|गुजारा|देखभाल|निकाल|bharan|kharcha|gujara|guzara|maintenance|care$|cares$|cared$|caring$|nikal']],
+    when: [
+      ['माता|पिता|मां|माँ|बाप|बुजुर्ग|बुज़ुर्ग|वरिष्ठ|parents|mata|pita|maa|baap|buzurg|bujurg|senior|elderly', 'भरण|खर्च|गुजारा|देखभाल|निकाल|bharan|kharcha|gujara|guzara|maintenance|care$|cares$|cared$|caring$|nikal'],
+      // "बेटा बहू घर खाली नहीं कर रहे, मैं बुजुर्ग हूं"
+      ['बुजुर्ग|बुज़ुर्ग|वरिष्ठ|वृद्ध|buzurg|bujurg|senior|elderly', 'घर|मकान|ghar$|makan|makaan|house|home', 'खाली|khali|khaali|vacate|evict'],
+    ],
     ids: ['mwpsca/5', 'mwpsca/23', 'bnss/144'],
     search: 'वरिष्ठ नागरिक माता-पिता भरणपोषण के लिए आवेदन',
     question: 'बुजुर्ग माता-पिता बच्चों से खर्चा कैसे ले सकते हैं?',
@@ -337,7 +401,7 @@ export const TOPICS: Topic[] = [
     name: 'घर या वाहन से चोरी',
     // The places whole words: "कार" is not कार्रवाई or कारण, "ghar" not gharelu, "shop" not shopping,
     // "दुकान" not दुकानदार (a shopkeeper's accusation is not a theft from a shop).
-    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal', 'घर$|घरों$|मकान$|मकानों$|दुकान$|दुकानों$|गाड़ी$|गाडी$|गाड़ियां$|गाड़ियों$|वाहन$|वाहनों$|कार$|कारें$|कारों$|बाइक$|स्कूटी$|ghar$|gharon$|makan$|makaan$|dukan$|dukaan$|gadi$|gaadi$|gaddi$|vahan$|house$|houses$|home$|shop$|shops$|car$|cars$|vehicle$|vehicles$|bike$|bikes$|scooty$|scooter$']],
+    when: [['चोरी|चुरा|चोर$|चोरों$|chori|chura|chor$|choron$|theft|thief|thieves$|stolen|stole$|steal', 'घर$|घरों$|मकान$|मकानों$|दुकान$|दुकानों$|गाड़ी$|गाडी$|गाड़ियां$|गाड़ियों$|वाहन$|वाहनों$|कार$|कारें$|कारों$|बाइक$|स्कूटी$|ghar$|gharon$|makan$|makaan$|dukan$|dukaan$|gadi$|gaadi$|gaddi$|vahan$|house$|houses$|home$|shop$|shops$|car$|cars$|vehicle$|vehicles$|bike$|bikes$|scooty$|scooter$']],
     ids: ['bns/305', 'bns/303', 'bnss/173'],
     act: 'bns',
     cap: 1,
@@ -346,7 +410,7 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'चोरी',
-    when: [['चोरी|चुरा|chori|chura|theft|stolen|stole$|steal']],
+    when: [['चोरी|चुरा|चोर$|चोरों$|chori|chura|chor$|choron$|theft|thief|thieves$|stolen|stole$|steal']],
     ids: ['bns/303', 'bnss/173', 'bns/304'],
     act: 'bns',
     skip: ['bns/305', 'bns/306', 'bns/307'],
@@ -383,7 +447,8 @@ export const TOPICS: Topic[] = [
   },
   {
     name: 'धमकी',
-    when: [['धमकी|धमका|dhamki|dhamka|threat|threaten|threatened|threatening'], ['जान|jan|jaan', 'खतरा|ख़तरा|khatra|khatara|danger']],
+    // "मारेंगे", "maar denge": a beating or a killing promised ("घर खाली करो वरना मारेंगे").
+    when: [['धमकी|धमका|dhamki|dhamka|threat|threaten|threatened|threatening'], ['जान|jan|jaan', 'खतरा|ख़तरा|khatra|khatara|danger'], ['मारेंगे|मारेंगी|मारूंगा|मारूंगी|मार देंगे|maarenge$|marenge$|maarunga$|marunga$|maroonga$|maarungi$|marungi$']],
     // BNSS 126: the Executive Magistrate can bind the person over to keep the peace.
     ids: ['bns/351', 'bnss/126'],
     search: 'आपराधिक अभित्रास',
@@ -536,6 +601,22 @@ export const TOPICS: Topic[] = [
     question: 'सज़ा के ख़िलाफ़ अपील कैसे करें?',
   },
   {
+    // A bounced cheque settled: every offence under the NI Act is compoundable (NI Act 147), whatever BNSS
+    // 359's tables say; before the cheque-bounce row and the general settlement row (which leaves cheques
+    // to this one).
+    name: 'चेक बाउंस में समझौता',
+    when: [
+      ['चेक|cheque|chek', 'समझौता|समझौते|समझोता|राजीनामा|राज़ीनामा|samjhauta|samjhota|samjhaute|samjhote|rajinama|razinama|raazinama|compromise|compound|settlement|settle$|settled$|शमन|शमनीय'],
+      ['check', 'bounce|bounced|bounse|dishonour|dishonor|dishonoured', 'समझौता|samjhauta|samjhota|rajinama|razinama|compromise|compound|settlement|settle$|settled$'],
+      ['138', 'समझौता|समझौते|समझोता|राजीनामा|राज़ीनामा|samjhauta|samjhota|samjhaute|samjhote|rajinama|razinama|raazinama|compromise|compound|settlement|settle$|settled$|शमन|शमनीय'],
+    ],
+    over: ['चेक बाउंस'],
+    ids: ['nia/147', 'nia/138'],
+    act: 'nia',
+    search: 'अपराध का शमनीय होना',
+    question: 'चेक बाउंस केस में समझौता कैसे होता है?',
+  },
+  {
     // A settlement of a criminal case (the live audit, 2026-12-17: "498A में समझौता हो सकता है?" found the
     // Arbitration Act and the MV Act, leaked their ids and cited nothing). Only the offences in BNSS 359's
     // two tables can be compounded (some with the court's leave); for any other (BNS 85, the old 498A) a
@@ -549,7 +630,7 @@ export const TOPICS: Topic[] = [
       ['समझौता|समझौते|समझोता|राजीनामा|राज़ीनामा|samjhauta|samjhota|samjhaute|samjhote|rajinama|razinama|raazinama|compromise|compound$|compounded$|settlement|settle$|settled$', CASE_WORDS],
       ['केस|मुकदमा|मुकदमे|एफआईआर|शिकायत|fir|case|mukadma|mukadme|complaint', 'वापस|wapas|vapas|vaapas|withdraw'],
     ],
-    unless: CIVIL_ONLY,
+    unless: new RegExp(`${CIVIL_ONLY.source}|${CHEQUE.source}`, 'iu'),
     ids: ['bnss/359', 'bnss/528', 'bnss/360'],
     many: 4,
     long: 10000,
@@ -564,11 +645,19 @@ export const TOPICS: Topic[] = [
     // sues in the civil court (CPC 9, 26), or before the Rent Controller or Rent Tribunal where the
     // state's rent law applies (not on this site; the rules say so). Before a land-grab's row (BNS 329).
     name: 'किरायेदार से मकान खाली कराना',
+    // Every trigger names a tenancy (a tenant, a landlord, the rent): "घर खाली था" and "घर खाली करो वरना
+    // मारेंगे" are not one.
     when: [
-      ['किरायेदार|किराएदार|किरायदार|किरायेदारों|किराएदारों|kirayedar|kirayedaar|kiraedar|kirayadar|kiraydar|tenant|tenancy|evict|eviction'],
-      ['मकान|घर|दुकान|कमरा|फ्लैट|makan|makaan|ghar$|dukan|dukaan|kamra|room|house|shop|flat$|premises', 'खाली|khali|khaali|vacate|vacating'],
-      ['किराया|किराये|किराए|kiraya|kiraye|kiraaya|rent', 'नहीं|nahi|nahin|बकाया|baki|baaki|arrears|unpaid|not$'],
+      ['किरायेदार|किराएदार|किरायदार|किरायेदारों|किराएदारों|kirayedar|kirayedaar|kiraedar|kirayadar|kiraydar|tenant|tenancy|landlord|landlady'],
+      ['मकान|घर|दुकान|कमरा|फ्लैट|makan|makaan|ghar$|dukan|dukaan|kamra|room|house|shop|flat$|premises', 'खाली|khali|khaali|vacate|vacating|evict', 'किराय|किराए|किराये|kiraya|kiraye|kiraaya|kiraye|rent$|rented$|rental$|tenant|landlord'],
+      ['मकान|makan|makaan', 'मालिक|malik|maalik', 'खाली|khali|khaali|किराय|किराए|किराये|kiraya|kiraye'],
+      ['किराया|किराये|किराए|kiraya|kiraye|kiraaya|rent$', 'नहीं|nahi|nahin|not$|na$', 'दे|देत|देता|देती|दिया|चुका|de$|deta$|deti$|dete$|diya$|pay|paid|paying'],
+      ['किराया|किराये|किराए|kiraya|kiraye|kiraaya|rent$', 'बकाया|baki|baaki|arrears|unpaid|due$|dues$'],
     ],
+    unless: NOT_TENANCY,
+    // A threat or a beating in a tenancy dispute keeps a place beside the tenancy's sections: two words
+    // at most, as much as such a topic scores.
+    cap: 2,
     over: ['ज़मीन-मकान पर कब्ज़ा'],
     ids: ['tpa/106', 'tpa/111', 'tpa/108', 'cpc/9', 'cpc/26'],
     many: 5,
@@ -824,7 +913,9 @@ export function topicIds(topics: Topic[], max: number, scores: number[] = []): s
   }
   const out: string[] = [];
   if (topics.length > 1 && (scores[0] ?? 0) > (scores[1] ?? 0)) {
-    for (const id of topics[0]!.ids.slice(0, max)) out.push(id);
+    // A capped topic leaves its last place to the next one ("मकान मालिक घर खाली करने के लिए धमकी दे रहा है":
+    // the tenancy's sections, then BNS 351).
+    for (const id of topics[0]!.ids.slice(0, topics[0]!.cap ? max - 1 : max)) out.push(id);
     for (const id of topicIds(topics.slice(1), max)) if (out.length < max && !out.includes(id)) out.push(id);
     return out;
   }
