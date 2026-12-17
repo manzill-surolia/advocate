@@ -95,6 +95,15 @@ const LETTERS = 'कखगघङचछजझञटठ';
 const hindiId = (id: string) => id.replace(/[A-L]/g, (ch) => LETTERS[ch.charCodeAt(0) - 65]!);
 const latinId = (id: string) =>
   id.replace(/[कखगघङचछजझञटठ]/g, (ch) => String.fromCharCode(97 + LETTERS.indexOf(ch))).toLowerCase();
+/** The sections a bare number most often means, by the Act's id, when no Act is named and none is on
+ * the page: the old codes' well-known numbers, which readers still cite, and the cheque section. Keys as
+ * `byRef` writes them (lower-case). Numbers famous in two codes are left out. */
+const FAMOUS: Record<string, string[]> = Object.fromEntries([
+  ...['34', '120b', '302', '304', '304b', '306', '307', '323', '324', '326', '354', '363', '376', '379', '380', '384', '406', '409', '411', '420', '467', '468', '471', '498a', '499', '500', '504', '506', '509'].map((n) => [n, ['ipc']]),
+  ...['41', '125', '144', '154', '156', '161', '164', '167', '173', '197', '313', '320', '357', '437', '438', '439', '482'].map((n) => [n, ['crpc']]),
+  ['138', ['nia']],
+]);
+
 /** The letters after a section's number, as the sections are numbered (its keys are lower-case: "41a", "376ab"), in order. */
 const LETTERED = ['a', 'aa', 'ab', 'b', 'ba', 'c', 'd', 'da', 'db', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'];
 const NUMBER = /^\d+(?:[a-l]{1,3}|[कखगघङचछजझञटठ]{1,3})?$/;
@@ -489,7 +498,9 @@ export class Suggester {
       unit.push(...english.hindi);
       reading = english.written ?? english.hindi[0]?.join(' ');
     }
-    if (prefix && token.length >= 3) {
+    // A short word with a row of its own is that word, not the start of a longer one: "fir" is the FIR,
+    // not "firearm" (the gap hunt, 2026-12-17: "FIR" had put the Arms Act's firearms first).
+    if (prefix && token.length >= 3 && !(english && token.length <= 3)) {
       let more = 0;
       for (const key of this.englishKeys) {
         if (more >= 4) break;
@@ -597,7 +608,9 @@ export class Suggester {
   }
 
   private collect(text: string, pageAct: string | undefined, limit: number): Result {
-    const typed = normalize(text);
+    // A sub-section after a section's number ("103(2)", "156 (3)", "103(2)(क)") is part of that reference,
+    // not a section of its own (the gap hunt, 2026-12-17: "bns 103(2)" also listed BNS 2).
+    const typed = normalize(text).replace(/([\p{N}][\p{L}]{0,3})\s*(?:\(\s*[\p{L}\p{N}]{1,4}\s*\))+/gu, '$1 ');
     let tokens = (typed.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).flatMap(splitToken);
     let lastPartial = !/[\s,.;:/]$/.test(text);
     // An English sentence ("my brother hit me on the head", src/transliterate/english.ts) is looked up
@@ -658,6 +671,17 @@ export class Suggester {
     for (let i = 0; i < tokens.length; i++) {
       if (used[i] || !NUMBER.test(tokens[i]!)) continue;
       const id = latinId(tokens[i]!);
+      // With no Act named and none on the page, the section a reader most likely means first, with its
+      // new pair ("302" → IPC 302 and BNS 103, not BNSS 302; the gap hunt, 2026-12-17).
+      if (!actFilter.size && !pageAct) {
+        for (const actId of FAMOUS[id] ?? []) {
+          const a = this.data.acts.findIndex((act) => act.id === actId);
+          const e = a >= 0 ? this.byRef.get(`${a}:${id}`) : undefined;
+          if (e === undefined) continue;
+          pushRef(e);
+          for (const c of this.data.e[e]![4]?.c ?? []) pushRef(c);
+        }
+      }
       for (const a of actsToTry()) pushRef(this.byRef.get(`${a}:${id}`));
       // A bare number also finds the lettered sections it begins, after every exact one: "498" → IPC 498,
       // then 498A (the gap hunt, 2026-12-17: the 498 every advocate means came only with the "a" typed).

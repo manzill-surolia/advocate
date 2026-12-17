@@ -94,6 +94,10 @@ export interface Hinglish {
   /** Before the text is used (the AI सहायक's question is sent): the last word too, and every word
    * still waiting for Google; never more than about two seconds. */
   settle(): Promise<void>;
+  /** The field's text with each word the box wrote put back as it was typed ("पोक्सो 4" → "pocso 4"):
+   * what the search reads, as the suggestions understand Roman words themselves and Act names, the CPC's
+   * "o 7 r 11" and English phrases are lost once written in Hindi (the gap hunt, 2026-12-17). */
+  typedText(): string;
 }
 
 /** `changed` runs after every edit the reader makes, after a word is written, and after a word is put
@@ -219,6 +223,26 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
       return start + typed.length;
     }
 
+    // "act" after an Act's short name ("ni act", "arms act", "dv act"): the name goes back as typed, and
+    // "act" stays (the gap hunt, 2026-12-17: "ni act" had read "नई act", "new act").
+    if (/^acts?$/i.test(typed)) {
+      if (before && before.text !== before.typed && LETTERS.test(before.typed) && !before.typed.includes(' ') && present(before)) {
+        start += replace(before, before.typed);
+        before.source = undefined;
+      }
+      remember({ start, text: typed, typed });
+      row?.hide();
+      changed();
+      return start + typed.length;
+    }
+    // One letter stays as typed: "o 7 r 11" is the CPC's Order and rule, not "ो 7 र 11".
+    if (typed.length === 1) {
+      remember({ start, text: typed, typed });
+      row?.hide();
+      changed();
+      return start + typed.length;
+    }
+
     // Two Roman words that are one Hindi phrase ("gujara bhatta" → "गुजारा भत्ता").
     if (before && end !== '\n' && LETTERS.test(before.typed) && !before.typed.includes(' ') && field.value[start - 1] === ' ') {
       const phrase = s.convertPhrase([before.typed, typed]);
@@ -260,7 +284,9 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
     }
 
     const word: Word = { start, text: typed, typed, source: written.source };
-    if (written.hindi && written.hindi !== typed) {
+    // Never a "word" that begins with a vowel sign or another mark ("ांतिकिपटोरी" for "anticipatory"):
+    // such a reading is no word at all, and the Roman word stays.
+    if (written.hindi && written.hindi !== typed && !/^[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963]/.test(written.hindi)) {
       edit(start, start + typed.length, written.hindi);
       word.text = written.hindi;
       // Only real words as the other choices (and the word as typed, always): a known word with no known
@@ -423,6 +449,18 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
 
   return {
     convertTyped,
+    typedText: () => {
+      let text = field.value;
+      const done = new Set<number>();
+      // The newest record of each place, from the end of the text back, so earlier places don't move.
+      const words = [...all].reverse().filter((w) => {
+        if (done.has(w.start)) return false;
+        done.add(w.start);
+        return w.text !== w.typed && LETTERS.test(w.typed) && present(w);
+      });
+      for (const w of words.sort((a, b) => b.start - a.start)) text = text.slice(0, w.start) + w.typed + text.slice(w.start + w.text.length);
+      return text;
+    },
     reset: () => {
       run = [];
       all = [];

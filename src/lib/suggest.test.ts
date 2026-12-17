@@ -256,3 +256,34 @@ test('every suggestion opens a page of the site, at a clause that exists', () =>
   }
   assert.deepEqual(missing.slice(0, 20), []);
 });
+
+// The gap hunt before the WhatsApp launch (2026-12-17): what advocates type, on the front page (no Act).
+test('the gap hunt: famous numbers, lettered sections, sub-sections, headline changes', () => {
+  // A bare famous number leads with the section readers mean, then its new pair.
+  assert.deepEqual(paths('302').slice(0, 2), ['/ipc/302/', '/bns/103/']);
+  assert.deepEqual(paths('धारा 302').slice(0, 2), ['/ipc/302/', '/bns/103/']);
+  assert.equal(paths('420')[0], '/ipc/420/');
+  assert.equal(paths('138')[0], '/nia/138/');
+  // On an Act's page its own section still comes first.
+  assert.equal(paths('302', 'bnss')[0], '/bnss/302/');
+  // A bare number also finds its lettered sections.
+  assert.ok(paths('498').includes('/ipc/498A/'), paths('498').join(' '));
+  // A sub-section is part of its reference, not a section of its own.
+  assert.ok(!paths('bns 103(2)').includes('/bns/2/'));
+  assert.equal(paths('crpc 156(3)')[0], '/crpc/156/');
+  // FIR is the FIR, not "firearm".
+  assert.equal(paths('FIR')[0], '/bnss/173/');
+  assert.equal(paths('zero FIR')[0], '/bnss/173/');
+  // The new codes' headline changes, in English and as written in Hindi.
+  assert.equal(paths('mob lynching')[0], '/bns/103/');
+  assert.equal(paths('मॉब लिंचिंग')[0], '/bns/103/');
+  assert.equal(paths('hit and run')[0], '/bns/106/');
+  assert.equal(paths('remand')[0], '/bnss/187/');
+  assert.equal(paths('police custody')[0], '/bnss/187/');
+  assert.ok(paths('stay order').slice(0, 2).includes('/cpc/order-41/rule-5/'));
+  // As the box now reads them, from what was typed (hinglish.ts typedText).
+  assert.equal(paths('pocso 4')[0], '/pocso/4/');
+  assert.equal(paths('o 7 r 11')[0], '/cpc/order-7/rule-11/');
+  assert.equal(paths('anticipatory bail')[0], '/bnss/482/');
+  assert.equal(paths('cheque bounce')[0], '/nia/138/');
+});

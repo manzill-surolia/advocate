@@ -76,8 +76,11 @@ function init(wrap: HTMLElement) {
     if (s) location.href = `${base}${s.path}`;
   };
 
+  /** The text the rows were found for. */
+  let queried = '';
   function update() {
     const text = input.value;
+    queried = text;
     if (!text.trim()) {
       shown = [];
       list.replaceChildren();
@@ -89,9 +92,14 @@ function init(wrap: HTMLElement) {
       void load();
       return;
     }
-    const result = suggester.query(text, pageAct, 8, true);
+    // What was typed, not the Hindi the box wrote ("pocso 4", "o 7 r 11", "anticipatory bail"); the
+    // box's own text if that finds nothing.
+    const typed = hinglish.typedText();
+    let result = suggester.query(typed, pageAct, 8, true);
+    if (typed !== text && !result.suggestions.length) result = suggester.query(text, pageAct, 8, true);
     shown = result.suggestions;
-    hint.hidden = !result.reading;
+    // The reading ("खोजा: …") only when it found something: never a guess at an English word's sound.
+    hint.hidden = !result.reading || !shown.length;
     hint.textContent = result.reading ? `खोजा: ${result.reading}` : '';
     list.replaceChildren(...shown.map(row));
     empty.hidden = shown.length > 0;
@@ -108,7 +116,11 @@ function init(wrap: HTMLElement) {
     const title = document.createElement('span');
     title.className = 'suggest-title';
     if (s.mark) {
-      const [from, to] = s.mark;
+      // Whole syllables: a highlight ending before a vowel sign or after a halant drew the sign on a
+      // dotted circle ("जमानत◌ीय"; the gap hunt, 2026-12-17).
+      let [from, to] = s.mark;
+      while (from > 0 && /\p{M}/u.test(s.title[from]!)) from--;
+      while (to < s.title.length && (/\p{M}/u.test(s.title[to]!) || s.title[to - 1] === '\u094D')) to++;
       const mark = document.createElement('mark');
       mark.textContent = s.title.slice(from, to);
       title.append(s.title.slice(0, from), mark, s.title.slice(to));
@@ -133,7 +145,13 @@ function init(wrap: HTMLElement) {
       const step = event.key === 'ArrowDown' ? 1 : -1;
       setActive(active < 0 ? (step > 0 ? 0 : n - 1) : (active + step + n) % n);
     } else if (event.key === 'Enter') {
-      if (!n || panel.hidden) return;
+      // Enter right after the last letter: the rows are for the text in the box, not the text of 80 ms
+      // ago ("bns 103" had opened BNS 186; the gap hunt, 2026-12-17).
+      if (active < 0 && suggester && input.value !== queried) {
+        window.clearTimeout(timer);
+        update();
+      }
+      if (!shown.length || panel.hidden) return;
       event.preventDefault();
       go(shown[active >= 0 ? active : 0]);
     } else if (event.key === 'Escape') {
