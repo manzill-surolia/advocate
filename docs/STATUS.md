@@ -345,12 +345,13 @@ How it works: [TERMS.md](TERMS.md).
   - ⬜ the legal team's look at the 30 headlines;
   - ⬜ the user: Search Console's device report (Performance → Devices), to see the phone share and the phone pages readers land on;
   - ⬜ ideas for the WhatsApp rollout, for the user to pick: an old→new section finder on the phone home ("IPC 302" → BNS 103), "WhatsApp पर भेजें" on section pages, a bottom bar on phones, install as an app, `?utm_source=whatsapp` on the message's link.
-- 🔄 PR AA, phones without a header and the gap hunt before the WhatsApp launch (the user's asks, 2026-12-17; [GAPS.md](GAPS.md)):
+- ✅ PR AA, phones without a header and the gap hunt before the WhatsApp launch (merged as #94 and checked live, 2026-12-17; the user's asks; [GAPS.md](GAPS.md)):
   - ✅ phones (≤ 980 px): no header; a 🔍 and an AI button at the right of each page's first line (`PageTools.astro`); the way home, every Act, परिचय, गोपनीयता, AI कनेक्टर, संपर्क and the theme at the page's foot (`PageFoot.astro`); Back closes a drawer, the search or the dropdown before it leaves (`back.ts`); the AI drawer's × and a strip of the page beside it;
   - ✅ `/acts/` lists all 40 Acts ("सभी कानून", the codes then the special Acts at `#special`); the front page's links fixed;
   - ✅ the search box: अ/A inside, the mic outside (desktop and phone);
   - ✅ the gap hunt (8 finders, 8 refuting verifiers, workflow `wf_2ada1d6d-38e`): 72 findings confirmed (16 blockers); fixed: search (what was typed, famous numbers, lettered sections, sub-sections, FIR, glossary rows, phrase pairs, chips, highlights, Enter), the AI सहायक's three wrong answers and its rendering, India Code's dead links, BNS 106(2) and IPC 376 notes, 25 OCR slips, BNSS 187's line, 404 redirects, the counter, the dropped-section card, the share image and manifest, previews, contrast, the danda, the connector's address, the slow-phone box and the jumping home page;
   - ✅ `docs/GAPS.md`: every known gap and caveat in one place; UAT group 9, the phone sweep, run on every PR that touches a page;
+  - ✅ the PR's own review (4 reviewers, 4 refuting verifiers): 28 confirmed findings in the fixes, all fixed before the merge; live: the deploys green, the UAT 230 of 231 and the answers 16 of 22 (GAPS.md, "Live after the merge"); a follow-up PR for the one race;
   - ⬜ open (GAPS.md, "Still open"): the legal team's look at BNSS 482 / CrPC 438 (the 2005 amendment), the new notes and lines, the AI's new rules and topics; the BNSS First Schedule's 106(2) row; polish (the meta row's size, Act homes' length on phones, CPC tables, fonts, sub-section links);
   - ⬜ the user's 2-minute check on a real phone (GAPS.md): the mic, the AI's बोलें, the WhatsApp preview, an iPhone.
 - ⬜ The legal team's look at the 40 descriptions.

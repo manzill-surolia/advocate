@@ -90,9 +90,20 @@ session's scratchpad, gone with its container.
 - **The user's three asks** (the same PR): no header on phones, the 🔍 and AI at the right of each
   title; `/acts/` lists all 40 Acts; अ/A inside the search box, the mic outside.
 
+### Live after the merge (2026-12-17)
+
+PR AA merged as [#94](https://github.com/manzill-surolia/advocate/pull/94): the site, the connector and the
+Worker deployed green; the live UAT's phone sweep (group 9) and groups 1–3, 5–8 230 of 231 (the one a test's
+race, fixed after); the live answers (group 4) 16 of 22: five sound answers the "no first step" check
+reads as failing, and one answer on `/bnss/` that cited nothing once and BNSS 1 and 4 when asked again.
+A review round of the PR (4 reviewers, 4 refuting verifiers) found 30 more faults in the fixes
+themselves, 28 confirmed and all fixed before the merge: the lesson of PR K again, every fix needs its own
+review.
+
 ### Still open (in order)
 
 1. **For the legal team (before or soon after the launch):**
+   - The AI's second-round rules: rule 12's exceptions (an elder's eviction case to the SDM or DM "under many states' rules", farm land to revenue courts "in many states": both vary by state), rule 14's "a settlement the court accepts" before a BNSS 528 quashing, and a bare "धारा N" now read as both BNS N and IPC N ("धारा 302" fetches BNS 302 beside IPC 302).
    - BNSS 482's change line says "कोई सारभूत बदलाव नहीं", but the CrPC 438 on the site is the 1973
      wording: the Code of Criminal Procedure (Amendment) Act, 2005, s. 38 substituted 438(1) (the four
      factors, interim orders, notice to the PP), in force about 2009–10 (the finder was ~75% sure of the

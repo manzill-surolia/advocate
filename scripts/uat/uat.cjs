@@ -1114,6 +1114,7 @@ const groups = {
       await page.waitForTimeout(600);
       all.push(...await page.evaluate(read, [['#actToggle', box], ['#actPanel a.nav-link.is-current', box]]));
       await page.tap('#actToggle');
+      await page.waitForTimeout(300);
       // (The ☰ drawer's current Act is no longer read: phones have no ☰ since PR AA.)
       // The switcher's current Act, opened, and a selected suggestion: each ringed in grey (review of PR Z).
       const ring = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).boxShadow : 'MISSING'; };
