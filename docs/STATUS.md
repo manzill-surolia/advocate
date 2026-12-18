@@ -506,6 +506,8 @@ How it works: [TERMS.md](TERMS.md).
     - ✅ the user (2026-12-18): the Icon URL set to the new logo, `https://advocate.manzill.com/app-icon.png` (renamed from `app-icon-512.png` at the user's ask, 2026-12-18), the new one-liner (144 characters), description (1,872) and integration snippets (Claude API, Claude Code) pasted, then saved with "Save and update submission": back in review ("Reviewers see what you save here") ([MCP.md](MCP.md), "Changes requested: the logo");
     - ✅ **approved** (2026-12-18, the same day): "Publish when you're ready. Most edits before publishing return it to draft for another review." The workers.dev domain was not raised;
     - ✅ published by the user (2026-12-18): Live in Claude's directory as Indian-Bare-Acts-in-Hindi; the Usage tab now fills;
+    - ✅ found in Claude's connector search (claude.ai/plugins, "indian-ba" → "Indian-Bare-Acts-in-Hindi · By Manzill.com" first; checked by the user 2026-12-18, two hours after publishing);
+    - ⬜ optional: the logo in Claude's own lists. The search row shows a generic glyph: the custom icon replaces the favicon "in the directory listing only", and elsewhere Claude shows the favicon of the server's domain (workers.dev, not ours). A custom domain for the Worker (e.g. `mcp.manzill.com`, its domain's favicon our logo) would bring it there; cosmetic.
     - ⬜ optional, once published: a Verified review (email directory@anthropic.com), which also allows declaring Enterprise auto-connect (EMA).
   - ⬜ later, if wanted: ChatGPT's app directory (a verified OpenAI account) and the official MCP Registry (`server.json`).
   - ⬜ later, if wanted: the citations each item makes (NDPS 36A → CrPC 439), as a special Act's page lists them under its text, in `fetch`'s answer.
