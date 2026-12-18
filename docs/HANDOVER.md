@@ -497,3 +497,4 @@ Every open item in one place, in the order to take them; each is a PR of its own
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ1VnZjH5MtkYEo3U8v | The listing's fields within their limits (one-liner 144 of 200, description 1,872 of 2,000, the name "Advocate") and its integration snippets (Claude API curl with the MCP connector, Claude Code `claude mcp add`) in MCP.md | docs |
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ1VnZjH5MtkYEo3U8v | The user saved the listing (logo, texts, snippets): back in review | docs |
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ1QHAyv8bibJvSUUMP | Google AI visibility checked (robots.txt, meta, headers: open); PR AD: a space between the topbar's "Advocate" and "manzill.com" (Google's AI Overview read "Advocatemanzill.com") | AD |
+| 2026-12-18 | https://claude.ai/code/session_01GDnwQ1QHAyv8bibJvSUUMP | PR AD merged (#105): Pages green, the space live on `/`, the live phone sweep 24 of 24 | docs |
