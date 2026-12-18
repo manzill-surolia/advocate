@@ -150,21 +150,43 @@ The table below was the suggestion; where the submitted listing differs, the sub
 | 8 Test & launch | instructions | below; tick "self-tested" after running each tool in a claude.ai chat |
 | 9 Compliance | 7 acknowledgements, notes | all true for this server; notes below |
 
-**Description, to paste over the submitted one** (since PR #45; the submitted text, kept below it, says the text is "not yet proofread by a person" and names only the seven codes). Go to https://claude.ai/directory/manage/indian-bare-acts, then edit the listing, then paste it in the Description field:
+**One-liner, to paste** (144 characters; the field takes 200): `Official Hindi text of 40 Indian Acts: BNS, BNSS, BSA linked to IPC, CrPC, Evidence Act, plus the CPC and 33 special Acts (NDPS, POCSO, NI Act).`
 
-> Nai–Purani Dhara (advocate.manzill.com) gives Claude the official Hindi text of 40 Indian Acts, section by section: India's criminal laws, old and new, each section linked to its counterpart, the Code of Civil Procedure, and 33 special Acts.
+**Description, to paste** (1,872 characters; the field takes 2,000; 2026-12-18: the name "Advocate", the special Acts' list shortened). Go to https://claude.ai/directory/manage/indian-bare-acts, then Edit, then paste it in the Description field:
+
+> Advocate (advocate.manzill.com) gives Claude the official Hindi text of 40 Indian Acts, section by section: India's criminal laws, old and new, each section linked to its counterpart, the Code of Civil Procedure, and 33 special Acts.
 >
 > Covers:
 > • the new laws in force from 1 July 2024: Bharatiya Nagarik Suraksha Sanhita (BNSS), Bharatiya Nyaya Sanhita (BNS) and Bharatiya Sakshya Adhiniyam (BSA), 2023;
 > • the laws they replaced: Code of Criminal Procedure 1973 (CrPC), Indian Penal Code 1860 (IPC) and Indian Evidence Act 1872;
 > • the Code of Civil Procedure 1908 (CPC): sections, the First Schedule's Orders and rules, and the Appendices' forms;
-> • 33 special Acts, with their Schedules: NDPS, POCSO, PMLA, UAPA, the Motor Vehicles Act, the Negotiable Instruments Act, the Dowry Prohibition and Domestic Violence Acts, the SC/ST Act, the Arms Act, the Hindu Marriage Act, the Contract Act, the Transfer of Property Act, the Arbitration Act, the IBC, the Limitation Act and more.
+> • 33 special Acts, with their Schedules: NDPS, POCSO, PMLA, UAPA, the Motor Vehicles Act, the NI Act, the Dowry and Domestic Violence Acts, the SC/ST Act, the Contract Act, the IBC, the Limitation Act and more.
 >
 > Each new criminal-law section is paired with the old sections it replaced, and back, with a short summary in Hindi of what changed. Ask "IPC 420 is now which BNS section, and what changed?" and Claude reads both texts. Many of the special Acts' official Hindi copies are older editions; every answer from one names the amendments its edition leaves out.
 >
 > Five read-only tools: list_acts; contents (tables of contents); search (by reference such as "IPC 302", "Order 39 Rule 1", "NDPS 37" or "NI Act 138", or by Hindi words); fetch (one section, rule, form or Schedule in full, with footnotes, counterpart, what changed, and links to the page and the official PDF page); compare (a section beside its counterparts).
 >
-> Free, no sign-in, no account. The text comes from the official Government of India Hindi PDFs (the codes read by OCR, the special Acts from the PDFs' text layer), checked by scripts, and proofread against the PDFs by a legal team; the change summaries and pairings are the site's own, also reviewed by that team. Answers link the official PDF page. Not legal advice.
+> Free, no sign-in, no account. The text comes from the official Government of India Hindi PDFs, checked by scripts, and proofread against the PDFs by a legal team; the change summaries and pairings are the site's own, also reviewed by that team. Answers link the official PDF page. Not legal advice.
+
+**Integration snippets** (the editor's "Integration snippets"; optional, reviewed before publication):
+- Claude API copy text:
+  ```
+  curl https://api.anthropic.com/v1/messages \
+    -H "x-api-key: $ANTHROPIC_API_KEY" \
+    -H "anthropic-version: 2023-06-01" \
+    -H "anthropic-beta: mcp-client-2025-11-20" \
+    -H "content-type: application/json" \
+    -d '{
+      "model": "claude-opus-5-5",
+      "max_tokens": 4096,
+      "mcp_servers": [{"type": "url", "url": "https://advocate-mcp.manzill-surolia.workers.dev/mcp", "name": "advocate"}],
+      "tools": [{"type": "mcp_toolset", "mcp_server_name": "advocate"}],
+      "messages": [{"role": "user", "content": "IPC 420 अब BNS में कौन सी धारा है, और क्या बदला?"}]
+    }'
+  ```
+- Claude Code copy text (as on `/connector/`): `claude mcp add --transport http --scope user advocate https://advocate-mcp.manzill-surolia.workers.dev/mcp`
+- Claude Code external link: `https://advocate.manzill.com/connector/`
+- Logo URL, background pattern, hero video, carousel images: left empty (the Icon is used).
 
 **The previous description**, for the seven codes (PR #27's wording; the one submitted on 2026-11-06 said the text was not yet proofread by a person):
 
