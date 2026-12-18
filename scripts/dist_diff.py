@@ -12,9 +12,9 @@ Build the base in a worktree of the base commit:
 
 With --allow, a page outside it that differs is an error (exit 1): the change reached pages it
 shouldn't have. With --mask, text matching REGEX (DOTALL) is blanked in both builds before comparing:
-a change every page shares, such as the Act switcher's list, can then be set aside to check the rest:
+a change every page shares, such as the Act's title button (PR AE), can then be set aside to check the rest:
 
-    python3 scripts/dist_diff.py ../base/dist dist --mask '<div class="menu" role="menu">.*?</details>'
+    python3 scripts/dist_diff.py ../base/dist dist --mask '<div class="act-menu act-menu--bar">.*?</div>'
 
 The report is Markdown, for a PR's check summary too.
 """

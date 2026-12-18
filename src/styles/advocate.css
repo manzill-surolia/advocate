@@ -76,65 +76,23 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto
 .brand-sub:hover { color: var(--text-soft); text-decoration: underline; text-underline-offset: 2px; }
 .brand-mark { white-space: nowrap; }
 
+/* The Act's title, its ▾ opening the Act's chapters and sections (ActSwitcher.astro, nav.ts). */
 .act-menu { position: relative; min-width: 0; }
-.act-menu > summary {
-  display: flex; align-items: center; gap: 6px;
-  min-width: 0;
-  list-style: none;
-  cursor: pointer;
-  border-radius: 8px;
-}
-.act-menu > summary::-webkit-details-marker { display: none; }
 .act-menu .caret { flex: none; color: var(--text-faint); transition: transform .15s; }
-.act-menu[open] .caret { transform: rotate(180deg); }
+.act-menu.is-panel-open .caret { transform: rotate(180deg); }
+.act-alt-button {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; margin-left: -8px; padding: 4px 8px;
+  font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 8px; cursor: pointer;
+}
+.act-alt-button:hover { background: var(--bg-sunken); }
+.act-alt-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.act-menu--bar { position: relative; z-index: 21; display: block; margin: 0 0 10px; }
-.act-menu--bar > summary { display: inline-flex; max-width: 100%; padding: 4px 8px; margin-left: -8px; font-size: 18px; font-weight: 650; line-height: 1.35; }
-.act-menu--bar > summary:hover { background: var(--bg-sunken); }
+.act-menu--bar { position: relative; z-index: 21; display: block; margin: 0 0 6px; }
+.act-menu--bar .act-alt-button { font-size: 18px; font-weight: 650; line-height: 1.35; }
 .act-menu--bar .caret { width: 18px; height: 18px; }
 
-.act-menu--hero > summary { display: inline-flex; padding: 2px 6px; margin-left: -6px; }
-.act-menu--hero > summary:hover { background: var(--bg-sunken); }
 .act-menu--hero h1 { margin: 0; }
 .act-menu--hero .caret { width: 22px; height: 22px; }
-
-.menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 60;
-  min-width: 290px;
-  max-width: min(440px, 92vw);
-  max-height: 72vh;
-  overflow-y: auto;
-  padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
-}
-.menu-label { padding: 6px 10px 4px; font-size: 11px; font-weight: 650; letter-spacing: .03em; color: var(--text-faint); }
-.menu a {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
-  width: 100%;
-  padding: 7px 10px;
-  font-size: 13.4px;
-  color: var(--text-soft);
-  border-radius: 7px;
-}
-.menu a:hover { background: var(--bg-sunken); color: var(--text); }
-.menu a[aria-current="true"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
-.menu-meta { flex: none; font-size: 11.6px; color: var(--text-faint); font-family: var(--mono); }
-.menu-group + .menu-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
-/* An act not on the site yet: listed, not linked. */
-.menu-soon {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
-  padding: 7px 10px;
-  font-size: 13.4px;
-  color: var(--text-faint);
-  cursor: default;
-}
-.menu-soon .menu-meta { font-family: inherit; }
 
 /* ---------------------------------------------------------------- left rail (chapters) */
 
@@ -187,16 +145,9 @@ li[hidden], details.nav-group[hidden] { display: none; }
 /* ---------------------------------------------------------------- the Act's bar (ActBar.astro) */
 
 /* At the top of the middle pane on an Act's pages: the dropdown of its chapters and sections (its search box went in PR R). */
-.act-bar { position: relative; z-index: 20; margin: 0 0 22px; }
-.act-bar-row { display: flex; gap: 10px; align-items: stretch; }
-.act-toggle {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px;
-  font: inherit; font-size: 13px; font-weight: 600; color: var(--text-soft);
-  background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
-}
-.act-toggle:hover, .act-bar.is-open .act-toggle { color: var(--accent-text); border-color: var(--accent); }
-.act-toggle-arrow { transition: transform .15s ease; }
-.act-bar.is-open .act-toggle-arrow { transform: rotate(180deg); }
+.act-bar { position: relative; z-index: 20; margin: 0; }
+/* Its gap only under the title: on an Act's home page nav.ts moves it there from the top of the pane (no layout shift). */
+.act-menu + .act-bar { margin-bottom: 14px; }
 .act-panel {
   position: absolute; left: 0; right: 0; top: calc(100% + 6px);
   max-height: min(70vh, 640px); overflow: auto; overscroll-behavior: contain;
@@ -206,10 +157,6 @@ li[hidden], details.nav-group[hidden] { display: none; }
 .act-panel[hidden] { display: none; }
 @media (max-width: 980px) {
   .rail-search input { font-size: 16px; }
-}
-@media (max-width: 600px) {
-  .act-bar-row { flex-wrap: wrap; }
-  .act-toggle { flex: 1 1 100%; justify-content: center; }
 }
 
 /* ---------------------------------------------------------------- the law text */
@@ -422,7 +369,7 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* ---------------------------------------------------------------- responsive extras */
 
 @media (max-width: 600px) {
-  .act-menu--bar > summary { font-size: 16px; }
+  .act-menu--bar .act-alt-button { font-size: 16px; }
   /* The brand fills the topbar's free space, so its buttons sit at the right edge on every page. */
   .brand { flex: 1; }
 }
@@ -953,7 +900,6 @@ html { scroll-padding-top: 16px; }
     color: var(--text); background: var(--bg-sunken); border-color: var(--text-soft);
   }
   .xl-chip:hover { color: var(--text); background: var(--bg-sunken); border-color: var(--text-faint); }
-  .act-toggle:hover, .act-bar.is-open .act-toggle { color: var(--text); border-color: var(--text-faint); }
   /* Selected and current. */
   .highlights-tab[aria-selected="true"] { color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--text-soft); }
   .highlights-list a { border-left: 1px solid var(--border); }
@@ -961,7 +907,7 @@ html { scroll-padding-top: 16px; }
   .nav-link.is-current { background: var(--bg-sunken); border-left-color: var(--text-soft); }
   .nav-link.is-current .nav-serial, .nav-link.is-current .nav-title { color: var(--text); }
   .toc-link.is-active { color: var(--text); border-left-color: var(--text-soft); }
-  .menu a[aria-current="true"], .suggest-list [aria-selected="true"] { color: var(--text); background: var(--bg-sunken); box-shadow: inset 0 0 0 1.5px var(--text-soft); }
+  .suggest-list [aria-selected="true"] { color: var(--text); background: var(--bg-sunken); box-shadow: inset 0 0 0 1.5px var(--text-soft); }
   .law > p:target { background: var(--bg-sunken); box-shadow: 0 0 0 4px var(--bg-sunken); }
   /* body.special: above site.css's own rule, which comes later in the bundle. */
   body.special .footnotes li:target { background: var(--bg-sunken); }
@@ -1160,26 +1106,6 @@ html { scroll-padding-top: 16px; }
    live check of PR AA: two crosses side by side). Escape still clears the box. */
 @media (max-width: 980px) {
   .site-search.is-open #siteSearch::-webkit-search-cancel-button { display: none; -webkit-appearance: none; appearance: none; }
-}
-
-/* ---------------------------------------------------------------- phones: the title's ▾ is the Act's own list */
-
-/* The user's word (2026-12-18): with ☰ the list of every Act, the title's ▾ opens this Act's chapters and
-   sections on a phone (nav.ts moves the bar, with its panel, right under the title), and the bar's own
-   button goes. */
-@media (max-width: 980px) {
-  .act-bar-row { display: none; }
-  .act-bar { margin: 0 0 14px; }
-  .act-menu.is-panel-open .caret { transform: rotate(180deg); }
-  .act-menu[hidden] { display: none; }
-  /* The title's stand-in button (nav.ts): the switcher's summary's look. */
-  .act-alt-button {
-    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; margin-left: -8px; padding: 4px 8px;
-    font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 8px; cursor: pointer;
-  }
-  .act-alt-button:hover { background: var(--bg-sunken); }
-  .act-alt-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .act-menu--bar.act-alt .act-alt-button { font-size: 16px; font-weight: 650; line-height: 1.35; }
 }
 
 /* ---------------------------------------------------------------- desktop: the left list scrolls with the page */
