@@ -1268,6 +1268,8 @@ const groups = {
         const t = await page.evaluate(() => ({ panel: !document.getElementById('actPanel').hidden, expanded: document.querySelector('.act-alt-button').getAttribute('aria-expanded'), switcher: Boolean(document.querySelector('#content details.act-menu')?.offsetParent), bar: Boolean(document.getElementById('actToggle').offsetParent) }));
         check(`phone ${url}: the title's ▾ opens this Act's sections, not the Acts; no second dropdown`, t.panel && t.expanded === 'true' && !t.switcher && !t.bar, JSON.stringify(t));
         await page.keyboard.press('Escape');
+        // Closing gives the history entry back (back.ts, a deferred history.back()): let it land before the next goto.
+        await page.waitForTimeout(400);
       }
       check('PR AB: no errors', log.errors.length === 0, log.errors.join(' | '));
       await context.close();
