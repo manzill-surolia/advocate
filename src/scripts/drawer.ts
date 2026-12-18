@@ -80,6 +80,8 @@ for (const d of drawers) {
         const panel = document.getElementById('assistant');
         if (panel) focusPanel(panel);
       }
+      // Into the list of every Act: its × (a button: no keyboard popping up on a phone).
+      if (open && d === nav) document.getElementById('navClose')?.focus({ preventScroll: true });
       if (!open) btn.focus();
     });
   }

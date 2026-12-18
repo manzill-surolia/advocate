@@ -104,7 +104,7 @@ review.
 
 - The user's logo image has no transparent background (its grey checkerboard is printed into the pixels): the site uses a traced vector of its circle instead, same shapes, really transparent.
 - On a page with no rails (`/about/`, `/privacy/`, `/connector/`, 404) ☰ is a link to `/acts/`, not a drawer.
-- The left list on desktop now grows with its 40 Acts and scrolls away with the page: on a short page (a small special Act's section) the page is as long as the list.
+- The left list on desktop now scrolls away with the page; the special Acts' categories start folded there (one tap opens one), so it stays about a section page's length. A reader who opens several categories makes the page longer.
 
 ### Still open (in order)
 

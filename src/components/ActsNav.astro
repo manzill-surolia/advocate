@@ -13,9 +13,14 @@ interface Props {
   current?: string;
 }
 const { current } = Astro.props;
+// The codes' three groups open; the special Acts' categories folded, one line each, but the page's own
+// (the user's ask, 2026-12-18: no scroll of its own on desktop, so the list sets the page's height and is
+// kept about a section page's length; the filter opens a group it finds in).
+const CODE_GROUPS = 3;
 ---
 
-{/* On a phone the list is a drawer (from ☰, PageTools.astro): its own way out. */}
+{/* On a phone the list is a drawer (from ☰, PageTools.astro): its own way out, and the filter, kept at its top. */}
+<div class="acts-head">
 <button class="nav-close" id="navClose" type="button" aria-label="सूची बंद करें">
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
 </button>
@@ -28,12 +33,13 @@ const { current } = Astro.props;
   <input type="search" data-catalog-filter placeholder={`${totals.laws} कानूनों में खोजें…`} autocomplete="off" autocapitalize="off" spellcheck="false" />
 </label>
 <p class="filter-reading" data-catalog-reading hidden></p>
+</div>
 <div class="rail-head">
   <span>{totalsLine}</span>
 </div>
 {
-  actGroups.map((group) => (
-    <details class="nav-group acts-group" open data-catalog-group>
+  actGroups.map((group, i) => (
+    <details class="nav-group acts-group" open={i < CODE_GROUPS || group.items.some((item) => item.id === current)} data-catalog-group>
       <summary class="nav-group-title">
         <span>{group.label}</span>{' '}
         <span class="nav-group-count">{group.items.length}</span>
@@ -60,8 +66,8 @@ const { current } = Astro.props;
 <script>
   import '../scripts/catalog.ts';
 
-  // The page's own Act in view inside the rail, without scrolling the page; left where it is when
-  // it is in view already, so the filter and the counts at the top stay visible.
+  // The page's own Act in view inside the list when it is a drawer on a phone (it has no scroll of its
+  // own on desktop), its × and filter kept at its top (advocate.css); left where it is when in view.
   const rail = document.getElementById('railLeft');
   const here = rail?.querySelector<HTMLElement>('.acts-link.is-current');
   if (rail && here) {

@@ -358,7 +358,8 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ phones: a row at the top of every page, ☰ (the list of all 40 Acts as a drawer, with its ×; `/acts/` on pages with no rail) and the Advocate logo (home) at the left, 🔍 and AI at the right; on `/` only ☰ and the logo (the box and the AI सहायक are right below);
   - ✅ phones: the title's ▾ on an Act's pages opens that Act's chapters and sections (☰ has the Acts); the separate "अध्याय और धाराएं ▾" button goes there; desktop keeps both;
   - ✅ the logo: the advocate's bands in a ring, after the user's image, traced as a vector with no background, in the theme's colour (`Logo.astro`); the share image and the app icons drawn from it (`scripts/make_icons.mjs`); the favicon kept (the Claude directory listing's);
-  - ✅ desktop: the left list of every Act scrolls with the page, with no scroll of its own (the user: "it would stop header dance");
+  - ✅ desktop: the left list of every Act scrolls with the page, with no scroll of its own (the user: "it would stop header dance"); the special Acts' categories folded there (the page's own open), so the list is no longer than a section page;
+  - ✅ a review round (2 reviewers, 2 refuting verifiers): 9 findings confirmed, all fixed (the empty page ends, the drawer's head and focus, a real button for the title's ▾ on phones, Escape);
   - ✅ UAT groups 8 and 9 check each of these.
 - ⬜ The legal team's look at the 40 descriptions.
 - ✅ The phone front page (`/`, up to 980 px) shortened (PR N, #66, checked live): the search box, the AI सहायक, "मुख्य कानून" (15 Acts, `MAJOR_ACTS` in `site.mjs`, the codes linked at `/<id>/`, and "सभी 33 विशेष अधिनियम →") and the counts; the BNSS home's hero, counts and chapter cards hidden there (`.home--front`; still in the HTML, at `/bnss/` and in the ☰ drawer). 2.2 screens tall on a Galaxy S8, from about 40.

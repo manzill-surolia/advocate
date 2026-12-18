@@ -1171,6 +1171,15 @@ html { scroll-padding-top: 16px; }
   .act-bar-row { display: none; }
   .act-bar { margin: 0 0 14px; }
   .act-menu.is-panel-open .caret { transform: rotate(180deg); }
+  .act-menu[hidden] { display: none; }
+  /* The title's stand-in button (nav.ts): the switcher's summary's look. */
+  .act-alt-button {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; margin-left: -8px; padding: 4px 8px;
+    font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 8px; cursor: pointer;
+  }
+  .act-alt-button:hover { background: var(--bg-sunken); }
+  .act-alt-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .act-menu--bar.act-alt .act-alt-button { font-size: 16px; font-weight: 650; line-height: 1.35; }
 }
 
 /* ---------------------------------------------------------------- desktop: the left list scrolls with the page */
@@ -1179,5 +1188,12 @@ html { scroll-padding-top: 16px; }
    over it moves the page, as everywhere else, and nothing else ("it would stop header dance"). It grows
    with its list and scrolls away with the page; phones keep it as a drawer. */
 @media (min-width: 981px) {
-  .rail-left { position: relative; top: auto; height: auto; overflow: visible; overscroll-behavior: auto; }
+  .rail-left { position: relative; top: auto; height: auto; overflow: visible; overscroll-behavior: auto; align-self: stretch; }
+}
+
+/* The ☰ list as a drawer on a phone: its × and filter stay at its top while the list scrolls (it opens
+   scrolled to the page's own Act; the review of PR AB). */
+@media (max-width: 980px) {
+  .acts-head { position: sticky; top: 0; z-index: 2; margin: -20px -16px 8px; padding: 12px 16px 8px; background: var(--bg-rail); border-bottom: 1px solid var(--border); }
+  .acts-head .nav-close { margin-bottom: 8px; }
 }

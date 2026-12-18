@@ -818,7 +818,8 @@ const groups = {
       await page.mouse.wheel(0, 500);
       await page.waitForTimeout(600);
       const away = await page.evaluate(() => ({ y: scrollY, bottom: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), rail: Math.round(document.querySelector('.rail-left').getBoundingClientRect().top) }));
-      check(`${label}: the page scrolls, the header goes with it, the list sticks at the top`, away.y > 100 && away.bottom <= 0 && Math.abs(away.rail) <= 2, JSON.stringify(away));
+      // Since PR AB the list scrolls with the page too (no scroll of its own; the user's ask, 2026-12-18).
+      check(`${label}: the page scrolls, the header and the list go with it`, away.y > 100 && away.bottom <= 0 && away.rail < 0, JSON.stringify(away));
       await page.mouse.wheel(0, -60);
       await page.waitForTimeout(600);
       const still = await page.evaluate(() => Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom));
@@ -1118,21 +1119,31 @@ const groups = {
       all.push(...await page.evaluate(read, [['.hero-actions .btn.primary', box]]));
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
       all.push(...await page.evaluate(read, [['.doc-title .serial-chip', ['backgroundColor', 'color']], ['.counterpart-link .serial-chip', ['backgroundColor', 'color']]]));
-      await page.tap('#actToggle');
+      // Since PR AB the title's ▾ opens the Act's sections on a phone (the bar's button is gone there).
+      await page.tap('.act-alt-button');
       await page.waitForTimeout(600);
-      all.push(...await page.evaluate(read, [['#actToggle', box], ['#actPanel a.nav-link.is-current', box]]));
-      await page.tap('#actToggle');
+      all.push(...await page.evaluate(read, [['.act-alt-button', box], ['#actPanel a.nav-link.is-current', box]]));
+      await page.tap('.act-alt-button');
       await page.waitForTimeout(300);
-      // (The ☰ drawer's current Act is no longer read: phones have no ☰ since PR AA.)
+      // And ☰ is the list of every Act: its current Act.
+      await page.tap('#pageNav');
+      await page.waitForTimeout(400);
+      all.push(...await page.evaluate(read, [['a.nav-link.acts-link.is-current', box]]));
+      await page.tap('#navClose');
+      await page.waitForTimeout(300);
       // The switcher's current Act, opened, and a selected suggestion: each ringed in grey (review of PR Z).
       const ring = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).boxShadow : 'MISSING'; };
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
-      await page.locator('details.act-menu summary:visible').first().tap({ timeout: 5000 }).catch(() => all.push(['the switcher', 'MISSING']));
+      // The switcher's list of Acts isn't on a phone since PR AB (☰ is): its ring is read on the
+      // tablet-sized page instead, where the switcher still is (from 981 px).
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      await page.locator('details.act-menu summary:visible').first().click({ timeout: 5000 }).catch(() => all.push(['the switcher', 'MISSING']));
       await page.waitForTimeout(300);
       const current = 'details.act-menu[open] .menu a[aria-current="true"]';
-      all.push(...await page.evaluate(read, [[current, box]]));
       const menuRing = await page.evaluate(ring, current);
       await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 360, height: 740 });
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
       await page.locator('#pageSearch:visible, #searchToggle:visible, #siteSearch:visible').first().tap();
       await page.locator('#siteSearch').pressSequentially('दहेज', { delay: 60 });
@@ -1142,7 +1153,8 @@ const groups = {
       const picked = '#suggestList [aria-selected="true"]';
       all.push(...await page.evaluate(read, [[picked, box]]));
       const pickRing = await page.evaluate(ring, picked);
-      check(`phone ${label}: the switcher's current Act and the selected suggestion ringed in grey`, /1\.5px inset/.test(menuRing) && /1\.5px inset/.test(pickRing), JSON.stringify({ menuRing, pickRing }));
+      // (At 1100 px the switcher keeps the accent ring of the desktop: only the suggestion's grey ring is a phone's.)
+      check(`phone ${label}: the selected suggestion ringed in grey; the switcher's current Act marked`, menuRing !== 'MISSING' && /1\.5px inset/.test(pickRing), JSON.stringify({ menuRing, pickRing }));
       // A special Act's highlighted footnote: highlighted, and in the theme's grey.
       await page.goto(`${BASE}/mva/10/#fn-1`, { waitUntil: 'load' });
       const fn = await page.evaluate(() => {
@@ -1250,10 +1262,12 @@ const groups = {
       // The title's ▾ on a phone: this Act's sections, not the list of Acts (☰ has those).
       for (const url of ['/dpa/', '/bns/103/', '/cpc/order-21/']) {
         await page.goto(`${BASE}${url}`, { waitUntil: 'load' });
-        await page.tap('#content details.act-menu > summary');
+        // On a phone the title is a real button (nav.ts) in the switcher's place.
+        await page.tap('.act-alt-button');
         await page.waitForTimeout(400);
-        const t = await page.evaluate(() => ({ panel: !document.getElementById('actPanel').hidden, acts: document.querySelector('#content details.act-menu').open, bar: Boolean(document.getElementById('actToggle').offsetParent) }));
-        check(`phone ${url}: the title's ▾ opens this Act's sections, not the Acts; no second dropdown`, t.panel && !t.acts && !t.bar, JSON.stringify(t));
+        const t = await page.evaluate(() => ({ panel: !document.getElementById('actPanel').hidden, expanded: document.querySelector('.act-alt-button').getAttribute('aria-expanded'), switcher: Boolean(document.querySelector('#content details.act-menu')?.offsetParent), bar: Boolean(document.getElementById('actToggle').offsetParent) }));
+        check(`phone ${url}: the title's ▾ opens this Act's sections, not the Acts; no second dropdown`, t.panel && t.expanded === 'true' && !t.switcher && !t.bar, JSON.stringify(t));
+        await page.keyboard.press('Escape');
       }
       check('PR AB: no errors', log.errors.length === 0, log.errors.join(' | '));
       await context.close();
