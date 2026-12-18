@@ -511,3 +511,4 @@ Every open item in one place, in the order to take them; each is a PR of its own
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ1VnZjH5MtkYEo3U8v | The directory listing published by the user: live | docs |
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ2kVskieFuYQE8SHso | PR AE: the title's ▾ opens the Act's own sections on desktop too (the list of Acts and the second button gone); merged as #108, live UAT 8 and 9 109 of 109 | #108 |
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ1VnZjH5MtkYEo3U8v | The listing found in Claude's connector search (the user's check); the generic glyph in Claude's own lists noted (workers.dev favicon) | docs |
+| 2026-12-18 | https://claude.ai/code/session_01GDnwPzqnZopfCvsPgf3Xyz | README rewritten for the public: what the site is and the repo's layout, no work history (only the README, at the user's word) | docs |
