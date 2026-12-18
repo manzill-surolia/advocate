@@ -18,7 +18,7 @@ function drawer(btnIds: string[], railId: string, maxWidth: number): Drawer | nu
   return rail ? { btns, rail, media: matchMedia(`(max-width: ${maxWidth}px)`) } : null;
 }
 
-const nav = drawer(['navToggle'], 'railLeft', 980);
+const nav = drawer(['navToggle', 'pageNav'], 'railLeft', 980);
 const aside = drawer(['aiToggle', 'pageAi'], 'railRight', 1280);
 const drawers = [nav, aside].filter((d): d is Drawer => d !== null);
 const scrim = document.getElementById('scrim');
@@ -67,7 +67,7 @@ const focusPanel = (panel: HTMLElement) => {
 for (const d of drawers) {
   for (const btn of d.btns) {
     btn.addEventListener('click', () => {
-      if (panelInPage(d)) {
+      if (d === aside && panelInPage(d)) {
         const panel = document.getElementById('assistant')!;
         panel.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         focusPanel(panel);
@@ -99,6 +99,12 @@ document.addEventListener('keydown', (e) => {
 });
 // The AI सहायक's own close button (AssistantPanel.astro), shown while it is a drawer: on a phone the
 // drawer is the screen's width, with no scrim to tap.
+// The list of every Act's close button, shown while it is a drawer (the ☰ by the page's title).
+document.getElementById('navClose')?.addEventListener('click', () => {
+  if (!nav) return;
+  setOpen(nav, false);
+  shownBtn(nav)?.focus();
+});
 document.getElementById('aiClose')?.addEventListener('click', () => {
   if (!aside) return;
   setOpen(aside, false);

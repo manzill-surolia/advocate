@@ -887,7 +887,15 @@ const groups = {
         brand: Boolean(document.querySelector('.topbar .brand')?.offsetParent),
         tools: [...document.querySelectorAll('.page-tool')].filter((b) => b.offsetParent).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)]; }),
       }));
-      check('phone: no header; the 🔍 and AI buttons at the top, 44 px', top.head === 0 && !top.brand && top.tools.length === 2 && top.tools.every(([w, h, t]) => w >= 44 && h >= 44 && t < 40), JSON.stringify(top));
+      check('phone: no header; ☰, 🔍 and AI at the top, 44 px (PR AB)', top.head === 0 && !top.brand && top.tools.length === 3 && top.tools.every(([w, h, t]) => w >= 44 && h >= 44 && t < 40), JSON.stringify(top));
+      // ☰: every Act in a drawer, closed by its × and by Back (PR AB, the user's ask, 2026-12-18).
+      await page.tap('#pageNav');
+      await page.waitForTimeout(400);
+      const list = await page.evaluate(() => ({ open: document.getElementById('railLeft').classList.contains('is-open'), acts: document.querySelectorAll('#railLeft a.acts-link').length, close: Boolean(document.getElementById('navClose')?.offsetParent) }));
+      check('phone: ☰ opens the list of all 40 Acts, with its ×', list.open && list.acts === 40 && list.close, JSON.stringify(list));
+      await page.goBack();
+      await page.waitForTimeout(500);
+      check('phone: Back closes the list, on the same page', !(await page.evaluate(() => document.getElementById('railLeft').classList.contains('is-open'))) && page.url().endsWith('/bns/103/'), page.url());
       await swipe(30);
       const down = await page.evaluate(() => ({ y: scrollY }));
       check('phone: a swipe scrolls the page', down.y > 100, JSON.stringify(down));
@@ -1180,23 +1188,85 @@ const groups = {
         const m = await page.evaluate(() => {
           const tools = [...document.querySelectorAll('.page-tool')].filter((b) => b.offsetParent);
           const small = tools.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length;
+          const home = document.querySelector('.page-home');
           return {
             overflow: document.scrollingElement.scrollWidth > innerWidth + 1,
             header: Boolean(document.querySelector('.topbar .brand')?.offsetParent),
             tools: tools.length,
+            want: location.pathname === '/' ? 1 : 3,
+            logo: Boolean(home?.offsetParent && home.getAttribute('href') === '/' && home.querySelector('svg')),
             small,
             foot: Boolean(document.querySelector('.page-foot')?.offsetParent),
             h1: Boolean(document.querySelector('h1')),
           };
         });
-        const problems = [m.overflow && 'wider than the screen', m.header && 'a header', m.tools !== 2 && `${m.tools} title buttons`, m.small && 'a title button under 44 px', !m.foot && 'no page foot', !m.h1 && 'no h1'].filter(Boolean);
+        const problems = [m.overflow && 'wider than the screen', m.header && 'a header', m.tools !== m.want && `${m.tools} top buttons (want ${m.want})`, !m.logo && 'no logo linking home', m.small && 'a title button under 44 px', !m.foot && 'no page foot', !m.h1 && 'no h1'].filter(Boolean);
         if (problems.length) bad.push(`${url}: ${problems.join(', ')}`);
       }
-      check(`${device}${dark ? ' dark' : ' light'}: ${pages.length} pages, no overflow, no header, the 🔍 and AI buttons, the foot`, bad.length === 0, bad.join(' | '));
+      check(`${device}${dark ? ' dark' : ' light'}: ${pages.length} pages, no overflow, no header, ☰ and the logo (and 🔍, AI but on /), the foot`, bad.length === 0, bad.join(' | '));
       await page.goto(`${BASE}/acts/`, { waitUntil: 'load' });
       const acts = await page.evaluate(() => ({ cards: document.querySelectorAll('a.card').length, special: Boolean(document.getElementById('special')) }));
       check(`${device}: /acts/ lists all 40 Acts, the special ones at #special`, acts.cards === 40 && acts.special, JSON.stringify(acts));
       check(`${device}: no errors`, log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    // PR AB (the user's asks, 2026-12-18): the phone's top row, the advocate's-bands logo, the share image.
+    {
+      const { context, page, log } = await open(browser, '/', { device: 'Galaxy S8', dark: true });
+      const row = await page.evaluate(() => ({
+        search: Boolean(document.getElementById('pageSearch')),
+        ai: Boolean(document.getElementById('pageAi')),
+        nav: Boolean(document.getElementById('pageNav')?.offsetParent),
+      }));
+      check('phone /: the top row is ☰ and the logo, no 🔍 or AI (the box and the AI सहायक are below)', row.nav && !row.search && !row.ai, JSON.stringify(row));
+      await page.tap('#pageNav');
+      await page.waitForTimeout(400);
+      const acts = await page.evaluate(() => ({ open: document.getElementById('railLeft').classList.contains('is-open'), n: document.querySelectorAll('#railLeft a.acts-link').length }));
+      check('phone /: ☰ opens the list of all 40 Acts', acts.open && acts.n === 40, JSON.stringify(acts));
+      await page.tap('#navClose');
+      await page.waitForTimeout(400);
+      check('phone /: its × closes it', !(await page.evaluate(() => document.getElementById('railLeft').classList.contains('is-open'))));
+      // The logo: no background of its own, drawn in the theme's colour, in both themes.
+      const look = async () => page.evaluate(() => {
+        const svg = document.querySelector('.page-home svg');
+        const filled = [...svg.querySelectorAll('rect')].length;
+        return { filled, color: getComputedStyle(svg).color, text: getComputedStyle(document.body).color, bg: getComputedStyle(svg).backgroundColor };
+      });
+      const dark = await look();
+      await page.evaluate(() => document.getElementById('themeToggle').click());
+      await page.waitForTimeout(200);
+      const light = await look();
+      check('the logo: transparent, in the theme\'s colour, dark and light', dark.filled === 0 && light.filled === 0 && dark.bg === 'rgba(0, 0, 0, 0)' && dark.color !== light.color, JSON.stringify({ dark, light }));
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      await Promise.all([page.waitForNavigation(), page.tap('.page-home')]);
+      check('the logo leads home', new URL(page.url()).pathname === '/', page.url());
+      // The share image WhatsApp shows, and the home-screen app's manifest and icons.
+      const meta = await page.evaluate(() => ({ og: document.querySelector('meta[property="og:image"]')?.content, manifest: document.querySelector('link[rel="manifest"]')?.href, touch: document.querySelector('link[rel="apple-touch-icon"]')?.href }));
+      const status = async (u) => (u ? (await page.request.get(u)).status() : 0);
+      const ogUrl = meta.og ? new URL(new URL(meta.og).pathname, BASE).href : '';
+      const manifest = meta.manifest ? await (await page.request.get(meta.manifest)).json() : { icons: [] };
+      const icons = await Promise.all(manifest.icons.map((i) => status(new URL(i.src, BASE).href)));
+      check('the share image, the manifest and its icons are served', (await status(ogUrl)) === 200 && (await status(meta.touch)) === 200 && icons.length === 3 && icons.every((c) => c === 200), JSON.stringify({ meta, icons }));
+      // The title's ▾ on a phone: this Act's sections, not the list of Acts (☰ has those).
+      for (const url of ['/dpa/', '/bns/103/', '/cpc/order-21/']) {
+        await page.goto(`${BASE}${url}`, { waitUntil: 'load' });
+        await page.tap('#content details.act-menu > summary');
+        await page.waitForTimeout(400);
+        const t = await page.evaluate(() => ({ panel: !document.getElementById('actPanel').hidden, acts: document.querySelector('#content details.act-menu').open, bar: Boolean(document.getElementById('actToggle').offsetParent) }));
+        check(`phone ${url}: the title's ▾ opens this Act's sections, not the Acts; no second dropdown`, t.panel && !t.acts && !t.bar, JSON.stringify(t));
+      }
+      check('PR AB: no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    // Desktop (the user's ask, 2026-12-18): the left list of every Act has no scroll of its own; the
+    // title's ▾ still lists the Acts there, and the bar's button its sections.
+    {
+      const { context, page } = await open(browser, '/bns/103/');
+      const d = await page.evaluate(() => { const r = document.getElementById('railLeft'); const cs = getComputedStyle(r); return { overflow: cs.overflowY, own: r.scrollHeight > r.clientHeight + 1, bar: Boolean(document.getElementById('actToggle').offsetParent) }; });
+      await page.click('#content details.act-menu > summary');
+      await page.waitForTimeout(300);
+      const acts = await page.evaluate(() => document.querySelector('#content details.act-menu').open);
+      check('desktop: the left list scrolls with the page, not on its own; the title\'s ▾ lists the Acts; the bar stays', d.overflow === 'visible' && !d.own && d.bar && acts, JSON.stringify({ ...d, acts }));
       await context.close();
     }
     // What advocates type, on a phone's front page: where Enter goes.

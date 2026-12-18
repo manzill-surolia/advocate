@@ -100,6 +100,12 @@ A review round of the PR (4 reviewers, 4 refuting verifiers) found 30 more fault
 themselves, 28 confirmed and all fixed before the merge: the lesson of PR K again, every fix needs its own
 review.
 
+### The phone's top row and the logo (PR AB, 2026-12-18)
+
+- The user's logo image has no transparent background (its grey checkerboard is printed into the pixels): the site uses a traced vector of its circle instead, same shapes, really transparent.
+- On a page with no rails (`/about/`, `/privacy/`, `/connector/`, 404) ☰ is a link to `/acts/`, not a drawer.
+- The left list on desktop now grows with its 40 Acts and scrolls away with the page: on a short page (a small special Act's section) the page is as long as the list.
+
 ### Still open (in order)
 
 1. **For the legal team (before or soon after the launch):**

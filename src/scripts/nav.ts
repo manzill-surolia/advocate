@@ -33,6 +33,44 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   const base = head.dataset.base!;
   const chapters = [...rail.querySelectorAll<HTMLDetailsElement>('details.nav-group')];
   let data: Promise<NavChapter[]> | null = null;
+
+  // Phones (the user's word, 2026-12-18): ☰ is the list of every Act, so the title's ▾ opens this Act's
+  // chapters and sections instead of the switcher's list of Acts, and the bar's own button goes
+  // (advocate.css): the bar, with its panel, is moved right under the title. Desktop keeps both.
+  const phone = matchMedia('(max-width: 980px)');
+  const menu = document.querySelector<HTMLDetailsElement>('#content details.act-menu');
+  const title = menu ? { menu, summary: menu.querySelector<HTMLElement>(':scope > summary')! } : null;
+  if (title) {
+    const home = bar.parentElement!;
+    const next = bar.nextSibling;
+    const label = title.summary.getAttribute('aria-label') ?? '';
+    const place = () => {
+      if (phone.matches) {
+        if (title.menu.nextElementSibling !== bar) title.menu.after(bar);
+        title.menu.open = false;
+        title.summary.setAttribute('aria-controls', 'actPanel');
+        title.summary.setAttribute('aria-expanded', String(!rail.hidden));
+        title.summary.setAttribute('aria-label', `${label.replace(/: .*$/, '')}: ${toggle.textContent?.replace('▾', '').trim()}`);
+      } else {
+        if (bar.parentElement !== home || bar.nextSibling !== next) home.insertBefore(bar, next);
+        title.summary.removeAttribute('aria-controls');
+        title.summary.removeAttribute('aria-expanded');
+        title.summary.setAttribute('aria-label', label);
+      }
+    };
+    place();
+    phone.addEventListener('change', () => {
+      setOpen(false);
+      place();
+    });
+    title.summary.addEventListener('click', (e) => {
+      if (!phone.matches) return;
+      // Not the details' own list of Acts, and not the page's "a click outside closes it".
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(rail.hidden !== false);
+    });
+  }
   // The page's own group, open as the page loads (an Order's or an Appendix's own page), kept: the reader
   // may open and close others.
   const own = chapters.find((d) => d.open);
@@ -80,6 +118,8 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
     if (rail.hidden === !open) return;
     rail.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    title?.summary.setAttribute('aria-expanded', String(open));
+    title?.menu.classList.toggle('is-panel-open', open);
     bar.classList.toggle('is-open', open);
     if (open) opened(shut);
     else if (!fromBack) closed(shut);
@@ -115,7 +155,7 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   bar.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !rail.hidden) {
       setOpen(false);
-      toggle.focus();
+      (phone.matches && title ? title.summary : toggle).focus();
     }
   });
 }

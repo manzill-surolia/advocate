@@ -1,37 +1,63 @@
 ---
-// Phones (up to 980 px) have no header (the user's ask, 2026-12-17: "remove header from mobile, no use";
-// "give text search bar icon and AI search icon on all pages on right side of all content title"). Two
-// round buttons float at the right of the middle pane's first line, so the page's title wraps beside them:
-// 🔍 opens the site's one search box (SiteSearch.astro; on `/` it is already in the page: the button takes
-// the reader to it), and AI opens the AI सहायक's drawer (drawer.ts; on `/` the panel is in the page). A page
-// with no AI drawer (/about/, /privacy/, /connector/, 404) links to the front page's AI सहायक. Hidden from
-// 981 px, where the header holds them (advocate.css, "phones: no header").
+// Phones (up to 980 px) have no header (the user's ask, 2026-12-17: "remove header from mobile, no use").
+// A row at the top of the middle pane does its work:
+// - at the left, ☰ (every Act: the left rail's list as a drawer, drawer.ts; a page with no left rail
+//   links to /acts/) and the Advocate logo, a link home (the user's ask, 2026-12-18);
+// - at the right, 🔍 (the site's one search box, SiteSearch.astro) and AI (the AI सहायक's drawer; a page
+//   with no drawer links to the front page's AI सहायक). Not on `/` (`home`): its box and its AI सहायक are
+//   right below (the user: "🔍 and AI repeat on /").
+// Hidden from 981 px, where the header holds them (advocate.css, "phones: no header").
+import { SITE_NAME } from '../lib/site.mjs';
 import { href } from '../lib/url';
+import Logo from './Logo.astro';
 
 interface Props {
-  /** The page has the AI सहायक's drawer (a page with rails). */
-  ai: boolean;
+  /** The page has the rails: the left one (every Act) and the right one (the AI सहायक) as drawers. */
+  rails: boolean;
+  /** The front page. */
+  home?: boolean;
 }
 
-const { ai } = Astro.props;
+const { rails, home = false } = Astro.props;
 ---
 
 <div class="page-tools">
-  <button class="page-tool" id="pageSearch" type="button" aria-controls="siteSearchWrap" aria-expanded="false" aria-label="खोजें: धारा, अधिनियम या शब्द">
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"></circle>
-      <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
-    </svg>
-  </button>
+  <div class="page-tools-start">
+    {
+      rails ? (
+        <button class="page-tool" id="pageNav" type="button" aria-controls="railLeft" aria-expanded="false" aria-label="सभी कानून दिखाएं">
+          <span class="bars" />
+        </button>
+      ) : (
+        <a class="page-tool" href={href('/acts/')} aria-label="सभी कानून">
+          <span class="bars" />
+        </a>
+      )
+    }
+    <a class="page-home" href={href('/')} aria-current={home ? 'page' : undefined}>
+      <Logo size={32} />
+      <span lang="en">{SITE_NAME}</span>
+    </a>
+  </div>
   {
-    ai ? (
-      <button class="page-tool page-tool--ai" id="pageAi" type="button" aria-controls="railRight" aria-expanded="false" aria-label="AI सहायक">
-        AI
-      </button>
-    ) : (
-      <a class="page-tool page-tool--ai" href={href('/#landingAssistant')} aria-label="AI सहायक">
-        AI
-      </a>
+    !home && (
+      <div class="page-tools-end">
+        <button class="page-tool" id="pageSearch" type="button" aria-controls="siteSearchWrap" aria-expanded="false" aria-label="खोजें: धारा, अधिनियम या शब्द">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2" />
+            <path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
+        {rails ? (
+          <button class="page-tool page-tool--ai" id="pageAi" type="button" aria-controls="railRight" aria-expanded="false" aria-label="AI सहायक">
+            AI
+          </button>
+        ) : (
+          <a class="page-tool page-tool--ai" href={href('/#landingAssistant')} aria-label="AI सहायक">
+            AI
+          </a>
+        )}
+      </div>
     )
   }
 </div>
