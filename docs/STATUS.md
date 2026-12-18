@@ -494,7 +494,7 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ the deploy token (a custom token: Workers Scripts Edit, Account Settings Read, User Memberships and Details Read, one account, no IP filter) and the Account ID are repo secrets; the first deploy ran green on PR #20's merge, and `mcp/test/smoke.mjs` passes against the live URL;
   - ✅ the connector added in claude.ai (2026-11-06); a call through Claude's own connector (`search` "IPC 420") returns IPC 420, then BNS 318, with links;
   - ⬜ the token's expiry date noted in HANDOVER.md;
-  - 🔄 the Claude directory listing, **in review** (PR #23; [MCP.md](MCP.md), "The Claude directory listing"):
+  - 🔄 the Claude directory listing, **approved 2026-12-18**, to be published by the user (PR #23; [MCP.md](MCP.md), "The Claude directory listing"):
     - ✅ `/connector/` (documentation) and `/privacy/` (privacy policy), in Hindi and English, linked from `/about/` and in the sitemap;
     - ✅ the connector's own icon (`/favicon.ico`, `/favicon.svg`), and `icon-512.png` on the site;
     - ✅ tool descriptions that name no other tool, checked by the smoke test;
@@ -503,8 +503,9 @@ How it works: [TERMS.md](TERMS.md).
     - ✅ submitted by the user on 2026-11-06 as **Indian-Bare-Acts-in-Hindi** (slug `indian-bare-acts`, by Manzill.com); in review, and Anthropic emails the primary contact if it needs anything;
     - ⚠️ changes requested (decided automatically, about 2026-12-12): "no logo, or only a placeholder". The connector is on workers.dev, whose favicon is Cloudflare's, and the Icon URL was empty, so the listing showed a placeholder "I". The connector itself works (a live `search` "IPC 420" answered, 2026-12-18);
     - ✅ the user (2026-12-18): the Icon URL set to the new logo, `https://advocate.manzill.com/app-icon.png` (renamed from `app-icon-512.png` at the user's ask, 2026-12-18), the new one-liner (144 characters), description (1,872) and integration snippets (Claude API, Claude Code) pasted, then saved with "Save and update submission": back in review ("Reviewers see what you save here") ([MCP.md](MCP.md), "Changes requested: the logo");
-    - ⬜ the review's outcome;
-    - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
+    - ✅ **approved** (2026-12-18, the same day): "Publish when you're ready. Most edits before publishing return it to draft for another review." The workers.dev domain was not raised;
+    - 🔄 the user: **Publish** (the banner's button), then the bar reads Live and the Usage tab fills; no edits before publishing;
+    - ⬜ optional, once published: a Verified review (email directory@anthropic.com), which also allows declaring Enterprise auto-connect (EMA).
   - ⬜ later, if wanted: ChatGPT's app directory (a verified OpenAI account) and the official MCP Registry (`server.json`).
   - ⬜ later, if wanted: the citations each item makes (NDPS 36A → CrPC 439), as a special Act's page lists them under its text, in `fetch`'s answer.
 - ✅ Going live (PR #15):
