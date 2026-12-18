@@ -1,74 +1,95 @@
-# Advocate (advocate.manzill.com)
+# Advocate — Indian laws in Hindi
 
-भारतीय नागरिक सुरक्षा संहिता, 2023 (BNSS) की हर धारा का हिंदी पाठ, दंड प्रक्रिया संहिता, 1973 (CrPC) की समकक्ष धारा के लिंक और बदलाव के सार के साथ।
+**https://advocate.manzill.com**
 
-A Hindi website with every section of the BNSS 2023, linked to the matching section of the CrPC 1973, one section per page:
+भारत के 40 कानूनों का आधिकारिक हिंदी पाठ, हर धारा अलग पेज पर: नए आपराधिक कानून (BNSS, BNS, BSA) अपने पुराने कानूनों (CrPC, IPC, साक्ष्य अधिनियम) से जुड़े हुए, हर धारा में "क्या बदला" की एक-दो पंक्तियों के साथ।
 
-| Left | Middle | Right |
+Advocate is a free website with the official Hindi text of 40 Indian laws, one section per page. It is made for lawyers, law students, police and anyone who needs to read the law in Hindi. Each of India's three new criminal laws, in force from 1 July 2024, is linked section by section to the law it replaced, with a short note in Hindi on what changed.
+
+This repository holds everything behind the site: the official PDFs, the scripts that turn them into text, the text itself, and the website's code.
+
+## What's on the site
+
+| Group | Laws | What you get |
 |---|---|---|
-| Index: chapters (अध्याय), then sections, with search | The section's text | The matching section of the other code (link + one or two lines on what changed), then the AI सहायक |
+| New criminal laws, with the old ones they replaced | BNSS 2023 ↔ CrPC 1973 · BNS 2023 ↔ IPC 1860 · BSA 2023 ↔ Indian Evidence Act 1872 | Every section of both laws. Each page shows the matching section of the other law and a line on what changed ("क्या बदला"). Old numbers work too: `/ipc/302/` shows IPC 302 and points to BNS 103. |
+| Unchanged code | CPC 1908 | Sections, the First Schedule's Orders and rules (`/cpc/order-39/rule-1/`), and the Appendices' forms. |
+| 33 special and civil Acts | MV Act, NDPS, POCSO, NI Act, Domestic Violence, Dowry Prohibition, SC/ST, Arms, PMLA, UAPA, Hindu Marriage, Contract, Transfer of Property, Limitation, Arbitration, IBC and more | Every section, with their Schedules, and a note on each Act's edition (which amendments the official Hindi copy includes). |
 
-Pages also work the other way round (`/crpc/154/` shows CrPC 154 in the middle and, on the right, that BNSS 173 replaced it), because many lawyers search by the old section number.
+On every page:
 
-What is done and what is pending, for these and the other Acts: [docs/STATUS.md](docs/STATUS.md). Where the work stands right now: [docs/HANDOVER.md](docs/HANDOVER.md).
+- **Linked text:** a term an Act defines links to its definition, and a citation such as "भारतीय न्याय संहिता की धारा 64" links to that section.
+- **Proofread:** text proofread against the official PDF carries a "सत्यापित" badge and a link to the PDF page it came from.
+- **Search** as you type, in Hindi, in Hindi typed in English letters ("dahej" → दहेज) or in English ("murder" → हत्या). It finds Acts, sections, rules, forms and defined terms.
+- **AI सहायक:** ask a question in everyday words, by typing or speaking, and get an answer in simple Hindi with links to the sections it relies on.
+- **Layout:** made for phones first, with dark and light themes.
 
-> The site is named "Advocate" (`SITE_NAME` in `src/lib/site.mjs`); its first working title was "नई–पुरानी धारा", kept as an alternate name for search engines (`SITE_ALT_NAMES`).
+The site's data is also served to AI assistants through an **MCP connector**, listed in Claude's directory as *Indian-Bare-Acts-in-Hindi* ([docs/MCP.md](docs/MCP.md), https://advocate.manzill.com/connector/).
 
-## Status
-
-- The site is live at https://advocate.manzill.com/ (GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push).
-- **Design:** the same design system as [Compliance](https://compliance.manzill.com) and the CCAF library.
-  - `src/styles/ccaf.css` is CCAF's stylesheet, copied unchanged. `src/styles/advocate.css` holds only the additions.
-  - The page shell, act switcher, chapter rail and overview pages are ports of Compliance's Astro components (`Shell`, `RegulationSwitcher`, `ControlNav`, `RegulationHome`).
-  - **Top bar:** act switcher, section filter (`/` to focus), light/dark toggle.
-  - **Left rail:** chapters and sections. 438px, 1.5× CCAF's 292px.
-  - **Centre:** the section's text, with ←/→ for previous/next.
-  - **Right rail** (474px, 1.5× CCAF's 316px):
-    - The counterpart card: which section of the other code this one replaced or was replaced by, linked, and in a line or two what changed (`content/mapping/changes.csv`).
-    - Below it, the AI सहायक: a question in Hindi, Hinglish or English, typed or spoken, answered in simple Hindi with links to the sections, through the Worker `advocate-ask` (`ask/`, [docs/ASSISTANT.md](docs/ASSISTANT.md)). Its box suggests phrases and whole questions as you type (`src/lib/ask-suggest.ts`), and an answer can be read aloud. The conversation is kept for the browser tab, so opening a link from an answer shows the same chat on the next page (`src/scripts/assistant.ts`).
-  - **Below 1280px:** the right rail becomes a drawer, opened by the "सहायक" button in the topbar, and the counterpart card moves under the section's title. Below 980px the left rail becomes a drawer too.
-- **Text:** the full Hindi text of all 531 BNSS sections and all 534 CrPC sections (lettered ones like 41क included), with chapters, chapter parts, the compounding tables (BNSS 359, CrPC 320) and the CrPC's amendment footnotes.
-  - The official PDFs have no usable text layer, so the text is rebuilt with OCR, checked by two OCR models, and every doubtful word was checked against the PDF. See [docs/TEXT-PIPELINE.md](docs/TEXT-PIPELINE.md).
-  - Proofread against the PDFs by a legal team (2026-12-07): every page shows "सत्यापित".
-- **Schedules:** both Acts' Schedules are on the site.
-  - **First Schedule** (classification of offences): one page per Act (`/bnss/schedule-1/`), with every row of the table and a filter by section number or word. On phones each row is shown as a card.
-  - **Second Schedule** (forms): one page per form (`/bnss/forms/2/`), with the matching form of the other Act on the right. A section page links the forms that cite it.
-- **MCP connector:** AI assistants (Claude, ChatGPT) can search and read the Acts through an MCP server, a Cloudflare Worker (`mcp/`). See [docs/MCP.md](docs/MCP.md).
-- See [docs/ASSESSMENT.md](docs/ASSESSMENT.md) for the competition review, effort estimate and risks. [docs/OCR-TEST.md](docs/OCR-TEST.md) has the first 5-page OCR test.
-
-## फ़ाइलें कहाँ अपलोड करें / Where to upload files
-
-Upload the **original official PDFs** into `source/`. See [source/README.md](source/README.md) for which file goes in which folder.
-
-On GitHub: open the folder (for example `source/bnss/`) → **Add file** → **Upload files** → **Commit changes**. The website accepts files up to 25 MB. Bigger files must be pushed with git (VS Code or GitHub Desktop), up to 100 MB each.
-
-## Folder layout
+## How it is made
 
 ```
-source/      Original PDFs, never edited (you upload here)
-  bnss/      BNSS 2023 Hindi text
-  crpc/      CrPC 1973 Hindi text
-  mapping/   BNSS ↔ CrPC correspondence table
-  bns/, bsa/ BNS and BSA 2023 Hindi text (for later)
-extracted/   Text rebuilt from the PDFs by OCR (pages/, tables/), the review decisions and reports
-scripts/     OCR, splitting and review scripts (see docs/TEXT-PIPELINE.md)
-content/     Clean structured text the site is built from
-  bnss/chapters.json, bnss/sections/<number>.json
-  bnss/schedule-1.json, bnss/schedule/<pdf page>.json   First Schedule
-  bnss/schedule-2.json, bnss/forms/<number>.json        Second Schedule (forms)
-  crpc/...     the same for the CrPC
-  mapping/bnss-crpc.csv, mapping/forms.csv, mapping/changes.csv
-src/         Website code (Astro): layouts/Shell.astro, components/, pages/, styles/ccaf.css + advocate.css
-docs/        STATUS.md (the project checklist), HANDOVER.md (where work stands: branch, PR, next step),
-             TEXT-PIPELINE.md (how the text is made), planning notes
-CLAUDE.md    What every Claude Code session reads first: takeover and handover rules
+Official PDFs  →  text  →  checks and proofreading  →  JSON in content/  →  static website
 ```
 
-## Content format
+1. **Sources.** Only official copies are used: the Gazette of India and the Legislative Department's Hindi texts. They are kept unedited in `Indian Laws/` and `source/`. No text comes from private publishers.
+2. **Text.**
+   - The seven codes' PDFs have no usable text layer, so they are read with OCR by two models. Every word on which the two disagree is checked against the PDF image, and the decisions are kept in `extracted/<act>/decisions.csv`.
+   - The special Acts' PDFs do have a text layer. It is decoded glyph by glyph, with fixes kept in `extracted/<id>/fixes.csv`.
+3. **Checks.** Scripts compare two copies of an Act word for word, count footnotes and brackets, and check every title against the Act's own contents. A legal team proofread the text against the PDFs.
+4. **Pairings and change lines.** Old and new sections were paired by comparing the two Hindi texts. The "क्या बदला" lines are the site's own Hindi, written from word-by-word comparisons of each pair.
+5. **Site.** [Astro](https://astro.build) builds one static page per section, rule and form from `content/`. Every page is formatted and validated as HTML, then deployed to GitHub Pages.
 
-**`content/<act>/sections/<number>.json`**: one file per section.
+The text in `content/` is written only by scripts. A correction goes into `decisions.csv` (or `fixes.csv`) and the scripts are rerun, so the fix survives every rebuild. A regression gate (`scripts/gate.sh`, `scripts/gate_special.sh`) reruns the pipeline and fails if the output changes.
 
-These files are written by `scripts/split_sections.py`. Fix a word through `extracted/<act>/decisions.csv` rather than in the JSON, or the next run will undo it.
+More detail: [docs/TEXT-PIPELINE.md](docs/TEXT-PIPELINE.md) (the seven codes), [docs/special/TEXT-PIPELINE.md](docs/special/TEXT-PIPELINE.md) (the special Acts), [docs/ADDING-AN-ACT.md](docs/ADDING-AN-ACT.md) (adding a law), [docs/TERMS.md](docs/TERMS.md) (links inside the text), [docs/SUGGEST.md](docs/SUGGEST.md) (search), [docs/ASSISTANT.md](docs/ASSISTANT.md) (the AI सहायक).
+
+## Repository layout
+
+| Folder | What it holds |
+|---|---|
+| `Indian Laws/`, `source/` | The official PDFs, never edited ([source/README.md](source/README.md)) |
+| `extracted/` | OCR output, review decisions, proofread lists and check reports, one folder per Act |
+| `content/` | The structured text the site is built from (`content/<act>/`), the pairings and change lines (`content/mapping/`), the term and phrase lists (`content/terms/`) |
+| `acts/` | One JSON file per special Act: names, category, edition note, PDF and reader settings |
+| `scripts/` | The text pipeline (OCR, splitting, review, pairing), the gates and the build helpers |
+| `src/` | The website (Astro): layouts, components, pages, styles, and the search and AI सहायक code |
+| `public/` | Static files: icons, `robots.txt`, the web manifest |
+| `mcp/` | The MCP connector, a Cloudflare Worker that serves the site's data to AI assistants |
+| `ask/` | The AI सहायक's Worker: question → sections through the connector → an answer in simple Hindi |
+| `print/` | Printed pamphlets (A4, A5, a pole poster) rendered to PDF |
+| `docs/` | How each part works |
+| `.github/workflows/` | Checks on every pull request; deploys of the site, the connector and the AI सहायक |
+
+## Build and run
+
+Needs Node.js 22.22 or newer (and Python 3 for the text pipeline).
+
+```sh
+npm ci
+npm run dev            # http://localhost:4321
+npm run build          # the static site in dist/
+npm run check:html     # validate every page's HTML
+```
+
+The text gates, which rerun the pipeline and must reproduce `content/` and `extracted/` exactly:
+
+```sh
+pip install -r scripts/requirements.txt
+sh scripts/gate.sh             # the seven codes
+sh scripts/gate_special.sh     # the special Acts
+```
+
+The connector and the AI सहायक:
+
+```sh
+node scripts/export_mcp.mjs && cd mcp && npm ci && SITE_DIST=../dist npm test
+cd ask && npm ci && npm test
+```
+
+## Data format
+
+**`content/<act>/sections/<number>.json`** holds one section:
 
 ```json
 {
@@ -77,102 +98,32 @@ These files are written by `scripts/split_sections.py`. Fix a word through `extr
   "title_hi": "संज्ञेय मामलों में सूचना",
   "text_hi": ["(1) ...", "(i) ...", "परंतु ..."],
   "source": { "label": "...", "url": "https://...", "pdf_pages": [73, 74], "gazette_pages": [227, 228] },
-  "verified": false,
-  "flags": ["..."]
-}
-```
-
-- `text_hi` holds one paragraph per entry. Clauses `(क)`, sub-clauses `(i)` and provisos/explanations (`परंतु`, `स्पष्टीकरण`) are indented automatically.
-- `label`: how a lettered CrPC section is printed ("41क"); its `number` is "41A".
-- `tables`: a table printed in the section, placed before paragraph `at`, with `caption`, `head` and `rows`.
-- `footnotes` (CrPC): the amendment footnotes printed under the section. `note_hi`: a caution shown above the text.
-- `source.pdf_pages`: the pages of the PDF in `source/` the section is on. The page links to the PDF at that page.
-- `verified`: `true` only for sections listed in `extracted/<act>/verified.csv`, the sections a person has proofread against the official PDF. The page shows a "सत्यापित" or "अभी सत्यापित नहीं" badge, which links to `/about/` for what it means.
-- `flags`: where the two OCR readings differ (for proofreading; not shown).
-
-**`content/<act>/chapters.json`**: the reading order. Each chapter lists its section numbers. Sections without a JSON file yet show greyed out in the index.
-
-**`content/<act>/forms/<number>.json`**: one file per form of the Second Schedule, written by `scripts/split_forms.py`. Fix a word through `extracted/<act>/forms-decisions.csv`.
-
-```json
-{
-  "number": "2",
-  "title_hi": "अभियुक्त व्यक्ति को समन",
-  "sections": ["63"],
-  "text_hi": ["प्रेषिती—", "……(अभियुक्त का नाम और पता)", "(न्यायालय की मुद्रा)\t(हस्ताक्षर)"],
-  "source": { "label": "...", "url": "https://...", "pdf_pages": [261], "gazette_pages": [415] },
-  "verified": false,
+  "verified": true,
   "flags": []
 }
 ```
 
-- `sections`: the sections the form is under. The page shows "(धारा 63 देखिए)" with a link.
-- A tab lays out a line: `"\tX"` at the right, `"\tX\t"` centred, `"A\tB"` at the left and the right.
-- "……" is a blank to fill in.
-- CrPC form 44क has the `number` "44A".
+- `text_hi`: one paragraph per entry. Clauses `(क)`, sub-clauses `(i)`, provisos and explanations are indented on the page.
+- `label`: how a lettered section is printed ("41क"). Its `number` is "41A".
+- `tables`, `footnotes`, `note_hi`: a table printed in the section, the amendment footnotes under it, and a caution shown above the text.
+- `source.pdf_pages`: the pages of the official PDF the section is on. The page links there.
+- `verified`: the section is listed in `extracted/<act>/verified.csv`, so it was proofread against the PDF.
+- `flags`: where the two OCR readings differed. These are used for proofreading and are not shown.
 
-**`content/<act>/schedule-2.json`**: the Second Schedule's title, the section that brings it in (BNSS 522, CrPC 476), and the forms in order.
+**Other files**
 
-**`content/<act>/schedule/<pdf page>.json`**: the First Schedule, one file per PDF page, shaped like a section. Written by `scripts/split_schedule.py`. Fix a word through `extracted/<act>/schedule-decisions.csv`.
+- **`content/<act>/chapters.json`:** the reading order (chapters, or Parts, and their sections).
+- **`content/<act>/forms/<number>.json`, `schedule-1.json`, `schedule/<page>.json`:** the Schedules and forms, shaped like sections. The CPC also has `orders.json`, `rules/`, `appendices.json` and `annex.json`.
+- **`content/mapping/bnss-crpc.csv`, `bns-ipc.csv`, `bsa-iea.csv`:** one row per pair of new and old sections. A blank cell means there is no counterpart (a new section, or one that was dropped).
+- **`content/mapping/changes.csv`:** the "क्या बदला" lines, one per new section, plus one for each old section that was dropped, saying why.
 
-- The first page's `text_hi` holds the explanatory notes printed above the table.
-- `tables` holds each part's rows on that page. A Part I row is `[section, offence, punishment, cognizable, bailable, court]`. Part II (offences under other laws) has four columns.
-- A row with an empty first cell belongs to the section above it ("यदि अपहानि करने वाला कार्य …").
-- A one-cell row is a heading: the IPC's chapters, in the CrPC only.
-- `footnotes` (CrPC): the amendment footnotes printed on the page.
+  ```csv
+  act,section,change_hi
+  bnss,23,"जुर्माने की सीमा बढ़ी: प्रथम वर्ग मजिस्ट्रेट दस हजार की जगह पचास हजार, …"
+  crpc,8,महानगर क्षेत्र की पूरी व्यवस्था समाप्त कर दी गई; …
+  ```
 
-**`content/<act>/schedule-1.json`**: the First Schedule's title, its parts, and its pages in order.
-
-**`content/mapping/forms.csv`**: one row per BNSS ↔ CrPC form pair, written by `python3 scripts/pair_forms.py`. A blank cell means no counterpart (BNSS form 1 is new).
-
-**`content/mapping/changes.csv`**: what changed, in Hindi, in a line or two. The right rail's counterpart card shows it.
-
-```csv
-act,section,change_hi
-bnss,23,"जुर्माने की सीमा बढ़ी: प्रथम वर्ग मजिस्ट्रेट दस हजार की जगह पचास हजार, …"
-crpc,8,महानगर क्षेत्र की पूरी व्यवस्था समाप्त कर दी गई; …
-```
-
-- One `bnss` row for every BNSS section: what changed from its CrPC counterpart(s). A CrPC page shows the line of the BNSS section that replaced it.
-- One `crpc` row for each CrPC section the BNSS dropped (8, 10, 16–19, 27, 153, 355, 404): why.
-- The lines were written by comparing the two Hindi texts on the site. BPRD's table was used only as a checklist so no change was missed: its English summaries are in `extracted/mapping/rows.tsv` (written by `scripts/parse_mapping.py`), and nothing from them is shown.
-- A legal team checked them (2026-12-07). Every line shows "बदलाव का सार जांचा गया", which links to `/about/#changes`.
-- Edit a line in Excel or on GitHub. Keep the cell quoted if it contains a comma. No script rewrites this file.
-
-**`content/mapping/bnss-crpc.csv`**: one row per BNSS ↔ CrPC pair, generated from the BPRD correspondence table by `python3 scripts/parse_mapping.py`. It can be edited in Excel, but re-running the script overwrites it.
-
-```csv
-bnss,crpc
-173,154
-35,41
-35,41A
-398,
-```
-
-- A section that maps to several sections gets several rows.
-- A blank cell means no counterpart: a new BNSS section, or a CrPC section that was dropped.
-
-## Marking sections as proofread
-
-Every item of the seven Acts is listed as proofread (the legal team, 2026-12-07). For a new Act, or a section whose text changes: proofread it on the site (the "आधिकारिक PDF" link next to the badge opens the PDF at its page), then add a row to `extracted/<act>/verified.csv` and push. Rules, forms, First Schedule pages and the उपाबंध are listed by kind: `rule:21-58`, `form:B-4A`, `schedule-1:223`, `annex`.
-
-```csv
-section,checked_by,date
-173,Manzill,2026-10-21
-41क,Manzill,2026-10-21
-```
-
-The section's badge turns "सत्यापित" on the next deploy: the site reads this file when it is built (and `scripts/split_sections.py` copies it into the section files). Editing it on GitHub is enough. Found a mistake while reading? Note the section and the word. It goes into `extracted/<act>/decisions.csv`, and the fix survives every rebuild.
-
-## Run locally
-
-Needs Node.js 22.22 or newer.
-
-```sh
-npm install
-npm run dev       # http://localhost:4321
-npm run build     # static site in dist/
-```
+- **`extracted/<act>/verified.csv`:** the proofread list (`section,checked_by,date`). Rules, forms and Schedule pages are listed by kind: `rule:21-58`, `form:B-4A`, `schedule-1:223`. The site reads it at build time.
 
 ## Licence
 
@@ -183,3 +134,5 @@ npm run build     # static site in dist/
 ## Disclaimer
 
 यह वेबसाइट केवल जानकारी के लिए है, कानूनी सलाह नहीं। किसी भी अंतर की स्थिति में भारत के राजपत्र में प्रकाशित आधिकारिक पाठ ही मान्य होगा।
+
+This website is for information only, not legal advice. Where there is any difference, the official text published in the Gazette of India prevails.
