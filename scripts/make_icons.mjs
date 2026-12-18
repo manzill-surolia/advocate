@@ -2,7 +2,7 @@
 // after a change to the logo, then commit public/'s files.
 //   NODE_PATH=$(npm root -g) node scripts/make_icons.mjs
 // Writes public/og.png (1200 × 630, what WhatsApp and others show for a link), public/app-icon-192.png,
-// app-icon-512.png, app-icon-maskable-512.png (the manifest's) and apple-touch-icon.png (180 px), each on
+// app-icon.png (512 px), app-icon-maskable-512.png (the manifest's) and apple-touch-icon.png (180 px), each on
 // the header's warm black with the logo in copper: an image needs a background, the logo itself has none.
 // The browser tab's favicon (favicon.svg, favicon.ico, icon-512.png) is left alone: it is the Claude
 // directory listing's icon too.
@@ -41,7 +41,7 @@ const shot = async (html, width, height, file) => {
   await page.close();
 };
 await shot(og, 1200, 630, 'og.png');
-await shot(icon(78), 512, 512, 'app-icon-512.png');
+await shot(icon(78), 512, 512, 'app-icon.png');
 await shot(icon(78), 192, 192, 'app-icon-192.png');
 await shot(icon(78), 180, 180, 'apple-touch-icon.png');
 // Maskable: the launcher may crop to a circle, so the logo keeps to the middle 60%.
