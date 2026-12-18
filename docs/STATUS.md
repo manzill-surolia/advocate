@@ -501,7 +501,7 @@ How it works: [TERMS.md](TERMS.md).
     - ✅ the support email: `support@manzill.com`, the listing's public support contact. It is set for `/connector/` and `/privacy/` (`SUPPORT_EMAIL` in `src/lib/site.mjs`, PR #25), and live (checked 2026-12-09);
     - ✅ submitted by the user on 2026-11-06 as **Indian-Bare-Acts-in-Hindi** (slug `indian-bare-acts`, by Manzill.com); in review, and Anthropic emails the primary contact if it needs anything;
     - ⚠️ changes requested (decided automatically, about 2026-12-12): "no logo, or only a placeholder". The connector is on workers.dev, whose favicon is Cloudflare's, and the Icon URL was empty, so the listing showed a placeholder "I". The connector itself works (a live `search` "IPC 420" answered, 2026-12-18);
-    - 🔄 the user: the Icon URL set to the new logo, `https://advocate.manzill.com/app-icon.png` (renamed from `app-icon-512.png` at the user's ask, 2026-12-18), the new description pasted, then resubmitted ([MCP.md](MCP.md), "Changes requested: the logo");
+    - 🔄 the user: the Icon URL set to the new logo, `https://advocate.manzill.com/app-icon.png` (renamed from `app-icon-512.png` at the user's ask, 2026-12-18), the new one-liner (144 characters), description (1,872) and integration snippets (Claude API, Claude Code) pasted, then resubmitted ([MCP.md](MCP.md), "Changes requested: the logo");
     - ⬜ the review's outcome;
     - ⚠️ "the MCP server domain should match your service": workers.dev vs manzill.com. Submit as is; move to `mcp.manzill.com` (DNS on Cloudflare) if review asks.
   - ⬜ later, if wanted: ChatGPT's app directory (a verified OpenAI account) and the official MCP Registry (`server.json`).
