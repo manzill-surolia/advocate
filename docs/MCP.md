@@ -115,7 +115,7 @@ Anthropic emails the primary contact if it needs anything.
 3. In the same edit, paste the one-liner and the description below (the submitted ones say "not yet proofread" and name only the seven codes).
 4. On the **Review** tab tick the logo item, then **Resubmit**. (Editing first rules out the appeal; that is fine, as the logo really was missing.)
 
-**Approved on 2026-12-18**, hours after the logo and texts were saved: "Publish when you're ready. Most edits before publishing return it to draft for another review." The user published it the same day: **live** in Claude's directory. Keep the Icon URL set (the directory can't find a favicon on workers.dev). Once published, a Verified review can be asked for at directory@anthropic.com.
+**Approved on 2026-12-18**, hours after the logo and texts were saved: "Publish when you're ready. Most edits before publishing return it to draft for another review." The user published it the same day: **live** in Claude's directory. Two hours later it came up first in claude.ai/plugins' search for "indian-ba". There its row shows a generic glyph: the Icon URL is used on the listing page only, and Claude's own lists take the favicon of the server's domain (workers.dev). A custom domain for the Worker would bring the logo there too (optional, cosmetic). Keep the Icon URL set (the directory can't find a favicon on workers.dev). Once published, a Verified review can be asked for at directory@anthropic.com.
 
 If a later review asks that the domain match the service, move the Worker to `mcp.manzill.com` (DNS on Cloudflare); its favicon would then come from manzill.com.
 
