@@ -36,25 +36,10 @@ for (const toggle of document.querySelectorAll('#themeToggle, [data-theme-toggle
   });
 }
 
-// <details data-dismissible> menus close on outside click and Escape.
-const openMenus = () => document.querySelectorAll<HTMLDetailsElement>('details[data-dismissible][open]');
-document.addEventListener('click', (e) => {
-  openMenus().forEach((d) => {
-    if (!d.contains(e.target as Node)) d.open = false;
-  });
-});
-
 const typing = (el: Element | null) =>
   el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el as HTMLElement | null)?.isContentEditable;
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    openMenus().forEach((d) => {
-      d.open = false;
-      d.querySelector('summary')?.focus();
-    });
-    return;
-  }
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typing(document.activeElement)) return;
   if (e.key === '/') {
     // The topbar's box (on a phone, behind its button).

@@ -26,6 +26,14 @@ The live state of the work, so the next session can pick it up. Rewrite **Now**,
 
 ## In progress
 
+- **PR AE: the title's ▾ opens the Act's own sections on desktop too** (branch `claude/cool-franklin-bnemak`; the user's ask of 2026-12-18 with screenshots of `/ipc/5/` and `/crpc/1/` on desktop: "When I am on specific act, then in drop down that act's sections should show up in middle pane … we discussed this already"; PR AB had done it only up to 980 px):
+  - `ActSwitcher.astro`: the title a server-rendered `<button class="act-alt-button" aria-controls="actPanel">` (in the h1 on an Act's home page); the `<details>` list of 40 Acts gone from every Act page (the built site ~50 MB lighter);
+  - `ActBar.astro`: its "अध्याय और धाराएं ▾" button (`#actToggle`) gone; `data-label` names what the title opens; `nav.ts` wires the title at every width (no `matchMedia`, no stand-in button), puts the bar right after the title, and names the button "{Act}: {label}";
+  - `advocate.css`: the title's rules out of the phone query; the `.menu*`, `.act-toggle*`, `.act-bar-row` rules removed;
+  - checks: build, `check:html`, `dist_diff.py` (only Act pages differ; `/`, `/acts/`, `/about/` only by the stylesheet's hash), Playwright at 1440/1100/412/360 px on nine pages, UAT groups 8 and 9 109 of 109 locally;
+  - the review round (a reviewer told to refute its own findings, in a real browser at four widths and 14 page kinds): no bug; its notes fixed: the bar's gap only once it is under the title (no layout shift on an Act's home page), the UAT's marked-section check asserts the marking, `ui.ts`'s dead `details[data-dismissible]` code and the stale `--mask` examples (CLAUDE.md, `dist_diff.py`) updated; without JS the title does nothing (the left rail still lists every Act);
+  - next: push, PR, merge, the live UAT groups 8 and 9, live screenshots of `/ipc/5/` and `/crpc/1/`.
+
 - **PR AB: the phone's top row, the advocate's-bands logo, the title's ▾, the desktop left list** (branch `claude/nifty-shannon-jc5xjg`; the user's asks of 2026-12-18 on the live phone site: "replace [🔍 and AI on /] with hamburger for all acts and Advocate logo, for home page linking"; a new logo, "transparent background … so it merges with theme", "use circle within image"; "both drop down show all acts, one of it should show within act"; "remove scroll from left navigation in desktop … it would stop header dance"; "ensure uat of new features"):
   - `PageTools.astro`: a row at the top of the middle pane up to 980 px: `#pageNav` (☰, `drawer.ts`' left drawer; a link to `/acts/` where there is no rail) and `.page-home` (the logo and "Advocate", a link home) at the left; `#pageSearch` and `#pageAi` at the right, not on `/` (`home`, Shell's `isHome`); the old absolute buttons and the first line's padding gone;
   - `drawer.ts`: `pageNav` a button of the left drawer, `#navClose` (ActsNav's ×); the "AI's panel is in the page" jump only for the AI drawer (it had swallowed ☰ on every page);
@@ -500,3 +508,4 @@ Every open item in one place, in the order to take them; each is a PR of its own
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ1QHAyv8bibJvSUUMP | PR AD merged (#105): Pages green, the space live on `/`, the live phone sweep 24 of 24 | docs |
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ1VnZjH5MtkYEo3U8v | The directory listing approved; the user publishes it | docs |
 | 2026-12-18 | https://claude.ai/code/session_01GDnwQ1VnZjH5MtkYEo3U8v | The directory listing published by the user: live | docs |
+| 2026-12-18 | https://claude.ai/code/session_01GDnwQ2kVskieFuYQE8SHso | PR AE: the title's ▾ opens the Act's own sections on desktop too (the list of Acts and the second button gone) | PR AE |

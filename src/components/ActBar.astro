@@ -1,14 +1,13 @@
 ---
-// The bar at the top of the middle pane on every page of an Act (the user's ask, 2026-12-12): a dropdown
-// of its chapters and sections, which the left rail held before it listed every Act (ActsNav.astro). The
-// groups are ChapterNav's, passed in the slot; scripts/nav.ts loads them lazily and opens and closes the
-// panel. Its search box was removed (PR R, the user's ask, 2026-12-12): the topbar's box searches, the
-// page's Act first.
+// The panel of an Act's chapters and sections, opened by the ▾ of the Act's title (ActSwitcher.astro) on
+// every page of the Act (the user's word, 2026-12-18: at every width; it had its own "अध्याय और धाराएं ▾"
+// button, and the title's ▾ listed every Act, on desktop). The groups are ChapterNav's, passed in the
+// slot; scripts/nav.ts loads them lazily, puts the bar right under the title and opens and closes it.
 import { href } from '../lib/url';
 
 interface Props {
   act: string;
-  /** The dropdown's button: "अध्याय और धाराएं". */
+  /** What the title's button opens, for its accessible name: "अध्याय और धाराएं". */
   label: string;
   /** The panel's head: "531 धाराएं · 39 अध्याय". */
   head: string;
@@ -16,12 +15,7 @@ interface Props {
 const { act, label, head } = Astro.props;
 ---
 
-<nav class="act-bar" aria-label="इस कानून की धाराएं">
-  <div class="act-bar-row">
-    <button class="act-toggle" id="actToggle" type="button" aria-expanded="false" aria-controls="actPanel">
-      {label} <span class="act-toggle-arrow" aria-hidden="true">▾</span>
-    </button>
-  </div>
+<nav class="act-bar" aria-label="इस कानून की धाराएं" data-label={label}>
   <div class="act-panel" id="actPanel" hidden>
     <div class="rail-head" data-nav-root data-act={act} data-base={href('')} data-src={href(`/data/${act}.json`)}>
       <span>{head}</span>

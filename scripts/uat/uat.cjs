@@ -1134,14 +1134,20 @@ const groups = {
       // The switcher's current Act, opened, and a selected suggestion: each ringed in grey (review of PR Z).
       const ring = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).boxShadow : 'MISSING'; };
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
-      // The switcher's list of Acts isn't on a phone since PR AB (☰ is): its ring is read on the
-      // tablet-sized page instead, where the switcher still is (from 981 px).
+      // The title's ▾ lists no Acts since PR AE (☰ and the left rail do): the ring is the current
+      // section's in the Act's panel, on the tablet-sized page.
       await page.setViewportSize({ width: 1100, height: 800 });
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
-      await page.locator('details.act-menu summary:visible').first().click({ timeout: 5000 }).catch(() => all.push(['the switcher', 'MISSING']));
+      await page.locator('#content .act-alt-button').first().click({ timeout: 5000 }).catch(() => all.push(['the title button', 'MISSING']));
       await page.waitForTimeout(300);
-      const current = 'details.act-menu[open] .menu a[aria-current="true"]';
-      const menuRing = await page.evaluate(ring, current);
+      // Marked by its own background and left border (the reviewer of PR AE: "exists" alone proved nothing).
+      const menuRing = await page.evaluate(() => {
+        const e = document.querySelector('#actPanel .nav-link.is-current');
+        if (!e) return 'MISSING';
+        const cs = getComputedStyle(e);
+        const plain = getComputedStyle(e.closest('li').nextElementSibling?.querySelector('.nav-link') ?? document.body);
+        return cs.backgroundColor !== plain.backgroundColor && parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftColor !== plain.borderLeftColor ? 'marked' : `unmarked ${cs.backgroundColor} ${cs.borderLeftWidth} ${cs.borderLeftColor}`;
+      });
       await page.keyboard.press('Escape');
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
@@ -1154,7 +1160,7 @@ const groups = {
       all.push(...await page.evaluate(read, [[picked, box]]));
       const pickRing = await page.evaluate(ring, picked);
       // (At 1100 px the switcher keeps the accent ring of the desktop: only the suggestion's grey ring is a phone's.)
-      check(`phone ${label}: the selected suggestion ringed in grey; the switcher's current Act marked`, menuRing !== 'MISSING' && /1\.5px inset/.test(pickRing), JSON.stringify({ menuRing, pickRing }));
+      check(`phone ${label}: the selected suggestion ringed in grey; the title's panel marks the current section`, menuRing === 'marked' && /1\.5px inset/.test(pickRing), JSON.stringify({ menuRing, pickRing }));
       // A special Act's highlighted footnote: highlighted, and in the theme's grey.
       await page.goto(`${BASE}/mva/10/#fn-1`, { waitUntil: 'load' });
       const fn = await page.evaluate(() => {
@@ -1265,7 +1271,7 @@ const groups = {
         // On a phone the title is a real button (nav.ts) in the switcher's place.
         await page.tap('.act-alt-button');
         await page.waitForTimeout(400);
-        const t = await page.evaluate(() => ({ panel: !document.getElementById('actPanel').hidden, expanded: document.querySelector('.act-alt-button').getAttribute('aria-expanded'), switcher: Boolean(document.querySelector('#content details.act-menu')?.offsetParent), bar: Boolean(document.getElementById('actToggle').offsetParent) }));
+        const t = await page.evaluate(() => ({ panel: !document.getElementById('actPanel').hidden, expanded: document.querySelector('.act-alt-button').getAttribute('aria-expanded'), switcher: Boolean(document.querySelector('#content [role="menu"]')), bar: Boolean(document.getElementById('actToggle')) }));
         check(`phone ${url}: the title's ▾ opens this Act's sections, not the Acts; no second dropdown`, t.panel && t.expanded === 'true' && !t.switcher && !t.bar, JSON.stringify(t));
         await page.keyboard.press('Escape');
         // Closing gives the history entry back (back.ts, a deferred history.back()): let it land before the next goto.
@@ -1274,15 +1280,30 @@ const groups = {
       check('PR AB: no errors', log.errors.length === 0, log.errors.join(' | '));
       await context.close();
     }
-    // Desktop (the user's ask, 2026-12-18): the left list of every Act has no scroll of its own; the
-    // title's ▾ still lists the Acts there, and the bar's button its sections.
+    // Desktop (the user's asks, 2026-12-18): the left list of every Act has no scroll of its own; the
+    // title's ▾ opens the Act's own chapters and sections, as on a phone (PR AE, on /ipc/5/ and /crpc/1/):
+    // no list of Acts under it, no second button.
     {
       const { context, page } = await open(browser, '/bns/103/');
-      const d = await page.evaluate(() => { const r = document.getElementById('railLeft'); const cs = getComputedStyle(r); return { overflow: cs.overflowY, own: r.scrollHeight > r.clientHeight + 1, bar: Boolean(document.getElementById('actToggle').offsetParent) }; });
-      await page.click('#content details.act-menu > summary');
-      await page.waitForTimeout(300);
-      const acts = await page.evaluate(() => document.querySelector('#content details.act-menu').open);
-      check('desktop: the left list scrolls with the page, not on its own; the title\'s ▾ lists the Acts; the bar stays', d.overflow === 'visible' && !d.own && d.bar && acts, JSON.stringify({ ...d, acts }));
+      const d = await page.evaluate(() => { const r = document.getElementById('railLeft'); const cs = getComputedStyle(r); return { overflow: cs.overflowY, own: r.scrollHeight > r.clientHeight + 1 }; });
+      check('desktop: the left list scrolls with the page, not on its own', d.overflow === 'visible' && !d.own, JSON.stringify(d));
+      for (const url of ['/ipc/5/', '/crpc/1/', '/bns/103/', '/dpa/', '/cpc/order-21/rule-58/']) {
+        await page.goto(`${BASE}${url}`, { waitUntil: 'load' });
+        await page.click('#content .act-alt-button');
+        await page.waitForTimeout(400);
+        const t = await page.evaluate(() => {
+          const panel = document.getElementById('actPanel');
+          const b = document.querySelector('#content .act-alt-button');
+          const cur = panel.querySelector('.nav-link.is-current');
+          return { panel: !panel.hidden, expanded: b.getAttribute('aria-expanded'), under: Math.round(panel.getBoundingClientRect().top - b.getBoundingClientRect().bottom), current: cur ? cur.getAttribute('href') : null, acts: document.querySelectorAll('#content [role="menu"]').length, second: Boolean(document.getElementById('actToggle')) };
+        });
+        const wantCurrent = /\/(dpa)\/$/.test(url) || t.current === url;
+        check(`desktop ${url}: the title's ▾ opens this Act's sections under it, the page's own marked; no list of Acts, no second button`, t.panel && t.expanded === 'true' && t.under >= 0 && t.under < 40 && wantCurrent && t.acts === 0 && !t.second, JSON.stringify(t));
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        const closed = await page.evaluate(() => document.getElementById('actPanel').hidden && document.activeElement === document.querySelector('#content .act-alt-button'));
+        check(`desktop ${url}: Escape closes it, focus back on the title`, closed, String(closed));
+      }
       await context.close();
     }
     // What advocates type, on a phone's front page: where Enter goes.
