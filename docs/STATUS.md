@@ -354,6 +354,13 @@ How it works: [TERMS.md](TERMS.md).
   - ✅ the PR's own review (4 reviewers, 4 refuting verifiers): 28 confirmed findings in the fixes, all fixed before the merge; live: the deploys green, the UAT 230 of 231 and the answers 16 of 22 (GAPS.md, "Live after the merge"); a follow-up PR for the one race;
   - ⬜ open (GAPS.md, "Still open"): the legal team's look at BNSS 482 / CrPC 438 (the 2005 amendment), the new notes and lines, the AI's new rules and topics; the BNSS First Schedule's 106(2) row; polish (the meta row's size, Act homes' length on phones, CPC tables, fonts, sub-section links);
   - ⬜ the user's 2-minute check on a real phone (GAPS.md): the mic, the AI's बोलें, the WhatsApp preview, an iPhone.
+- 🔄 PR AB, the phone's top row and the logo (the user's asks, 2026-12-18):
+  - ✅ phones: a row at the top of every page, ☰ (the list of all 40 Acts as a drawer, with its ×; `/acts/` on pages with no rail) and the Advocate logo (home) at the left, 🔍 and AI at the right; on `/` only ☰ and the logo (the box and the AI सहायक are right below);
+  - ✅ phones: the title's ▾ on an Act's pages opens that Act's chapters and sections (☰ has the Acts); the separate "अध्याय और धाराएं ▾" button goes there; desktop keeps both;
+  - ✅ the logo: the advocate's bands in a ring, after the user's image, traced as a vector with no background, in the theme's colour (`Logo.astro`); the share image and the app icons drawn from it (`scripts/make_icons.mjs`); the favicon kept (the Claude directory listing's);
+  - ✅ desktop: the left list of every Act scrolls with the page, with no scroll of its own (the user: "it would stop header dance"); the special Acts' categories folded there (the page's own open), so the list is no longer than a section page;
+  - ✅ a review round (2 reviewers, 2 refuting verifiers): 9 findings confirmed, all fixed (the empty page ends, the drawer's head and focus, a real button for the title's ▾ on phones, Escape);
+  - ✅ UAT groups 8 and 9 check each of these.
 - ⬜ The legal team's look at the 40 descriptions.
 - ✅ The phone front page (`/`, up to 980 px) shortened (PR N, #66, checked live): the search box, the AI सहायक, "मुख्य कानून" (15 Acts, `MAJOR_ACTS` in `site.mjs`, the codes linked at `/<id>/`, and "सभी 33 विशेष अधिनियम →") and the counts; the BNSS home's hero, counts and chapter cards hidden there (`.home--front`; still in the HTML, at `/bnss/` and in the ☰ drawer). 2.2 screens tall on a Galaxy S8, from about 40.
 - ⬜ The user: Search Console → request indexing of `/` and resubmit the sitemap, so Google picks up the new name; then check `site:advocate.manzill.com`.

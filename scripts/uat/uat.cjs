@@ -818,7 +818,8 @@ const groups = {
       await page.mouse.wheel(0, 500);
       await page.waitForTimeout(600);
       const away = await page.evaluate(() => ({ y: scrollY, bottom: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), rail: Math.round(document.querySelector('.rail-left').getBoundingClientRect().top) }));
-      check(`${label}: the page scrolls, the header goes with it, the list sticks at the top`, away.y > 100 && away.bottom <= 0 && Math.abs(away.rail) <= 2, JSON.stringify(away));
+      // Since PR AB the list scrolls with the page too (no scroll of its own; the user's ask, 2026-12-18).
+      check(`${label}: the page scrolls, the header and the list go with it`, away.y > 100 && away.bottom <= 0 && away.rail < 0, JSON.stringify(away));
       await page.mouse.wheel(0, -60);
       await page.waitForTimeout(600);
       const still = await page.evaluate(() => Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom));
@@ -887,7 +888,15 @@ const groups = {
         brand: Boolean(document.querySelector('.topbar .brand')?.offsetParent),
         tools: [...document.querySelectorAll('.page-tool')].filter((b) => b.offsetParent).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)]; }),
       }));
-      check('phone: no header; the 🔍 and AI buttons at the top, 44 px', top.head === 0 && !top.brand && top.tools.length === 2 && top.tools.every(([w, h, t]) => w >= 44 && h >= 44 && t < 40), JSON.stringify(top));
+      check('phone: no header; ☰, 🔍 and AI at the top, 44 px (PR AB)', top.head === 0 && !top.brand && top.tools.length === 3 && top.tools.every(([w, h, t]) => w >= 44 && h >= 44 && t < 40), JSON.stringify(top));
+      // ☰: every Act in a drawer, closed by its × and by Back (PR AB, the user's ask, 2026-12-18).
+      await page.tap('#pageNav');
+      await page.waitForTimeout(400);
+      const list = await page.evaluate(() => ({ open: document.getElementById('railLeft').classList.contains('is-open'), acts: document.querySelectorAll('#railLeft a.acts-link').length, close: Boolean(document.getElementById('navClose')?.offsetParent) }));
+      check('phone: ☰ opens the list of all 40 Acts, with its ×', list.open && list.acts === 40 && list.close, JSON.stringify(list));
+      await page.goBack();
+      await page.waitForTimeout(500);
+      check('phone: Back closes the list, on the same page', !(await page.evaluate(() => document.getElementById('railLeft').classList.contains('is-open'))) && page.url().endsWith('/bns/103/'), page.url());
       await swipe(30);
       const down = await page.evaluate(() => ({ y: scrollY }));
       check('phone: a swipe scrolls the page', down.y > 100, JSON.stringify(down));
@@ -1110,21 +1119,31 @@ const groups = {
       all.push(...await page.evaluate(read, [['.hero-actions .btn.primary', box]]));
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
       all.push(...await page.evaluate(read, [['.doc-title .serial-chip', ['backgroundColor', 'color']], ['.counterpart-link .serial-chip', ['backgroundColor', 'color']]]));
-      await page.tap('#actToggle');
+      // Since PR AB the title's ▾ opens the Act's sections on a phone (the bar's button is gone there).
+      await page.tap('.act-alt-button');
       await page.waitForTimeout(600);
-      all.push(...await page.evaluate(read, [['#actToggle', box], ['#actPanel a.nav-link.is-current', box]]));
-      await page.tap('#actToggle');
+      all.push(...await page.evaluate(read, [['.act-alt-button', box], ['#actPanel a.nav-link.is-current', box]]));
+      await page.tap('.act-alt-button');
       await page.waitForTimeout(300);
-      // (The ☰ drawer's current Act is no longer read: phones have no ☰ since PR AA.)
+      // And ☰ is the list of every Act: its current Act.
+      await page.tap('#pageNav');
+      await page.waitForTimeout(400);
+      all.push(...await page.evaluate(read, [['a.nav-link.acts-link.is-current', box]]));
+      await page.tap('#navClose');
+      await page.waitForTimeout(300);
       // The switcher's current Act, opened, and a selected suggestion: each ringed in grey (review of PR Z).
       const ring = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).boxShadow : 'MISSING'; };
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
-      await page.locator('details.act-menu summary:visible').first().tap({ timeout: 5000 }).catch(() => all.push(['the switcher', 'MISSING']));
+      // The switcher's list of Acts isn't on a phone since PR AB (☰ is): its ring is read on the
+      // tablet-sized page instead, where the switcher still is (from 981 px).
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      await page.locator('details.act-menu summary:visible').first().click({ timeout: 5000 }).catch(() => all.push(['the switcher', 'MISSING']));
       await page.waitForTimeout(300);
       const current = 'details.act-menu[open] .menu a[aria-current="true"]';
-      all.push(...await page.evaluate(read, [[current, box]]));
       const menuRing = await page.evaluate(ring, current);
       await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 360, height: 740 });
       await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
       await page.locator('#pageSearch:visible, #searchToggle:visible, #siteSearch:visible').first().tap();
       await page.locator('#siteSearch').pressSequentially('दहेज', { delay: 60 });
@@ -1134,7 +1153,8 @@ const groups = {
       const picked = '#suggestList [aria-selected="true"]';
       all.push(...await page.evaluate(read, [[picked, box]]));
       const pickRing = await page.evaluate(ring, picked);
-      check(`phone ${label}: the switcher's current Act and the selected suggestion ringed in grey`, /1\.5px inset/.test(menuRing) && /1\.5px inset/.test(pickRing), JSON.stringify({ menuRing, pickRing }));
+      // (At 1100 px the switcher keeps the accent ring of the desktop: only the suggestion's grey ring is a phone's.)
+      check(`phone ${label}: the selected suggestion ringed in grey; the switcher's current Act marked`, menuRing !== 'MISSING' && /1\.5px inset/.test(pickRing), JSON.stringify({ menuRing, pickRing }));
       // A special Act's highlighted footnote: highlighted, and in the theme's grey.
       await page.goto(`${BASE}/mva/10/#fn-1`, { waitUntil: 'load' });
       const fn = await page.evaluate(() => {
@@ -1180,23 +1200,87 @@ const groups = {
         const m = await page.evaluate(() => {
           const tools = [...document.querySelectorAll('.page-tool')].filter((b) => b.offsetParent);
           const small = tools.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length;
+          const home = document.querySelector('.page-home');
           return {
             overflow: document.scrollingElement.scrollWidth > innerWidth + 1,
             header: Boolean(document.querySelector('.topbar .brand')?.offsetParent),
             tools: tools.length,
+            want: location.pathname === '/' ? 1 : 3,
+            logo: Boolean(home?.offsetParent && home.getAttribute('href') === '/' && home.querySelector('svg')),
             small,
             foot: Boolean(document.querySelector('.page-foot')?.offsetParent),
             h1: Boolean(document.querySelector('h1')),
           };
         });
-        const problems = [m.overflow && 'wider than the screen', m.header && 'a header', m.tools !== 2 && `${m.tools} title buttons`, m.small && 'a title button under 44 px', !m.foot && 'no page foot', !m.h1 && 'no h1'].filter(Boolean);
+        const problems = [m.overflow && 'wider than the screen', m.header && 'a header', m.tools !== m.want && `${m.tools} top buttons (want ${m.want})`, !m.logo && 'no logo linking home', m.small && 'a title button under 44 px', !m.foot && 'no page foot', !m.h1 && 'no h1'].filter(Boolean);
         if (problems.length) bad.push(`${url}: ${problems.join(', ')}`);
       }
-      check(`${device}${dark ? ' dark' : ' light'}: ${pages.length} pages, no overflow, no header, the 🔍 and AI buttons, the foot`, bad.length === 0, bad.join(' | '));
+      check(`${device}${dark ? ' dark' : ' light'}: ${pages.length} pages, no overflow, no header, ☰ and the logo (and 🔍, AI but on /), the foot`, bad.length === 0, bad.join(' | '));
       await page.goto(`${BASE}/acts/`, { waitUntil: 'load' });
       const acts = await page.evaluate(() => ({ cards: document.querySelectorAll('a.card').length, special: Boolean(document.getElementById('special')) }));
       check(`${device}: /acts/ lists all 40 Acts, the special ones at #special`, acts.cards === 40 && acts.special, JSON.stringify(acts));
       check(`${device}: no errors`, log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    // PR AB (the user's asks, 2026-12-18): the phone's top row, the advocate's-bands logo, the share image.
+    {
+      const { context, page, log } = await open(browser, '/', { device: 'Galaxy S8', dark: true });
+      const row = await page.evaluate(() => ({
+        search: Boolean(document.getElementById('pageSearch')),
+        ai: Boolean(document.getElementById('pageAi')),
+        nav: Boolean(document.getElementById('pageNav')?.offsetParent),
+      }));
+      check('phone /: the top row is ☰ and the logo, no 🔍 or AI (the box and the AI सहायक are below)', row.nav && !row.search && !row.ai, JSON.stringify(row));
+      await page.tap('#pageNav');
+      await page.waitForTimeout(400);
+      const acts = await page.evaluate(() => ({ open: document.getElementById('railLeft').classList.contains('is-open'), n: document.querySelectorAll('#railLeft a.acts-link').length }));
+      check('phone /: ☰ opens the list of all 40 Acts', acts.open && acts.n === 40, JSON.stringify(acts));
+      await page.tap('#navClose');
+      await page.waitForTimeout(400);
+      check('phone /: its × closes it', !(await page.evaluate(() => document.getElementById('railLeft').classList.contains('is-open'))));
+      // The logo: no background of its own, drawn in the theme's colour, in both themes.
+      const look = async () => page.evaluate(() => {
+        const svg = document.querySelector('.page-home svg');
+        const filled = [...svg.querySelectorAll('rect')].length;
+        return { filled, color: getComputedStyle(svg).color, text: getComputedStyle(document.body).color, bg: getComputedStyle(svg).backgroundColor };
+      });
+      const dark = await look();
+      await page.evaluate(() => document.getElementById('themeToggle').click());
+      await page.waitForTimeout(200);
+      const light = await look();
+      check('the logo: transparent, in the theme\'s colour, dark and light', dark.filled === 0 && light.filled === 0 && dark.bg === 'rgba(0, 0, 0, 0)' && dark.color !== light.color, JSON.stringify({ dark, light }));
+      await page.goto(`${BASE}/bns/103/`, { waitUntil: 'load' });
+      await Promise.all([page.waitForNavigation(), page.tap('.page-home')]);
+      check('the logo leads home', new URL(page.url()).pathname === '/', page.url());
+      // The share image WhatsApp shows, and the home-screen app's manifest and icons.
+      const meta = await page.evaluate(() => ({ og: document.querySelector('meta[property="og:image"]')?.content, manifest: document.querySelector('link[rel="manifest"]')?.href, touch: document.querySelector('link[rel="apple-touch-icon"]')?.href }));
+      const status = async (u) => (u ? (await page.request.get(u)).status() : 0);
+      const ogUrl = meta.og ? new URL(new URL(meta.og).pathname, BASE).href : '';
+      const manifest = meta.manifest ? await (await page.request.get(meta.manifest)).json() : { icons: [] };
+      const icons = await Promise.all(manifest.icons.map((i) => status(new URL(i.src, BASE).href)));
+      check('the share image, the manifest and its icons are served', (await status(ogUrl)) === 200 && (await status(meta.touch)) === 200 && icons.length === 3 && icons.every((c) => c === 200), JSON.stringify({ meta, icons }));
+      // The title's ▾ on a phone: this Act's sections, not the list of Acts (☰ has those).
+      for (const url of ['/dpa/', '/bns/103/', '/cpc/order-21/']) {
+        await page.goto(`${BASE}${url}`, { waitUntil: 'load' });
+        // On a phone the title is a real button (nav.ts) in the switcher's place.
+        await page.tap('.act-alt-button');
+        await page.waitForTimeout(400);
+        const t = await page.evaluate(() => ({ panel: !document.getElementById('actPanel').hidden, expanded: document.querySelector('.act-alt-button').getAttribute('aria-expanded'), switcher: Boolean(document.querySelector('#content details.act-menu')?.offsetParent), bar: Boolean(document.getElementById('actToggle').offsetParent) }));
+        check(`phone ${url}: the title's ▾ opens this Act's sections, not the Acts; no second dropdown`, t.panel && t.expanded === 'true' && !t.switcher && !t.bar, JSON.stringify(t));
+        await page.keyboard.press('Escape');
+      }
+      check('PR AB: no errors', log.errors.length === 0, log.errors.join(' | '));
+      await context.close();
+    }
+    // Desktop (the user's ask, 2026-12-18): the left list of every Act has no scroll of its own; the
+    // title's ▾ still lists the Acts there, and the bar's button its sections.
+    {
+      const { context, page } = await open(browser, '/bns/103/');
+      const d = await page.evaluate(() => { const r = document.getElementById('railLeft'); const cs = getComputedStyle(r); return { overflow: cs.overflowY, own: r.scrollHeight > r.clientHeight + 1, bar: Boolean(document.getElementById('actToggle').offsetParent) }; });
+      await page.click('#content details.act-menu > summary');
+      await page.waitForTimeout(300);
+      const acts = await page.evaluate(() => document.querySelector('#content details.act-menu').open);
+      check('desktop: the left list scrolls with the page, not on its own; the title\'s ▾ lists the Acts; the bar stays', d.overflow === 'visible' && !d.own && d.bar && acts, JSON.stringify({ ...d, acts }));
       await context.close();
     }
     // What advocates type, on a phone's front page: where Enter goes.

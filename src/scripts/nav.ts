@@ -33,6 +33,71 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   const base = head.dataset.base!;
   const chapters = [...rail.querySelectorAll<HTMLDetailsElement>('details.nav-group')];
   let data: Promise<NavChapter[]> | null = null;
+
+  // Phones (the user's word, 2026-12-18): ☰ is the list of every Act, so the title's ▾ opens this Act's
+  // chapters and sections instead of the switcher's list of Acts, and the bar's own button goes
+  // (advocate.css). A <summary> can't say whether another element is open (the review of PR AB: a screen
+  // reader heard "collapsed" with the list open), so on phones the switcher is set aside and a real
+  // button with the same words stands in the title's place (in the h1 on an Act's home page); the bar,
+  // with its panel, goes right under it. Desktop keeps the switcher and the bar's button as they were.
+  const phone = matchMedia('(max-width: 980px)');
+  const menu = document.querySelector<HTMLDetailsElement>('#content details.act-menu');
+  let title: { menu: HTMLDetailsElement; alt: HTMLElement; button: HTMLButtonElement } | null = null;
+  if (menu) {
+    const hero = menu.classList.contains('act-menu--hero');
+    const name = (menu.querySelector('h1, .act-title')?.textContent ?? '').trim();
+    const alt = document.createElement('div');
+    alt.className = `act-menu ${hero ? 'act-menu--hero' : 'act-menu--bar'} act-alt`;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'act-alt-button';
+    button.setAttribute('aria-controls', 'actPanel');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', `${name}: ${(toggle.textContent ?? '').replace('▾', '').trim()}`);
+    const words = document.createElement('span');
+    words.className = 'act-title';
+    words.textContent = name;
+    const caret = menu.querySelector('.caret')!.cloneNode(true);
+    button.append(words, caret);
+    if (hero) {
+      const h1 = document.createElement('h1');
+      h1.append(button);
+      alt.append(h1);
+    } else alt.append(button);
+    title = { menu, alt, button };
+    const home = bar.parentElement!;
+    const next = bar.nextSibling;
+    const place = () => {
+      if (phone.matches) {
+        menu.open = false;
+        if (!alt.isConnected) menu.before(alt);
+        menu.hidden = true;
+        if (alt.nextElementSibling !== bar) alt.after(bar);
+      } else {
+        menu.hidden = false;
+        alt.remove();
+        if (bar.parentElement !== home || bar.nextSibling !== next) home.insertBefore(bar, next);
+      }
+    };
+    place();
+    phone.addEventListener('change', () => {
+      const had = document.activeElement === toggle || document.activeElement === button;
+      setOpen(false);
+      place();
+      if (had) (phone.matches ? button : toggle).focus();
+    });
+    button.addEventListener('click', (e) => {
+      // Not the page's "a click outside the bar closes it".
+      e.stopPropagation();
+      setOpen(rail.hidden !== false);
+    });
+    button.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !rail.hidden) {
+        e.preventDefault();
+        setOpen(false);
+      }
+    });
+  }
   // The page's own group, open as the page loads (an Order's or an Appendix's own page), kept: the reader
   // may open and close others.
   const own = chapters.find((d) => d.open);
@@ -80,6 +145,8 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
     if (rail.hidden === !open) return;
     rail.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    title?.button.setAttribute('aria-expanded', String(open));
+    title?.alt.classList.toggle('is-panel-open', open);
     bar.classList.toggle('is-open', open);
     if (open) opened(shut);
     else if (!fromBack) closed(shut);
@@ -110,12 +177,17 @@ function setup(head: HTMLElement, rail: HTMLElement, bar: HTMLElement, toggle: H
   // Keyboard focus leaving the bar (Tab past its last link) closes it too: it would cover the text.
   bar.addEventListener('focusout', (e) => {
     const to = (e as FocusEvent).relatedTarget as Node | null;
+    if (!rail.hidden && to && !bar.contains(to) && to !== title?.button) setOpen(false);
+  });
+  // On a phone, Shift+Tab from the list back past its title button closes it too.
+  title?.button.addEventListener('focusout', (e) => {
+    const to = (e as FocusEvent).relatedTarget as Node | null;
     if (!rail.hidden && to && !bar.contains(to)) setOpen(false);
   });
   bar.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !rail.hidden) {
       setOpen(false);
-      toggle.focus();
+      (title?.alt.isConnected ? title.button : toggle).focus();
     }
   });
 }
