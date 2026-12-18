@@ -95,10 +95,10 @@ const ld = (data: Record<string, unknown>) =>
     {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={ld(data)} />)}
   </head>
   <body class={isSpecialPage ? 'special' : undefined}>
-    <a class="skip-link" href="#content">मुख्य पाठ पर जाएं</a>
+    <a class="skip-link" href="#content"><span data-nosnippet>मुख्य पाठ पर जाएं</span></a>
     <header class="topbar">
       {/* Two sides of equal width on wide screens, so the box between them sits at the page's centre (advocate.css). */}
-      <div class="topbar-side">
+      <div class="topbar-side" data-nosnippet>
         {
           rails && (
             <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="सभी कानून दिखाएं" aria-controls="railLeft" aria-expanded="false">
@@ -112,7 +112,7 @@ const ld = (data: Record<string, unknown>) =>
         </div>
       </div>
       <SiteSearch act={act} />
-      <div class="topbar-side topbar-side--end">
+      <div class="topbar-side topbar-side--end" data-nosnippet>
         <ActStrip current={act} />
         {
           rails && (
@@ -131,7 +131,7 @@ const ld = (data: Record<string, unknown>) =>
       rails ? (
         <div class="layout">
           <nav class="rail rail-left" id="railLeft" aria-label="सभी कानून">
-            <div class="rail-inner">
+            <div class="rail-inner" data-nosnippet>
               <ActsNav current={act} />
             </div>
           </nav>
@@ -143,7 +143,7 @@ const ld = (data: Record<string, unknown>) =>
             <PageFoot />
           </main>
           <aside class="rail rail-right" id="railRight" aria-label="सहायक">
-            <div class="rail-inner">
+            <div class="rail-inner" data-nosnippet>
               <AssistantPanel special={isSpecialPage} />
             </div>
           </aside>

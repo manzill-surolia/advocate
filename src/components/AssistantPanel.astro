@@ -59,8 +59,8 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
     <p class="visually-hidden" id="aiKeys">सुझाव ऊपर-नीचे तीर से चुनें, Enter से भरें; बिना सुझाव चुने Enter से प्रश्न भेजें, Shift+Enter से नई पंक्ति।</p>
     {special && ' '}
     <div class="ai-controls">
-      <button class="search-script" id="aiScript" type="button" aria-pressed="true" title="रोमन में लिखे शब्द हिंदी में बदलें (dahej → दहेज)">
-        <span class="visually-hidden">रोमन में लिखे शब्द हिंदी में बदलें</span><span aria-hidden="true">अ/A</span>
+      <button class="search-script" id="aiScript" type="button" aria-pressed="true" title="अंग्रेज़ी अक्षरों में लिखे शब्द हिंदी में बदलें (dahej → दहेज)">
+        <span class="visually-hidden">अंग्रेज़ी अक्षरों में लिखे शब्द हिंदी में बदलें</span><span aria-hidden="true">अ/A</span>
       </button>
       {/* The mic: the AI सहायक's core, so a labelled button of its own in the row, not an icon in the box's
           corner (the user's ask, 2026-12-17). Its words change with aria-pressed (advocate.css). */}

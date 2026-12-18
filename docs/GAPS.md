@@ -106,6 +106,11 @@ review.
 - On a page with no rails (`/about/`, `/privacy/`, `/connector/`, 404) ☰ is a link to `/acts/`, not a drawer.
 - The left list on desktop now scrolls away with the page; the special Acts' categories start folded there (one tap opens one), so it stays about a section page's length. A reader who opens several categories makes the page longer.
 
+### Google's results (PR AC, 2026-12-18)
+
+- Google showed "हिंदी, रोमन या अंग्रेज़ी" (the search box's hidden label) as every page's snippet, and still lists advocate1.manzill.com's addresses. The site's chrome (the header, the search box, both rails, the phone's top row, the foot, the skip link) is now `data-nosnippet`, so a snippet comes from the page's own text; the visible lines say "हिंदी या अंग्रेज़ी" (the user: "it is Hindi and English only"; "रोमन" means nothing to a reader).
+- advocate1.manzill.com serves a redirect page for every address (canonical, a 0-second refresh and a script, checked 2026-12-18): a click on an old result lands on the same page here. Google folds them in slowly. Deleting advocate1 now would turn those results into 404s and lose what they carry; the user's steps (Search Console's change of address, then Removals) are in HANDOVER's "For the user".
+
 ### Still open (in order)
 
 1. **For the legal team (before or soon after the launch):**
