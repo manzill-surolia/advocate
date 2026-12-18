@@ -109,6 +109,14 @@ To list the connector publicly, submit it at https://claude.ai/directory/manage 
 
 Anthropic emails the primary contact if it needs anything.
 
+**Changes requested: the logo** (decided automatically, about 2026-12-12; seen by the user 2026-12-18). The review's only item: "We found no logo for this listing, or only a placeholder. Serve your logo as the favicon of your server's main domain … and leave Icon URL empty, or set Icon URL to a public https link that ends in .png, .svg, .jpg or .webp." The server's main domain is `workers.dev`, whose favicon is Cloudflare's, and the Icon URL had been left empty, so the listing showed an "I". The fix, in the portal (the user's login):
+1. Go to https://claude.ai/directory/manage/indian-bare-acts, then **Edit** (or "Open the full editor").
+2. Icon URL: `https://advocate.manzill.com/app-icon-512.png` (the new Advocate logo, copper bands on black, 512 px PNG; the user's choice, 2026-12-18).
+3. In the same edit, paste the one-liner and the description below (the submitted ones say "not yet proofread" and name only the seven codes).
+4. On the **Review** tab tick the logo item, then **Resubmit**. (Editing first rules out the appeal; that is fine, as the logo really was missing.)
+
+If a later review asks that the domain match the service, move the Worker to `mcp.manzill.com` (DNS on Cloudflare); its favicon would then come from manzill.com.
+
 The table below was the suggestion; where the submitted listing differs, the submitted values above are the real ones.
 
 - **Pages the listing needs** (this repo, PR #23):
@@ -117,7 +125,7 @@ The table below was the suggestion; where the submitted listing differs, the sub
   - Both are linked from `/about/` and listed in the sitemap.
 - **Icon:**
   - the Worker serves the site's logo at `/favicon.svg`, and a 32 px PNG at `/favicon.ico` and `/favicon.png` (`mcp/src/favicon-32.png`);
-  - a 512 px PNG is at https://advocate.manzill.com/icon-512.png, for "Add custom icon URL".
+  - a 512 px PNG is at https://advocate.manzill.com/icon-512.png (the old indigo icon), and the new logo at https://advocate.manzill.com/app-icon-512.png (`scripts/make_icons.mjs`): the listing's Icon URL is the new one since 2026-12-18. The directory reads the favicon of the server's main domain (workers.dev, not ours), so the Icon URL must stay set.
   - Both PNGs were rendered from `public/favicon.svg` with Chromium; render them again if the logo changes.
 - **Support contact:** `support@manzill.com`, in `SUPPORT_EMAIL` (`src/lib/site.mjs`). The pages print it (they would say "coming soon" if it were empty). It must match the listing's public support contact.
 - **Compliance item 5** ("tool descriptions contain no instructions about … other tools"): no tool's description names another tool. `mcp/test/smoke.mjs` checks this, and that every tool has a title and `readOnlyHint`.
@@ -131,7 +139,7 @@ The table below was the suggestion; where the submitted listing differs, the sub
 | | Description | below |
 | | Categories | Legal (and Research / Education / Reference if offered) |
 | | Author, Author URL | the user's name or `manzill.com`; `https://advocate.manzill.com` |
-| | Icon | `https://advocate.manzill.com/icon-512.png` |
+| | Icon | `https://advocate.manzill.com/app-icon-512.png` (was empty at the first submission: the review's "no logo") |
 | | Documentation, Support, Privacy policy | `https://advocate.manzill.com/connector/`; `support@manzill.com`; `https://advocate.manzill.com/privacy/` |
 | 4 Use cases | three, with prompts | find the new section that replaced an old one ("IPC 420 अब BNS में कौन सी धारा है, और क्या बदला?"); read a section's official Hindi text ("BNSS की धारा 173 (FIR) का पूरा पाठ दिखाओ, आधिकारिक PDF पेज के साथ।"); look up a CPC Order and rule ("CPC Order 39 Rule 1 (temporary injunction) क्या कहता है?") |
 | | Prerequisites | `None. No account, sign-in, payment or setup: the server is public and read-only. Add the URL as a custom connector and ask.` |
