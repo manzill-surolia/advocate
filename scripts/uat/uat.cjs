@@ -221,6 +221,11 @@ const atTop = (a) =>
 
 const suggestionTexts = (page, list = '#aiSuggestList') => page.$$eval(`${list} .suggest-title`, (els) => els.map((e) => e.textContent));
 
+/** The ready questions under the empty box (PR AF): "start" before a conversation, "next" after an
+ * answer; only a list that is shown. */
+const readyTexts = (page, which) =>
+  page.$$eval(`#aiReady:not([hidden]) [data-ready="${which}"]:not([hidden]) .ai-ready-q`, (bs) => bs.map((b) => b.textContent.trim()));
+
 /** Nothing covers the box or the पूछें button: what is at each one's centre is the thing itself. */
 const uncovered = (page) =>
   page.evaluate(() =>
@@ -478,11 +483,30 @@ const groups = {
       const { context, page, log } = await open(browser, options.url ?? '/bns/80/', { ...options, ask: 'fake', consent: false });
       await showPanel(page);
       check(`${label}: no introduction or privacy line above the box`, (await page.$$('#assistant .ai-note, #assistant .ai-privacy')).length === 0);
-      const starters = await (async () => {
-        await page.click('#aiInput');
-        await page.waitForTimeout(1500);
-        return suggestionTexts(page);
-      })();
+      // The ready questions under the empty box, seen before any tap (PR AF; the user's ask, 2026-12-19).
+      const starters = await readyTexts(page, 'start');
+      check(`${label}: ready questions under the box before any tap (PR AF)`, starters.length >= 3 && (await page.isVisible('#aiReady .ai-ready-q')), starters.join(' | '));
+      // A tap puts the question in the box and sends nothing; the box has the focus, no list over it.
+      const askedBefore = log.ask.length;
+      await page.click('#aiReady [data-ready="start"] .ai-ready-q >> nth=0');
+      await page.waitForTimeout(700);
+      const filled = await page.evaluate(() => ({
+        value: document.getElementById('aiInput').value,
+        focused: document.activeElement?.id,
+        readyHidden: document.getElementById('aiReady').hidden,
+        listHidden: document.getElementById('aiSuggest').hidden,
+      }));
+      check(`${label}: a ready question fills the box, sends nothing, hides the others (PR AF)`, filled.value === starters[0] && log.ask.length === askedBefore && filled.focused === 'aiInput' && filled.readyHidden && filled.listHidden, JSON.stringify(filled));
+      // The box edits it as any text; emptied, the ready questions come back and no list opens over them.
+      await page.keyboard.press('End');
+      await page.keyboard.type(' अभी', { delay: 40 });
+      await page.waitForTimeout(400);
+      const edited = await page.inputValue('#aiInput');
+      check(`${label}: the filled question can be changed (PR AF)`, edited.startsWith(starters[0]) && edited.endsWith('अभी'), edited);
+      await clearBox(page, '#aiInput');
+      await page.waitForTimeout(1200);
+      const again = await readyTexts(page, 'start');
+      check(`${label}: the box emptied, the ready questions again and no list (PR AF)`, JSON.stringify(again) === JSON.stringify(starters) && (await page.isHidden('#aiSuggest')), again.join(' | '));
       await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
       const first = await send(page);
       check(`${label}: no notice before the first question, it goes at once (PR T)`, !first.consent);
@@ -496,17 +520,18 @@ const groups = {
       // The box and पूछें are reachable under a long answer.
       const reach = await uncovered(page);
       check(`${label}: the box and पूछें reachable after a long answer`, reach.every((u) => u.ok), JSON.stringify(reach));
+      const next = await readyTexts(page, 'next');
+      check(`${label}: under the empty box, what usually comes next (PR AF: ready, before any tap)`, JSON.stringify(next) === JSON.stringify(FOLLOW_UPS) && (await readyTexts(page, 'start')).length === 0, next.join(' | '));
+      // Seen, not only in the page: the box sits at the bottom of the pane after an answer; a tap in it
+      // brings the ready questions under its buttons into sight (the UAT's first run found the old list
+      // opening out of sight).
       await page.click('#aiInput');
       await page.waitForTimeout(500);
-      const next = await suggestionTexts(page);
-      check(`${label}: the empty box suggests what usually comes next`, JSON.stringify(next) === JSON.stringify(FOLLOW_UPS), next.join(' | '));
-      // Seen, not only in the page: the box sits at the bottom of the pane after an answer, and the
-      // list opens under its buttons (the UAT's first run found it opening out of sight).
-      const list = await inView(page, '#aiSuggest');
+      const list = await inView(page, '#aiReady');
       const box = await inView(page, '#aiInput');
-      check(`${label}: the follow-ups in sight, the box too`, list.ok && box.ok, JSON.stringify({ list, box }));
+      check(`${label}: the follow-ups in sight, the box too`, list.ok && box.ok && (await page.isHidden('#aiSuggest')), JSON.stringify({ list, box }));
       await snap(page, `${label}-follow-ups`);
-      await page.click('#aiSuggestList li:first-child');
+      await page.click('#aiReady [data-ready="next"] .ai-ready-q >> nth=0');
       const followUp = await send(page);
       const f = await layout(page);
       check(`${label}: the follow-up's question at the top of the pane`, atTop(f), JSON.stringify(f));
@@ -537,7 +562,7 @@ const groups = {
         const c = await layout(page);
         await page.click('#aiInput');
         await page.waitForTimeout(500);
-        const afresh = await suggestionTexts(page);
+        const afresh = await readyTexts(page, 'start');
         check('"बातचीत मिटाएं": the box as it was', c.messages === 0 && !c.chatting && c.placeholder.startsWith(FIRST_PLACEHOLDER) && c.rows === 6, JSON.stringify(c));
         check('"बातचीत मिटाएं": the starters again', JSON.stringify(afresh) === JSON.stringify(starters), `${afresh.join(' | ')} / ${starters.join(' | ')}`);
         await snap(page, 'cleared');
@@ -565,6 +590,38 @@ const groups = {
       await send(page);
       await snap(page, 'dark');
       check('dark mode: the page is dark', (await page.getAttribute('html', 'data-theme')) === 'dark');
+      await context.close();
+    }
+    // The answer in the front page's lede's colour, font, size and spacing, its links too and underlined
+    // (PR AF; the user's ask, 2026-12-19, desktop and phone), in both themes.
+    for (const [label, options] of [
+      ['1440 dark', { viewport: { width: 1440, height: 900 }, dark: true }],
+      ['1440 light', { viewport: { width: 1440, height: 900 } }],
+      ['phone dark', { device: 'Galaxy S8', dark: true }],
+      ['phone light', { device: 'Galaxy S8' }],
+    ]) {
+      const { context, page, log } = await open(browser, '/', { ...options, ask: 'fake' });
+      await showPanel(page);
+      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+      await send(page);
+      const look = await page.evaluate(() => {
+        const pick = (el) => {
+          const s = getComputedStyle(el);
+          return { color: s.color, font: s.fontFamily, size: s.fontSize, line: s.lineHeight, underline: s.textDecorationLine };
+        };
+        const answer = [...document.querySelectorAll('#aiLog .ai-msg.bot:not(.pending)')].at(-1);
+        return {
+          lede: pick(document.querySelector('.landing-lede')),
+          answer: pick(answer),
+          link: pick(answer.querySelector('a')),
+          listed: pick(answer.querySelector('.ai-links a')),
+        };
+      });
+      const { lede, answer, link, listed } = look;
+      check(`${label}: the answer in the lede's colour, font, size and spacing (PR AF)`, ['color', 'font', 'size', 'line'].every((k) => answer[k] === lede[k]), JSON.stringify({ lede, answer }));
+      check(`${label}: its links in the lede's colour, underlined (PR AF)`, [link, listed].every((l) => l.color === lede.color && l.underline.includes('underline')), JSON.stringify({ link, listed }));
+      await snap(page, `answer-look-${label.replace(' ', '-')}`);
+      check(`${label}: answer look, no errors`, log.errors.length === 0, log.errors.join(' | '));
       await context.close();
     }
     // A first visit, with no theme saved: dark (the default since PR Q).

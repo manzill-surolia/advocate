@@ -9,6 +9,17 @@ How the site is served, how search engines find it, and which crawlers may read 
 - **Deploy:** a merge into `claude/upbeat-tesla-rm4vy8` runs `.github/workflows/deploy.yml`. It copies the six official PDFs into `public/pdf/`, builds with the site address GitHub Pages gives (https://advocate.manzill.com), and deploys.
 - **Custom domain:** `advocate.manzill.com`, set in the repo's Settings → Pages, with "Enforce HTTPS".
 
+## advocate1's 301 (PR AG, 2026-12-19)
+
+advocate1.manzill.com, the special Acts' first site, moved here on 2026-12-09. On GitHub Pages it could only send readers on with a page per address (a meta refresh, a script and a canonical link, all answering 200): GitHub Pages can't send a 301. Google still named advocate1 in its AI Overview (the user's screenshot, 2026-12-19), so the user asked for a permanent redirect.
+
+- **Where:** a Cloudflare Pages project, `advocate1-redirect` (on the account the MCP connector and the AI सहायक use), serving nothing but `redirects/advocate1/_redirects`: every address 301 to the same address here, `/` → `/acts/`, `/about/` → `/about/#special` (advocate1's own mapping), query strings kept. A custom subdomain on Pages needs only a CNAME at the DNS host; manzill.com's DNS stays at GoDaddy.
+- **Deploy:** `sh scripts/deploy_advocate1_redirects.sh` (creates the project and attaches `advocate1.manzill.com` the first time; a session's proxy signs the Cloudflare API, elsewhere `CLOUDFLARE_API_TOKEN` with Pages Edit). Deployed 2026-12-19; on https://advocate1-redirect.pages.dev every advocate1 address answers 301 to its page here (checked: `/`, `/about/`, `/mva/10/`, `/ndps/37/`, a PDF, `sitemap.xml`, `robots.txt`, a missing page, a query string), and all 2,530 addresses of advocate1's sitemap have their page here.
+- **Status:** the user decided against the DNS change (2026-12-19: keep the Cloudflare project, no GoDaddy change), so advocate1 stays on GitHub Pages with its instant meta-refresh pages, which Google treats as permanent redirects, alongside the Search Console change of address. The project waits, ready.
+- **The switch, if ever wanted (the user, at GoDaddy):** DNS → `manzill.com` → the CNAME `advocate1` → "Points to" `advocate1-redirect.pages.dev` (in place of `manzill-surolia.github.io`). Cloudflare then issues the certificate (minutes; HTTPS to advocate1 can fail meanwhile). Check: `curl -sI https://advocate1.manzill.com/mva/10/` → `301`, `location: https://advocate.manzill.com/mva/10/`.
+- **Rollback:** point the CNAME back to `manzill-surolia.github.io`; advocate1's GitHub Pages site, with its redirect pages, is left as it was.
+- **Search Console:** the change of address advocate1 → advocate (done 2026-12-18) stays; with real 301s Google moves the results for good as it recrawls. Keep the CNAME as long as Google lists advocate1's addresses.
+
 ## Search engines
 
 - **Sitemap:** https://advocate.manzill.com/sitemap.xml, made by `src/pages/sitemap.xml.ts` on every build:

@@ -95,6 +95,9 @@ export interface Hinglish {
   convertTyped(at?: number): void;
   /** The field's text was replaced: what was converted is no longer where it was. */
   reset(): void;
+  /** Text put in the box as it should stay (the AI सहायक's ready question, "पुलिस FIR …"): while the box
+   * still starts with it, a later pass over the typed words begins after it. Cleared by reset(). */
+  keep(text: string): void;
   /** Before the text is used (the AI सहायक's question is sent): the last word too, and every word
    * still waiting for Google; never more than about two seconds. */
   settle(): Promise<void>;
@@ -372,9 +375,12 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
 
   /** Every finished word before the caret, from `at` (0: the whole box; a paste: where it went in,
    * moved like a waiting word by the words written before it). */
+  /** Text the box was given to keep as written (keep()). */
+  let keptText = '';
   const convertTyped = (at = 0) => {
     const s = suggester();
     if (!toHindi || !s || document.activeElement !== field) return;
+    if (keptText && field.value.startsWith(keptText)) at = Math.max(at, keptText.length);
     const place = { start: at };
     waiting.add(place);
     void enqueue(async () => {
@@ -468,10 +474,14 @@ export function attachHinglish(field: Field, suggester: () => Suggester | undefi
       for (const w of words.sort((a, b) => b.start - a.start)) text = text.slice(0, w.start) + w.typed + text.slice(w.start + w.text.length);
       return text;
     },
+    keep: (text) => {
+      keptText = text;
+    },
     reset: () => {
       run = [];
       all = [];
       kept = undefined;
+      keptText = '';
       row?.hide();
     },
     settle: () => {
