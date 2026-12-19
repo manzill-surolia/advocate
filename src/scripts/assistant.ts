@@ -49,6 +49,10 @@ interface AskResponse {
 
 const KEY = 'advocate-assistant';
 const NEXT_PLACEHOLDER = 'आगे पूछें… जैसे: इसमें सज़ा कितनी है?';
+/** What पूछें sends from an empty box: the placeholder's own example (the user's ask, 2026-12-19, on a
+ * phone: "select the उदाहरण text and send"). The first box's from the panel (data-example), the
+ * conversation's from NEXT_PLACEHOLDER. */
+const NEXT_EXAMPLE = 'इसमें सज़ा कितनी है?';
 const panel = document.getElementById('assistant');
 const log = document.getElementById('aiLog');
 const clear = document.getElementById('aiClear');
@@ -467,7 +471,8 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   /** The empty box tapped at the pane's foot (after an answer): its ready questions under it come into
    * sight, as the list did. Not when the script itself gave the focus back after an answer. */
   function revealReady() {
-    if (!quietFocus && ready && !ready.hidden) bringUp(ready, input);
+    // Not on a phone, where the ready questions aren't shown (the user's word, 2026-12-19).
+    if (!quietFocus && ready && !ready.hidden && ready.getClientRects().length) bringUp(ready, input);
   }
 
   // A ready question: into the box, to send as it is or change first; nothing is sent by itself (the
@@ -536,7 +541,17 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (busy || settling || !input.value.trim()) return;
+    if (busy || settling) return;
+    // पूछें on an empty box asks the placeholder's example (only the button: Enter on an empty box
+    // stays a no-op, so a stray key sends nothing).
+    if (!input.value.trim()) {
+      const example = state.messages.some((m) => m.role === 'bot' && !m.error) ? NEXT_EXAMPLE : input.dataset.example;
+      if ((event as SubmitEvent).submitter !== send || !example) return;
+      input.value = example;
+      hinglish.reset();
+      hinglish.keep(example);
+      grow();
+    }
     open(false);
     // The last word, typed without a space after it, in Hindi too, as the box shows it.
     settling = true;
