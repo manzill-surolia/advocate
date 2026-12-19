@@ -116,6 +116,12 @@ review.
 - Google's AI Overview for "advocate manzill" named the site "Advocatemanzill.com", a domain that doesn't exist: the topbar printed `<span>Advocate</span></a><a class="brand-sub">manzill.com</a>` with no space, so a text reader joined them. A space now separates the two links (`Shell.astro`); nothing changes on screen. Google's copy changes on its next crawl (the user: Search Console → URL inspection → Request indexing for `/`).
 - Checked the same day: `robots.txt` lets Googlebot, Google-Extended, GPTBot, ClaudeBot, PerplexityBot and Applebot-Extended in (open since PR #48); no page carries `noindex`, `noai` or an `X-Robots-Tag`. Only Bytespider, PanguBot, ChatGLM-Spider and CCBot are asked to stay away.
 
+### The AI सहायक's look and ready questions (PR AF, 2026-12-19)
+
+- Fixed before the merge, from the PR's review: the phone home's reserved room for the AI card had never applied at first paint (`.landing-assistant:empty` hid the empty slot, since 2026-12-17: CLS 0.40 on a throttled phone); the empty slot now shows on phones, its bands break where the ready buttons wrap, and the room is given back once the card is in (no blank band when the ready questions hide). Measured on a throttled phone: CLS 0.002–0.05 at 360–768 px. A ready question's "FIR" stays as written when the Hindi word list loads later (`keep()` in `hinglish.ts`).
+- Caveat: with JavaScript off, a phone's `/` shows the reserved room (336–499 px) empty above the बड़े बदलाव (the AI card stays in its drawer without the script).
+- Caveat: UAT group 4 (22 questions to the live Worker in a row) gets empty replies for about half once the Worker's 6-a-minute limit is reached; each answers when asked alone (checked 2026-12-19). The group needs a pause between questions to be a fair check.
+
 ### Still open (in order)
 
 1. **For the legal team (before or soon after the launch):**

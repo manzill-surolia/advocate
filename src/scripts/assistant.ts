@@ -352,9 +352,6 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   let suggester: Suggester | undefined;
   let page: PageItem | undefined;
   let loading: Promise<void> | undefined;
-  /** The ready question last put in the box: written as it is, so its Roman words ("FIR") are not
-   * turned into Hindi when the index arrives after it. */
-  let readyText = '';
   const load = () =>
     (loading ??= loadSuggester(panel.dataset.src!)
       .then((s) => {
@@ -362,7 +359,7 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
         page = pageItem(s, pagePath);
         meantFor = (asked) => didYouMean(s, asked, page);
         for (const fill of waitingMeant.splice(0)) fill();
-        hinglish.convertTyped(readyText && input.value.startsWith(readyText) ? readyText.length : 0);
+        hinglish.convertTyped();
         if (document.activeElement === input) update();
       })
       .catch(() => {
@@ -480,8 +477,10 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     const b = (event.target as HTMLElement).closest<HTMLButtonElement>('.ai-ready-q');
     if (!b || busy) return;
     voice?.cancel();
-    input.value = readyText = b.textContent?.trim() ?? '';
+    input.value = b.textContent?.trim() ?? '';
     hinglish.reset();
+    // Written as it is: its Roman words ("FIR") stay when the index or the word list arrives later.
+    hinglish.keep(input.value);
     quietFocus = true;
     input.focus({ preventScroll: true });
     input.setSelectionRange(input.value.length, input.value.length);

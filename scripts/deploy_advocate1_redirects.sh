@@ -20,23 +20,23 @@ AUTH="Authorization: Bearer ${CLOUDFLARE_API_TOKEN:-proxy}"
 
 json() { python3 -c "import json,sys; d=json.load(sys.stdin); $1"; }
 
-ACCOUNT=${CLOUDFLARE_ACCOUNT_ID:-$(curl -sf -H "$AUTH" "$API/accounts" | json 'print(d["result"][0]["id"])')}
+ACCOUNT=${CLOUDFLARE_ACCOUNT_ID:-$(curl -sS --fail-with-body -H "$AUTH" "$API/accounts" | json 'print(d["result"][0]["id"])')}
 
 # The project, once.
-if ! curl -sf -H "$AUTH" "$API/accounts/$ACCOUNT/pages/projects/$PROJECT" >/dev/null; then
-  curl -sf -H "$AUTH" -H 'Content-Type: application/json' -X POST "$API/accounts/$ACCOUNT/pages/projects" \
+if ! curl -sS --fail-with-body -H "$AUTH" "$API/accounts/$ACCOUNT/pages/projects/$PROJECT" >/dev/null; then
+  curl -sS --fail-with-body -H "$AUTH" -H 'Content-Type: application/json' -X POST "$API/accounts/$ACCOUNT/pages/projects" \
     --data "{\"name\":\"$PROJECT\",\"production_branch\":\"main\"}" | json 'print("created", d["result"]["subdomain"])'
 fi
 
 # A production deployment of the rules alone.
-curl -sf -H "$AUTH" -X POST "$API/accounts/$ACCOUNT/pages/projects/$PROJECT/deployments" \
+curl -sS --fail-with-body -H "$AUTH" -X POST "$API/accounts/$ACCOUNT/pages/projects/$PROJECT/deployments" \
   -F 'manifest={}' -F 'branch=main' -F "_redirects=@$RULES;filename=_redirects" |
   json 'r=d["result"]; print("deployed", r["id"], r["url"])'
 
 # The custom domain, once (pending until the CNAME points here; Cloudflare then issues its certificate).
-if ! curl -sf -H "$AUTH" "$API/accounts/$ACCOUNT/pages/projects/$PROJECT/domains/$DOMAIN" >/dev/null; then
-  curl -sf -H "$AUTH" -H 'Content-Type: application/json' -X POST "$API/accounts/$ACCOUNT/pages/projects/$PROJECT/domains" \
+if ! curl -sS --fail-with-body -H "$AUTH" "$API/accounts/$ACCOUNT/pages/projects/$PROJECT/domains/$DOMAIN" >/dev/null; then
+  curl -sS --fail-with-body -H "$AUTH" -H 'Content-Type: application/json' -X POST "$API/accounts/$ACCOUNT/pages/projects/$PROJECT/domains" \
     --data "{\"name\":\"$DOMAIN\"}" | json 'print("domain", d["result"]["name"], d["result"]["status"])'
 fi
-curl -sf -H "$AUTH" "$API/accounts/$ACCOUNT/pages/projects/$PROJECT/domains/$DOMAIN" |
+curl -sS --fail-with-body -H "$AUTH" "$API/accounts/$ACCOUNT/pages/projects/$PROJECT/domains/$DOMAIN" |
   json 'r=d["result"]; print("domain", r["name"], r["status"], (r.get("validation_data") or {}).get("status"), (r.get("verification_data") or {}).get("status"))'
