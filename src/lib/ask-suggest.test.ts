@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { COMMON, completions, didYouMean, FOLLOW_UPS, hintsFor, pageItem } from './ask-suggest.ts';
+import { COMMON, completions, didYouMean, FOLLOW_UPS, hintsFor, pageItem, starters } from './ask-suggest.ts';
 import { topicsFor } from '../../ask/src/topics.ts';
 import { Suggester, type SuggestData } from './suggest-query.ts';
 
@@ -124,4 +124,20 @@ test('"क्या आप यह पूछना चाहते थे?": the 
   const plain = didYouMean(s, 'xyz', undefined);
   assert.deepEqual(plain.slice(-COMMON.length), COMMON);
   assert.equal(new Set(plain).size, plain.length);
+});
+
+test('the ready questions written into each page are the empty box\'s, for that page (PR AF)', () => {
+  // AssistantPanel.astro writes them at build time (lib/ask-ready.ts); the box's list read them from
+  // /suggest.json in the browser. The two must agree, and the follow-ups are FOLLOW_UPS.
+  const decode = (t: string) => t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const ready = (html: string, which: string) => {
+    const block = html.match(new RegExp(`data-ready="${which}"[^>]*>([\\s\\S]*?)</div>`))?.[1] ?? '';
+    return [...block.matchAll(/class="ai-ready-q">\s*([\s\S]*?)\s*<\/button>/g)].map((m) => decode(m[1]!));
+  };
+  const pages = ['/', '/acts/', '/bnss/', '/bns/80/', '/ipc/302/', '/bsa/63/', '/crpc/154/', '/cpc/order-39/rule-1/', '/cpc/forms/A3-12/', '/cpc/annex/', '/mva/10/', '/ndps/37/', '/pocso/', '/bnss/forms/1/'];
+  for (const page of pages) {
+    const html = readFileSync(`${dist}${page}index.html`, 'utf8');
+    assert.deepEqual(ready(html, 'start'), starters(s, pageItem(s, page)).slice(0, 4), page);
+    assert.deepEqual(ready(html, 'next'), FOLLOW_UPS.slice(0, 4), page);
+  }
 });

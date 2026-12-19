@@ -1,0 +1,9 @@
+# advocate1.manzill.com → advocate.manzill.com, permanently (301), every page to the same page there.
+# Served by the Cloudflare Pages project "advocate1-redirect" (docs/GOING-LIVE.md, "advocate1's 301"),
+# deployed by scripts/deploy_advocate1_redirects.sh; the subdomain's CNAME at GoDaddy points to it.
+# advocate1's own mapping (its src/layouts/Redirect.astro and 404 page): the same path, but its home
+# page is the catalogue /acts/ and its /about/ the special Acts' part of /about/. The top-most rule wins.
+/          https://advocate.manzill.com/acts/            301
+/about     https://advocate.manzill.com/about/#special   301
+/about/    https://advocate.manzill.com/about/#special   301
+/*         https://advocate.manzill.com/:splat           301

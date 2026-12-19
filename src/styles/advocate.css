@@ -262,6 +262,13 @@ a.chip:hover { text-decoration: underline; text-underline-offset: 2px; }
 .assistant .ai-head h3 { font-family: var(--hindi); font-size: 14.5px; }
 .assistant .ai-head .chip { margin-left: auto; }
 .assistant .ai-msg { font-family: var(--hindi); font-size: 13.6px; line-height: 1.7; }
+/* The answer in the front page's lede's colour, font and size (.landing-lede; the user's ask, 2026-12-19,
+   desktop and phone), its links too, underlined so they still read as links (WCAG 1.4.1). An error reply
+   keeps the full text colour on its red tint, the "…" while waiting its faint one. */
+.assistant .ai-msg.bot { font-size: 14.5px; line-height: 1.6; }
+.assistant .ai-msg.bot:not(.err):not(.pending),
+.assistant .ai-msg.bot:not(.err) a { color: var(--text-soft); }
+.assistant .ai-msg.bot:not(.err) a:hover { color: var(--text); }
 .ai-links { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; white-space: normal; }
 .ai-links a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .assistant textarea:disabled, .assistant .ai-btn:disabled { cursor: not-allowed; }
@@ -864,16 +871,22 @@ html { scroll-padding-top: 16px; }
 .ai-meant[hidden] { display: none; }
 .ai-meant-title { margin: 0 0 8px; font-family: var(--hindi); font-size: 14px; font-weight: 700; color: var(--text); }
 .ai-meant-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.ai-meant-q {
+.ai-meant-q, .ai-ready-q {
   display: inline-flex; align-items: center; min-height: 38px; padding: 6px 14px; border-radius: 999px; text-align: left;
   font: inherit; font-family: var(--hindi); font-size: 14px; line-height: 1.4; cursor: pointer;
   color: var(--accent-text); background: var(--accent-soft); border: 1.5px solid var(--accent);
 }
-.ai-meant-q:hover { background: var(--surface); }
-.ai-meant-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ai-meant-q:hover, .ai-ready-q:hover { background: var(--surface); }
+.ai-meant-q:focus-visible, .ai-ready-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (pointer: coarse) {
-  .ai-meant-q { min-height: 44px; }
+  .ai-meant-q, .ai-ready-q { min-height: 44px; }
 }
+/* The ready questions under the empty box (AssistantPanel.astro, lib/ask-ready.ts): seen before any tap
+   (the user's ask, 2026-12-19), in the "did you mean" buttons' look; a tap fills the box. */
+.ai-ready { margin: 4px 0 0; }
+.ai-ready[hidden], .ai-ready-list[hidden] { display: none; }
+.ai-ready-title { margin: 0 0 8px; font-family: var(--hindi); font-size: 13.5px; line-height: 1.5; color: var(--text-soft); }
+.ai-ready-list { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------------------------------------------------------------- phones: the theme's own greys */
 
@@ -889,10 +902,10 @@ html { scroll-padding-top: 16px; }
   .ai-btn.primary, .btn.primary { color: var(--bg); background: var(--text); border-color: var(--text); }
   .ai-btn:hover, .btn:hover, .pager-link:hover, .card:hover, .landing-acts a:hover { border-color: var(--text-faint); }
   .ai-btn.primary:hover, .btn.primary:hover { border-color: var(--text); }
-  .assistant .ai-mic, .ai-listen, .ai-meant-q {
+  .assistant .ai-mic, .ai-listen, .ai-meant-q, .ai-ready-q {
     color: var(--text); background: var(--bg-sunken); border: 1px solid var(--border-strong);
   }
-  .assistant .ai-mic:hover, .ai-listen:hover, .ai-meant-q:hover { color: var(--text); background: var(--surface); border-color: var(--text-faint); }
+  .assistant .ai-mic:hover, .ai-listen:hover, .ai-meant-q:hover, .ai-ready-q:hover { color: var(--text); background: var(--surface); border-color: var(--text-faint); }
   .assistant .ai-mic[aria-pressed="true"], .assistant .ai-mic.is-listening:hover { color: #fff; background: #dc2626; border-color: #dc2626; }
   .landing .search-mic, .mic-btn:hover { color: var(--text-soft); background: var(--bg-sunken); }
   .landing .search-mic.is-listening { color: #fff; background: #dc2626; }
@@ -1090,9 +1103,14 @@ html { scroll-padding-top: 16px; }
 }
 /* The phone's front page: the AI सहायक's card is moved into this slot by script; its room is kept from
    the first paint, so the बड़े बदलाव below don't jump down 300 px on a slow phone (the gap hunt,
-   2026-12-17: CLS 0.30). The card is 271–311 px tall from 768 to 360 px. */
-@media (max-width: 980px) { .landing-assistant { min-height: 271px; } }
-@media (max-width: 420px) { .landing-assistant { min-height: 291px; } }
+   2026-12-17: CLS 0.30). With the ready questions under its box (PR AF) the card is, by width: 336–356 px
+   from 980 to 701, 356 at 700, 408–428 from 600 to 480, 480 from 479 to 375, 499 at 360 (measured with
+   the webfont); each band reserves its smallest, so no gap is left under the card. */
+@media (max-width: 980px) { .landing-assistant { min-height: 336px; } }
+@media (max-width: 700px) { .landing-assistant { min-height: 356px; } }
+@media (max-width: 600px) { .landing-assistant { min-height: 408px; } }
+@media (max-width: 479px) { .landing-assistant { min-height: 480px; } }
+@media (max-width: 374px) { .landing-assistant { min-height: 499px; } }
 /* The phone's open search box: its own close button (the review of PR AA). */
 .search-close { display: none; }
 @media (max-width: 980px) {

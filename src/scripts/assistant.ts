@@ -59,6 +59,10 @@ const FIRST_PLACEHOLDER = `${input?.placeholder ?? ''}${canListen && input?.plac
 if (input) input.placeholder = FIRST_PLACEHOLDER;
 const state: Saved = load();
 let canSpeak = false;
+/** The ready questions under the empty box (AssistantPanel.astro, lib/ask-ready.ts). */
+const ready = document.getElementById('aiReady');
+/** A question is being answered: no ready questions meanwhile. */
+let answering = false;
 
 /** The box scrolling the panel: the right rail or its drawer; none on a phone's `/`, where the page
  * scrolls. Looked up each time, as Landing.astro moves the panel into the page. */
@@ -108,8 +112,21 @@ function inSight(el: HTMLElement): boolean {
   return r.bottom > top && r.top < bottom;
 }
 
-/** The box grows with its text, up to about twelve lines; empty, it takes its size from the stylesheet. */
+/** The ready questions show while the box is empty and no answer is coming (the user's ask, 2026-12-19:
+ * seen before any tap): the page's own and common ones before a conversation, the follow-ups once there
+ * is an answer, the first ones again after "बातचीत मिटाएं". */
+function showReady() {
+  if (!ready || !input) return;
+  const followUp = state.messages.some((m) => m.role === 'bot' && !m.error);
+  ready.hidden = answering || !!input.value.trim();
+  ready.querySelectorAll<HTMLElement>('[data-ready]').forEach((list) => (list.hidden = (list.dataset.ready === 'next') !== followUp));
+}
+
+/** The box grows with its text, up to about twelve lines; empty, it takes its size from the stylesheet.
+ * Every change of the box's text passes here (typing, a word written in Hindi, the mic, a suggestion,
+ * a question sent), and so does every change of the conversation (showMode): the ready questions too. */
 function grow() {
+  showReady();
   if (!input) return;
   if (!input.value) {
     input.style.height = '';
@@ -335,6 +352,9 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   let suggester: Suggester | undefined;
   let page: PageItem | undefined;
   let loading: Promise<void> | undefined;
+  /** The ready question last put in the box: written as it is, so its Roman words ("FIR") are not
+   * turned into Hindi when the index arrives after it. */
+  let readyText = '';
   const load = () =>
     (loading ??= loadSuggester(panel.dataset.src!)
       .then((s) => {
@@ -342,7 +362,7 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
         page = pageItem(s, pagePath);
         meantFor = (asked) => didYouMean(s, asked, page);
         for (const fill of waitingMeant.splice(0)) fill();
-        hinglish.convertTyped();
+        hinglish.convertTyped(readyText && input.value.startsWith(readyText) ? readyText.length : 0);
         if (document.activeElement === input) update();
       })
       .catch(() => {
@@ -408,7 +428,9 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     // Only for a box the reader is in, and not while a question is being answered: an update
     // scheduled before "पूछें" must not open the list (and scroll to it) after the question is sent.
     const typing = document.activeElement === input && !busy && !quietFocus;
-    shown = typing && input.selectionStart === input.selectionEnd ? completions(suggester, input.value, caret, page, followUp) : [];
+    // An empty box lists nothing: its questions are the ready ones under it, shown before any tap.
+    const empty = !!ready && !input.value.trim();
+    shown = typing && !empty && input.selectionStart === input.selectionEnd ? completions(suggester, input.value, caret, page, followUp) : [];
     list.replaceChildren(...shown.map(row));
     if (!quietFocus) status.textContent = shown.length ? `${shown.length} सुझाव` : '';
     setActive(-1);
@@ -445,6 +467,30 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     else open(false);
   };
 
+  /** The empty box tapped at the pane's foot (after an answer): its ready questions under it come into
+   * sight, as the list did. Not when the script itself gave the focus back after an answer. */
+  function revealReady() {
+    if (!quietFocus && ready && !ready.hidden) bringUp(ready, input);
+  }
+
+  // A ready question: into the box, to send as it is or change first; nothing is sent by itself (the
+  // user's ask, 2026-12-19: "select what is already prompted or edit it"). The focus goes to the box,
+  // the caret at the end, with no list over it until the reader types (quietFocus).
+  ready?.addEventListener('click', (event) => {
+    const b = (event.target as HTMLElement).closest<HTMLButtonElement>('.ai-ready-q');
+    if (!b || busy) return;
+    voice?.cancel();
+    input.value = readyText = b.textContent?.trim() ?? '';
+    hinglish.reset();
+    quietFocus = true;
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(input.value.length, input.value.length);
+    grow();
+    open(false);
+    bringUp(send, input);
+    status.textContent = 'प्रश्न बॉक्स में भरा: चाहें तो बदलें, फिर पूछें दबाएं';
+  });
+
   input.addEventListener('keydown', (event) => {
     quietFocus = false;
     if (event.isComposing) return;
@@ -469,10 +515,14 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
   input.addEventListener('focus', () => {
     void load();
     update();
+    revealReady();
   });
   input.addEventListener('pointerdown', () => (quietFocus = false));
   input.addEventListener('input', () => (quietFocus = false));
-  input.addEventListener('click', schedule);
+  input.addEventListener('click', () => {
+    schedule();
+    revealReady();
+  });
   input.addEventListener('blur', () => {
     quietFocus = false;
     window.setTimeout(() => open(false), 150);
@@ -511,10 +561,11 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     // answer is in (a fast answer comes back within its 80 ms), and scroll to it.
     window.clearTimeout(timer);
     open(false);
+    busy = true;
+    answering = true;
     input.value = '';
     hinglish.reset();
     grow();
-    busy = true;
     send.disabled = true;
     const pending = document.createElement('div');
     pending.className = 'ai-msg bot pending';
@@ -545,6 +596,8 @@ function init(panel: HTMLElement, input: HTMLTextAreaElement) {
     // With the answer below it, the question can go to the top now, if the reader still has it in sight.
     if (sighted) reveal(asked);
     busy = false;
+    answering = false;
+    showReady();
     send.disabled = false;
     // On a computer, the box is ready for the next question, if the focus has nowhere else to be (it
     // fell to the page from the disabled "पूछें", or is still in the panel) and nothing is selected:

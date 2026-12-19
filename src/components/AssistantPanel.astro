@@ -8,6 +8,7 @@
 // shows the same chat on the next page.
 // `special`: a special Act's page (acts/*.json) words it as advocate1 (विशेष अधिनियम) did. One component
 // for both, so the script stays inlined in every page as before.
+import { readyFollowUps, readyQuestions } from '../lib/ask-ready';
 import { ASK_URL, LEGAL_AID_HELPLINE } from '../lib/site.mjs';
 import { href } from '../lib/url';
 
@@ -27,6 +28,11 @@ const text = special
       placeholder: 'उदाहरण: पुलिस मेरी शिकायत पर FIR दर्ज नहीं कर रही…',
     };
 const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
+// The page's path within the site, as assistant.ts reads it (location.pathname less the base).
+const base = href('');
+const path = Astro.url.pathname.startsWith(base) ? Astro.url.pathname.slice(base.length) || '/' : Astro.url.pathname;
+const ready = readyQuestions(path);
+const followUps = readyFollowUps();
 ---
 
 <section class="ai-card assistant" id="assistant" aria-labelledby="assistantTitle" data-ask={askUrl} data-src={href('/suggest.json')} data-base={href('')}>
@@ -82,6 +88,19 @@ const askUrl = import.meta.env.PUBLIC_ASK_URL || ASK_URL;
     </div>
     <div class="ai-suggest" id="aiSuggest" hidden>
       <ul class="suggest-list" id="aiSuggestList" role="listbox" aria-label="सुझाव"></ul>
+    </div>
+    {/* Ready questions under the empty box, before any tap (the user's ask, 2026-12-19): the page's own
+        and common ones, then, after an answer, what is usually asked next (lib/ask-ready.ts). A tap puts
+        the question in the box, to send as it is or change first; assistant.ts shows the group only
+        while the box is empty. */}
+    <div class="ai-ready" id="aiReady" role="group" aria-labelledby="aiReadyTitle">
+      <p class="ai-ready-title" id="aiReadyTitle">तैयार प्रश्न: चुनें, चाहें तो बदलें, फिर पूछें</p>
+      <div class="ai-ready-list" data-ready="start">
+        {ready.map((q) => <button type="button" class="ai-ready-q">{q}</button>)}
+      </div>
+      <div class="ai-ready-list" data-ready="next" hidden>
+        {followUps.map((q) => <button type="button" class="ai-ready-q">{q}</button>)}
+      </div>
     </div>
   </form>
   <p class="visually-hidden" id="aiStatus" role="status" aria-live="polite"></p>
