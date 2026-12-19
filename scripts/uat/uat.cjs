@@ -483,32 +483,46 @@ const groups = {
       const { context, page, log } = await open(browser, options.url ?? '/bns/80/', { ...options, ask: 'fake', consent: false });
       await showPanel(page);
       check(`${label}: no introduction or privacy line above the box`, (await page.$$('#assistant .ai-note, #assistant .ai-privacy')).length === 0);
-      // The ready questions under the empty box, seen before any tap (PR AF; the user's ask, 2026-12-19).
+      // Desktop: the ready questions under the empty box, seen before any tap (PR AF; the user's ask,
+      // 2026-12-19). Phones: none (the user's word, space is short), and पूछें on the empty box asks the
+      // placeholder's example ("select the उदाहरण text and send").
+      const phone = label.startsWith('phone');
       const starters = await readyTexts(page, 'start');
-      check(`${label}: ready questions under the box before any tap (PR AF)`, starters.length >= 3 && (await page.isVisible('#aiReady .ai-ready-q')), starters.join(' | '));
-      // A tap puts the question in the box and sends nothing; the box has the focus, no list over it.
-      const askedBefore = log.ask.length;
-      await page.click('#aiReady [data-ready="start"] .ai-ready-q >> nth=0');
-      await page.waitForTimeout(700);
-      const filled = await page.evaluate(() => ({
-        value: document.getElementById('aiInput').value,
-        focused: document.activeElement?.id,
-        readyHidden: document.getElementById('aiReady').hidden,
-        listHidden: document.getElementById('aiSuggest').hidden,
-      }));
-      check(`${label}: a ready question fills the box, sends nothing, hides the others (PR AF)`, filled.value === starters[0] && log.ask.length === askedBefore && filled.focused === 'aiInput' && filled.readyHidden && filled.listHidden, JSON.stringify(filled));
-      // The box edits it as any text; emptied, the ready questions come back and no list opens over them.
-      await page.keyboard.press('End');
-      await page.keyboard.type(' अभी', { delay: 40 });
-      await page.waitForTimeout(400);
-      const edited = await page.inputValue('#aiInput');
-      check(`${label}: the filled question can be changed (PR AF)`, edited.startsWith(starters[0]) && edited.endsWith('अभी'), edited);
-      await clearBox(page, '#aiInput');
-      await page.waitForTimeout(1200);
-      const again = await readyTexts(page, 'start');
-      check(`${label}: the box emptied, the ready questions again and no list (PR AF)`, JSON.stringify(again) === JSON.stringify(starters) && (await page.isHidden('#aiSuggest')), again.join(' | '));
-      await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
-      const first = await send(page);
+      let first;
+      if (phone) {
+        check(`${label}: no ready questions on a phone (PR AF)`, !(await page.isVisible('#aiReady')), starters.join(' | '));
+        await page.focus('#aiInput');
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(500);
+        check(`${label}: Enter on the empty box sends nothing`, log.ask.length === 0 && (await answers(page)) === 0);
+        first = await send(page);
+        check(`${label}: पूछें on the empty box asks the placeholder's example (PR AF)`, log.ask.at(-1)?.q === 'पुलिस मेरी शिकायत पर FIR दर्ज नहीं कर रही', log.ask.at(-1)?.q ?? 'nothing sent');
+      } else {
+        check(`${label}: ready questions under the box before any tap (PR AF)`, starters.length >= 3 && (await page.isVisible('#aiReady .ai-ready-q')), starters.join(' | '));
+        // A tap puts the question in the box and sends nothing; the box has the focus, no list over it.
+        const askedBefore = log.ask.length;
+        await page.click('#aiReady [data-ready="start"] .ai-ready-q >> nth=0');
+        await page.waitForTimeout(700);
+        const filled = await page.evaluate(() => ({
+          value: document.getElementById('aiInput').value,
+          focused: document.activeElement?.id,
+          readyHidden: document.getElementById('aiReady').hidden,
+          listHidden: document.getElementById('aiSuggest').hidden,
+        }));
+        check(`${label}: a ready question fills the box, sends nothing, hides the others (PR AF)`, filled.value === starters[0] && log.ask.length === askedBefore && filled.focused === 'aiInput' && filled.readyHidden && filled.listHidden, JSON.stringify(filled));
+        // The box edits it as any text; emptied, the ready questions come back and no list opens over them.
+        await page.keyboard.press('End');
+        await page.keyboard.type(' अभी', { delay: 40 });
+        await page.waitForTimeout(400);
+        const edited = await page.inputValue('#aiInput');
+        check(`${label}: the filled question can be changed (PR AF)`, edited.startsWith(starters[0]) && edited.endsWith('अभी'), edited);
+        await clearBox(page, '#aiInput');
+        await page.waitForTimeout(1200);
+        const again = await readyTexts(page, 'start');
+        check(`${label}: the box emptied, the ready questions again and no list (PR AF)`, JSON.stringify(again) === JSON.stringify(starters) && (await page.isHidden('#aiSuggest')), again.join(' | '));
+        await page.fill('#aiInput', 'मेरे भाई ने मुझे सिर पर मारा');
+        first = await send(page);
+      }
       check(`${label}: no notice before the first question, it goes at once (PR T)`, !first.consent);
       check(`${label}: the mic in the AI box and the topbar box, where the browser can listen`, await page.evaluate(() => !('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) || (!document.getElementById('aiMic').hidden && !document.getElementById('searchMic').hidden)));
       const a = await layout(page);
@@ -520,18 +534,23 @@ const groups = {
       // The box and पूछें are reachable under a long answer.
       const reach = await uncovered(page);
       check(`${label}: the box and पूछें reachable after a long answer`, reach.every((u) => u.ok), JSON.stringify(reach));
-      const next = await readyTexts(page, 'next');
-      check(`${label}: under the empty box, what usually comes next (PR AF: ready, before any tap)`, JSON.stringify(next) === JSON.stringify(FOLLOW_UPS) && (await readyTexts(page, 'start')).length === 0, next.join(' | '));
-      // Seen, not only in the page: the box sits at the bottom of the pane after an answer; a tap in it
-      // brings the ready questions under its buttons into sight (the UAT's first run found the old list
-      // opening out of sight).
-      await page.click('#aiInput');
-      await page.waitForTimeout(500);
-      const list = await inView(page, '#aiReady');
-      const box = await inView(page, '#aiInput');
-      check(`${label}: the follow-ups in sight, the box too`, list.ok && box.ok && (await page.isHidden('#aiSuggest')), JSON.stringify({ list, box }));
-      await snap(page, `${label}-follow-ups`);
-      await page.click('#aiReady [data-ready="next"] .ai-ready-q >> nth=0');
+      if (phone) {
+        // No follow-ups on a phone; पूछें on the empty box asks the conversation's example.
+        check(`${label}: no follow-up buttons on a phone (PR AF)`, !(await page.isVisible('#aiReady')));
+      } else {
+        const next = await readyTexts(page, 'next');
+        check(`${label}: under the empty box, what usually comes next (PR AF: ready, before any tap)`, JSON.stringify(next) === JSON.stringify(FOLLOW_UPS) && (await readyTexts(page, 'start')).length === 0, next.join(' | '));
+        // Seen, not only in the page: the box sits at the bottom of the pane after an answer; a tap in it
+        // brings the ready questions under its buttons into sight (the UAT's first run found the old list
+        // opening out of sight).
+        await page.click('#aiInput');
+        await page.waitForTimeout(500);
+        const list = await inView(page, '#aiReady');
+        const box = await inView(page, '#aiInput');
+        check(`${label}: the follow-ups in sight, the box too`, list.ok && box.ok && (await page.isHidden('#aiSuggest')), JSON.stringify({ list, box }));
+        await snap(page, `${label}-follow-ups`);
+        await page.click('#aiReady [data-ready="next"] .ai-ready-q >> nth=0');
+      }
       const followUp = await send(page);
       const f = await layout(page);
       check(`${label}: the follow-up's question at the top of the pane`, atTop(f), JSON.stringify(f));

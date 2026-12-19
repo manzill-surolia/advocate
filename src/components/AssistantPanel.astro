@@ -54,6 +54,7 @@ const followUps = readyFollowUps();
         rows="6"
         maxlength="1000"
         placeholder={text.placeholder}
+        data-example={text.placeholder.replace(/^उदाहरण:\s*/, '').replace(/…$/, '')}
         aria-controls="aiSuggestList"
         aria-describedby="aiKeys"
         autocomplete="off"
@@ -92,7 +93,8 @@ const followUps = readyFollowUps();
     {/* Ready questions under the empty box, before any tap (the user's ask, 2026-12-19): the page's own
         and common ones, then, after an answer, what is usually asked next (lib/ask-ready.ts). A tap puts
         the question in the box, to send as it is or change first; assistant.ts shows the group only
-        while the box is empty. */}
+        while the box is empty. Desktop only: phones have none (the user's word, 2026-12-19); there
+        पूछें on the empty box asks the placeholder's example. */}
     <div class="ai-ready" id="aiReady" role="group" aria-labelledby="aiReadyTitle">
       <p class="ai-ready-title" id="aiReadyTitle">तैयार प्रश्न: चुनें, चाहें तो बदलें, फिर पूछें</p>
       <div class="ai-ready-list" data-ready="start">
